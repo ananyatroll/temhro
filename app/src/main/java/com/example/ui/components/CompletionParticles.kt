@@ -27,7 +27,7 @@ private data class Particle(
 
 @Composable
 fun CompletionParticleEffect(
-    modifier: Modifier = Modifier,
+    modifier: Modifier = Modifier.fillMaxSize(),
     particleCount: Int = 45,
     colors: List<Color> = listOf(
         EmeraldPrimary,
@@ -61,22 +61,23 @@ fun CompletionParticleEffect(
         list
     }
 
-    Canvas(modifier = modifier.fillMaxSize()) {
+    Canvas(modifier = modifier) {
         val t = progress.value
         val centerX = size.width / 2f
         val centerY = size.height / 2f
         val alpha = (1f - t * t).coerceIn(0f, 1f)
 
         for (p in particles) {
-            val distance = p.speed * t
-            val gravity = 90f * t * t
+            // Sizes are in dp, so the burst looks the same on every phone
+            val distance = p.speed * t * density * 0.6f
+            val gravity = 60f * t * t * density
             val x = centerX + (cos(p.angle) * distance).toFloat()
             val y = centerY + (sin(p.angle) * distance).toFloat() + gravity
 
             if (alpha > 0f) {
                 drawCircle(
                     color = p.color.copy(alpha = alpha),
-                    radius = (p.radius * (1f - t * 0.4f)).coerceAtLeast(1f),
+                    radius = (p.radius * density * 0.6f * (1f - t * 0.4f)).coerceAtLeast(1f),
                     center = Offset(x, y)
                 )
             }

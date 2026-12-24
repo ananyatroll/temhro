@@ -17,6 +17,16 @@ import kotlinx.coroutines.withTimeoutOrNull
 
 private const val DAILY_BONUS_XP = 50
 
+/** What the full-screen activation animation shows; null while it is hidden. */
+sealed interface ActivationState {
+    data object Checking : ActivationState
+    data class Unlocked(val packageName: String?, val phone: String) : ActivationState
+    data object TrialStarted : ActivationState
+}
+
+// Long enough to see that the code is being checked, even on a very fast connection
+private const val MIN_CHECKING_MS = 900L
+
 data class SubjectContent(val notes: Int, val questions: Int, val flashcards: Int)
 
 class StudyViewModel(application: Application) : AndroidViewModel(application) {
@@ -352,7 +362,8 @@ class StudyViewModel(application: Application) : AndroidViewModel(application) {
 
     fun activateFreeTrialConfirmed(packageId: String, context: android.content.Context? = null) {
         val now = System.currentTimeMillis()
-        if (freeTrialActivatedAtMillis.value == 0L) {
+        val firstActivation = freeTrialActivatedAtMillis.value == 0L
+        if (firstActivation) {
             freeTrialActivatedAtMillis.value = now
             sharedPrefs.edit().putLong("free_trial_activated_at", now).apply()
             val ctx = context ?: getApplication<Application>()
@@ -363,6 +374,7 @@ class StudyViewModel(application: Application) : AndroidViewModel(application) {
         val cur = userProgress.value
         viewModelScope.launch {
             repository.updateProgress(cur.copy(activePackageId = packageId))
+            if (firstActivation) activationState.value = ActivationState.TrialStarted
         }
     }
 
@@ -427,7 +439,6 @@ class StudyViewModel(application: Application) : AndroidViewModel(application) {
 
     // Navigation and screen management flows
     val currentTab = MutableStateFlow("home") // "home", "flashcards", "rank", "profile"
-    val showMarketingPage = MutableStateFlow(false) // Toggle to show the full in-app Marketing/Landing screen
 
     // Tool package picker
     val searchQuery = MutableStateFlow("")
@@ -468,7 +479,6 @@ class StudyViewModel(application: Application) : AndroidViewModel(application) {
     val activeNoteIndex = MutableStateFlow(0)
     val showNotesView = MutableStateFlow(false)
     val showNotesTableOfContents = MutableStateFlow(false)
-    val showVideosView = MutableStateFlow(false)
 
     // Last studied note tracking for "Continue where you left off"
     val lastStudiedNoteId = MutableStateFlow<String?>(sharedPrefs.getString("last_studied_note_id", null))
@@ -716,6 +726,9 @@ class StudyViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     val isSplashChecking = MutableStateFlow(true)
+
+    /** True until the lessons are in the database, so screens show placeholders and not "nothing here". */
+    val isLibraryLoading = MutableStateFlow(true)
     val showPaymentVerificationScreen = MutableStateFlow(false)
 
     // User editing state
@@ -730,6 +743,8 @@ class StudyViewModel(application: Application) : AndroidViewModel(application) {
             } catch (t: Throwable) {
                 android.util.Log.e("StudyViewModel", "Error seeding database: ${t.message}", t)
             }
+            withTimeoutOrNull(3000L) { subjects.first { it.isNotEmpty() } }
+            isLibraryLoading.value = false
         }
 
         // Keep username input in sync with loaded profile
@@ -778,8 +793,11 @@ class StudyViewModel(application: Application) : AndroidViewModel(application) {
                         normalizedPkg in current.purchasedPackageId.split(",").map { it.trim() }
                     if (!alreadyUnlocked) repository.approvePayment(packageId = normalizedPkg)
                     repository.grantEntitlement(productId = normalizedPkg)
-                } else if (response.code() == 401 || response.code() == 404) {
-                    // Clear invalid or revoked token
+                } else if (TinatApiClient.isAnswerFromOurServer(response.errorBody()?.string()) &&
+                    (response.code() == 401 || response.code() == 404)
+                ) {
+                    // Clear invalid or revoked token. While the server is down its host also answers 404,
+                    // and that must never cost a student their purchase.
                     sharedPrefs.edit().remove("access_token").apply()
                 }
             } catch (t: Throwable) {
@@ -1124,7 +1142,6 @@ class StudyViewModel(application: Application) : AndroidViewModel(application) {
         showContentPlayView.value = false
         showNotesView.value = false
         showNotesTableOfContents.value = false
-        showVideosView.value = false
         showTextbookReader.value = false
         showStudyOptionsModal.value = false
         showModeSelectionModal.value = false
@@ -1148,16 +1165,6 @@ class StudyViewModel(application: Application) : AndroidViewModel(application) {
                 showStudyOptionsModal.value = false
                 showNotesView.value = true
             }
-        }
-    }
-
-    fun startVideos() {
-        showStudyOptionsModal.value = false
-        viewModelScope.launch {
-            contentLoading.value = true
-            delay(800)
-            contentLoading.value = false
-            showVideosView.value = true
         }
     }
 
@@ -1216,6 +1223,7 @@ class StudyViewModel(application: Application) : AndroidViewModel(application) {
             studentName.value = newName
             sharedPrefs.edit().putString("student_name", newName).apply()
             isProfileEditing.value = false
+            successMessage.value = "success_name_saved"
         }
     }
 
@@ -1232,6 +1240,10 @@ class StudyViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     val activationErrorMessage = MutableStateFlow<String?>(null)
+    val activationState = MutableStateFlow<ActivationState?>(null)
+
+    /** Translation key of a short "done" message shown over any screen. */
+    val successMessage = MutableStateFlow<String?>(null)
 
     fun activatePremiumWithRedeemCode(phoneNumber: String, redeemCode: String, packageId: String): Boolean {
         activationErrorMessage.value = null
@@ -1250,72 +1262,57 @@ class StudyViewModel(application: Application) : AndroidViewModel(application) {
 
         val phoneToSend = if (rawPhone.startsWith("+")) "+$cleanDigits" else if (cleanDigits.startsWith("251")) "+$cleanDigits" else cleanDigits
 
+        if (activationState.value != null) return false
+        activationState.value = ActivationState.Checking
         viewModelScope.launch {
-            contentLoading.value = true
+            val startedAt = System.currentTimeMillis()
+            var result: ActivationState? = null
+            var error: String? = null
             try {
-                var responseSuccessful = false
-                var returnedPkg: String? = null
-
-                try {
-                    val response = TinatApiClient.apiService.activatePurchase(
-                        ActivateRequest(phone = phoneToSend, code = code)
-                    )
-                    if (response.isSuccessful && response.body()?.success == true) {
-                        responseSuccessful = true
-                        val body = response.body()
-                        val token = body?.accessToken
-                        if (!token.isNullOrEmpty()) {
-                            sharedPrefs.edit().putString("access_token", token).apply()
-                        }
-                        returnedPkg = body?.`package`?.productId ?: body?.`package`?.id
-                    } else {
-                        val errorBodyStr = response.errorBody()?.string()
-                        val errorCode = TinatApiClient.parseErrorCode(errorBodyStr)
-                        val userMsg = TinatApiClient.mapErrorCodeToUserMessage(errorCode, response.code())
-                        activationErrorMessage.value = userMsg
+                val response = TinatApiClient.apiService.activatePurchase(ActivateRequest(phone = phoneToSend, code = code))
+                val body = response.body()
+                if (response.isSuccessful && body?.success == true) {
+                    if (!body.accessToken.isNullOrEmpty()) {
+                        sharedPrefs.edit().putString("access_token", body.accessToken).apply()
                     }
-                } catch (e: Exception) {
-                    activationErrorMessage.value = "Network error. Please check your connection and try again."
+                    val returnedPkg = body.`package`?.productId ?: body.`package`?.id
+                    unlockPackage(if (!returnedPkg.isNullOrEmpty()) returnedPkg else packageId.ifEmpty { "euee_natural" })
+                    result = ActivationState.Unlocked(body.`package`?.name?.takeIf { it.isNotBlank() }, phoneToSend)
+                } else {
+                    val errorCode = TinatApiClient.parseErrorCode(response.errorBody()?.string())
+                    error = TinatApiClient.mapErrorCodeToUserMessage(errorCode, response.code(), currentLanguage.value)
                 }
-
-                if (responseSuccessful) {
-                    val finalPkg = if (!returnedPkg.isNullOrEmpty()) {
-                        returnedPkg!!
-                    } else if (packageId.isNotEmpty()) {
-                        packageId
-                    } else {
-                        "euee_natural"
-                    }
-                    val normalizedPkg = when {
-                        finalPkg == "euee" || finalPkg == "euee_prep" || finalPkg == "grade12" -> "euee_natural"
-                        else -> finalPkg
-                    }
-
-                    repository.approvePayment(packageId = normalizedPkg)
-                    repository.grantEntitlement(productId = normalizedPkg)
-
-                    isOnboardingCompleted.value = true
-                    showPaymentVerificationScreen.value = false
-                    showFreeTrialPaywall.value = false
-                    showStudyOptionsModal.value = false
-                    showModeSelectionModal.value = false
-                    showNotesView.value = false
-                    showVideosView.value = false
-                    showContentPlayView.value = false
-                    enrollmentConfirmationPackage.value = null
-                    activeSubject.value = null
-                    currentTab.value = "home"
-                    activationErrorMessage.value = null
-                    contentLoading.value = false
-                    isSplashChecking.value = false
-                }
+            } catch (e: java.io.IOException) {
+                error = TranslationManager.get("error_no_connection", currentLanguage.value)
+            } catch (e: kotlinx.coroutines.CancellationException) {
+                throw e
             } catch (e: Exception) {
-                activationErrorMessage.value = "An error occurred during activation."
-            } finally {
-                contentLoading.value = false
+                android.util.Log.e("StudyViewModel", "Activation failed", e)
+                error = TranslationManager.get("error_server_busy", currentLanguage.value)
             }
+            delay((MIN_CHECKING_MS - (System.currentTimeMillis() - startedAt)).coerceAtLeast(0L))
+            activationErrorMessage.value = error
+            activationState.value = result
         }
         return true
+    }
+
+    private suspend fun unlockPackage(productId: String) {
+        val normalizedPkg = when (productId) {
+            "euee", "euee_prep", "grade12" -> "euee_natural"
+            else -> productId
+        }
+        repository.approvePayment(packageId = normalizedPkg)
+        repository.grantEntitlement(productId = normalizedPkg)
+
+        isOnboardingCompleted.value = true
+        showPaymentVerificationScreen.value = false
+        showFreeTrialPaywall.value = false
+        resetPlayState()
+        enrollmentConfirmationPackage.value = null
+        activeSubject.value = null
+        currentTab.value = "home"
+        isSplashChecking.value = false
     }
 
     val studentName = MutableStateFlow(sharedPrefs.getString("student_name", "") ?: "")

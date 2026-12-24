@@ -47,11 +47,11 @@ class ExampleUnitTest {
 
   @Test
   fun testTranslationManagerHasSupportedLanguages() {
-    val englishTitle = TranslationManager.get("student_tools_title", "en")
-    val amharicTitle = TranslationManager.get("student_tools_title", "am")
-    assertEquals("Student Tools", englishTitle)
+    val englishTitle = TranslationManager.get("flashcards_title", "en")
+    val amharicTitle = TranslationManager.get("flashcards_title", "am")
+    assertEquals("Flashcards", englishTitle)
     assertTrue(amharicTitle.isNotBlank())
-    assertNotEquals("Student Tools", amharicTitle)
+    assertNotEquals(englishTitle, amharicTitle)
   }
 
   @Test

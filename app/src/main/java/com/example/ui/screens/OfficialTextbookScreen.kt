@@ -3,10 +3,7 @@ package com.example.ui.screens
 import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.pdf.PdfRenderer
-import android.net.Uri
 import android.os.ParcelFileDescriptor
-import androidx.activity.compose.rememberLauncherForActivityResult
-import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
@@ -38,7 +35,6 @@ import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
@@ -997,15 +993,6 @@ object OfficialTextbookRegistry {
         }
     }
 
-    fun getAllTextbooksForGrade(grade: String): List<TextbookEdition> {
-        val subjects = listOf("Biology", "Chemistry", "Physics", "Mathematics", "English", "Economics", "Geography", "History")
-        val allEditions = mutableListOf<TextbookEdition>()
-        for (subj in subjects) {
-            val ed = getTextbooksForSubject(subj).firstOrNull { it.grade == grade }
-            if (ed != null) allEditions.add(ed)
-        }
-        return allEditions
-    }
 }
 
 /**
@@ -1215,7 +1202,8 @@ fun OfficialTextbookScreen(
                 val dest = File(dir, edition.fileName)
                 val ok = downloadTextbookToCache(bookDownloadUrl, dest) { modalDownloadProgress = it }
                 if (ok) {
-                    kotlinx.coroutines.delay(300)
+                    modalDownloadProgress = 100
+                    kotlinx.coroutines.delay(1200) // time to see the tick
                     modalDownloadProgress = null
                     reloadTrigger++
                     showDownloadPromptModal = false
@@ -1326,7 +1314,10 @@ fun OfficialTextbookScreen(
                         textAlign = TextAlign.Center
                     )
 
-                    if (modalDownloadProgress != null) {
+                    if (modalDownloadProgress == 100) {
+                        Spacer(modifier = Modifier.height(24.dp))
+                        com.example.ui.components.AnimatedCheck(size = 100.dp)
+                    } else if (modalDownloadProgress != null) {
                         Spacer(modifier = Modifier.height(24.dp))
                         Box(
                             contentAlignment = Alignment.Center,
@@ -2329,22 +2320,12 @@ fun InAppPdfTextbookReader(
                     )
                 }
             } else if (isRenderingPage) {
-                Box(
-                    modifier = Modifier.fillMaxSize(),
-                    contentAlignment = Alignment.Center
-                ) {
-                    Column(
-                        horizontalAlignment = Alignment.CenterHorizontally,
-                        verticalArrangement = Arrangement.spacedBy(12.dp)
-                    ) {
-                        CircularProgressIndicator(color = EmeraldPrimary, strokeWidth = 3.dp)
-                        Text(
-                            text = "Loading Page $currentPage...",
-                            style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Medium),
-                            color = textColor
-                        )
-                    }
-                }
+                // A blank page with lines, where the real page will appear
+                com.example.ui.components.TextSkeleton(
+                    lines = 18,
+                    modifier = Modifier.padding(16.dp).background(Color.White).padding(24.dp),
+                    dark = false
+                )
             } else {
                 val bookDownloadUrl = edition.downloadUrl ?: OfficialBookLinks.urls[edition.fileName]
                 Box(

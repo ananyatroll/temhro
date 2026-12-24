@@ -11,10 +11,8 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.AbsoluteCutCornerShape
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.ArrowForward
@@ -46,6 +44,7 @@ import com.example.ui.theme.*
 fun FlashcardScreen(viewModel: StudyViewModel) {
     val progress by viewModel.userProgress.collectAsState()
     val subjectsList by viewModel.subjects.collectAsState()
+    val isLibraryLoading by viewModel.isLibraryLoading.collectAsState()
     val expandedSubjectId by viewModel.showFlashcardSubjectDetailId.collectAsState()
     val activeSubject by viewModel.activeSubject.collectAsState()
     val currentLang by viewModel.currentLanguage.collectAsState()
@@ -62,7 +61,6 @@ fun FlashcardScreen(viewModel: StudyViewModel) {
     val context = LocalContext.current
     val bgModifier = Modifier.background(Color.Transparent)
     val showSavedCards by viewModel.showSavedFlashcardsModal.collectAsState()
-    val showCelebration by viewModel.showCompletionParticles.collectAsState()
     val savedFlashcardsSet by viewModel.savedFlashcardsSet.collectAsState()
 
     Box(
@@ -70,10 +68,6 @@ fun FlashcardScreen(viewModel: StudyViewModel) {
             .fillMaxSize()
             .then(bgModifier)
     ) {
-        if (showCelebration) {
-            CompletionParticleEffect()
-        }
-
         if (showSavedCards) {
             SavedFlashcardsDialog(
                 viewModel = viewModel,
@@ -157,7 +151,9 @@ fun FlashcardScreen(viewModel: StudyViewModel) {
                 }
             }
 
-            if (subjectsList.isEmpty()) {
+            if (subjectsList.isEmpty() && isLibraryLoading) {
+                item { ListSkeleton(rows = 6, modifier = Modifier.padding(top = 12.dp)) }
+            } else if (subjectsList.isEmpty()) {
                 item {
                     Card(
                         shape = RoundedCornerShape(12.dp),

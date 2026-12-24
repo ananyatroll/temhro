@@ -1,8 +1,5 @@
 package com.example.ui.screens
 
-import android.net.Uri
-import android.widget.VideoView
-import android.widget.MediaController
 import androidx.compose.animation.*
 import androidx.compose.animation.core.*
 import androidx.compose.foundation.BorderStroke
@@ -11,7 +8,6 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.AbsoluteCutCornerShape
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
@@ -32,15 +28,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import com.example.data.*
-import kotlinx.coroutines.delay
-import kotlinx.coroutines.launch
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.itemsIndexed
-import android.webkit.WebView
-import android.webkit.WebViewClient
-import android.webkit.WebChromeClient
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.viewinterop.AndroidView
 import com.example.ads.AdsManager
 import com.example.ads.AdsManager.findActivity
 import com.example.ui.StudyViewModel
@@ -231,9 +219,11 @@ fun ContentPlayView(viewModel: StudyViewModel) {
     // Root Backdrops / Modals / Active Reading overlays
     Box(modifier = Modifier.fillMaxSize()) {
 
-        // 1. Loading State Spinner Overlay
-        if (isLoading && (showNotes || showQuestionsPlay || showStudyOptions || showModeSelection)) {
-            FuturisticLoadingState()
+        // 1. Placeholder in the shape of a question while the questions load
+        if (isLoading) {
+            Surface(color = ReaderBgDark, modifier = Modifier.fillMaxSize()) {
+                QuestionSkeleton(Modifier.windowInsetsPadding(WindowInsets.statusBars))
+            }
         }
 
         // 2. Subject Detail/Study Options Modal
@@ -309,27 +299,14 @@ fun ContentPlayView(viewModel: StudyViewModel) {
                     }
                 },
                 onMarkCompleted = {
-                    val activity = AdsManager.findActivity(context)
                     viewModel.toggleCompleteSubject(subject.id)
-                    if (activity != null) {
-                        AdsManager.showInterstitialIfAllowed(activity) {
-                            viewModel.resetPlayState()
-                        }
-                    } else {
+                    val finish = {
                         viewModel.resetPlayState()
+                        viewModel.successMessage.value = "success_subject_completed"
                     }
+                    val activity = AdsManager.findActivity(context)
+                    if (activity != null) AdsManager.showInterstitialIfAllowed(activity) { finish() } else finish()
                 }
-            )
-        }
-
-        // 4b. Beautiful Dark-Themed Course Videos Screen
-        val showVideos by viewModel.showVideosView.collectAsState()
-        if (showVideos && !isLoading) {
-            SleekVideosScreen(
-                subjectId = subject.id,
-                subjectName = subject.name,
-                viewModel = viewModel,
-                onClose = { viewModel.resetPlayState() }
             )
         }
 
@@ -377,7 +354,6 @@ fun ContentPlayView(viewModel: StudyViewModel) {
                 percent = pctScore,
                 correct = correctCount,
                 total = totalCount,
-                viewModel = viewModel,
                 onDismiss = {
                     viewModel.showScoreResultModal.value = false
                     viewModel.resetPlayState()
@@ -385,133 +361,6 @@ fun ContentPlayView(viewModel: StudyViewModel) {
             )
         }
 
-        val showCelebration by viewModel.showCompletionParticles.collectAsState()
-        if (showCelebration) {
-            CompletionParticleEffect()
-        }
-    }
-}
-
-@Composable
-fun FuturisticLoadingState() {
-    val infiniteTransition = rememberInfiniteTransition()
-    val alpha by infiniteTransition.animateFloat(
-        initialValue = 0.2f,
-        targetValue = 0.7f,
-        animationSpec = infiniteRepeatable(
-            animation = tween(1000, easing = LinearEasing),
-            repeatMode = RepeatMode.Reverse
-        )
-    )
-
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .padding(16.dp)
-            .padding(top = 40.dp),
-        verticalArrangement = Arrangement.spacedBy(16.dp)
-    ) {
-        // Skeleton Header
-        Box(
-            modifier = Modifier
-                .fillMaxWidth(0.6f)
-                .height(30.dp)
-                .clip(RoundedCornerShape(8.dp))
-                .background(Color.Gray.copy(alpha = alpha))
-        )
-        Spacer(modifier = Modifier.height(16.dp))
-        // Skeleton List Items
-        repeat(5) {
-            Box(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(80.dp)
-                    .clip(RoundedCornerShape(12.dp))
-                    .background(Color.Gray.copy(alpha = alpha))
-            )
-        }
-    }
-}
-
-fun getSubjectDepartmentDetail(subjectId: String): String {
-    val cleanId = subjectId.lowercase()
-    return when {
-        cleanId.contains("biology") -> """
-            🎓 DEPARTMENT SPECS: DEPT OF BIOLOGICAL SCIENCES
-            • Major Fields: Microbiology, Genetics, Biotechnology, Plant Physiology, and Ecology.
-            • Curriculum Requirements: Requires Freshman Biology (4 credits) + General Chemistry (3 credits).
-            • College Course Mapping: Maps directly to BIO-101 (Cell Biology) and BIO-202 (Genetics).
-            • Career Trajectories: Medical Assistant, Healthcare Researcher, Soil Analyst, and Biotechnology Specialist (Growth: +12% annually).
-        """.trimIndent()
-        cleanId.contains("chemistry") -> """
-            🎓 DEPARTMENT SPECS: DEPT OF CHEMICAL SCIENCES
-            • Major Fields: Organic Synthesis, Analytical Assay, Quantum Chemistry, Thermodynamics.
-            • Curriculum Requirements: General Chemistry (4 credits) + Calculus I & II.
-            • College Course Mapping: Maps to CHEM-101 (Inorganic Foundations) and CHEM-301 (Analytical Lab).
-            • Career Trajectories: Industrial Chemist, Pharmacologist, Food Safety Auditor, Environmental Technologist.
-        """.trimIndent()
-        cleanId.contains("civics") -> """
-            🎓 DEPARTMENT SPECS: DEPT OF POLITICAL SCIENCE & CIVICS
-            • Major Fields: Constitutional Jurisprudence, Civic Governance, International Treaty Systems.
-            • Curriculum Requirements: Moral Philosophy (3 credits) + Constitutional Law (4 credits).
-            • College Course Mapping: Maps to POL-101 (Principles of Government) and MCiE-1012 (Moral & Civics).
-            • Career Trajectories: Policy Advisor, Legal Counsel, Public Arbitrator, NGO Coordinator.
-        """.trimIndent()
-        cleanId.contains("anthropology") -> """
-            🎓 DEPARTMENT SPECS: DEPT OF ANTHROPOLOGY & SOCIOLOGY
-            • Major Fields: Cultural Relativism, Paleoanthropology, Linguistic Evolution, Ethnoarchaeology.
-            • Curriculum Requirements: Introduction to Anthropology (3 credits) + Archaeological Foundations.
-            • College Course Mapping: Maps to ANTH-1012 (Social Anthropology) and ANTH-203 (East African Peoples).
-            • Career Trajectories: Heritage Conservationist, Museum Curator, Intercultural Advisor, Policy Planner.
-        """.trimIndent()
-        else -> """
-            🎓 DEPARTMENT SPECS: COMPREHENSIVE MAJOR MATRIX
-            • Academic Fields: Advanced Foundational Theory, Methodology, Integrated Lab Research.
-            • Curriculum Requirements: Standard Freshman courses (3 credits) + Senior Seminar project.
-            • College Course Mapping: Maps directly to introductory standard college course syllabus modules.
-            • Career Trajectories: Graduate Assistant, Professional Specialist, Field Consultant, Domain Educator.
-        """.trimIndent()
-    }
-}
-
-fun getSubjectExitExamDetail(subjectId: String): String {
-    val cleanId = subjectId.lowercase()
-    return when {
-        cleanId.contains("biology") -> """
-            🎯 EXIT EXAM BLUEPRINT: NATIONAL GRADUATION BENCHMARK
-            • Weighting Index: 15% of national exams (equivalent to 15 distinct multiple-choice questions).
-            • Core Competencies: High mastery required in Cellular Structures, Aerobic/Anaerobic ATP pathways, and Mendelian Genetics.
-            • Target Syllabus Blueprint: Modules 1-4 of national graduation blueprint specifications.
-            • High Rating Guidelines: Solve active flash recall modules daily; prioritize Glycolysis and Krebs structures.
-        """.trimIndent()
-        cleanId.contains("chemistry") -> """
-            🎯 EXIT EXAM BLUEPRINT: NATIONAL GRADUATION BENCHMARK
-            • Weighting Index: 12% of national exams (covers stoichiometric equations, pH balancing, and molecular bonds).
-            • Core Competencies: Redox reactions calculations, balancing acidic titration curves, and hybridizations.
-            • Target Syllabus Blueprint: Inorganic standards set by national evaluation boards.
-            • High Rating Guidelines: Rewrite Lewis structures; memorize pH concentration equations.
-        """.trimIndent()
-        cleanId.contains("civics") -> """
-            🎯 EXIT EXAM BLUEPRINT: NATIONAL GRADUATION BENCHMARK
-            • Weighting Index: 10% of national exams (focuses on federal structures, rule of law, and civic integrity).
-            • Core Competencies: Federalism divisions of power, human rights covenants, and democratic participation duties.
-            • Target Syllabus Blueprint: Ethiopian Constitutional studies weighting criteria.
-            • High Rating Guidelines: Dissect the division of federal-regional powers; practice past treaties questions.
-        """.trimIndent()
-        cleanId.contains("anthropology") -> """
-            🎯 EXIT EXAM BLUEPRINT: NATIONAL GRADUATION BENCHMARK
-            • Weighting Index: 8% of national exams (focuses on human origin biology and classic subfields).
-            • Core Competencies: Australopithecus afarensis structural bipedalism traits, ethnocentrism fallacies, and subfields.
-            • Target Syllabus Blueprint: Social anthropology graduation appraisal framework.
-            • High Rating Guidelines: Memorize Lucy's fossil location (Afar) and bipedal features.
-        """.trimIndent()
-        else -> """
-            🎯 EXIT EXAM BLUEPRINT: NATIONAL GRADUATION BENCHMARK
-            • Weighting Index: Standard weight of 10% overall graduation benchmark score.
-            • Core Competencies: Basic concepts recall, speed problem-solving, structural analytical comprehension.
-            • Target Syllabus Blueprint: High-yield exit appraisal blueprints.
-            • High Rating Guidelines: Practice 20 historical questions; maintain active track dashboard grids.
-        """.trimIndent()
     }
 }
 
@@ -520,6 +369,7 @@ private fun StudyOptionButton(
     labelKey: String,
     icon: androidx.compose.ui.graphics.vector.ImageVector,
     count: Int?,
+    isCounting: Boolean,
     currentLang: String,
     tag: String,
     onClick: () -> Unit
@@ -558,6 +408,8 @@ private fun StudyOptionButton(
                     style = MaterialTheme.typography.labelLarge,
                     modifier = Modifier.padding(start = 8.dp)
                 )
+            } else if (isCounting) {
+                Spacer(Modifier.padding(start = 8.dp).size(width = 32.dp, height = 14.dp).skeleton(dark = true))
             }
         }
     }
@@ -627,16 +479,16 @@ fun SubjectDetailModal(
 
                 // An option with nothing behind it is shown as "coming soon" instead of opening an empty page
                 if (!isQuestionsOnlyPackage) {
-                    StudyOptionButton("opt_syllabus_notes", Icons.Default.MenuBook, content?.notes, currentLang, "study_option_notes", onNotesClick)
+                    StudyOptionButton("opt_syllabus_notes", Icons.Default.MenuBook, content?.notes, content == null, currentLang, "study_option_notes", onNotesClick)
                 }
                 StudyOptionButton(
                     if (isQuestionsOnlyPackage) "opt_exams_only" else "opt_past_exams",
-                    Icons.Default.Timer, content?.questions, currentLang, "study_option_exams", onExamsClick
+                    Icons.Default.Timer, content?.questions, content == null, currentLang, "study_option_exams", onExamsClick
                 )
                 if (!isQuestionsOnlyPackage) {
-                    StudyOptionButton("opt_flashcards", Icons.Default.Layers, content?.flashcards, currentLang, "study_option_flashcards", onFlashcardsClick)
+                    StudyOptionButton("opt_flashcards", Icons.Default.Layers, content?.flashcards, content == null, currentLang, "study_option_flashcards", onFlashcardsClick)
                     if (hasTextbook) {
-                        StudyOptionButton("opt_official_textbook", Icons.Default.MenuBook, null, currentLang, "study_option_textbook", onTextbookClick)
+                        StudyOptionButton("opt_official_textbook", Icons.Default.MenuBook, null, false, currentLang, "study_option_textbook", onTextbookClick)
                     }
                 }
 
@@ -1404,14 +1256,10 @@ fun ScoreResultModal(
     percent: Int,
     correct: Int,
     total: Int,
-    viewModel: StudyViewModel,
     onDismiss: () -> Unit
 ) {
-    LaunchedEffect(Unit) {
-        if (percent >= 60 || correct > 0) {
-            viewModel.triggerCompletionCelebration()
-        }
-    }
+    val shownPercent = remember { Animatable(0f) }
+    LaunchedEffect(Unit) { shownPercent.animateTo(percent.toFloat(), tween(1100, easing = FastOutSlowInEasing)) }
 
     Dialog(onDismissRequest = onDismiss) {
         Card(
@@ -1434,15 +1282,21 @@ fun ScoreResultModal(
                     .padding(24.dp),
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
-                // Trophy Emblem
-                Box(
-                    modifier = Modifier
-                        .size(64.dp)
-                        .clip(HexagonalCutShape)
-                        .background(GoldLight),
-                    contentAlignment = Alignment.Center
-                ) {
-                    Icon(Icons.Default.EmojiEvents, contentDescription = null, tint = GoldDark, modifier = Modifier.size(36.dp))
+                Box(modifier = Modifier.size(120.dp), contentAlignment = Alignment.Center) {
+                    if (percent >= 60) CompletionParticleEffect(Modifier.matchParentSize())
+                    CircularProgressIndicator(
+                        progress = { shownPercent.value / 100f },
+                        modifier = Modifier.fillMaxSize(),
+                        color = if (percent >= 50) EmeraldPrimary else GoldAccent,
+                        trackColor = Color(0xFF334155),
+                        strokeWidth = 10.dp,
+                        strokeCap = androidx.compose.ui.graphics.StrokeCap.Round
+                    )
+                    Text(
+                        "${shownPercent.value.toInt()}%",
+                        style = MaterialTheme.typography.headlineMedium.copy(fontWeight = FontWeight.Black),
+                        color = Color.White
+                    )
                 }
 
                 Spacer(modifier = Modifier.height(16.dp))
@@ -1456,6 +1310,7 @@ fun ScoreResultModal(
 
                 Text(
                     text = "You scored $percent% on this assessment.",
+                    textAlign = TextAlign.Center,
                     style = MaterialTheme.typography.titleLarge,
                     color = GoldAccent,
                     fontWeight = FontWeight.Bold,
@@ -1493,676 +1348,6 @@ fun ScoreResultModal(
         }
     }
 }
-
-fun getYouTubeIdFromUrl(url: String): String? {
-    return when {
-        url.contains("list=") -> {
-            val listId = url.substringAfter("list=").substringBefore("&").substringBefore("/")
-            "videoseries?list=$listId"
-        }
-        url.contains("youtu.be/") -> {
-            val pre = url.substringAfter("youtu.be/")
-            val qIdx = pre.indexOf('?')
-            val sIdx = pre.indexOf('/')
-            val safeLen = if (qIdx != -1 && sIdx != -1) minOf(qIdx, sIdx) else if (qIdx != -1) qIdx else if (sIdx != -1) sIdx else pre.length
-            pre.substring(0, safeLen)
-        }
-        url.contains("v=") -> {
-            url.substringAfter("v=").substringBefore("&").substringBefore("/")
-        }
-        url.contains("embed/") -> {
-            url.substringAfter("embed/").substringBefore("?").substringBefore("/")
-        }
-        else -> {
-            if (url.length == 11 && !url.contains(" ") && !url.contains("/")) url else null
-        }
-    }
-}
-
-fun isYouTubeVideo(idOrUrl: String): Boolean {
-    val clean = idOrUrl.trim()
-    return clean.contains("youtube.com") || 
-           clean.contains("youtu.be") || 
-           clean.startsWith("videoseries") || 
-           clean.contains("list=") ||
-           (clean.length == 11 && !clean.contains(" ") && !clean.contains("/") && !clean.contains(":"))
-}
-
-fun extractYoutubeEmbedUrl(youtubeIdOrUrl: String): String {
-    val clean = youtubeIdOrUrl.trim()
-    
-    if (clean.startsWith("videoseries") || clean.contains("list=")) {
-        val base = if (clean.startsWith("http")) clean else "https://www.youtube.com/embed/$clean"
-        return if (base.contains("?")) "$base&autoplay=1&mute=0" else "$base?autoplay=1&mute=0"
-    }
-    
-    var extractedId = ""
-    if (clean.contains("v=")) {
-        val parts = clean.split("v=")
-        if (parts.size > 1) {
-            val afterV = parts[1]
-            extractedId = afterV.split("&")[0].split("?")[0]
-        }
-    } else if (clean.contains("youtu.be/")) {
-        val parts = clean.split("youtu.be/")
-        if (parts.size > 1) {
-            extractedId = parts[1].split("&")[0].split("?")[0]
-        }
-    } else if (clean.contains("embed/")) {
-        val parts = clean.split("embed/")
-        if (parts.size > 1) {
-            extractedId = parts[1].split("&")[0].split("?")[0]
-        }
-    } else if (clean.startsWith("http")) {
-        val parts = clean.split("/")
-        if (parts.isNotEmpty()) {
-            val lastPart = parts.last()
-            extractedId = lastPart.split("&")[0].split("?")[0]
-        }
-    } else {
-        extractedId = clean
-    }
-    
-    return "https://www.youtube.com/embed/$extractedId?autoplay=1&mute=0&rel=0&showinfo=0&controls=1"
-}
-
-@Composable
-fun SleekVideosScreen(
-    subjectId: String,
-    subjectName: String,
-    viewModel: StudyViewModel,
-    onClose: () -> Unit
-) {
-    val activeMode by viewModel.activeMode.collectAsState()
-    val customVideos by viewModel.activeAnalyzedVideos.collectAsState()
-
-    val standardVideos = remember(subjectId) {
-        when (subjectId) {
-            "euee_nat_maths", "euee_soc_maths", "freshman_soc_maths", "uat_quantitative", "uat_analytical" -> {
-                listOf(
-                    VideoItem("math_playlist", "📺 PLAYLIST: Full EUEE Maths Prep Series", "Complete", "Exquisite, comprehensive, high-yield Mathematics preparation series covering both Natural & Social streams with past entrance exam breakthroughs.", "videoseries?list=PLfXpdCfxjXmZooKjB88nHk8FCjnNxSsJ6"),
-                    VideoItem("math_1", "Lecture 1: Mathematical Induction & Sequences", "18 mins", "Mastering arithmetic progression (AP), geometric progression (GP), convergence, divergence, and infinite geometric series calculations.", "videoseries?list=PLfXpdCfxjXmZooKjB88nHk8FCjnNxSsJ6&index=0"),
-                    VideoItem("math_2", "Lecture 2: Limits and Continuity Mastery", "22 mins", "Solving one-sided limits, indeterminate forms, squeeze theorem, and verifying continuity of piecewise functions under exam pressure.", "videoseries?list=PLfXpdCfxjXmZooKjB88nHk8FCjnNxSsJ6&index=1"),
-                    VideoItem("math_3", "Lecture 3: Derivatives & Optimization Problems", "19 mins", "High-yield drills on the chain rule, implicit differentiation, absolute extrema, tangent lines, and real-world rates of change.", "videoseries?list=PLfXpdCfxjXmZooKjB88nHk8FCjnNxSsJ6&index=2"),
-                    VideoItem("math_4", "Lecture 4: Integral Calculus & Area Integration", "24 mins", "Integration techniques: u-substitution, integration by parts, partial fractions, and calculating volumes of revolutionized solids.", "videoseries?list=PLfXpdCfxjXmZooKjB88nHk8FCjnNxSsJ6&index=3"),
-                    VideoItem("math_5", "Lecture 5: Matrices and Systems of Linear Equations", "15 mins", "Calculating determinants, row reduction, inverse matrices, and applying Cramer's Rule to solve multi-variable systems of equations.", "videoseries?list=PLfXpdCfxjXmZooKjB88nHk8FCjnNxSsJ6&index=4")
-                )
-            }
-            "freshman_nat_emerging_tech", "freshman_soc_emerging_tech" -> {
-                listOf(
-                    VideoItem("emtech_playlist", "📺 PLAYLIST: Full Emerging Tech Lectures (EmTe 1012)", "Complete", "Official freshman semester course covering Industry 4.0, Artificial Intelligence, Blockchain, IoT, and Cloud Computing ecosystems.", "videoseries?list=PLFNOu8LMZhXZ-a_ze9rH9mfBVyepzxBvf"),
-                    VideoItem("emtech_1", "Lecture 1: Industry 4.0 & Digital Revolution", "15 mins", "An essential overview of the evolution of industrial eras, key drivers of the digital age, and hyper-connected systems.", "videoseries?list=PLFNOu8LMZhXZ-a_ze9rH9mfBVyepzxBvf&index=0"),
-                    VideoItem("emtech_2", "Lecture 2: Artificial Intelligence & Machine Learning", "20 mins", "Understanding neural networks, supervised vs unsupervised learning, NLP, computer vision, and expert system structures.", "videoseries?list=PLFNOu8LMZhXZ-a_ze9rH9mfBVyepzxBvf&index=1"),
-                    VideoItem("emtech_3", "Lecture 3: Blockchain Ecosystems & Cybersecurity", "18 mins", "Mastering key-cryptography, secure distributed consensus, smart contracts, immutable ledgers, and secure decentralization paradigms.", "videoseries?list=PLFNOu8LMZhXZ-a_ze9rH9mfBVyepzxBvf&index=2"),
-                    VideoItem("emtech_4", "Lecture 4: Internet of Things (IoT) & Smart Sensors", "14 mins", "Explaining physical sensors, actuators, edge gateway layers, fog computing, and telemetry networks in smart cities.", "videoseries?list=PLFNOu8LMZhXZ-a_ze9rH9mfBVyepzxBvf&index=3")
-                )
-            }
-            "freshman_nat_english_1", "freshman_soc_english_1" -> {
-                listOf(
-                    VideoItem(
-                        id = "part_1",
-                        title = "Part 1: Chapter 1 & 2 - Uses of Tenses",
-                        duration = "15 mins",
-                        description = "In-depth Communicative English I video course covering Present, Past, and Perfect tenses with practical context drills.",
-                        youtubeId = "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4"
-                    ),
-                    VideoItem(
-                        id = "part_2",
-                        title = "Part 2: Chapter 2 - Modals and Infinitives for Advice",
-                        duration = "18 mins",
-                        description = "Mastering degrees of certainty, obligation, permission, and grammatical forms of giving advice with exercises.",
-                        youtubeId = "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ElephantsDream.mp4"
-                    ),
-                    VideoItem(
-                        id = "part_3",
-                        title = "Part 3: Chapter 2 - Conditional Sentences (If-Clauses)",
-                        duration = "19 mins",
-                        description = "Deep dive into Conditional Types 0, 1, 2, and 3: structures, inversion rules, and hypothetical meanings.",
-                        youtubeId = "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerBlazes.mp4"
-                    ),
-                    VideoItem(
-                        id = "part_4",
-                        title = "Part 4: Chapter 3 - Exercises on Tenses and Modals",
-                        duration = "16 mins",
-                        description = "Walkthrough of chapter-end review exercises and practice questions from the module step-by-step.",
-                        youtubeId = "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerEscapes.mp4"
-                    ),
-                    VideoItem(
-                        id = "part_5",
-                        title = "Part 5: Chapter 4 - Cohesive Devices & unified Paragraphs",
-                        duration = "15 mins",
-                        description = "Developing paragraph unity, transitions, coordinators, write-up coherence, and advanced essay layouts.",
-                        youtubeId = "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerFun.mp4"
-                    )
-                )
-            }
-            "freshman_nat_english_2", "freshman_soc_english_2" -> {
-                listOf(
-                    VideoItem("eng2_1", "Chapter 1: Advanced Critical Reading and Summary Skills", "18 mins", "Critically dissecting complex scholarly publications, journal structures, and formulating high-value academic summaries.", "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4"),
-                    VideoItem("eng2_2", "Chapter 2: Paraphrasing Techniques & Plagiarism Prevention", "15 mins", "Active rewriting of core scientific source content without sacrificing semantic meaning or committing standard plagiarism.", "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ElephantsDream.mp4"),
-                    VideoItem("eng2_3", "Chapter 3: Academic Citations: APA Style Format (7th Edition)", "16 mins", "Configuring perfect in-text parenthetical citations, narrative citations, references list structures, and citation generators.", "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerBlazes.mp4"),
-                    VideoItem("eng2_4", "Chapter 3: Scholarly Citations: MLA Style Formatting", "14 mins", "Author-page indexation models, works cited assemblies, and formatting modern research papers cleanly.", "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerEscapes.mp4"),
-                    VideoItem("eng2_5", "Chapter 4: Academic Report Writing & Structure", "19 mins", "Structuring formal files (introductions, literature reviews, results, discussions) and standard research templates.", "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerFun.mp4")
-                )
-            }
-            "euee_nat_english", "euee_soc_english" -> {
-                listOf(
-                    VideoItem("euee_eng1", "EUEE English Drill 1: Grammatical Concord & Tenses", "15 mins", "High-yield preparation focused entirely on recurring active tense alignment questions in regional entrance events.", "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4"),
-                    VideoItem("euee_eng2", "EUEE English Drill 2: Voice Transformation Breakthroughs", "17 mins", "Solving active-to-passive question patterns on national exam sheets with speed tips.", "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ElephantsDream.mp4"),
-                    VideoItem("euee_eng3", "EUEE English Drill 3: Conditional If-Clauses & Modals", "15 mins", "Drilling Conditional Types 0-3 on past exam questions. Eliminating wrong choices in under 10 seconds.", "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerBlazes.mp4"),
-                    VideoItem("euee_eng4", "EUEE English Drill 4: Context Clues & Rapid Synonyms", "14 mins", "How to decrypt hard english words on comprehension passages using nearby syntax markers and context.", "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerFun.mp4")
-                )
-            }
-            "uat_verbal", "uat_english" -> {
-                listOf(
-                    VideoItem("uat_eng1", "Lecture 1: Verbal Aptitude Section & Strategy", "14 mins", "Navigating the English and critical reasoning components of the modern University Admission Test (UAT).", "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4"),
-                    VideoItem("uat_eng2", "Lecture 2: Synonyms, Antonyms, and Analogy Hacks", "15 mins", "Developing vocabulary reasoning power and logical associations under adaptive exam timing constraints.", "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ElephantsDream.mp4"),
-                    VideoItem("uat_eng3", "Lecture 3: Sentence Corrections & Error Identifications", "16 mins", "Spotting misplaced modifiers, dangling reference structures, and subtle grammar flaws in exam sentences.", "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerBlazes.mp4")
-                )
-            }
-            else -> {
-                listOf(
-                    VideoItem("vid_1", "Lecture 1: Introduction to $subjectName", "12 mins", "An overview of core units, syllabus expectations, and national exam weighting indices for high yield topics.", "8bH0-P8640k"),
-                    VideoItem("vid_2", "Lecture 2: Core Concepts & Deep Dive", "18 mins", "Simplifying complex theorems, cellular maps, or chronological structures with fast flash recall patterns.", "b8-M9OubR80"),
-                    VideoItem("vid_3", "Lecture 3: Past Exams Breakthrough Strategy", "22 mins", "Working through historical questions step-by-step. Discover shortcut tricks to rule out incorrect options in seconds.", "tsh0N5S4lU0"),
-                    VideoItem("vid_4", "Lecture 4: Rapid Revision & Final Checklist", "15 mins", "A quick summary of every chapter and formulas to memorize before turning over your exam papers.", "dQw4w9WgXcQ")
-                )
-            }
-        }
-    }
-
-    val allVideos = remember(standardVideos, customVideos, activeMode) {
-        val customItems = customVideos.filter {
-            val isExamVideo = it.domainOrDepartment == "EXIT EXAM"
-            if (activeMode == "exit_exam") isExamVideo else !isExamVideo
-        }.map {
-            VideoItem(
-                id = it.id,
-                title = it.title,
-                duration = it.duration,
-                description = it.description,
-                youtubeId = getYouTubeIdFromUrl(it.videoUrl) ?: it.videoUrl,
-                isCustom = true,
-                conceptMapping = it.conceptMapping,
-                summary = it.summary,
-                keyTerms = it.keyTerms,
-                questionsJson = it.questionsJson
-            )
-        }
-        standardVideos + customItems
-    }
-
-    var selectedIndex by remember(allVideos.size) { mutableStateOf(0) }
-    val activeVideo = allVideos.getOrNull(selectedIndex) ?: allVideos.getOrNull(0) ?: standardVideos[0]
-
-    var isPlaying by remember { mutableStateOf(true) }
-    var customInfoTab by remember { mutableStateOf("summary") } // "summary", "mapping", "quiz"
-    var videoInputText by remember { mutableStateOf("") }
-    
-    // Tracks interactive quiz selections: questionId -> selectedOption
-    var quizSelectedState by remember(activeVideo.id) { mutableStateOf<Map<String, String>>(emptyMap()) }
-
-    Box(
-        modifier = Modifier
-            .fillMaxSize()
-            .background(Color(0xFF0F172A)) // Twilight canvas background
-    ) {
-        Column(modifier = Modifier.fillMaxSize()) {
-            // Header bar
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .background(Color(0xFF1E293B))
-                    .statusBarsPadding()
-                    .padding(horizontal = 16.dp, vertical = 12.dp),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.SpaceBetween
-            ) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    IconButton(onClick = onClose) {
-                        Icon(imageVector = Icons.Default.ArrowBack, contentDescription = "Back", tint = Color.White)
-                    }
-                    Spacer(modifier = Modifier.width(8.dp))
-                    Text(
-                        text = if (subjectId == "freshman_nat_english_1" || subjectId == "freshman_soc_english_1") "Communicative English I (FLEN 1011)" else "$subjectName Video Lessons",
-                        style = MaterialTheme.typography.titleMedium,
-                        color = Color.White,
-                        fontWeight = FontWeight.Bold
-                    )
-                }
-                
-                Box(
-                    modifier = Modifier
-                        .clip(RoundedCornerShape(6.dp))
-                        .background(if (activeMode == "exit_exam") Color(0xFFDC2626).copy(alpha = 0.2f) else EmeraldPrimary.copy(alpha = 0.15f))
-                        .padding(horizontal = 8.dp, vertical = 4.dp)
-                ) {
-                    Text(
-                        text = if (activeMode == "exit_exam") "EXIT EXAM STREAM" else "DEPARTMENT PATH",
-                        style = MaterialTheme.typography.labelSmall.copy(fontSize = 10.sp, fontWeight = FontWeight.Black),
-                        color = if (activeMode == "exit_exam") Color(0xFFFCA5A5) else EmeraldPrimary
-                    )
-                }
-            }
-
-            // Interactive High-Fi Video Player Container (YouTube Embed iFrame / Embedded Local Player)
-            Box(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .aspectRatio(16f / 9f)
-                    .background(Color.Black),
-                contentAlignment = Alignment.Center
-            ) {
-                AndroidView(
-                    modifier = Modifier.fillMaxSize(),
-                    factory = { context ->
-                        WebView(context).apply {
-                            settings.apply {
-                                javaScriptEnabled = true
-                                useWideViewPort = true
-                                loadWithOverviewMode = true
-                                domStorageEnabled = true
-                                databaseEnabled = true
-                                mediaPlaybackRequiresUserGesture = false
-                                allowContentAccess = true
-                                allowFileAccess = true
-                                javaScriptCanOpenWindowsAutomatically = true
-                                mixedContentMode = android.webkit.WebSettings.MIXED_CONTENT_ALWAYS_ALLOW
-                                userAgentString = "Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/114.0.0.0 Mobile Safari/537.36"
-                            }
-                            webViewClient = WebViewClient()
-                            webChromeClient = WebChromeClient()
-                        }
-                    },
-                    update = { webView ->
-                        val targetUrl = if (isYouTubeVideo(activeVideo.youtubeId)) {
-                            extractYoutubeEmbedUrl(activeVideo.youtubeId)
-                        } else {
-                            val sdCardPath = "/sdcard/Download/"
-                            val files = listOf(
-                                "${sdCardPath}${activeVideo.id}.mp4",
-                                "${sdCardPath}Part_${activeVideo.id.substringAfterLast("_")}.mp4",
-                                "${sdCardPath}part${activeVideo.id.substringAfterLast("_")}.mp4",
-                                "${sdCardPath}Part${activeVideo.id.substringAfterLast("_")}.mp4"
-                            )
-                            var foundPath: String? = null
-                            for (f in files) {
-                                if (java.io.File(f).exists()) {
-                                    foundPath = f
-                                    break
-                                }
-                            }
-                            if (foundPath != null) "file://$foundPath" else activeVideo.youtubeId
-                        }
-
-                        val currentUrl = webView.tag as? String
-                        if (currentUrl != targetUrl) {
-                            webView.tag = targetUrl
-                            webView.loadUrl(targetUrl)
-                        }
-                    },
-                    onRelease = { webView ->
-                        webView.stopLoading()
-                        webView.loadUrl("about:blank")
-                        webView.destroy()
-                    }
-                )
-            }
-
-            LazyColumn(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .weight(1f),
-                contentPadding = PaddingValues(bottom = 32.dp)
-            ) {
-                // Video Meta Segment
-                item {
-                    Column(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(16.dp)
-                    ) {
-                        Text(
-                            text = activeVideo.title,
-                            style = MaterialTheme.typography.titleLarge,
-                            color = Color.White,
-                            fontWeight = FontWeight.Bold
-                        )
-                        Text(
-                            text = "${activeVideo.duration} • Fully Offline Enabled • AI Resource Stream",
-                            style = MaterialTheme.typography.bodySmall.copy(fontSize = 11.sp),
-                            color = if (activeMode == "exit_exam") Color(0xFFF87171) else EmeraldPrimary,
-                            modifier = Modifier.padding(top = 4.dp)
-                        )
-                    }
-                }
-
-                // AI Integrated Analysis Segment (Shown ONLY for custom analyzed videos!)
-                if (activeVideo.isCustom) {
-                    item {
-                        Column(modifier = Modifier.padding(horizontal = 16.dp)) {
-                            // Professional Tabs Indicator
-                            Row(
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .clip(RoundedCornerShape(8.dp))
-                                    .background(Color(0xFF1E293B)),
-                                horizontalArrangement = Arrangement.SpaceAround
-                            ) {
-                                val tabs = listOf("summary" to "AI Summary", "mapping" to "Mapping", "quiz" to "Interactive Quiz")
-                                tabs.forEach { (tabId, label) ->
-                                    val isSelected = customInfoTab == tabId
-                                    Box(
-                                        modifier = Modifier
-                                            .weight(1f)
-                                            .clickable { customInfoTab = tabId }
-                                            .background(if (isSelected) (if (activeMode == "exit_exam") Color(0xFF991B1B) else EmeraldPrimary) else Color.Transparent)
-                                            .padding(vertical = 12.dp),
-                                        contentAlignment = Alignment.Center
-                                    ) {
-                                        Text(
-                                            text = label.uppercase(),
-                                            style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.ExtraBold),
-                                            color = if (isSelected) Color.White else Color.Gray
-                                        )
-                                    }
-                                }
-                            }
-
-                            Spacer(modifier = Modifier.height(16.dp))
-
-                            // Tab details
-                            when (customInfoTab) {
-                                "summary" -> {
-                                    Card(
-                                        colors = CardDefaults.cardColors(containerColor = Color(0xFF1E293B)),
-                                        shape = RoundedCornerShape(12.dp),
-                                        modifier = Modifier.fillMaxWidth()
-                                    ) {
-                                        Column(modifier = Modifier.padding(16.dp)) {
-                                            Text(
-                                                text = "ACTIONABLE STUDY SUMMARY",
-                                                style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Black),
-                                                color = EmeraldPrimary,
-                                                modifier = Modifier.padding(bottom = 8.dp)
-                                            )
-                                            Text(
-                                                text = activeVideo.summary,
-                                                style = MaterialTheme.typography.bodyMedium.copy(lineHeight = 22.sp),
-                                                color = Color.White
-                                            )
-                                            HorizontalDivider(color = Color.White.copy(alpha = 0.1f), modifier = Modifier.padding(vertical = 12.dp))
-                                            Text(
-                                                text = "HIGH YIELD TERMS",
-                                                style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Black),
-                                                color = EmeraldPrimary,
-                                                modifier = Modifier.padding(bottom = 8.dp)
-                                            )
-                                            Text(
-                                                text = activeVideo.keyTerms,
-                                                style = MaterialTheme.typography.bodySmall.copy(lineHeight = 18.sp),
-                                                color = TextMuted
-                                            )
-                                        }
-                                    }
-                                }
-                                "mapping" -> {
-                                    Card(
-                                        colors = CardDefaults.cardColors(containerColor = Color(0xFF1E293B)),
-                                        shape = RoundedCornerShape(12.dp),
-                                        modifier = Modifier.fillMaxWidth().border(1.dp, Color(0xFFF59E0B).copy(alpha = 0.3f), RoundedCornerShape(12.dp))
-                                    ) {
-                                        Column(modifier = Modifier.padding(16.dp)) {
-                                            Row(verticalAlignment = Alignment.CenterVertically) {
-                                                Icon(Icons.Default.School, contentDescription = null, tint = Color(0xFFF59E0B), modifier = Modifier.size(20.dp))
-                                                Spacer(modifier = Modifier.width(8.dp))
-                                                Text(
-                                                    text = "ACADEMIC DOMAIN RELEVANCE MAP",
-                                                    style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Black),
-                                                    color = Color(0xFFF59E0B)
-                                                )
-                                            }
-                                            Spacer(modifier = Modifier.height(12.dp))
-                                            Text(
-                                                text = activeVideo.conceptMapping,
-                                                style = MaterialTheme.typography.bodyMedium.copy(lineHeight = 20.sp),
-                                                color = Color.White
-                                            )
-                                        }
-                                    }
-                                }
-                                "quiz" -> {
-                                    val questions = remember(activeVideo.id, activeVideo.questionsJson) {
-                                        try {
-                                            val arr = org.json.JSONArray(activeVideo.questionsJson)
-                                            val list = mutableListOf<com.example.data.ExamQuestion>()
-                                            for (i in 0 until arr.length()) {
-                                                val obj = arr.getJSONObject(i)
-                                                list.add(
-                                                    com.example.data.ExamQuestion(
-                                                        id = "${activeVideo.id}_q_$i",
-                                                        subjectId = subjectName,
-                                                        questionText = obj.optString("questionText", ""),
-                                                        optionA = obj.optString("optionA", ""),
-                                                        optionB = obj.optString("optionB", ""),
-                                                        optionC = obj.optString("optionC", ""),
-                                                        optionD = obj.optString("optionD", ""),
-                                                        correctOption = obj.optString("correctOption", "A"),
-                                                        explanation = obj.optString("explanation", "")
-                                                    )
-                                                )
-                                            }
-                                            list
-                                        } catch (e: Exception) {
-                                            emptyList()
-                                        }
-                                    }
-
-                                    if (questions.isEmpty()) {
-                                        Box(
-                                            modifier = Modifier.fillMaxWidth().padding(32.dp),
-                                            contentAlignment = Alignment.Center
-                                        ) {
-                                            Text("No practice quiz questions generated for this lecture.", color = Color.Gray)
-                                        }
-                                    } else {
-                                        Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
-                                            questions.forEachIndexed { qIdx, question ->
-                                                val selectedOption = quizSelectedState[question.id]
-                                                val isAnswered = selectedOption != null
-
-                                                Card(
-                                                    colors = CardDefaults.cardColors(containerColor = Color(0xFF1E293B)),
-                                                    shape = RoundedCornerShape(12.dp),
-                                                    modifier = Modifier.fillMaxWidth()
-                                                ) {
-                                                    Column(modifier = Modifier.padding(16.dp)) {
-                                                        Text(
-                                                            text = "QUESTION ${qIdx + 1} OF ${questions.size}",
-                                                            style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Black),
-                                                            color = if (activeMode == "exit_exam") Color(0xFFFCA5A5) else EmeraldPrimary,
-                                                            modifier = Modifier.padding(bottom = 6.dp)
-                                                        )
-                                                        Text(
-                                                            text = question.questionText,
-                                                            style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Bold),
-                                                            color = Color.White,
-                                                            modifier = Modifier.padding(bottom = 12.dp)
-                                                        )
-
-                                                        val options = listOf(
-                                                            "A" to question.optionA,
-                                                            "B" to question.optionB,
-                                                            "C" to question.optionC,
-                                                            "D" to question.optionD
-                                                        )
-
-                                                        options.forEach { (letter, optText) ->
-                                                            val isCurrent = selectedOption == letter
-                                                            val isCorrectOpt = question.correctOption == letter
-                                                            val buttonColor = when {
-                                                                !isAnswered -> Color(0xFF0F172A)
-                                                                isCurrent && isCorrectOpt -> Color(0xFF10B981) // Correct (Green)
-                                                                isCurrent && !isCorrectOpt -> Color(0xFFEF4444) // Wrong (Red)
-                                                                isCorrectOpt -> Color(0xFF10B981) // Highlight correct
-                                                                else -> Color(0xFF0F172A)
-                                                            }
-
-                                                            Row(
-                                                                modifier = Modifier
-                                                                    .fillMaxWidth()
-                                                                    .run {
-                                                                        if (!isAnswered) clickable {
-                                                                            val updated = quizSelectedState.toMutableMap()
-                                                                            updated[question.id] = letter
-                                                                            quizSelectedState = updated
-                                                                        } else this
-                                                                    }
-                                                                    .clip(RoundedCornerShape(8.dp))
-                                                                    .background(buttonColor)
-                                                                    .border(1.dp, if (isCurrent) Color.White else Color(0xFF334155), RoundedCornerShape(8.dp))
-                                                                    .padding(horizontal = 14.dp, vertical = 12.dp),
-                                                                verticalAlignment = Alignment.CenterVertically
-                                                            ) {
-                                                                Box(
-                                                                    modifier = Modifier
-                                                                        .size(24.dp)
-                                                                        .clip(CircleShape)
-                                                                        .background(if (isCurrent) Color.White else Color(0xFF334155)),
-                                                                    contentAlignment = Alignment.Center
-                                                                ) {
-                                                                    Text(
-                                                                        text = letter,
-                                                                        style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Black),
-                                                                        color = if (isCurrent) Color.Black else Color.White
-                                                                    )
-                                                                }
-                                                                Spacer(modifier = Modifier.width(10.dp))
-                                                                Text(
-                                                                    text = optText,
-                                                                    style = MaterialTheme.typography.bodyMedium,
-                                                                    color = Color.White
-                                                                )
-                                                            }
-                                                            Spacer(modifier = Modifier.height(8.dp))
-                                                        }
-
-                                                        if (isAnswered) {
-                                                            Box(
-                                                                modifier = Modifier
-                                                                    .fillMaxWidth()
-                                                                    .clip(RoundedCornerShape(8.dp))
-                                                                    .background(Color(0xFFF59E0B).copy(alpha = 0.15f))
-                                                                    .border(1.dp, Color(0xFFF59E0B).copy(alpha = 0.3f), RoundedCornerShape(8.dp))
-                                                                    .padding(12.dp)
-                                                            ) {
-                                                                Text(
-                                                                    text = "🔑 Explanation: ${question.explanation}",
-                                                                    style = MaterialTheme.typography.bodySmall.copy(lineHeight = 16.sp),
-                                                                    color = Color(0xFFFBBF24)
-                                                                )
-                                                            }
-                                                        }
-                                                    }
-                                                }
-                                            }
-                                        }
-                                    }
-                                }
-                            }
-                        }
-                    }
-                } else {
-                    item {
-                        Text(
-                            text = activeVideo.description,
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = TextMuted,
-                            lineHeight = 18.sp,
-                            modifier = Modifier.padding(horizontal = 16.dp)
-                        )
-                    }
-                }
-
-                item {
-                    Spacer(modifier = Modifier.height(16.dp))
-                    HorizontalDivider(color = Color(0xFF1E293B))
-                }
-
-                item {
-                    HorizontalDivider(color = Color(0xFF1E293B))
-                    Text(
-                        text = "COURSE PLAYLIST CHAPTERS",
-                        style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Black, letterSpacing = 1.sp),
-                        color = Color.Gray,
-                        modifier = Modifier.padding(start = 16.dp, top = 16.dp, bottom = 8.dp)
-                    )
-                }
-
-                // Chapters List
-                itemsIndexed(allVideos) { index, item ->
-                    val isActive = item.id == activeVideo.id
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .clickable {
-                                selectedIndex = index
-                                isPlaying = true
-                            }
-                            .background(if (isActive) Color(0xFF1E293B) else Color.Transparent)
-                            .padding(horizontal = 16.dp, vertical = 14.dp),
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        // Play/Pause icon indicator
-                        Box(
-                            modifier = Modifier
-                                .size(36.dp)
-                                .clip(RoundedCornerShape(8.dp))
-                                .background(if (isActive) EmeraldPrimary.copy(alpha = 0.15f) else Color(0xFF1E293B)),
-                            contentAlignment = Alignment.Center
-                        ) {
-                            Icon(
-                                imageVector = if (item.isCustom) Icons.Default.Info else (if (isActive && isPlaying) Icons.Default.Pause else Icons.Default.PlayArrow),
-                                contentDescription = null,
-                                tint = if (isActive) EmeraldPrimary else Color.White,
-                                modifier = Modifier.size(16.dp)
-                            )
-                        }
-
-                        Spacer(modifier = Modifier.width(12.dp))
-
-                        Column(modifier = Modifier.weight(1f)) {
-                            Text(
-                                text = item.title,
-                                style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Bold),
-                                color = if (isActive) EmeraldPrimary else Color.White
-                            )
-                            Text(
-                                text = "${item.duration} • ${if (item.isCustom) "AI GENERATED" else "PRELOADED"}",
-                                style = MaterialTheme.typography.labelSmall,
-                                color = if (item.isCustom) Color(0xFFF59E0B) else Color.Gray
-                            )
-                        }
-                    }
-                    HorizontalDivider(color = Color(0xFF1E293B).copy(alpha = 0.5f))
-                }
-            }
-        }
-    }
-}
-
-data class VideoItem(
-    val id: String,
-    val title: String,
-    val duration: String,
-    val description: String,
-    val youtubeId: String,
-    val isCustom: Boolean = false,
-    val conceptMapping: String = "",
-    val summary: String = "",
-    val keyTerms: String = "",
-    val questionsJson: String = ""
-)
 
 @Composable
 fun FreeTrialPaywallDialog(

@@ -1,13 +1,10 @@
 package com.example.ui.tools.ui
 
-import android.app.Activity
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.net.Uri
-import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.activity.result.IntentSenderRequest
 import androidx.compose.animation.*
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
@@ -15,7 +12,6 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.*
@@ -23,7 +19,6 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.platform.LocalContext
@@ -32,7 +27,6 @@ import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.example.data.ScannedDocument
 import com.example.ui.StudyViewModel
 import com.example.ui.theme.*
 import com.example.ui.tools.scanner.DocumentScannerEngine
@@ -261,10 +255,6 @@ fun DocumentScannerView(
         }
     }
 
-    fun launchScanner() {
-        scannerLauncher.launch("image/*")
-    }
-
     Box(modifier = Modifier.fillMaxSize().background(if (isDark) Color(0xFF0F172A) else Color(0xFFF1F5F9))) {
         Column(modifier = Modifier.fillMaxSize()) {
             // Header
@@ -341,9 +331,7 @@ fun DocumentScannerView(
                     
                     if (isProcessing) {
                         item {
-                            Box(modifier = Modifier.fillMaxWidth().padding(32.dp), contentAlignment = Alignment.Center) {
-                                CircularProgressIndicator(color = EmeraldPrimary)
-                            }
+                            com.example.ui.components.TextSkeleton(lines = 6, modifier = Modifier.padding(vertical = 16.dp), dark = isDark)
                         }
                     } else if (extractedText.isNotEmpty()) {
                         item {

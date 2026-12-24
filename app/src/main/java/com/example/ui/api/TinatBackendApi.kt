@@ -3,6 +3,8 @@ package com.example.ui.api
 import com.squareup.moshi.Json
 import com.squareup.moshi.JsonClass
 import com.squareup.moshi.Moshi
+import com.example.ui.TranslationManager
+import okhttp3.Interceptor
 import okhttp3.OkHttpClient
 import org.json.JSONObject
 import retrofit2.Response
@@ -12,6 +14,7 @@ import retrofit2.http.Body
 import retrofit2.http.GET
 import retrofit2.http.Header
 import retrofit2.http.POST
+import java.net.ConnectException
 import java.util.concurrent.TimeUnit
 
 object TinatNetworkConfig {
@@ -95,6 +98,30 @@ interface TinatApiService {
     ): Response<PurchaseRequestResponse>
 }
 
+/**
+ * Tries again when the server is restarting ("bad gateway") or cannot be reached at all.
+ * A request that was sent but never answered is not repeated here, the student does that.
+ */
+class RetryWhenServerIsBusy(private val waitsMs: List<Long> = listOf(800L, 2000L)) : Interceptor {
+    override fun intercept(chain: Interceptor.Chain): okhttp3.Response {
+        for (wait in waitsMs) {
+            try {
+                val response = chain.proceed(chain.request())
+                if (response.code !in BUSY_CODES) return response
+                response.close()
+            } catch (e: ConnectException) {
+                // Nothing was sent, so trying again is safe
+            }
+            Thread.sleep(wait)
+        }
+        return chain.proceed(chain.request())
+    }
+
+    private companion object {
+        val BUSY_CODES = setOf(502, 503, 504)
+    }
+}
+
 object TinatApiClient {
     private val moshi = Moshi.Builder().build()
 
@@ -102,9 +129,16 @@ object TinatApiClient {
         .connectTimeout(30, TimeUnit.SECONDS)
         .readTimeout(30, TimeUnit.SECONDS)
         .writeTimeout(30, TimeUnit.SECONDS)
+        .addInterceptor(RetryWhenServerIsBusy())
         .build()
 
-    val apiService: TinatApiService by lazy {
+    /** Lets a test stand in for the server. */
+    @androidx.annotation.VisibleForTesting
+    internal var testService: TinatApiService? = null
+
+    val apiService: TinatApiService get() = testService ?: realService
+
+    private val realService: TinatApiService by lazy {
         Retrofit.Builder()
             .baseUrl(TinatNetworkConfig.BASE_URL)
             .client(okHttpClient)
@@ -117,13 +151,17 @@ object TinatApiClient {
         if (errorBodyString.isNullOrEmpty()) return null
         return try {
             val json = JSONObject(errorBodyString)
-            json.optString("error", null)
+            json.optString("error").ifEmpty { null }
         } catch (e: Exception) {
             null
         }
     }
 
-    fun mapErrorCodeToUserMessage(code: String?, statusCode: Int): String {
+    /** The host in front of the server sends its own error pages, which carry none of our codes. */
+    fun isAnswerFromOurServer(errorBodyString: String?): Boolean =
+        parseErrorCode(errorBodyString) in setOf("UNAUTHORIZED", "TOKEN_EXPIRED", "TOKEN_REVOKED", "ENTITLEMENT_NOT_FOUND")
+
+    fun mapErrorCodeToUserMessage(code: String?, statusCode: Int, language: String = "en"): String {
         return when (code) {
             "INVALID_PHONE" -> "Please enter a valid phone number (9-15 digits)."
             "INVALID_CODE" -> "This code is not recognised."
@@ -138,7 +176,7 @@ object TinatApiClient {
             "BAD_REQUEST" -> "Malformed request. Please check your phone number and code."
             else -> {
                 if (statusCode == 429) "Too many attempts. Try again in a few minutes."
-                else "Check your connection and try again."
+                else TranslationManager.get("error_server_busy", language)
             }
         }
     }

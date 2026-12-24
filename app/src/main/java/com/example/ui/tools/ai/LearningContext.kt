@@ -22,11 +22,4 @@ data class LearningContext(
     val flashcardBack: String = "",
     val metadata: Map<String, String> = emptyMap()
 ) {
-    fun withCourse(newCourseName: String, newCourseId: String = ""): LearningContext {
-        return copy(
-            courseName = newCourseName,
-            courseId = if (newCourseId.isNotBlank()) newCourseId else courseId,
-            topicName = if (topicName.isBlank() || topicName == courseName || contentType == "general") newCourseName else topicName
-        )
-    }
 }

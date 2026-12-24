@@ -12,7 +12,6 @@ import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
-import androidx.compose.foundation.shape.AbsoluteCutCornerShape
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -22,8 +21,6 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.rotate
-import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
@@ -42,7 +39,6 @@ import com.example.data.StudySubject
 import com.example.ui.NotificationHelper
 import com.example.ui.StudyViewModel
 import com.example.ui.TranslationManager
-import android.widget.Toast
 import androidx.compose.ui.platform.LocalContext
 import com.example.ui.components.*
 import com.example.ui.theme.*
@@ -54,6 +50,7 @@ val HexagonChamferShape = RoundedCornerShape(16.dp)
 fun DashboardScreen(viewModel: StudyViewModel) {
     val progress by viewModel.userProgress.collectAsState()
     val subjectsList by viewModel.subjects.collectAsState()
+    val isLibraryLoading by viewModel.isLibraryLoading.collectAsState()
     val subjectProgressMap by viewModel.subjectProgressMap.collectAsState()
     val completedSubjectIds = remember(progress.completedSubjects) {
         progress.completedSubjects.split(",").filter { it.isNotEmpty() }.toSet()
@@ -495,11 +492,6 @@ fun DashboardScreen(viewModel: StudyViewModel) {
             .fillMaxSize()
             .then(bgModifier)
     ) {
-        val showCelebration by viewModel.showCompletionParticles.collectAsState()
-        if (showCelebration) {
-            CompletionParticleEffect()
-        }
-
         LazyVerticalGrid(
             columns = GridCells.Adaptive(minSize = 150.dp),
             horizontalArrangement = Arrangement.spacedBy(16.dp),
@@ -739,6 +731,8 @@ fun DashboardScreen(viewModel: StudyViewModel) {
                         }
                     }
                 }
+            } else if (subjectsList.isEmpty() && isLibraryLoading) {
+                items(6) { SubjectCardSkeleton() }
             } else if (subjectsList.isEmpty()) {
                 item(span = { GridItemSpan(maxLineSpan) }) {
                     Card(

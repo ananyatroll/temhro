@@ -4,12 +4,9 @@ import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.lazy.itemsIndexed
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -27,8 +24,6 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.data.SubjectNote
-import kotlinx.coroutines.delay
-import kotlinx.coroutines.launch
 import com.example.ui.StudyViewModel
 import com.example.ui.theme.*
 
@@ -42,6 +37,7 @@ fun SyllabusNotesTableOfContents(
     val currentLang by viewModel.currentLanguage.collectAsState()
     val selectedGrade by viewModel.selectedGradeFilter.collectAsState()
     val notesList by viewModel.activeNotes.collectAsState()
+    val subjectContent by viewModel.subjectContent.collectAsState()
     val readNotes by viewModel.readNotesSet.collectAsState()
 
     val lastStudiedUnit by viewModel.lastStudiedUnit.collectAsState()
@@ -297,7 +293,9 @@ fun SyllabusNotesTableOfContents(
                     }
                 }
 
-                if (groupedUnits.isEmpty()) {
+                if (groupedUnits.isEmpty() && subjectContent == null) {
+                    item { com.example.ui.components.ListSkeleton(rows = 7, modifier = Modifier.padding(top = 12.dp)) }
+                } else if (groupedUnits.isEmpty()) {
                     item {
                         Card(
                             shape = RoundedCornerShape(14.dp),

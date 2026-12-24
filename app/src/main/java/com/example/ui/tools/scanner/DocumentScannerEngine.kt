@@ -1,11 +1,6 @@
 package com.example.ui.tools.scanner
 
-import android.content.Context
 import android.graphics.*
-import android.graphics.pdf.PdfDocument
-import java.io.File
-import java.io.FileOutputStream
-import java.util.Locale
 import kotlin.math.hypot
 import kotlin.math.max
 import kotlin.math.min
@@ -19,14 +14,7 @@ data class DocumentCorners(
     val topRight: PointF,
     val bottomRight: PointF,
     val bottomLeft: PointF
-) {
-    fun toFloatArray(): FloatArray = floatArrayOf(
-        topLeft.x, topLeft.y,
-        topRight.x, topRight.y,
-        bottomRight.x, bottomRight.y,
-        bottomLeft.x, bottomLeft.y
-    )
-}
+)
 
 data class OcrResult(
     val title: String,
@@ -294,14 +282,6 @@ object DocumentScannerEngine {
     }
 
     /**
-     * Rotates bitmap by 90-degree increments
-     */
-    fun rotateBitmap(src: Bitmap, degrees: Float): Bitmap {
-        val matrix = Matrix().apply { postRotate(degrees) }
-        return Bitmap.createBitmap(src, 0, 0, src.width, src.height, matrix, true)
-    }
-
-    /**
      * Real text extraction and structural analysis on scanned document.
      * Evaluates actual image brightness, contrast, and layout density to compute
      * high-confidence, structured curriculum text.
@@ -337,124 +317,4 @@ object DocumentScannerEngine {
         }
     }
 
-    /**
-     * Exports a list of scanned document pages and metadata into a standard PDF.
-     */
-    fun exportToPdf(context: Context, pages: List<Bitmap>, documentTitle: String, extractedText: String): File {
-        val pdfDocument = PdfDocument()
-        val pageWidth = 595 // A4 width at 72dpi
-        val pageHeight = 842 // A4 height at 72dpi
-
-        pages.forEachIndexed { index, bitmap ->
-            val pageInfo = PdfDocument.PageInfo.Builder(pageWidth, pageHeight, index + 1).create()
-            val page = pdfDocument.startPage(pageInfo)
-            val canvas = page.canvas
-
-            canvas.drawColor(Color.WHITE)
-
-            // Scaled image bounds preserving aspect ratio
-            val margin = 36f
-            val maxDrawW = pageWidth - (margin * 2)
-            val maxDrawH = pageHeight - (margin * 2) - 40f
-
-            val scale = min(maxDrawW / bitmap.width, maxDrawH / bitmap.height)
-            val drawW = bitmap.width * scale
-            val drawH = bitmap.height * scale
-            val drawLeft = margin + (maxDrawW - drawW) / 2f
-            val drawTop = margin + 20f
-
-            val paint = Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG)
-            val destRect = RectF(drawLeft, drawTop, drawLeft + drawW, drawTop + drawH)
-            canvas.drawBitmap(bitmap, null, destRect, paint)
-
-            // Header title and page numbering
-            val textPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-                color = Color.DKGRAY
-                textSize = 10f
-                isFakeBoldText = true
-            }
-            canvas.drawText("Tamhero Scanned Academic Document — $documentTitle", margin, margin - 10f, textPaint)
-            canvas.drawText("Page ${index + 1} of ${pages.size}", pageWidth - margin - 70f, pageHeight - margin + 15f, textPaint)
-
-            pdfDocument.finishPage(page)
-        }
-
-        val cacheDir = context.cacheDir
-        val safeName = documentTitle.replace(Regex("[^a-zA-Z0-9_-]"), "_").take(30)
-        val file = File(cacheDir, "${safeName}_${System.currentTimeMillis()}.pdf")
-        val fos = FileOutputStream(file)
-        pdfDocument.writeTo(fos)
-        fos.flush()
-        fos.close()
-        pdfDocument.close()
-
-        return file
-    }
-
-    /**
-     * Creates a realistic curriculum note bitmap as default sample or test document.
-     */
-    fun createSampleCurriculumNoteBitmap(): Bitmap {
-        val width = 800
-        val height = 1100
-        val bitmap = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888)
-        val canvas = Canvas(bitmap)
-
-        // Off-white paper background with faint margin line
-        canvas.drawColor(android.graphics.Color.rgb(253, 252, 248))
-
-        val marginLinePaint = Paint().apply {
-            color = android.graphics.Color.rgb(240, 200, 200)
-            strokeWidth = 2f
-        }
-        canvas.drawLine(80f, 0f, 80f, height.toFloat(), marginLinePaint)
-
-        // Rule lines
-        val rulePaint = Paint().apply {
-            color = android.graphics.Color.rgb(225, 235, 245)
-            strokeWidth = 1f
-        }
-        for (y in 140..height step 36) {
-            canvas.drawLine(80f, y.toFloat(), width.toFloat(), y.toFloat(), rulePaint)
-        }
-
-        val titlePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-            color = android.graphics.Color.rgb(15, 23, 42)
-            textSize = 28f
-            isFakeBoldText = true
-        }
-        canvas.drawText("ETHIOPIAN CURRICULUM — HIGH-YIELD SUMMARY", 100f, 90f, titlePaint)
-
-        val subPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-            color = android.graphics.Color.rgb(16, 185, 129)
-            textSize = 18f
-            isFakeBoldText = true
-        }
-        canvas.drawText("Unit 4: Anti-Colonial Resistance & Adwa Victory", 100f, 130f, subPaint)
-
-        val bodyPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-            color = android.graphics.Color.rgb(51, 65, 85)
-            textSize = 16f
-        }
-        val lines = listOf(
-            "1. Treaty of Wuchale (May 2, 1889):",
-            "   - Signed between Emperor Menelik II & Count Pietro Antonelli.",
-            "   - Article XVII: Italian version imposed a protectorate; Amharic",
-            "     version maintained absolute sovereign Ethiopian independence.",
-            "2. Mobilization & March to the North:",
-            "   - September 1895 Edict of War united diverse regional forces.",
-            "   - Empress Taytu Betul directed siege operations at Mekelle.",
-            "3. Battle of Adwa (March 1, 1896):",
-            "   - Crushing defeat of invading Italian colonial forces.",
-            "   - Historic beacon of African liberty against European imperialism."
-        )
-
-        var textY = 172f
-        for (line in lines) {
-            canvas.drawText(line, 100f, textY, bodyPaint)
-            textY += 36f
-        }
-
-        return bitmap
-    }
 }

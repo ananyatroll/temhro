@@ -2,10 +2,7 @@ package com.example.ui.components
 
 import androidx.compose.animation.core.*
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.awaitFirstDown
-import androidx.compose.foundation.gestures.detectTapGestures
-import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -47,18 +44,6 @@ val HexagonalCutShape = RoundedCornerShape(16.dp)
 val DailyChallengeAsymmetricShape = RoundedCornerShape(24.dp)
 
 val SubjectCardRoundedShape = RoundedCornerShape(24.dp)
-
-// 1.2 Custom Bottom Border Modifier
-fun Modifier.bottomBorder(width: androidx.compose.ui.unit.Dp, color: Color): Modifier = this.drawBehind {
-    val strokeWidth = width.toPx()
-    val y = size.height - strokeWidth / 2
-    drawLine(
-        color = color,
-        start = Offset(0f, y),
-        end = Offset(size.width, y),
-        strokeWidth = strokeWidth
-    )
-}
 
 // 2. Holographic Shimmer Modifier
 fun Modifier.holographicShimmer(): Modifier = composed {

@@ -14,7 +14,6 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
@@ -43,7 +42,7 @@ fun SleekPaymentVerificationScreen(
     val context = androidx.compose.ui.platform.LocalContext.current
     val currentLang by viewModel.currentLanguage.collectAsState()
     val activationError by viewModel.activationErrorMessage.collectAsState()
-    val isActivating by viewModel.contentLoading.collectAsState()
+    val isActivating = viewModel.activationState.collectAsState().value != null
 
     var copiedCbe by remember { mutableStateOf(false) }
     var copiedTelebirr by remember { mutableStateOf(false) }
@@ -416,11 +415,16 @@ fun SleekPaymentVerificationScreen(
                 )
 
                 if (activationError != null) {
+                    // A small shake, so the student looks at what went wrong
+                    val shake = remember { androidx.compose.animation.core.Animatable(0f) }
+                    LaunchedEffect(activationError) {
+                        for (x in listOf(-8f, 8f, -5f, 5f, 0f)) shake.animateTo(x, androidx.compose.animation.core.tween(60))
+                    }
                     Text(
                         text = activationError ?: "",
-                        color = Color.Red,
+                        color = Color(0xFFFCA5A5),
                         style = MaterialTheme.typography.bodySmall.copy(fontWeight = FontWeight.Bold),
-                        modifier = Modifier.padding(bottom = 16.dp),
+                        modifier = Modifier.offset { androidx.compose.ui.unit.IntOffset(shake.value.dp.roundToPx(), 0) }.padding(bottom = 16.dp),
                         textAlign = TextAlign.Center
                     )
                 }
@@ -453,23 +457,10 @@ fun SleekPaymentVerificationScreen(
                         .height(52.dp)
                         .testTag("payment_submit_button")
                 ) {
-                    if (isActivating) {
-                        CircularProgressIndicator(
-                            color = Color.White,
-                            modifier = Modifier.size(20.dp),
-                            strokeWidth = 2.dp
-                        )
-                        Spacer(modifier = Modifier.width(10.dp))
-                        Text(
-                            text = "Verifying & Activating...",
-                            style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold)
-                        )
-                    } else {
-                        Text(
-                            text = com.example.ui.TranslationManager.get("activate_package", currentLang),
-                            style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold)
-                        )
-                    }
+                    Text(
+                        text = com.example.ui.TranslationManager.get("activate_package", currentLang),
+                        style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold)
+                    )
                 }
 
                 Spacer(modifier = Modifier.height(16.dp))

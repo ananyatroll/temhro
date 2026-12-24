@@ -4,17 +4,11 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
-import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.*
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -66,7 +60,6 @@ class MainActivity : ComponentActivity() {
                 // Initialize Central ViewModel states
                 val progress by viewModel.userProgress.collectAsState()
                 val currentTab by viewModel.currentTab.collectAsState()
-                val showMarketing by viewModel.showMarketingPage.collectAsState()
                 val onboardingCompleted by viewModel.isOnboardingCompleted.collectAsState()
                 val isSplashChecking by viewModel.isSplashChecking.collectAsState()
 
@@ -79,7 +72,6 @@ class MainActivity : ComponentActivity() {
                 val showContentPlay by viewModel.showContentPlayView.collectAsState()
                 val showNotes by viewModel.showNotesView.collectAsState()
                 val showNotesTOC by viewModel.showNotesTableOfContents.collectAsState()
-                val showVideos by viewModel.showVideosView.collectAsState()
                 val showTextbookReader by viewModel.showTextbookReader.collectAsState()
                 val showStudyOptions by viewModel.showStudyOptionsModal.collectAsState()
                 val showModeSelection by viewModel.showModeSelectionModal.collectAsState()
@@ -89,18 +81,22 @@ class MainActivity : ComponentActivity() {
                 val showPaymentForm by viewModel.showPaymentVerificationScreen.collectAsState()
                 val showFreeTrialPaywall by viewModel.showFreeTrialPaywall.collectAsState()
 
-                val isPaymentOrVerification = showPaymentForm || showFreeTrialPaywall || progress.paymentStatus == "pending"
+                val isPaymentOrVerification = showPaymentForm || showFreeTrialPaywall
 
                 // Check if user is in any active study screen, notes reader, exam arena, or modal
                 val isStudyingOrTakingExam = showNotes || showContentPlay || showNotesTOC ||
-                        showVideos || showTextbookReader || showStudyOptions || showModeSelection ||
+                        showTextbookReader || showStudyOptions || showModeSelection ||
                         showSavedMaterialPicker || showScoreResultModal || (currentTab == "flashcards") ||
                         (activeToolScreen != null)
+
+                val currentLang by viewModel.currentLanguage.collectAsState()
+                val activationState by viewModel.activationState.collectAsState()
+                val successMessage by viewModel.successMessage.collectAsState()
+                val showCelebration by viewModel.showCompletionParticles.collectAsState()
 
                 // Student tools button is strictly locked to the courses selector view only
                 val isUserEnrolledInCourses = onboardingCompleted &&
                         progress.activePackageId != null &&
-                        progress.paymentStatus != "pending" &&
                         !(progress.activePackageId == "department" && academicDepartment.isBlank())
 
                 val isCourseSelectorScreen = isUserEnrolledInCourses &&
@@ -111,6 +107,7 @@ class MainActivity : ComponentActivity() {
                         AdManager.BANNER_ADS_ENABLED &&
                         !isSplashChecking &&
                         !isPaymentOrVerification &&
+                        activationState == null &&
                         !showScoreResultModal &&
                         !isToolsSidebarOpen
 
@@ -155,29 +152,7 @@ class MainActivity : ComponentActivity() {
                                         style = MaterialTheme.typography.bodyMedium.copy(color = Color.Gray)
                                     )
                                     Spacer(modifier = Modifier.height(24.dp))
-                                    val infiniteTransition = rememberInfiniteTransition()
-                                    val alpha by infiniteTransition.animateFloat(
-                                        initialValue = 0.2f,
-                                        targetValue = 0.7f,
-                                        animationSpec = infiniteRepeatable(
-                                            animation = tween(1000, easing = LinearEasing),
-                                            repeatMode = RepeatMode.Reverse
-                                        )
-                                    )
-                                    Column(
-                                        modifier = Modifier.fillMaxWidth().padding(horizontal = 32.dp),
-                                        verticalArrangement = Arrangement.spacedBy(16.dp)
-                                    ) {
-                                        repeat(3) {
-                                            Box(
-                                                modifier = Modifier
-                                                    .fillMaxWidth()
-                                                    .height(60.dp)
-                                                    .clip(RoundedCornerShape(12.dp))
-                                                    .background(Color.Gray.copy(alpha = alpha))
-                                            )
-                                        }
-                                    }
+                                    ListSkeleton(rows = 3, modifier = Modifier.padding(horizontal = 32.dp))
                                 }
                             }
                         } else {
@@ -195,40 +170,21 @@ class MainActivity : ComponentActivity() {
                                         // Step 2: Choose Your Tool Page
                                         ChooseToolScreen(viewModel = viewModel)
                                     } else {
-                                        if (progress.paymentStatus == "pending") {
-                                            // Manual proof review screen restricting study content access
-                                            VerificationPendingOverlay(
-                                                viewModel = viewModel,
-                                                txnId = progress.paymentTxnId,
-                                                senderPhone = progress.paymentSenderPhone
-                                            )
+                                        if ((progress.activePackageId == "department" || progress.activePackageId == "exit_exam") && academicDepartment.isBlank()) {
+                                            // Dedicated Department Selection Screen
+                                            DepartmentSelectionScreen(viewModel = viewModel)
                                         } else {
-                                             if ((progress.activePackageId == "department" || progress.activePackageId == "exit_exam") && academicDepartment.isBlank()) {
-                                                 // Dedicated Department Selection Screen
-                                                 DepartmentSelectionScreen(viewModel = viewModel)
-                                             } else {
-                                                 // Enrolled active views (approved status or free trial model)
-                                                 when (currentTab) {
-                                                     "home" -> DashboardScreen(viewModel = viewModel)
-                                                     "flashcards" -> FlashcardScreen(viewModel = viewModel)
-                                                     "profile" -> ProfileScreen(viewModel = viewModel)
-                                                     else -> DashboardScreen(viewModel = viewModel)
-                                                 }
-                                             }
-                                         }
+                                            // Enrolled active views (approved status or free trial model)
+                                            when (currentTab) {
+                                                "flashcards" -> FlashcardScreen(viewModel = viewModel)
+                                                "profile" -> ProfileScreen(viewModel = viewModel)
+                                                else -> DashboardScreen(viewModel = viewModel)
+                                            }
+                                        }
                                     }
 
                                     // Core assessment overlay (Notes reader, study choice panel, Exams mode)
                                     ContentPlayView(viewModel = viewModel)
-
-                                    // Marketing Landing Section Overlay
-                                    androidx.compose.animation.AnimatedVisibility(
-                                        visible = showMarketing,
-                                        enter = fadeIn(),
-                                        exit = fadeOut()
-                                    ) {
-                                        MarketingLandingView(viewModel = viewModel)
-                                    }
 
                                     // Student Tools Slide-Out Sidebar Drawer
                                     StudentToolsSidebar(
@@ -280,6 +236,10 @@ class MainActivity : ComponentActivity() {
                                     TinatBannerAd()
                                 }
                             }
+
+                            if (showCelebration) CompletionParticleEffect()
+                            SuccessMessage(successMessage, currentLang, onShown = { viewModel.successMessage.value = null })
+                            ActivationOverlay(activationState, currentLang, onDone = { viewModel.activationState.value = null })
                         }
                     }
                 }
