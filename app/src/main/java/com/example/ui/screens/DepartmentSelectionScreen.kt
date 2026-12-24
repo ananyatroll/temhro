@@ -101,7 +101,7 @@ fun DepartmentSelectionScreen(viewModel: StudyViewModel) {
                         Text(
                             text = if (academicYear.isNotBlank()) "Enrolled Level: $academicYear" else TranslationManager.get("dept_select_desc", currentLang),
                             style = MaterialTheme.typography.labelSmall,
-                            color = EmeraldPrimary
+                            color = mutedText
                         )
                     }
                 },

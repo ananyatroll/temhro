@@ -24,6 +24,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.unit.dp
@@ -175,7 +176,11 @@ fun DuotoneIcon(
     isActive: Boolean = false,
     badgeCount: Int = 0
 ) {
-    val primaryColor = if (isActive) EmeraldPrimary else IndigoSecondary
+    val primaryColor = when {
+        isActive -> EmeraldPrimary
+        MaterialTheme.colorScheme.background.luminance() < 0.5f -> TextLight
+        else -> IndigoSecondary
+    }
     val secondaryColor = if (isActive) HolographicAqua else GoldAccent
     
     // Pick vector icon
@@ -221,7 +226,7 @@ fun DuotoneIcon(
         "euee" -> Icons.Default.School
         "freshman_natural" -> Icons.Default.LocalLibrary
         "freshman_social" -> Icons.Default.LocalLibrary
-        "aau_uat", "uat" -> Icons.Default.AutoAwesome
+        "aau_uat", "uat" -> Icons.Default.Quiz
         "department", "dept" -> Icons.Default.AccountBalance
         "exit_exam", "exit" -> Icons.Default.WorkspacePremium
         "lock" -> Icons.Default.Lock

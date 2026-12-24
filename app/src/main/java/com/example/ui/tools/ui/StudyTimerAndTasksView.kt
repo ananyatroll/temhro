@@ -237,7 +237,7 @@ fun StudyTimerAndTasksView(
                     Button(
                         onClick = { isTimerRunning = !isTimerRunning },
                         colors = ButtonDefaults.buttonColors(
-                            containerColor = if (isTimerRunning) Color(0xFFEF4444) else EmeraldPrimary
+                            containerColor = if (isTimerRunning) Color(0xFFEF4444) else EmeraldButton
                         ),
                         modifier = Modifier
                             .height(52.dp)
@@ -358,7 +358,7 @@ fun StudyTimerAndTasksView(
                         )
                         Button(
                             onClick = { showAddTaskDialog = true },
-                            colors = ButtonDefaults.buttonColors(containerColor = EmeraldPrimary),
+                            colors = ButtonDefaults.buttonColors(containerColor = EmeraldButton),
                             contentPadding = PaddingValues(horizontal = 10.dp, vertical = 4.dp),
                             modifier = Modifier.height(32.dp)
                         ) {
@@ -519,7 +519,7 @@ fun StudyTimerAndTasksView(
                             showAddTaskDialog = false
                         }
                     },
-                    colors = ButtonDefaults.buttonColors(containerColor = EmeraldPrimary)
+                    colors = ButtonDefaults.buttonColors(containerColor = EmeraldButton)
                 ) {
                     Text("Save Task")
                 }

@@ -44,6 +44,7 @@ import androidx.compose.ui.viewinterop.AndroidView
 import com.example.ads.AdsManager
 import com.example.ads.AdsManager.findActivity
 import com.example.ui.StudyViewModel
+import com.example.ui.SubjectContent
 import com.example.ui.TranslationManager
 import com.example.ui.components.*
 import com.example.ui.theme.*
@@ -109,15 +110,15 @@ fun ContentPlayView(viewModel: StudyViewModel) {
         val progress by viewModel.userProgress.collectAsState()
         val pkgId = paywallPackageId ?: progress.activePackageId ?: "euee"
         val pkgName = when(pkgId) {
-            "euee" -> "EUEE Prep Ultimate"
+            "euee" -> "EUEE Prep"
             "freshman_natural" -> "Natural Science Freshman"
             "freshman_social" -> "Social Science Freshman"
-            "aau_uat" -> "AAU UAT Entrance Pro"
-            "uat_aastu_astu" -> "AASTU & ASTU Joint Entrance Pro"
-            "uat_all", "uat_bundle" -> "All UAT Entrance Exams Combo Pro"
-            "department" -> "University Department Pro"
-            "exit_exam" -> "Exit Exam Pro"
-            else -> "Pro Study Plan"
+            "aau_uat" -> "AAU UAT"
+            "uat_aastu_astu" -> "AASTU & ASTU UAT"
+            "uat_all", "uat_bundle" -> "All UAT Exams"
+            "department" -> "University Department"
+            "exit_exam" -> "Exit Exam"
+            else -> "Study Package"
         }
         SleekPaymentVerificationScreen(
             packageId = pkgId,
@@ -242,6 +243,7 @@ fun ContentPlayView(viewModel: StudyViewModel) {
                 subject = subject,
                 mode = activeMode,
                 currentLang = currentLang,
+                content = viewModel.subjectContent.collectAsState().value,
                 onDismiss = { viewModel.showStudyOptionsModal.value = false },
                 onNotesClick = { viewModel.startNotes() },
                 onExamsClick = { viewModel.initiateModeSelection() },
@@ -514,9 +516,58 @@ fun getSubjectExitExamDetail(subjectId: String): String {
 }
 
 @Composable
+private fun StudyOptionButton(
+    labelKey: String,
+    icon: androidx.compose.ui.graphics.vector.ImageVector,
+    count: Int?,
+    currentLang: String,
+    tag: String,
+    onClick: () -> Unit
+) {
+    val isEmpty = count == 0
+    Button(
+        onClick = onClick,
+        enabled = !isEmpty,
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(vertical = 5.dp)
+            .testTag(tag),
+        shape = RoundedCornerShape(12.dp),
+        colors = ButtonDefaults.buttonColors(
+            containerColor = EmeraldButton,
+            contentColor = Color.White,
+            disabledContainerColor = Color(0xFF1E293B),
+            disabledContentColor = TextMuted
+        )
+    ) {
+        Row(
+            modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Icon(icon, contentDescription = null)
+            Spacer(modifier = Modifier.width(12.dp))
+            Text(
+                TranslationManager.get(labelKey, currentLang),
+                style = MaterialTheme.typography.titleMedium,
+                fontWeight = FontWeight.Bold,
+                modifier = Modifier.weight(1f)
+            )
+            if (count != null) {
+                Text(
+                    if (isEmpty) TranslationManager.get("status_coming_soon", currentLang) else count.toString(),
+                    style = MaterialTheme.typography.labelLarge,
+                    modifier = Modifier.padding(start = 8.dp)
+                )
+            }
+        }
+    }
+}
+
+@Composable
 fun SubjectDetailModal(
     subject: StudySubject,
     mode: String,
+    content: SubjectContent?,
     currentLang: String = "en",
     onDismiss: () -> Unit,
     onNotesClick: () -> Unit,
@@ -566,6 +617,7 @@ fun SubjectDetailModal(
                 )
                 Spacer(modifier = Modifier.height(16.dp))
 
+                val hasTextbook = remember(subject.name) { OfficialTextbookRegistry.getTextbooksForSubject(subject.name).any { it.downloadUrl != null } }
                 val isQuestionsOnlyPackage = subject.packageId in listOf("exit_exam", "coc", "aau_uat", "uat_aastu_astu")
                         || mode in listOf("exit_exam", "coc", "aau_uat", "uat_aastu_astu")
                         || subject.packageId.startsWith("coc")
@@ -573,97 +625,18 @@ fun SubjectDetailModal(
                         || mode.startsWith("uat")
                         || mode.startsWith("coc")
 
-                // 1. Notes Mode Button (Hidden for Exit Exam, COC, UAT)
+                // An option with nothing behind it is shown as "coming soon" instead of opening an empty page
                 if (!isQuestionsOnlyPackage) {
-                    Button(
-                        onClick = onNotesClick,
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(vertical = 5.dp)
-                            .pressBounce()
-                            .testTag("study_option_notes"),
-                        shape = RoundedCornerShape(12.dp),
-                        colors = ButtonDefaults.buttonColors(containerColor = EmeraldPrimary)
-                    ) {
-                        Row(
-                            modifier = Modifier.padding(vertical = 4.dp),
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            Icon(Icons.Default.MenuBook, contentDescription = null, tint = Color.White)
-                            Spacer(modifier = Modifier.width(12.dp))
-                            Text(TranslationManager.get("opt_syllabus_notes", currentLang), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
-                        }
-                    }
+                    StudyOptionButton("opt_syllabus_notes", Icons.Default.MenuBook, content?.notes, currentLang, "study_option_notes", onNotesClick)
                 }
-
-                // 2. Exams Mode Button (Always available; labeled 'Exams' for questions-only packages)
-                Button(
-                    onClick = onExamsClick,
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(vertical = 5.dp)
-                        .pressBounce()
-                        .testTag("study_option_exams"),
-                    shape = RoundedCornerShape(12.dp),
-                    colors = ButtonDefaults.buttonColors(containerColor = if (mode == "exit_exam" || subject.packageId == "exit_exam") Color(0xFFDC2626) else EmeraldPrimary)
-                ) {
-                    Row(
-                        modifier = Modifier.padding(vertical = 4.dp),
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Icon(Icons.Default.Timer, contentDescription = null, tint = Color.White)
-                        Spacer(modifier = Modifier.width(12.dp))
-                        Text(
-                            if (isQuestionsOnlyPackage) TranslationManager.get("opt_exams_only", currentLang) else TranslationManager.get("opt_past_exams", currentLang),
-                            style = MaterialTheme.typography.titleMedium,
-                            fontWeight = FontWeight.Bold
-                        )
-                    }
-                }
-
-                // 3. Flashcards Mode Button (Hidden for Exit Exam, COC, UAT)
+                StudyOptionButton(
+                    if (isQuestionsOnlyPackage) "opt_exams_only" else "opt_past_exams",
+                    Icons.Default.Timer, content?.questions, currentLang, "study_option_exams", onExamsClick
+                )
                 if (!isQuestionsOnlyPackage) {
-                    Button(
-                        onClick = onFlashcardsClick,
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(vertical = 5.dp)
-                            .pressBounce()
-                            .testTag("study_option_flashcards"),
-                        shape = RoundedCornerShape(12.dp),
-                        colors = ButtonDefaults.buttonColors(containerColor = EmeraldPrimary)
-                    ) {
-                        Row(
-                            modifier = Modifier.padding(vertical = 4.dp),
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            Icon(Icons.Default.Layers, contentDescription = null, tint = Color.White)
-                            Spacer(modifier = Modifier.width(12.dp))
-                            Text(TranslationManager.get("opt_flashcards", currentLang), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
-                        }
-                    }
-                }
-
-                // 4. Official Textbook Mode Button (Hidden for Exit Exam, COC, UAT)
-                if (!isQuestionsOnlyPackage) {
-                    Button(
-                        onClick = onTextbookClick,
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(vertical = 5.dp)
-                            .pressBounce()
-                            .testTag("study_option_textbook"),
-                        shape = RoundedCornerShape(12.dp),
-                        colors = ButtonDefaults.buttonColors(containerColor = EmeraldPrimary)
-                    ) {
-                        Row(
-                            modifier = Modifier.padding(vertical = 4.dp),
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            Icon(Icons.Default.MenuBook, contentDescription = null, tint = Color.White)
-                            Spacer(modifier = Modifier.width(12.dp))
-                            Text(TranslationManager.get("opt_official_textbook", currentLang), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
-                        }
+                    StudyOptionButton("opt_flashcards", Icons.Default.Layers, content?.flashcards, currentLang, "study_option_flashcards", onFlashcardsClick)
+                    if (hasTextbook) {
+                        StudyOptionButton("opt_official_textbook", Icons.Default.MenuBook, null, currentLang, "study_option_textbook", onTextbookClick)
                     }
                 }
 
@@ -1098,7 +1071,7 @@ fun DarkThemedNotesReader(
                 if (index == totalNotes - 1) {
                     Button(
                         onClick = onMarkCompleted,
-                        colors = ButtonDefaults.buttonColors(containerColor = EmeraldPrimary),
+                        colors = ButtonDefaults.buttonColors(containerColor = EmeraldButton),
                         shape = RoundedCornerShape(12.dp),
                         modifier = Modifier.testTag("mark_completed_button")
                     ) {
@@ -1407,7 +1380,7 @@ fun QuestionsArena(
                     Button(
                         onClick = onSubmit,
                         shape = RoundedCornerShape(12.dp),
-                        colors = ButtonDefaults.buttonColors(containerColor = EmeraldPrimary),
+                        colors = ButtonDefaults.buttonColors(containerColor = EmeraldButton),
                         modifier = Modifier.testTag("submit_exam_button")
                     ) {
                         Text("Finish Exam", fontWeight = FontWeight.Bold)
@@ -1416,7 +1389,7 @@ fun QuestionsArena(
                     Button(
                         onClick = onNext,
                         shape = RoundedCornerShape(12.dp),
-                        colors = ButtonDefaults.buttonColors(containerColor = EmeraldPrimary)
+                        colors = ButtonDefaults.buttonColors(containerColor = EmeraldButton)
                     ) {
                         Text("Next Question")
                     }
@@ -1512,7 +1485,7 @@ fun ScoreResultModal(
                         .fillMaxWidth()
                         .testTag("result_continue_button"),
                     shape = RoundedCornerShape(12.dp),
-                    colors = ButtonDefaults.buttonColors(containerColor = EmeraldPrimary)
+                    colors = ButtonDefaults.buttonColors(containerColor = EmeraldButton)
                 ) {
                     Text("Continue Studying", fontWeight = FontWeight.Bold)
                 }

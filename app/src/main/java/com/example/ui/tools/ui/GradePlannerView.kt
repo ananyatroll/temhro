@@ -91,7 +91,7 @@ fun GradePlannerView(
                 Column {
                     Text(
                         text = "Projected Semester GPA",
-                        style = MaterialTheme.typography.labelSmall.copy(color = if (isDark) TextMuted else Color.Gray)
+                        style = MaterialTheme.typography.labelSmall.copy(color = if (isDark) TextMuted else TextMutedOnLight)
                     )
                     Row(verticalAlignment = Alignment.Bottom) {
                         Text(
@@ -116,7 +116,7 @@ fun GradePlannerView(
                 Column(horizontalAlignment = Alignment.End) {
                     Text(
                         text = "Total Credits",
-                        style = MaterialTheme.typography.labelSmall.copy(color = if (isDark) TextMuted else Color.Gray)
+                        style = MaterialTheme.typography.labelSmall.copy(color = if (isDark) TextMuted else TextMutedOnLight)
                     )
                     Text(
                         text = "${semesterGpaResult.totalCredits} Cr. Hrs",
@@ -548,7 +548,7 @@ fun GradePlannerView(
                             showAddCourseDialog = false
                         }
                     },
-                    colors = ButtonDefaults.buttonColors(containerColor = EmeraldPrimary)
+                    colors = ButtonDefaults.buttonColors(containerColor = EmeraldButton)
                 ) {
                     Text("Save Course")
                 }
@@ -620,7 +620,7 @@ fun GradePlannerView(
                             showAddAssessmentDialog = false
                         }
                     },
-                    colors = ButtonDefaults.buttonColors(containerColor = EmeraldPrimary)
+                    colors = ButtonDefaults.buttonColors(containerColor = EmeraldButton)
                 ) {
                     Text("Add Assessment")
                 }

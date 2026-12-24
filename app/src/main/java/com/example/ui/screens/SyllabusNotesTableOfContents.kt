@@ -286,7 +286,7 @@ fun SyllabusNotesTableOfContents(
                                         }.coerceAtLeast(0)
                                         viewModel.openNoteUnit(resumeIndex)
                                     },
-                                    colors = ButtonDefaults.buttonColors(containerColor = EmeraldPrimary),
+                                    colors = ButtonDefaults.buttonColors(containerColor = EmeraldButton),
                                     shape = RoundedCornerShape(10.dp),
                                     contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp)
                                 ) {

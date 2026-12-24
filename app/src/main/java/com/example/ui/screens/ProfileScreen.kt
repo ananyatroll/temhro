@@ -201,8 +201,7 @@ fun ProfileScreen(viewModel: StudyViewModel) {
 
                         // Gamified Stats Grid (Duolingo / Phantom Wallet style)
                         val answeredQuestionsCount = viewModel.answeredQuestionsSet.collectAsState().value.size
-                        val readNotesCount = viewModel.readNotesSet.collectAsState().value.size
-                        val totalXp = (answeredQuestionsCount * 15) + (readNotesCount * 25) + (progress.scoreCount * 10)
+                        val totalXp by viewModel.totalXp.collectAsState()
                         val streakDays by viewModel.dailyStreakCount.collectAsState()
 
                         Row(
@@ -230,14 +229,14 @@ fun ProfileScreen(viewModel: StudyViewModel) {
                                     )
                                     Spacer(modifier = Modifier.height(4.dp))
                                     Text(
-                                        text = "$streakDays Days",
+                                        text = if (streakDays == 1) "1 Day" else "$streakDays Days",
                                         style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Black),
                                         color = if (isDarkTheme) Color.White else Color(0xFF9A3412)
                                     )
                                     Text(
                                         text = "Study Streak",
                                         style = MaterialTheme.typography.labelSmall,
-                                        color = TextMuted
+                                        color = mutedText
                                     )
                                 }
                             }
@@ -270,7 +269,7 @@ fun ProfileScreen(viewModel: StudyViewModel) {
                                     Text(
                                         text = "Total Points",
                                         style = MaterialTheme.typography.labelSmall,
-                                        color = TextMuted
+                                        color = mutedText
                                     )
                                 }
                             }
@@ -303,7 +302,7 @@ fun ProfileScreen(viewModel: StudyViewModel) {
                                     Text(
                                         text = "Questions",
                                         style = MaterialTheme.typography.labelSmall,
-                                        color = TextMuted
+                                        color = mutedText
                                     )
                                 }
                             }
@@ -351,8 +350,8 @@ fun ProfileScreen(viewModel: StudyViewModel) {
                             }
                             Spacer(modifier = Modifier.width(12.dp))
                             Column {
-                                Text(com.example.ui.TranslationManager.get("lbl_student_name", currentLang), style = MaterialTheme.typography.labelSmall, color = TextMuted)
-                                Text(text = studentName.ifEmpty { "Default Candidate" }, style = MaterialTheme.typography.bodyLarge.copy(fontWeight = FontWeight.Bold), color = if (isDarkTheme) Color.White else IndigoSecondary)
+                                Text(com.example.ui.TranslationManager.get("lbl_student_name", currentLang), style = MaterialTheme.typography.labelSmall, color = mutedText)
+                                Text(text = studentName.ifEmpty { progress.username }, style = MaterialTheme.typography.bodyLarge.copy(fontWeight = FontWeight.Bold), color = if (isDarkTheme) Color.White else IndigoSecondary)
                             }
                         }
 
@@ -369,8 +368,8 @@ fun ProfileScreen(viewModel: StudyViewModel) {
                             }
                             Spacer(modifier = Modifier.width(12.dp))
                             Column {
-                                Text(com.example.ui.TranslationManager.get("lbl_reg_email", currentLang), style = MaterialTheme.typography.labelSmall, color = TextMuted)
-                                Text(text = studentEmail.ifEmpty { "student@ethio-hub.edu" }, style = MaterialTheme.typography.bodyMedium, color = if (isDarkTheme) Color.White else IndigoSecondary)
+                                Text(com.example.ui.TranslationManager.get("lbl_reg_email", currentLang), style = MaterialTheme.typography.labelSmall, color = mutedText)
+                                Text(text = studentEmail.ifEmpty { com.example.ui.TranslationManager.get("value_not_set", currentLang) }, style = MaterialTheme.typography.bodyMedium, color = if (isDarkTheme) Color.White else IndigoSecondary)
                             }
                         }
 
@@ -387,7 +386,7 @@ fun ProfileScreen(viewModel: StudyViewModel) {
                             }
                             Spacer(modifier = Modifier.width(12.dp))
                             Column {
-                                Text(com.example.ui.TranslationManager.get("lbl_current_class", currentLang), style = MaterialTheme.typography.labelSmall, color = TextMuted)
+                                Text(com.example.ui.TranslationManager.get("lbl_current_class", currentLang), style = MaterialTheme.typography.labelSmall, color = mutedText)
                                 Text(text = studentClassLevel.ifEmpty { "Grade 12 (EUEE Prep)" }, style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Bold), color = if (isDarkTheme) Color.White else IndigoSecondary)
                             }
                         }
@@ -405,8 +404,8 @@ fun ProfileScreen(viewModel: StudyViewModel) {
                             }
                             Spacer(modifier = Modifier.width(12.dp))
                             Column {
-                                Text(com.example.ui.TranslationManager.get("lbl_academic_goal", currentLang), style = MaterialTheme.typography.labelSmall, color = TextMuted)
-                                Text(text = studentGoal.ifEmpty { "Score 500+ Matric Result / First Class Dept Honors" }, style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Bold), color = GoldAccent)
+                                Text(com.example.ui.TranslationManager.get("lbl_academic_goal", currentLang), style = MaterialTheme.typography.labelSmall, color = mutedText)
+                                Text(text = studentGoal.ifEmpty { com.example.ui.TranslationManager.get("value_not_set", currentLang) }, style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Bold), color = if (isDarkTheme) GoldAccent else Color(0xFF92400E))
                             }
                         }
 

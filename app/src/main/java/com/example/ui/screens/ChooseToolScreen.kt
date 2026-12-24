@@ -193,7 +193,7 @@ fun ChooseToolScreen(viewModel: StudyViewModel) {
                 Text(
                     text = t("choose_tool_desc"),
                     style = MaterialTheme.typography.bodyMedium,
-                    color = if (isDarkTheme) TextMuted else Color.Gray,
+                    color = if (isDarkTheme) TextMuted else TextMutedOnLight,
                     modifier = Modifier.padding(top = 4.dp, bottom = 24.dp)
                 )
             }
@@ -219,7 +219,7 @@ fun ChooseToolScreen(viewModel: StudyViewModel) {
                     Text(
                         text = t("study_programs_count"),
                         style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.ExtraBold, letterSpacing = 0.5.sp),
-                        color = EmeraldPrimary,
+                        color = accentText,
                         modifier = Modifier
                             .clip(RoundedCornerShape(8.dp))
                             .background(EmeraldPrimary.copy(alpha = 0.1f))
@@ -284,8 +284,8 @@ fun ChooseToolScreen(viewModel: StudyViewModel) {
                             .padding(vertical = 32.dp),
                         horizontalAlignment = Alignment.CenterHorizontally
                     ) {
-                        Icon(Icons.Default.SearchOff, contentDescription = null, modifier = Modifier.size(48.dp), tint = Color.Gray)
-                        Text(t("no_packages_match"), style = MaterialTheme.typography.bodyLarge, color = Color.Gray, modifier = Modifier.padding(top = 12.dp))
+                        Icon(Icons.Default.SearchOff, contentDescription = null, modifier = Modifier.size(48.dp), tint = mutedText)
+                        Text(t("no_packages_match"), style = MaterialTheme.typography.bodyLarge, color = mutedText, modifier = Modifier.padding(top = 12.dp))
                     }
                 }
             } else {
@@ -353,7 +353,7 @@ fun ChooseToolScreen(viewModel: StudyViewModel) {
             item {
                 com.example.ui.components.LegalLinksFooter(
                     currentLang = currentLang,
-                    textColor = if (isDarkTheme) TextMuted else Color.Gray,
+                    textColor = if (isDarkTheme) TextMuted else TextMutedOnLight,
                     screenTagPrefix = "choosetool"
                 )
                 Spacer(modifier = Modifier.height(16.dp))
@@ -526,7 +526,7 @@ fun PackageCard(
                 ) {
                     Text(
                         text = if (isEnrolled) t("status_active") else if (isApproved) t("status_unlocked") else data.badge.uppercase(),
-                        color = if (data.comingSoon) Color.DarkGray else if (isEnrolled) Color.White else if (isApproved) Color(0xFF0F172A) else if (isDarkTheme) GoldLight else GoldDark,
+                        color = if (data.comingSoon) Color.DarkGray else if (isEnrolled) Color.White else if (isApproved) Color(0xFF0F172A) else if (isDarkTheme) GoldLight else Color(0xFF92400E),
                         style = MaterialTheme.typography.labelSmall.copy(
                             fontSize = 9.sp,
                             fontWeight = FontWeight.ExtraBold,
@@ -577,7 +577,7 @@ fun PackageCard(
                         .testTag("enroll_button_${data.id}"),
                     shape = RoundedCornerShape(14.dp),
                     colors = ButtonDefaults.buttonColors(
-                        containerColor = if (isEnrolled) IndigoMedium else if (isApproved) EmeraldPrimary else EmeraldPrimary,
+                        containerColor = if (isEnrolled) IndigoMedium else EmeraldButton,
                         contentColor = Color.White
                     )
                 ) {
@@ -1172,7 +1172,7 @@ fun EnrollmentConfirmationModal(
                             .testTag("modal_confirm_button"),
                         shape = ChamferedCardShape,
                         colors = ButtonDefaults.buttonColors(
-                            containerColor = EmeraldPrimary,
+                            containerColor = EmeraldButton,
                             contentColor = Color.White
                         )
                     ) {
@@ -1243,7 +1243,7 @@ fun FreeTrialConfirmationModal(
                         .height(48.dp),
                     shape = RoundedCornerShape(12.dp),
                     colors = ButtonDefaults.buttonColors(
-                        containerColor = EmeraldPrimary,
+                        containerColor = EmeraldButton,
                         contentColor = Color.White
                     )
                 ) {

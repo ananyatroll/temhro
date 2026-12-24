@@ -67,9 +67,9 @@ fun StudentOnboardingScreen(viewModel: StudyViewModel) {
     val bgGradient = Brush.verticalGradient(colors = listOf(Color.Transparent, Color.Transparent))
 
     val cardBg = if (selectedThemeDark) CardBgDark.copy(alpha = 0.65f) else Color.White.copy(alpha = 0.7f)
-    val cardBorder = if (selectedThemeDark) Color.White.copy(alpha = 0.25f) else Color.White.copy(alpha = 0.5f)
+    val cardBorder = if (selectedThemeDark) Color.White.copy(alpha = 0.25f) else Color(0xFFCBD5E1)
     val textPrimary = if (selectedThemeDark) Color.White else IndigoSecondary
-    val textSecondary = if (selectedThemeDark) TextMuted else Color.Gray
+    val textSecondary = if (selectedThemeDark) TextMuted else TextMutedOnLight
 
     Box(
         modifier = Modifier
@@ -117,7 +117,7 @@ fun StudentOnboardingScreen(viewModel: StudyViewModel) {
                 modifier = Modifier.padding(top = 6.dp, bottom = 24.dp)
             )
 
-            // ------------------ QUESTION 1: NAME & EMAIL ------------------
+            // ------------------ QUESTION 1: PREFERRED LANGUAGE ------------------
             Card(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -136,78 +136,6 @@ fun StudentOnboardingScreen(viewModel: StudyViewModel) {
                             contentAlignment = Alignment.Center
                         ) {
                             Text(t("step1_num"), color = Color.White, fontWeight = FontWeight.Bold, fontSize = 14.sp)
-                        }
-                        Spacer(modifier = Modifier.width(12.dp))
-                        Text(
-                            text = t("pref_name_question"),
-                            style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
-                            color = textPrimary
-                        )
-                    }
-
-                    Spacer(modifier = Modifier.height(14.dp))
-
-                    OutlinedTextField(
-                        value = name,
-                        onValueChange = { name = it },
-                        label = { Text(t("your_fullname"), color = textSecondary) },
-                        placeholder = { Text(t("placeholder_fullname"), color = textSecondary.copy(alpha = 0.5f)) },
-                        singleLine = true,
-                        leadingIcon = { Icon(Icons.Default.Badge, contentDescription = null, tint = EmeraldPrimary) },
-                        colors = OutlinedTextFieldDefaults.colors(
-                            focusedTextColor = textPrimary,
-                            unfocusedTextColor = textPrimary,
-                            focusedBorderColor = EmeraldPrimary,
-                            unfocusedBorderColor = cardBorder
-                        ),
-                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Text, imeAction = ImeAction.Next),
-                        shape = RoundedCornerShape(12.dp),
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .testTag("onboarding_name_field")
-                    )
-
-                    Spacer(modifier = Modifier.height(10.dp))
-
-                    OutlinedTextField(
-                        value = email,
-                        onValueChange = { email = it },
-                        label = { Text(t("email_address"), color = textSecondary) },
-                        placeholder = { Text(t("placeholder_email"), color = textSecondary.copy(alpha = 0.5f)) },
-                        singleLine = true,
-                        leadingIcon = { Icon(Icons.Default.Email, contentDescription = null, tint = EmeraldPrimary) },
-                        colors = OutlinedTextFieldDefaults.colors(
-                            focusedTextColor = textPrimary,
-                            unfocusedTextColor = textPrimary,
-                            focusedBorderColor = EmeraldPrimary,
-                            unfocusedBorderColor = cardBorder
-                        ),
-                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email, imeAction = ImeAction.Next),
-                        shape = RoundedCornerShape(12.dp),
-                        modifier = Modifier.fillMaxWidth()
-                    )
-                }
-            }
-
-            // ------------------ QUESTION 2: PREFERRED LANGUAGE ------------------
-            Card(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(bottom = 20.dp)
-                    .border(1.dp, cardBorder, RoundedCornerShape(16.dp)),
-                shape = RoundedCornerShape(16.dp),
-                colors = CardDefaults.cardColors(containerColor = cardBg)
-            ) {
-                Column(modifier = Modifier.padding(16.dp)) {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Box(
-                            modifier = Modifier
-                                .size(32.dp)
-                                .clip(CircleShape)
-                                .background(IndigoMedium),
-                            contentAlignment = Alignment.Center
-                        ) {
-                            Text(t("step2_num"), color = Color.White, fontWeight = FontWeight.Bold, fontSize = 14.sp)
                         }
                         Spacer(modifier = Modifier.width(12.dp))
                         Text(
@@ -269,6 +197,78 @@ fun StudentOnboardingScreen(viewModel: StudyViewModel) {
                             )
                         }
                     }
+                }
+            }
+
+            // ------------------ QUESTION 2: NAME & EMAIL ------------------
+            Card(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(bottom = 20.dp)
+                    .border(1.dp, cardBorder, RoundedCornerShape(16.dp)),
+                shape = RoundedCornerShape(16.dp),
+                colors = CardDefaults.cardColors(containerColor = cardBg)
+            ) {
+                Column(modifier = Modifier.padding(16.dp)) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Box(
+                            modifier = Modifier
+                                .size(32.dp)
+                                .clip(CircleShape)
+                                .background(IndigoMedium),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Text(t("step2_num"), color = Color.White, fontWeight = FontWeight.Bold, fontSize = 14.sp)
+                        }
+                        Spacer(modifier = Modifier.width(12.dp))
+                        Text(
+                            text = t("pref_name_question"),
+                            style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
+                            color = textPrimary
+                        )
+                    }
+
+                    Spacer(modifier = Modifier.height(14.dp))
+
+                    OutlinedTextField(
+                        value = name,
+                        onValueChange = { name = it },
+                        label = { Text(t("your_fullname"), color = textSecondary) },
+                        placeholder = { Text(t("placeholder_fullname"), color = textSecondary.copy(alpha = 0.5f)) },
+                        singleLine = true,
+                        leadingIcon = { Icon(Icons.Default.Badge, contentDescription = null, tint = EmeraldPrimary) },
+                        colors = OutlinedTextFieldDefaults.colors(
+                            focusedTextColor = textPrimary,
+                            unfocusedTextColor = textPrimary,
+                            focusedBorderColor = EmeraldPrimary,
+                            unfocusedBorderColor = cardBorder
+                        ),
+                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Text, imeAction = ImeAction.Next),
+                        shape = RoundedCornerShape(12.dp),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .testTag("onboarding_name_field")
+                    )
+
+                    Spacer(modifier = Modifier.height(10.dp))
+
+                    OutlinedTextField(
+                        value = email,
+                        onValueChange = { email = it },
+                        label = { Text(t("email_address"), color = textSecondary) },
+                        placeholder = { Text(t("placeholder_email"), color = textSecondary.copy(alpha = 0.5f)) },
+                        singleLine = true,
+                        leadingIcon = { Icon(Icons.Default.Email, contentDescription = null, tint = EmeraldPrimary) },
+                        colors = OutlinedTextFieldDefaults.colors(
+                            focusedTextColor = textPrimary,
+                            unfocusedTextColor = textPrimary,
+                            focusedBorderColor = EmeraldPrimary,
+                            unfocusedBorderColor = cardBorder
+                        ),
+                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email, imeAction = ImeAction.Next),
+                        shape = RoundedCornerShape(12.dp),
+                        modifier = Modifier.fillMaxWidth()
+                    )
                 }
             }
 
@@ -347,7 +347,7 @@ fun StudentOnboardingScreen(viewModel: StudyViewModel) {
                         ) {
                             Icon(imageVector = Icons.Default.CheckCircle, contentDescription = null, tint = EmeraldPrimary, modifier = Modifier.size(16.dp))
                             Spacer(modifier = Modifier.width(6.dp))
-                            Text("Joined! You can now complete your setup below.", style = MaterialTheme.typography.labelSmall, color = EmeraldPrimary, fontWeight = FontWeight.Bold)
+                            Text("Telegram opened. Join the channel, then finish the steps below.", style = MaterialTheme.typography.labelSmall, color = if (selectedThemeDark) EmeraldPrimary else EmeraldButton, fontWeight = FontWeight.Bold)
                         }
                     }
                 }
@@ -595,7 +595,7 @@ fun StudentOnboardingScreen(viewModel: StudyViewModel) {
                                 Text(
                                     text = gDisplay,
                                     style = MaterialTheme.typography.bodySmall.copy(fontWeight = if (isChosen) FontWeight.Bold else FontWeight.Normal),
-                                    color = if (isChosen) EmeraldPrimary else textPrimary
+                                    color = if (isChosen) if (selectedThemeDark) EmeraldPrimary else EmeraldButton else textPrimary
                                 )
                             }
                         }
@@ -687,7 +687,7 @@ fun StudentOnboardingScreen(viewModel: StudyViewModel) {
                                             fontWeight = FontWeight.Bold,
                                             fontSize = 10.sp
                                         ),
-                                        color = EmeraldPrimary
+                                        color = if (selectedThemeDark) EmeraldPrimary else EmeraldButton
                                     )
                                 } else {
                                     Text(
@@ -921,6 +921,7 @@ fun StudentOnboardingScreen(viewModel: StudyViewModel) {
 
             if (!isValid) {
                 val errorMsg = when {
+                    name.isBlank() -> t("onboarding_validation_error")
                     !hasClickedJoinTelegram -> "Please click 'Join @temhiroapp_official' above to continue."
                     !agreedToConditions -> "Please agree to the EULA Agreement, Terms and Conditions, and Privacy Policy above to continue to packages."
                     else -> t("onboarding_validation_error")
@@ -949,7 +950,7 @@ fun StudentOnboardingScreen(viewModel: StudyViewModel) {
                 },
                 enabled = isValid,
                 colors = ButtonDefaults.buttonColors(
-                    containerColor = EmeraldPrimary,
+                    containerColor = EmeraldButton,
                     disabledContainerColor = Color.Gray.copy(alpha = 0.3f),
                     contentColor = Color.White
                 ),

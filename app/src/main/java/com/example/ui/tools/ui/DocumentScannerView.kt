@@ -313,7 +313,7 @@ fun DocumentScannerView(
                         Spacer(modifier = Modifier.height(24.dp))
                         Button(
                             onClick = { openScanOptions() },
-                            colors = ButtonDefaults.buttonColors(containerColor = EmeraldPrimary),
+                            colors = ButtonDefaults.buttonColors(containerColor = EmeraldButton),
                             shape = RoundedCornerShape(12.dp)
                         ) {
                             Icon(Icons.Default.CameraAlt, contentDescription = null)

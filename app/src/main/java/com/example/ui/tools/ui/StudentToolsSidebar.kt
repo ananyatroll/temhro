@@ -43,9 +43,7 @@ fun StudentToolsSidebar(
     val currentLang by viewModel.currentLanguage.collectAsState()
     val progress by viewModel.userProgress.collectAsState()
     val studentName by viewModel.studentName.collectAsState()
-    val answeredCount = viewModel.answeredQuestionsSet.collectAsState().value.size
-    val readNotesCount = viewModel.readNotesSet.collectAsState().value.size
-    val totalXp = (answeredCount * 15) + (readNotesCount * 25)
+    val totalXp by viewModel.totalXp.collectAsState()
     val streakDays by viewModel.dailyStreakCount.collectAsState()
 
     val trialActivatedAt by viewModel.freeTrialActivatedAtMillis.collectAsState()
@@ -271,7 +269,7 @@ fun StudentToolsSidebar(
                                             )
                                             Spacer(modifier = Modifier.width(4.dp))
                                             Text(
-                                                text = "$streakDays Day Streak",
+                                                text = "$streakDays day streak",
                                                 style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold),
                                                 color = if (isDark) GoldLight else Color(0xFFC2410C)
                                             )
@@ -487,7 +485,7 @@ private fun SidebarToolCard(
             Icon(
                 imageVector = Icons.Default.ChevronRight,
                 contentDescription = "Open",
-                tint = if (isDark) TextMuted else Color.Gray,
+                tint = if (isDark) TextMuted else TextMutedOnLight,
                 modifier = Modifier.size(18.dp)
             )
         }

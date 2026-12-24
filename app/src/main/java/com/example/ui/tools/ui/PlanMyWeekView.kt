@@ -227,7 +227,7 @@ fun PlanMyWeekView(
                     modifier = Modifier
                         .fillMaxWidth()
                         .height(48.dp),
-                    colors = ButtonDefaults.buttonColors(containerColor = EmeraldPrimary)
+                    colors = ButtonDefaults.buttonColors(containerColor = EmeraldButton)
                 ) {
                     Icon(Icons.Default.Bolt, contentDescription = null)
                     Spacer(modifier = Modifier.width(8.dp))
@@ -304,7 +304,7 @@ fun PlanMyWeekView(
                                         }
                                         planSavedStatus = "Added weekly study sessions to your Calendar!"
                                     },
-                                    colors = ButtonDefaults.buttonColors(containerColor = EmeraldPrimary)
+                                    colors = ButtonDefaults.buttonColors(containerColor = EmeraldButton)
                                 ) {
                                     Icon(Icons.Default.CalendarMonth, null, modifier = Modifier.size(16.dp))
                                     Spacer(modifier = Modifier.width(6.dp))
@@ -395,7 +395,7 @@ fun PlanMyWeekView(
                                             Text(
                                                 text = block.note,
                                                 fontSize = 11.sp,
-                                                color = if (isDark) TextMuted else Color.Gray
+                                                color = if (isDark) TextMuted else TextMutedOnLight
                                             )
                                         }
                                     }

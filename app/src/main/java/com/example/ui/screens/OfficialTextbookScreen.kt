@@ -1383,7 +1383,7 @@ fun OfficialTextbookScreen(
                 } else {
                     Button(
                         onClick = { startDownload(currentEdition) },
-                        colors = ButtonDefaults.buttonColors(containerColor = EmeraldPrimary),
+                        colors = ButtonDefaults.buttonColors(containerColor = EmeraldButton),
                         shape = RoundedCornerShape(10.dp)
                     ) {
                         Icon(Icons.Default.Download, contentDescription = null, modifier = Modifier.size(16.dp))
@@ -1473,7 +1473,7 @@ fun OfficialTextbookScreen(
                 } else if (downloadAllStatusText.isEmpty()) {
                     Button(
                         onClick = { startDownloadAll() },
-                        colors = ButtonDefaults.buttonColors(containerColor = EmeraldPrimary)
+                        colors = ButtonDefaults.buttonColors(containerColor = EmeraldButton)
                     ) {
                         Text("Start Download", color = Color.White, fontWeight = FontWeight.Bold)
                     }
@@ -1782,7 +1782,7 @@ fun OfficialTextbookScreen(
                                     .height(44.dp)
                                     .pressBounce(),
                                 shape = RoundedCornerShape(12.dp),
-                                colors = ButtonDefaults.buttonColors(containerColor = EmeraldPrimary)
+                                colors = ButtonDefaults.buttonColors(containerColor = EmeraldButton)
                             ) {
                                 Icon(
                                     imageVector = if (isCurrentBookCached) Icons.Default.PictureAsPdf else Icons.Default.Download,
@@ -1966,7 +1966,7 @@ fun OfficialTextbookScreen(
                                             .weight(1f)
                                             .pressBounce(),
                                         shape = RoundedCornerShape(10.dp),
-                                        colors = ButtonDefaults.buttonColors(containerColor = EmeraldPrimary)
+                                        colors = ButtonDefaults.buttonColors(containerColor = EmeraldButton)
                                     ) {
                                         Icon(
                                             imageVector = if (isCurrentBookCached) Icons.Default.MenuBook else Icons.Default.Download,
@@ -2259,7 +2259,7 @@ fun InAppPdfTextbookReader(
                             onClick = { if (currentPage > 1) currentPage -= 1 },
                             enabled = currentPage > 1,
                             shape = RoundedCornerShape(8.dp),
-                            colors = ButtonDefaults.buttonColors(containerColor = EmeraldPrimary)
+                            colors = ButtonDefaults.buttonColors(containerColor = EmeraldButton)
                         ) {
                             Icon(Icons.Default.ArrowBack, contentDescription = "Prev", modifier = Modifier.size(16.dp))
                             Spacer(modifier = Modifier.width(4.dp))
@@ -2284,7 +2284,7 @@ fun InAppPdfTextbookReader(
                             onClick = { if (currentPage < totalPages) currentPage += 1 },
                             enabled = currentPage < totalPages,
                             shape = RoundedCornerShape(8.dp),
-                            colors = ButtonDefaults.buttonColors(containerColor = EmeraldPrimary)
+                            colors = ButtonDefaults.buttonColors(containerColor = EmeraldButton)
                         ) {
                             Text("Next", fontSize = 12.sp, fontWeight = FontWeight.Bold)
                             Spacer(modifier = Modifier.width(4.dp))
@@ -2410,7 +2410,7 @@ fun InAppPdfTextbookReader(
                                             downloadProgress = null
                                         }
                                     },
-                                    colors = ButtonDefaults.buttonColors(containerColor = EmeraldPrimary)
+                                    colors = ButtonDefaults.buttonColors(containerColor = EmeraldButton)
                                 ) {
                                     Icon(Icons.Default.Download, contentDescription = null, modifier = Modifier.size(18.dp))
                                     Spacer(modifier = Modifier.width(6.dp))
@@ -2461,7 +2461,7 @@ fun InAppPdfTextbookReader(
                         }
                         showJumpDialog = false
                     },
-                    colors = ButtonDefaults.buttonColors(containerColor = EmeraldPrimary)
+                    colors = ButtonDefaults.buttonColors(containerColor = EmeraldButton)
                 ) {
                     Text("Go", fontWeight = FontWeight.Bold)
                 }

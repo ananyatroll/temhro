@@ -443,7 +443,7 @@ fun SleekPaymentVerificationScreen(
                     },
                     enabled = isValidActivation && !isActivating,
                     colors = ButtonDefaults.buttonColors(
-                        containerColor = EmeraldPrimary,
+                        containerColor = EmeraldButton,
                         disabledContainerColor = Color.Gray.copy(alpha = 0.3f),
                         contentColor = Color.White
                     ),

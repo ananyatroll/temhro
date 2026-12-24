@@ -91,7 +91,7 @@ fun MarketingLandingView(viewModel: StudyViewModel) {
                 Text(
                     text = "Our high-fidelity educational workspace elevates learning, driving stellar academic scores across regional high schools.",
                     style = MaterialTheme.typography.bodyLarge,
-                    color = if (isDarkTheme) TextMuted else Color.Gray,
+                    color = if (isDarkTheme) TextMuted else TextMutedOnLight,
                     textAlign = TextAlign.Center,
                     lineHeight = 22.sp,
                     modifier = Modifier.padding(vertical = 12.dp)
@@ -345,7 +345,7 @@ fun MarketingLandingView(viewModel: StudyViewModel) {
                                 .fillMaxWidth()
                                 .pressBounce()
                                 .testTag("telegram_marketing_button"),
-                            colors = ButtonDefaults.buttonColors(containerColor = EmeraldPrimary)
+                            colors = ButtonDefaults.buttonColors(containerColor = EmeraldButton)
                         ) {
                             Row(verticalAlignment = Alignment.CenterVertically) {
                                 Icon(Icons.Default.Send, contentDescription = null, tint = Color.White)
@@ -423,7 +423,7 @@ fun StatisticBlock(
             Text(
                 text = label,
                 style = MaterialTheme.typography.labelSmall,
-                color = if (isDarkTheme) TextMuted else Color.Gray,
+                color = if (isDarkTheme) TextMuted else TextMutedOnLight,
                 textAlign = TextAlign.Center,
                 fontSize = 9.sp,
                 fontWeight = FontWeight.Bold

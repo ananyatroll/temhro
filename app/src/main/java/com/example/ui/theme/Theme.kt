@@ -9,6 +9,7 @@ import androidx.compose.material3.dynamicLightColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.platform.LocalContext
 
 private val DarkColorScheme = darkColorScheme(
@@ -51,3 +52,14 @@ fun MyApplicationTheme(
         content = content
     )
 }
+
+private val isDarkSurface: Boolean
+    @Composable get() = MaterialTheme.colorScheme.background.luminance() < 0.5f
+
+/** Green text that stays readable on the current theme's surfaces. */
+val accentText: Color
+    @Composable get() = if (isDarkSurface) EmeraldPrimary else EmeraldButton
+
+/** Secondary text that stays readable on the current theme's surfaces. */
+val mutedText: Color
+    @Composable get() = if (isDarkSurface) TextMuted else TextMutedOnLight

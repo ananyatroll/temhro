@@ -94,7 +94,7 @@ fun SavedNotesDialog(
                             Text(
                                 text = "${savedNotes.size} ${TranslationManager.get("saved_items_count", currentLang)}",
                                 style = MaterialTheme.typography.labelSmall,
-                                color = if (isDarkTheme) TextMuted else Color.Gray
+                                color = if (isDarkTheme) TextMuted else TextMutedOnLight
                             )
                         }
                     }
@@ -119,7 +119,7 @@ fun SavedNotesDialog(
                             Text(
                                 text = TranslationManager.get("no_saved_notes", currentLang),
                                 style = MaterialTheme.typography.bodyMedium,
-                                color = if (isDarkTheme) TextMuted else Color.Gray,
+                                color = if (isDarkTheme) TextMuted else TextMutedOnLight,
                                 textAlign = TextAlign.Center
                             )
                         }
@@ -171,7 +171,7 @@ fun SavedNotesDialog(
                                         Text(
                                             text = note.content.take(75) + "...",
                                             style = MaterialTheme.typography.bodySmall,
-                                            color = if (isDarkTheme) TextMuted else Color.Gray,
+                                            color = if (isDarkTheme) TextMuted else TextMutedOnLight,
                                             maxLines = 2
                                         )
                                     }
@@ -250,7 +250,7 @@ fun SavedFlashcardsDialog(
                             Text(
                                 text = "${savedCards.size} ${TranslationManager.get("saved_items_count", currentLang)}",
                                 style = MaterialTheme.typography.labelSmall,
-                                color = if (isDarkTheme) TextMuted else Color.Gray
+                                color = if (isDarkTheme) TextMuted else TextMutedOnLight
                             )
                         }
                     }
@@ -275,7 +275,7 @@ fun SavedFlashcardsDialog(
                             Text(
                                 text = TranslationManager.get("no_saved_flashcards", currentLang),
                                 style = MaterialTheme.typography.bodyMedium,
-                                color = if (isDarkTheme) TextMuted else Color.Gray,
+                                color = if (isDarkTheme) TextMuted else TextMutedOnLight,
                                 textAlign = TextAlign.Center
                             )
                         }
@@ -414,7 +414,7 @@ fun SavedQuestionsDialog(
                             Text(
                                 text = "${savedQuestions.size} ${TranslationManager.get("saved_items_count", currentLang)}",
                                 style = MaterialTheme.typography.labelSmall,
-                                color = if (isDarkTheme) TextMuted else Color.Gray
+                                color = if (isDarkTheme) TextMuted else TextMutedOnLight
                             )
                         }
                     }
@@ -439,7 +439,7 @@ fun SavedQuestionsDialog(
                             Text(
                                 text = TranslationManager.get("no_saved_questions", currentLang),
                                 style = MaterialTheme.typography.bodyMedium,
-                                color = if (isDarkTheme) TextMuted else Color.Gray,
+                                color = if (isDarkTheme) TextMuted else TextMutedOnLight,
                                 textAlign = TextAlign.Center
                             )
                         }
@@ -653,7 +653,7 @@ fun SavedMaterialPickerModal(
                 Text(
                     text = if (isQuestionsOnlyPackage) "Review your bookmarked exam and practice questions:" else TranslationManager.get("prompt_saved_materials_desc", currentLang),
                     style = MaterialTheme.typography.bodySmall,
-                    color = if (isDarkTheme) TextMuted else Color.Gray,
+                    color = if (isDarkTheme) TextMuted else TextMutedOnLight,
                     modifier = Modifier.padding(bottom = 16.dp)
                 )
 
@@ -813,7 +813,7 @@ private fun SavedCategoryOptionCard(
                 Text(
                     text = description,
                     style = MaterialTheme.typography.bodySmall,
-                    color = if (isDarkTheme) TextMuted else Color.Gray,
+                    color = if (isDarkTheme) TextMuted else TextMutedOnLight,
                     maxLines = 1
                 )
             }

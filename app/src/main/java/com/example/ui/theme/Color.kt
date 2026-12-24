@@ -5,6 +5,8 @@ import androidx.compose.ui.graphics.Color
 // Primary Emerald Green
 val EmeraldPrimary = Color(0xFF10B981)
 val EmeraldDark = Color(0xFF059669)
+// Filled buttons: white text on EmeraldPrimary is only 2.5:1, on this it is 5.5:1
+val EmeraldButton = Color(0xFF047857)
 val EmeraldLight = Color(0xFFD1FAE5)
 
 // Secondary Deep Indigo
@@ -32,4 +34,5 @@ val BorderDark = Color(0xFF24304A)       // Crisp subtle border
 val HolographicAqua = Color(0xFF38BDF8)  // Electric Cyan
 val HolographicPink = Color(0xFF10B981)  // Brand Emerald Green
 val TextLight = Color(0xFFF8FAFC)        // Crisp High Contrast Text
-val TextMuted = Color(0xFF94A3B8)        // Neutral Secondary Text
+val TextMuted = Color(0xFF94A3B8)        // Neutral Secondary Text (dark surfaces only)
+val TextMutedOnLight = Color(0xFF475569) // Neutral Secondary Text on light surfaces

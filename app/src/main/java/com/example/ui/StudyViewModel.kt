@@ -15,6 +15,10 @@ import kotlinx.coroutines.flow.*
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeoutOrNull
 
+private const val DAILY_BONUS_XP = 50
+
+data class SubjectContent(val notes: Int, val questions: Int, val flashcards: Int)
+
 class StudyViewModel(application: Application) : AndroidViewModel(application) {
 
     private val database = AppDatabase.getDatabase(application)
@@ -504,6 +508,25 @@ class StudyViewModel(application: Application) : AndroidViewModel(application) {
         else cardsList.filter { it.gradeLevel.equals(grade, ignoreCase = true) || it.gradeLevel == "General" }
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
 
+    /** What the chosen subject really contains; null while it is being counted. */
+    val subjectContent: StateFlow<SubjectContent?> = activeSubject.flatMapLatest { subject ->
+        if (subject == null) flowOf(null)
+        else combine(
+            repository.getNotesBySubject(subject.id),
+            repository.getQuestionsBySubject(subject.id),
+            repository.getFlashcardsBySubject(subject.id)
+        ) { notes, questions, cards -> SubjectContent(notes.size, questions.size, cards.size) }
+            .map<SubjectContent, SubjectContent?> { it }
+            .onStart { emit(null) }
+    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), null)
+
+    fun showAllFlashcardSubjects() {
+        showFlashcardSubjectDetailId.value = null
+        activeSubject.value = null
+        currentFlashcardIndex.value = 0
+        isFlashcardFlipped.value = false
+    }
+
     val showFlashcardSubjectDetailId = MutableStateFlow<String?>(null) // subjectId of currently expanded flashcard details
     val currentFlashcardIndex = MutableStateFlow(0)
     val isFlashcardFlipped = MutableStateFlow(false)
@@ -563,11 +586,26 @@ class StudyViewModel(application: Application) : AndroidViewModel(application) {
     // Completion particles trigger
     val showCompletionParticles = MutableStateFlow(false)
 
+    private val dailyBonusXp = MutableStateFlow(sharedPrefs.getInt("daily_bonus_xp", 0))
+
+    /** The one XP total, shown on the dashboard, the profile and the sidebar. */
+    val totalXp: StateFlow<Int> by lazy {
+        combine(answeredQuestionsSet, readNotesSet, userProgress, dailyBonusXp) { answered, read, progress, bonus ->
+            answered.size * 15 + read.size * 25 + progress.scoreCount * 10 + bonus
+        }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), 0)
+    }
+
     fun checkAndClaimDailyLoginBonus(): Boolean {
         val currentEpochDay = System.currentTimeMillis() / (1000L * 60L * 60L * 24L)
         val lastClaimDay = sharedPrefs.getLong("last_daily_bonus_epoch_day", 0L)
         if (currentEpochDay > lastClaimDay) {
-            sharedPrefs.edit().putLong("last_daily_bonus_epoch_day", currentEpochDay).apply()
+            dailyBonusXp.value += DAILY_BONUS_XP
+            sharedPrefs.edit()
+                .putLong("last_daily_bonus_epoch_day", currentEpochDay)
+                .putInt("daily_bonus_xp", dailyBonusXp.value)
+                .apply()
+            // On the very first day there is nothing to welcome the student back to
+            if (lastClaimDay == 0L) return false
             triggerCompletionCelebration()
             return true
         }

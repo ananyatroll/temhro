@@ -56,7 +56,7 @@ fun FlashcardScreen(viewModel: StudyViewModel) {
     val displaySubjects = if (targetSubjectId != null) {
         subjectsList.filter { it.id == targetSubjectId }
     } else {
-        subjectsList
+        subjectsList.sortedBy { viewModel.isSubjectLocked(it) }
     }
 
     val context = LocalContext.current
@@ -136,7 +136,7 @@ fun FlashcardScreen(viewModel: StudyViewModel) {
                 Text(
                     text = TranslationManager.get("flashcards_subtitle", currentLang),
                     style = MaterialTheme.typography.bodyMedium,
-                    color = if (isDarkTheme) TextMuted else Color.Gray,
+                    color = if (isDarkTheme) TextMuted else TextMutedOnLight,
                     modifier = Modifier.padding(top = 4.dp, bottom = 12.dp)
                 )
 
@@ -144,10 +144,16 @@ fun FlashcardScreen(viewModel: StudyViewModel) {
                     Text(
                         text = "${TranslationManager.get("flashcards_course_prefix", currentLang)}${displaySubjects.firstOrNull()?.name ?: ""}",
                         style = MaterialTheme.typography.titleSmall,
-                        color = EmeraldPrimary,
-                        fontWeight = FontWeight.Bold,
-                        modifier = Modifier.padding(bottom = 16.dp)
+                        color = accentText,
+                        fontWeight = FontWeight.Bold
                     )
+                    TextButton(
+                        onClick = { viewModel.showAllFlashcardSubjects() },
+                        contentPadding = PaddingValues(0.dp),
+                        modifier = Modifier.padding(bottom = 8.dp).testTag("flashcards_all_subjects")
+                    ) {
+                        Text(TranslationManager.get("flashcards_all_subjects", currentLang), color = accentText, fontWeight = FontWeight.Bold)
+                    }
                 }
             }
 
@@ -171,12 +177,12 @@ fun FlashcardScreen(viewModel: StudyViewModel) {
                             Text(
                                 text = "No flashcards found for current package.",
                                 style = MaterialTheme.typography.bodyMedium,
-                                color = if (isDarkTheme) TextMuted else Color.Gray
+                                color = if (isDarkTheme) TextMuted else TextMutedOnLight
                             )
                             Spacer(modifier = Modifier.height(12.dp))
                             Button(
                                 onClick = { viewModel.enrollInPackage("euee_natural") },
-                                colors = ButtonDefaults.buttonColors(containerColor = EmeraldPrimary)
+                                colors = ButtonDefaults.buttonColors(containerColor = EmeraldButton)
                             ) {
                                 Text("Load EUEE Flashcards", color = Color.White)
                             }
@@ -185,12 +191,12 @@ fun FlashcardScreen(viewModel: StudyViewModel) {
                 }
             } else {
                 items(displaySubjects) { subject ->
-                    val isExpanded = targetSubjectId == null || targetSubjectId == subject.id
+                    val isExpanded = targetSubjectId == subject.id && !viewModel.isSubjectLocked(subject)
                     SubjectFlashcardRow(
                         subject = subject,
                         isExpanded = isExpanded,
                         onRowClick = {
-                            if (targetSubjectId == null) {
+                            if (!isExpanded) {
                                 if (viewModel.checkFreeTrialAccess(subject)) {
                                     viewModel.activeSubject.value = subject
                                     viewModel.showFlashcardSubjectDetailId.value = subject.id
@@ -299,7 +305,7 @@ fun SubjectFlashcardRow(
                                 fontWeight = FontWeight.Bold,
                                 fontSize = 16.sp
                             ),
-                            color = if (isLocked) Color.Gray
+                            color = if (isLocked) mutedText
                                     else if (isExpanded) Color.White
                                     else if (isDarkTheme) Color.White
                                     else IndigoSecondary
@@ -309,7 +315,7 @@ fun SubjectFlashcardRow(
                                 text = TranslationManager.get("badge_premium_locked", currentLang),
                                 style = MaterialTheme.typography.labelSmall.copy(
                                     fontWeight = FontWeight.Black,
-                                    color = Color(0xFFEF4444),
+                                    color = if (isDarkTheme) Color(0xFFFCA5A5) else Color(0xFFB91C1C),
                                     fontSize = 10.sp
                                 ),
                                 maxLines = 1,
@@ -632,7 +638,7 @@ fun SubjectFlashcardRow(
                                     Spacer(modifier = Modifier.height(16.dp))
                                     Button(
                                         onClick = { viewModel.openStudentTools("scanner") },
-                                        colors = ButtonDefaults.buttonColors(containerColor = EmeraldPrimary),
+                                        colors = ButtonDefaults.buttonColors(containerColor = EmeraldButton),
                                         shape = RoundedCornerShape(8.dp)
                                     ) {
                                         Icon(Icons.Default.AutoAwesome, contentDescription = null, modifier = Modifier.size(16.dp))

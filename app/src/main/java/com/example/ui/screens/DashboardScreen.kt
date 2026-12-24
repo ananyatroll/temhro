@@ -549,16 +549,11 @@ fun DashboardScreen(viewModel: StudyViewModel) {
                     Text(
                         text = java.lang.String.format(t("view_all_progress"), completedSubjectIds.size.toString(), subjectsList.size.toString()),
                         style = MaterialTheme.typography.labelMedium,
-                        color = EmeraldDark,
+                        color = accentText,
                         fontWeight = FontWeight.Bold,
                         maxLines = 1
                     )
                 }
-            }
-
-            // Spacing below header
-            item(span = { GridItemSpan(maxLineSpan) }) {
-                Spacer(modifier = Modifier.height(12.dp))
             }
 
             if (isDepartmentMode) {
@@ -582,7 +577,7 @@ fun DashboardScreen(viewModel: StudyViewModel) {
                         ) {
                             Surface(
                                 shape = RoundedCornerShape(8.dp),
-                                color = if (isYearLocked) Color(0xFF475569) else EmeraldPrimary,
+                                color = if (isYearLocked) Color(0xFF475569) else EmeraldButton,
                                 modifier = Modifier.padding(end = 12.dp)
                             ) {
                                 Text(
@@ -777,7 +772,7 @@ fun DashboardScreen(viewModel: StudyViewModel) {
                             Text(
                                 text = t("empty_select_preferred"),
                                 style = MaterialTheme.typography.bodySmall,
-                                color = if (isDarkTheme) TextMuted else Color.Gray,
+                                color = if (isDarkTheme) TextMuted else TextMutedOnLight,
                                 textAlign = TextAlign.Center
                             )
                             Spacer(modifier = Modifier.height(16.dp))
@@ -785,7 +780,7 @@ fun DashboardScreen(viewModel: StudyViewModel) {
                                 onClick = {
                                     viewModel.enrollInPackage("euee_natural")
                                 },
-                                colors = ButtonDefaults.buttonColors(containerColor = EmeraldPrimary),
+                                colors = ButtonDefaults.buttonColors(containerColor = EmeraldButton),
                                 shape = RoundedCornerShape(10.dp)
                             ) {
                                 Text(t("empty_load_subjects"), color = Color.White, fontWeight = FontWeight.Bold)
@@ -884,7 +879,7 @@ fun DashboardScreen(viewModel: StudyViewModel) {
                             ) {
                                 Surface(
                                     shape = RoundedCornerShape(8.dp),
-                                    color = EmeraldPrimary,
+                                    color = EmeraldButton,
                                     modifier = Modifier.padding(end = 12.dp)
                                 ) {
                                     Text(
@@ -940,7 +935,7 @@ fun DashboardScreen(viewModel: StudyViewModel) {
                             ) {
                                 Surface(
                                     shape = RoundedCornerShape(8.dp),
-                                    color = Color(0xFF3B82F6),
+                                    color = Color(0xFF1D4ED8),
                                     modifier = Modifier.padding(end = 12.dp)
                                 ) {
                                     Text(
@@ -1147,9 +1142,7 @@ fun GreetingHeader(viewModel: StudyViewModel, username: String) {
             }
 
             // Gamified Streak & XP Pill (Duolingo / Phantom Wallet Style)
-            val answeredCount = viewModel.answeredQuestionsSet.collectAsState().value.size
-            val readNotesCount = viewModel.readNotesSet.collectAsState().value.size
-            val totalXp = (answeredCount * 15) + (readNotesCount * 25)
+            val totalXp by viewModel.totalXp.collectAsState()
             val streakDays by viewModel.dailyStreakCount.collectAsState()
 
             val infiniteTransition = rememberInfiniteTransition(label = "streakPulse")
@@ -1234,7 +1227,7 @@ fun GreetingHeader(viewModel: StudyViewModel, username: String) {
                             fontWeight = FontWeight.Black,
                             fontSize = 10.sp
                         ),
-                        color = if (isDarkTheme) HolographicAqua else EmeraldDark
+                        color = if (isDarkTheme) HolographicAqua else EmeraldButton
                     )
                 }
 
@@ -1273,7 +1266,7 @@ fun GreetingHeader(viewModel: StudyViewModel, username: String) {
                                 Text(
                                     text = "72-Hour Full Pass Active",
                                     fontSize = 13.sp,
-                                    color = TextMuted,
+                                    color = mutedText,
                                     textAlign = TextAlign.Center
                                 )
                                 Spacer(modifier = Modifier.height(12.dp))
@@ -1291,14 +1284,14 @@ fun GreetingHeader(viewModel: StudyViewModel, username: String) {
                                             fontFamily = androidx.compose.ui.text.font.FontFamily.Monospace,
                                             fontSize = 20.sp
                                         ),
-                                        color = EmeraldPrimary
+                                        color = accentText
                                     )
                                 }
                                 Spacer(modifier = Modifier.height(12.dp))
                                 Text(
                                     text = "Upgrade anytime to unlock lifetime unlimited access.",
                                     fontSize = 11.sp,
-                                    color = TextMuted,
+                                    color = mutedText,
                                     textAlign = TextAlign.Center
                                 )
                             }
@@ -1309,7 +1302,7 @@ fun GreetingHeader(viewModel: StudyViewModel, username: String) {
                                     showTimerModal = false
                                     viewModel.showFreeTrialPaywall.value = true
                                 },
-                                colors = ButtonDefaults.buttonColors(containerColor = EmeraldPrimary),
+                                colors = ButtonDefaults.buttonColors(containerColor = EmeraldButton),
                                 shape = RoundedCornerShape(10.dp),
                                 modifier = Modifier.fillMaxWidth()
                             ) {
@@ -1321,7 +1314,7 @@ fun GreetingHeader(viewModel: StudyViewModel, username: String) {
                                 onClick = { showTimerModal = false },
                                 modifier = Modifier.fillMaxWidth()
                             ) {
-                                Text("Close", color = TextMuted)
+                                Text("Close", color = mutedText)
                             }
                         }
                     )
@@ -1346,7 +1339,7 @@ fun GreetingHeader(viewModel: StudyViewModel, username: String) {
                             )
                             Spacer(modifier = Modifier.height(8.dp))
                             Text(
-                                text = "Welcome Back, ${username.ifEmpty { "Scholar" }}! 🎉",
+                                text = "Welcome back, ${username.ifEmpty { "Student" }}!",
                                 fontWeight = FontWeight.Black,
                                 fontSize = 20.sp,
                                 textAlign = TextAlign.Center,
@@ -1360,10 +1353,10 @@ fun GreetingHeader(viewModel: StudyViewModel, username: String) {
                             horizontalAlignment = Alignment.CenterHorizontally
                         ) {
                             Text(
-                                text = "Daily Streak Active: $streakDays Days!",
+                                text = if (streakDays == 1) "1 day streak" else "$streakDays days in a row",
                                 fontSize = 15.sp,
                                 fontWeight = FontWeight.Bold,
-                                color = EmeraldPrimary,
+                                color = accentText,
                                 textAlign = TextAlign.Center
                             )
                             Spacer(modifier = Modifier.height(10.dp))
@@ -1381,27 +1374,27 @@ fun GreetingHeader(viewModel: StudyViewModel, username: String) {
                                     Row(verticalAlignment = Alignment.CenterVertically) {
                                         Icon(Icons.Default.Bolt, null, tint = GoldAccent, modifier = Modifier.size(24.dp))
                                         Spacer(modifier = Modifier.width(8.dp))
-                                        Text("Daily Login Bonus", fontWeight = FontWeight.Bold, color = if (isDarkTheme) Color.White else Color.Black)
+                                        Text("Today's bonus", fontWeight = FontWeight.Bold, color = if (isDarkTheme) Color.White else Color.Black)
                                     }
-                                    Text("+50 XP", fontWeight = FontWeight.Black, color = EmeraldPrimary, fontSize = 16.sp)
+                                    Text("+50 XP", fontWeight = FontWeight.Black, color = accentText, fontSize = 16.sp)
                                 }
                             }
                             Spacer(modifier = Modifier.height(8.dp))
                             Text(
-                                text = "Total Progress Score: $totalXp XP",
+                                text = "Your total: $totalXp XP",
                                 fontSize = 12.sp,
-                                color = TextMuted
+                                color = mutedText
                             )
                         }
                     },
                     confirmButton = {
                         Button(
                             onClick = { showLoginCelebrationModal = false },
-                            colors = ButtonDefaults.buttonColors(containerColor = EmeraldPrimary),
+                            colors = ButtonDefaults.buttonColors(containerColor = EmeraldButton),
                             shape = RoundedCornerShape(12.dp),
                             modifier = Modifier.fillMaxWidth()
                         ) {
-                            Text("Keep Learning! 🚀", fontWeight = FontWeight.Bold)
+                            Text("Continue studying", fontWeight = FontWeight.Bold)
                         }
                     }
                 )
@@ -1585,7 +1578,7 @@ fun SubjectHexCard(
             if (!semesterBadge.isNullOrEmpty()) {
                 Surface(
                     shape = RoundedCornerShape(topStart = 16.dp, bottomEnd = 10.dp),
-                    color = if (semesterBadge.contains("1")) EmeraldPrimary.copy(alpha = 0.9f) else Color(0xFF3B82F6).copy(alpha = 0.9f),
+                    color = if (semesterBadge.contains("1")) EmeraldButton else Color(0xFF1D4ED8),
                     modifier = Modifier.align(Alignment.TopStart)
                 ) {
                     Text(
@@ -1649,7 +1642,7 @@ fun SubjectHexCard(
                             lineHeight = 16.sp,
                             letterSpacing = (-0.1).sp
                         ),
-                        color = if (isLocked) Color.Gray else if (isDarkTheme) Color.White else IndigoSecondary,
+                        color = if (isLocked) mutedText else if (isDarkTheme) Color.White else IndigoSecondary,
                         textAlign = TextAlign.Center,
                         maxLines = 2,
                         overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
@@ -1668,7 +1661,7 @@ fun SubjectHexCard(
                     if (isLocked) {
                         Text(
                             text = t("badge_locked_trial"),
-                            color = Color(0xFFEF4444),
+                            color = if (isDarkTheme) Color(0xFFFCA5A5) else Color(0xFFB91C1C),
                             style = MaterialTheme.typography.labelSmall.copy(
                                 fontWeight = FontWeight.Black,
                                 fontSize = 10.sp
@@ -1679,7 +1672,7 @@ fun SubjectHexCard(
                     } else if (isEffectivelyCompleted) {
                         Text(
                             text = t("badge_completed"),
-                            color = if (isDarkTheme) HolographicAqua else EmeraldDark,
+                            color = if (isDarkTheme) HolographicAqua else EmeraldButton,
                             style = MaterialTheme.typography.labelSmall.copy(
                                 fontWeight = FontWeight.Black,
                                 fontSize = 10.sp
@@ -1690,7 +1683,7 @@ fun SubjectHexCard(
                     } else {
                         Text(
                             text = t("badge_tap_to_study"),
-                            color = if (isDarkTheme) TextMuted else Color.Gray,
+                            color = if (isDarkTheme) TextMuted else TextMutedOnLight,
                             style = MaterialTheme.typography.labelSmall.copy(
                                 fontWeight = FontWeight.Bold,
                                 fontSize = 10.sp
