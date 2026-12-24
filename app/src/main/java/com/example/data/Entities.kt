@@ -29,10 +29,12 @@ data class PurchaseRequest(
     val createdAtMillis: Long = System.currentTimeMillis()
 )
 
+const val DEFAULT_USERNAME = "Student"
+
 @Entity(tableName = "user_progress")
 data class UserProgress(
     @PrimaryKey val id: String = "primary_user",
-    val username: String = "Ananya",
+    val username: String = DEFAULT_USERNAME,
     val activePackageId: String? = null,
     val purchasedPackageId: String = "", // Comma-separated purchased package IDs (e.g. "euee_natural")
     val completedSubjects: String = "", // Comma-separated subject IDs (e.g. "biology,chemistry")

@@ -364,7 +364,11 @@ class StudyViewModel(application: Application) : AndroidViewModel(application) {
 
     // UI state flows
     val userProgress: StateFlow<UserProgress> = repository.userProgress
-        .map { it ?: UserProgress() }
+        .map { saved ->
+            val progress = saved ?: UserProgress()
+            // Older versions could save a product id here, which no screen recognises.
+            progress.copy(activePackageId = progress.activePackageId?.let(ProductCatalog::homePackageFor))
+        }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), UserProgress())
 
     val subjects: StateFlow<List<StudySubject>> = combine(
@@ -435,52 +439,6 @@ class StudyViewModel(application: Application) : AndroidViewModel(application) {
         if (subject == null) flowOf(emptyList())
         else repository.getAnalyzedVideos(subject.id)
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
-
-    val isAnalyzingVideo = MutableStateFlow(false)
-    val analysisError = MutableStateFlow<String?>(null)
-
-    fun analyzeAndAddVideo(videoUrlOrTopic: String) {
-        val subject = activeSubject.value ?: return
-        val mode = activeMode.value
-        viewModelScope.launch {
-            isAnalyzingVideo.value = true
-            analysisError.value = null
-            try {
-                val response = com.example.ui.api.GeminiHttpClient.analyzeVideo(videoUrlOrTopic, subject.name, mode)
-                if (response != null) {
-                    val title = response.optString("title", "Lecture Topic")
-                    val duration = response.optString("duration", "15 mins")
-                    val description = response.optString("description", "A custom video analyzed with AI.")
-                    val conceptMapping = response.optString("conceptMapping", "")
-                    val summary = response.optString("summary", "")
-                    val keyTerms = response.optString("keyTerms", "")
-                    val questionsJson = response.optJSONArray("questions")?.toString() ?: "[]"
-                    
-                    val id = "custom_" + System.currentTimeMillis()
-                    val video = com.example.data.AnalyzedVideo(
-                        id = id,
-                        subjectId = subject.id,
-                        videoUrl = videoUrlOrTopic,
-                        title = title,
-                        duration = duration,
-                        description = description,
-                        domainOrDepartment = if (mode == "exit_exam") "EXIT EXAM" else "University Department",
-                        conceptMapping = conceptMapping,
-                        summary = summary,
-                        keyTerms = keyTerms,
-                        questionsJson = questionsJson
-                    )
-                    repository.insertAnalyzedVideo(video)
-                } else {
-                    analysisError.value = "Unable to analyze link. Please check your network and Gemini API key in Secrets panel."
-                }
-            } catch (e: Exception) {
-                analysisError.value = "Analysis failed: ${e.message}"
-            } finally {
-                isAnalyzingVideo.value = false
-            }
-        }
-    }
 
     val selectedGradeFilter = MutableStateFlow("Grade 9") // "Grade 9", "Grade 10", "Grade 11", "Grade 12"
 
@@ -723,7 +681,7 @@ class StudyViewModel(application: Application) : AndroidViewModel(application) {
     val showPaymentVerificationScreen = MutableStateFlow(false)
 
     // User editing state
-    val profileUsernameEditInput = MutableStateFlow("Ananya")
+    val profileUsernameEditInput = MutableStateFlow(com.example.data.DEFAULT_USERNAME)
     val isProfileEditing = MutableStateFlow(false)
 
     init {
@@ -771,7 +729,7 @@ class StudyViewModel(application: Application) : AndroidViewModel(application) {
                 val response = TinatApiClient.apiService.getEntitlement("Bearer $savedToken")
                 val body = response.body()
                 if (response.isSuccessful && body?.success == true) {
-                    val pkgId = body.`package`?.id ?: body.entitlement?.packageKey ?: "euee_natural"
+                    val pkgId = body.`package`?.productId ?: body.`package`?.id ?: body.entitlement?.packageKey ?: "euee_natural"
                     val normalizedPkg = when (pkgId) {
                         "euee", "euee_prep", "grade12" -> "euee_natural"
                         else -> pkgId
@@ -859,12 +817,6 @@ class StudyViewModel(application: Application) : AndroidViewModel(application) {
 
     // Free Trial Limitation Checking Logic
     fun checkFreeTrialAccess(subject: StudySubject): Boolean {
-        val progress = userProgress.value
-        // If approved status, they have premium and full access
-        if (progress.paymentStatus == "approved") {
-            return true
-        }
-
         if (isSubjectLocked(subject)) {
             val pkgId = subject.packageId
             // Block access and show custom upgrade premium dialogue!
@@ -877,17 +829,9 @@ class StudyViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     fun isPackagePurchased(purchasedPkgString: String, targetPackageId: String): Boolean {
-        if (purchasedPkgString.isEmpty()) return false
-        val purchasedList = purchasedPkgString.split(",").map { it.trim() }.filter { it.isNotEmpty() }
-        val normalizedTarget = if (targetPackageId == "euee") "euee_natural" else targetPackageId
-
-        return purchasedList.any { purchased ->
-            if (normalizedTarget.startsWith("euee") || targetPackageId == "euee") {
-                purchased.startsWith("euee") || purchased == "euee"
-            } else {
-                purchased == normalizedTarget || purchased == targetPackageId
-            }
-        }
+        val target = if (targetPackageId == "euee") "euee_natural" else targetPackageId
+        return purchasedPkgString.split(",").map { it.trim() }.filter { it.isNotEmpty() }
+            .any { it == target || target in ProductCatalog.packagesUnlockedBy(it) }
     }
 
     // Helper to check lock status for UI icons
@@ -1285,7 +1229,7 @@ class StudyViewModel(application: Application) : AndroidViewModel(application) {
                         if (!token.isNullOrEmpty()) {
                             sharedPrefs.edit().putString("access_token", token).apply()
                         }
-                        returnedPkg = body?.`package`?.id
+                        returnedPkg = body?.`package`?.productId ?: body?.`package`?.id
                     } else {
                         val errorBodyStr = response.errorBody()?.string()
                         val errorCode = TinatApiClient.parseErrorCode(errorBodyStr)
@@ -1309,7 +1253,7 @@ class StudyViewModel(application: Application) : AndroidViewModel(application) {
                         else -> finalPkg
                     }
 
-                    repository.approvePayment(packageId = normalizedPkg, username = phoneToSend)
+                    repository.approvePayment(packageId = normalizedPkg)
                     repository.grantEntitlement(productId = normalizedPkg)
 
                     isOnboardingCompleted.value = true
@@ -1367,7 +1311,7 @@ class StudyViewModel(application: Application) : AndroidViewModel(application) {
         val trimmedGoal = goal.trim()
         val trimmedLevel = classLevel.trim()
 
-        studentName.value = if (trimmedName.isNotEmpty()) trimmedName else "Ananya"
+        studentName.value = if (trimmedName.isNotEmpty()) trimmedName else com.example.data.DEFAULT_USERNAME
         studentEmail.value = trimmedEmail
         studentGoal.value = if (trimmedGoal.isNotEmpty()) trimmedGoal else "Score 500+ Matric Result"
         studentClassLevel.value = trimmedLevel

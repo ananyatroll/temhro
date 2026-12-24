@@ -119,14 +119,13 @@ class StudyRepository(
         dao.insertUserProgress(updated)
     }
 
-    override suspend fun approvePayment(packageId: String?, username: String?) = withContext(Dispatchers.IO) {
+    override suspend fun approvePayment(packageId: String?) = withContext(Dispatchers.IO) {
         val current = dao.getUserProgressDirect() ?: UserProgress()
         val currentPkg = packageId ?: current.activePackageId
         val normalizedPkg = when {
             currentPkg == null || currentPkg == "euee" || currentPkg == "euee_prep" || currentPkg == "grade12" -> "euee_natural"
             else -> currentPkg
         }
-        val newUsername = if (!username.isNullOrBlank()) username else current.username
 
         val existingPurchased = current.purchasedPackageId.split(",").map { it.trim() }.filter { it.isNotEmpty() }.toMutableList()
         if (!existingPurchased.contains(normalizedPkg)) {
@@ -134,12 +133,11 @@ class StudyRepository(
         }
         val newPurchasedStr = existingPurchased.joinToString(",")
 
-        Log.d(TAG, "approvePayment: packageId=$normalizedPkg, username=$newUsername, purchasedPackages=$newPurchasedStr")
+        Log.d(TAG, "approvePayment: packageId=$normalizedPkg, purchasedPackages=$newPurchasedStr")
         val updated = current.copy(
             paymentStatus = "approved",
-            activePackageId = normalizedPkg,
-            purchasedPackageId = newPurchasedStr,
-            username = newUsername
+            activePackageId = ProductCatalog.homePackageFor(normalizedPkg),
+            purchasedPackageId = newPurchasedStr
         )
         dao.insertUserProgress(updated)
         Log.d(TAG, "approvePayment: updated UserProgress successfully committed to Room DB.")
@@ -176,7 +174,7 @@ class StudyRepository(
         if (prefs != null && prefs.getBoolean("db_fully_seeded_v3", false)) {
             val user = dao.getUserProgressDirect()
             if (user == null) {
-                dao.insertUserProgress(UserProgress(username = "Ananya", activePackageId = null))
+                dao.insertUserProgress(UserProgress())
             }
             return@withContext
         }
@@ -187,7 +185,7 @@ class StudyRepository(
         val currentUser = dao.getUserProgressDirect()
         if (currentUser == null) {
             Log.d(TAG, "seedDatabaseIfEmpty: Creating initial default UserProgress")
-            dao.insertUserProgress(UserProgress(username = "Ananya", activePackageId = null))
+            dao.insertUserProgress(UserProgress())
         }
 
         val subjectsCount = dao.getSubjectsCount()

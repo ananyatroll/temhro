@@ -42,7 +42,7 @@ interface DataRepository {
     suspend fun updateProgress(progress: UserProgress)
     suspend fun enrollPackage(packageId: String)
     suspend fun resetEnrollment()
-    suspend fun approvePayment(packageId: String? = null, username: String? = null)
+    suspend fun approvePayment(packageId: String? = null)
     suspend fun updateUsername(newName: String)
     suspend fun completeSubject(subjectId: String)
     suspend fun incrementExamScore(score: Int)

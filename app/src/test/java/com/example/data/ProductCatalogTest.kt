@@ -36,21 +36,44 @@ class ProductCatalogTest {
     }
 
     @Test
-    fun testCocProductsUnconfiguredPrice() {
-        val cocMed = ProductCatalog.get("coc_medical")
-        assertNotNull(cocMed)
-        assertNull(cocMed?.amount)
-        assertFalse(cocMed!!.isPurchasable)
+    fun testCocProductsCost300() {
+        for (id in listOf("coc_medicine", "coc_dentistry", "coc_pharmacy", "coc_engineering",
+            "coc_architecture", "coc_cs_is", "coc_law")) {
+            assertEquals(id, 300, ProductCatalog.get(id)?.amount)
+        }
+    }
 
-        val cocLaw = ProductCatalog.get("coc_law")
-        assertNotNull(cocLaw)
-        assertNull(cocLaw?.amount)
-        assertFalse(cocLaw!!.isPurchasable)
+    @Test
+    fun testEveryIdTheBotCanSendOpensTheRightPackage() {
+        val expected = mapOf(
+            "euee-prep" to setOf("euee_natural", "euee_social"),
+            "euee_social" to setOf("euee_natural", "euee_social"),
+            "uat" to setOf("aau_uat", "uat_aastu_astu"),
+            "uat_all" to setOf("aau_uat", "uat_aastu_astu"),
+            "aau_uat" to setOf("aau_uat"),
+            "uat_aastu_astu" to setOf("uat_aastu_astu"),
+            "exit-exam" to setOf("exit_exam"),
+            "university-department" to setOf("department"),
+            "university_economics_y3_sem2" to setOf("department"),
+            "freshman" to setOf("freshman_natural", "freshman_social")
+        )
+        expected.forEach { (id, packages) -> assertEquals(id, packages, ProductCatalog.packagesUnlockedBy(id)) }
+        assertFalse("freshman_natural" in ProductCatalog.packagesUnlockedBy("freshman_natural_science_y1_sem1"))
+    }
 
-        val cocEng = ProductCatalog.get("coc_engineering")
-        assertNotNull(cocEng)
-        assertNull(cocEng?.amount)
-        assertFalse(cocEng!!.isPurchasable)
+    @Test
+    fun testHomePackage() {
+        val expected = mapOf(
+            "freshman_natural_science_y1_sem1" to "freshman_natural",
+            "freshman_social_science_y1_full_year" to "freshman_social",
+            "uat" to "uat_all", "uat_all" to "uat_all", "aau_uat" to "aau_uat",
+            "exit-exam" to "exit_exam", "university_economics_y3_sem2" to "department",
+            "euee-prep" to "euee_natural", "euee_social" to "euee_social", "coc_law" to "coc_law"
+        )
+        expected.forEach { (id, home) -> assertEquals(id, home, ProductCatalog.homePackageFor(id)) }
+        // Applying it to an id that is already a home package must change nothing.
+        expected.values.forEach { assertEquals(it, ProductCatalog.homePackageFor(it)) }
+        assertEquals("euee", ProductCatalog.homePackageFor("euee"))
     }
 
     @Test
@@ -77,6 +100,6 @@ class ProductCatalogTest {
         assertTrue(ProductCatalog.legacyMapsTo("freshman_natural", "freshman_natural_science_y1_sem1"))
         assertTrue(ProductCatalog.legacyMapsTo("freshman_natural", "freshman_natural_science_y1_sem2"))
         assertTrue(ProductCatalog.legacyMapsTo("freshman_social", "freshman_social_science_y1_sem1"))
-        assertTrue(ProductCatalog.legacyMapsTo("euee_natural", "euee_natural"))
+        assertFalse(ProductCatalog.legacyMapsTo("euee_natural", "euee_natural"))
     }
 }

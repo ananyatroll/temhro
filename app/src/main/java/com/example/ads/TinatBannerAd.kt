@@ -35,7 +35,7 @@ import com.google.android.gms.ads.LoadAdError
  * Reusable Google AdMob Anchored Adaptive Bottom Banner Ad component.
  * Displays a small horizontal strip at the bottom of approved screens.
  * Automatically adapts to screen orientation and device width while reserving layout space.
- * Includes automated fallback to test unit if production ad unit is pending fill.
+ * Takes no space when no ad is available.
  */
 @Composable
 fun TinatBannerAd(
@@ -52,7 +52,6 @@ fun TinatBannerAd(
     val lifecycleOwner = LocalLifecycleOwner.current
 
     var isAdLoaded by remember { mutableStateOf(false) }
-    var currentAdUnit by remember { mutableStateOf(adUnitId) }
     var adViewInstance by remember { mutableStateOf<AdView?>(null) }
     var hasPermanentlyFailed by remember { mutableStateOf(false) }
 
@@ -115,31 +114,25 @@ fun TinatBannerAd(
                 ),
             contentAlignment = Alignment.Center
         ) {
-            key(currentAdUnit) {
+            key(adUnitId) {
                 AndroidView(
                     modifier = Modifier.fillMaxWidth(),
                     factory = { ctx ->
                         try {
                             AdView(ctx).apply {
                                 setAdSize(adaptiveAdSize)
-                                setAdUnitId(currentAdUnit)
+                                setAdUnitId(adUnitId)
                                 adListener = object : AdListener() {
                                     override fun onAdLoaded() {
-                                        Log.d("TinatBannerAd", "Anchored banner loaded successfully ($currentAdUnit).")
+                                        Log.d("TinatBannerAd", "Anchored banner loaded successfully ($adUnitId).")
                                         isAdLoaded = true
                                     }
 
                                     override fun onAdFailedToLoad(error: LoadAdError) {
-                                        Log.w("TinatBannerAd", "Anchored banner failed on $currentAdUnit: ${error.message} (code: ${error.code})")
+                                        Log.w("TinatBannerAd", "Anchored banner failed on $adUnitId: ${error.message} (code: ${error.code})")
                                         isAdLoaded = false
 
-                                        if (currentAdUnit != AdManager.TEST_BANNER_AD_UNIT_ID) {
-                                            Log.d("TinatBannerAd", "Switching to standard test ad unit...")
-                                            currentAdUnit = AdManager.TEST_BANNER_AD_UNIT_ID
-                                        } else {
-                                            Log.d("TinatBannerAd", "All banner ad units unavailable. Cleanly collapsing banner space.")
-                                            hasPermanentlyFailed = true
-                                        }
+                                        hasPermanentlyFailed = true
                                     }
                                 }
                                 adViewInstance = this

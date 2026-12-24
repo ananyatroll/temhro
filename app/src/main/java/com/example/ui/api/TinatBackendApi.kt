@@ -27,6 +27,8 @@ data class ActivateRequest(
 @JsonClass(generateAdapter = true)
 data class PackageDto(
     @Json(name = "id") val id: String? = null,
+    /** Exactly what was bought. Null from bot versions that only send [id]. */
+    @Json(name = "productId") val productId: String? = null,
     @Json(name = "name") val name: String? = null
 )
 

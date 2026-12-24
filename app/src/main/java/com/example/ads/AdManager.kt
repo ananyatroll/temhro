@@ -5,6 +5,7 @@ import android.content.Context
 import android.os.Handler
 import android.os.Looper
 import android.util.Log
+import com.example.BuildConfig
 import com.google.android.gms.ads.AdError
 import com.google.android.gms.ads.AdRequest
 import com.google.android.gms.ads.FullScreenContentCallback
@@ -23,7 +24,7 @@ import kotlin.random.Random
  * Centralized AdManager Singleton for the Tinat Android application.
  *
  * Provides:
- * 1. Production AdMob Ad Unit IDs with automated test fallback for reliable rendering.
+ * 1. AdMob ad unit IDs: live ones in release builds, Google's samples in debug builds.
  * 2. Non-blocking Google UMP Consent initialization.
  * 3. Robust Interstitial preloading with automatic retry on transition points.
  * 4. Frequency capping (3 minutes = 180,000 ms) and probability throttling (25%).
@@ -37,13 +38,12 @@ object AdManager {
     var BANNER_ADS_ENABLED: Boolean = true
     var INTERSTITIAL_ADS_ENABLED: Boolean = true
 
-    // Real Production AdMob Ad Unit IDs
-    const val BANNER_AD_UNIT_ID: String = "ca-app-pub-3415839336282886/4115800948"
-    const val INTERSTITIAL_AD_UNIT_ID: String = "ca-app-pub-3415839336282886/1988331053"
-
-    // Google AdMob standard sample test IDs (used as fallback when production account is pending verification or offline)
-    const val TEST_BANNER_AD_UNIT_ID: String = "ca-app-pub-3940256099942544/6300978111"
-    const val TEST_INTERSTITIAL_AD_UNIT_ID: String = "ca-app-pub-3940256099942544/1033173712"
+    // Debug builds use Google's sample ads, because loading live ads while
+    // developing can get the AdMob account suspended.
+    val BANNER_AD_UNIT_ID: String =
+        if (BuildConfig.DEBUG) "ca-app-pub-3940256099942544/6300978111" else "ca-app-pub-3415839336282886/4115800948"
+    val INTERSTITIAL_AD_UNIT_ID: String =
+        if (BuildConfig.DEBUG) "ca-app-pub-3940256099942544/1033173712" else "ca-app-pub-3415839336282886/1988331053"
 
     // Interstitial display probability (25% chance at natural transition points)
     const val INTERSTITIAL_DISPLAY_PROBABILITY: Float = 0.25f
@@ -150,9 +150,9 @@ object AdManager {
     }
 
     /**
-     * Preloads an interstitial advertisement with automatic fallback to test unit if production is pending.
+     * Preloads an interstitial. A failed load is tried again at the next transition.
      */
-    fun preloadInterstitial(context: Context, isRetryWithFallback: Boolean = false) {
+    fun preloadInterstitial(context: Context) {
         if (!ADS_ENABLED || !INTERSTITIAL_ADS_ENABLED) {
             return
         }
@@ -165,31 +165,24 @@ object AdManager {
             return
         }
 
-        val targetAdUnitId = if (isRetryWithFallback) TEST_INTERSTITIAL_AD_UNIT_ID else INTERSTITIAL_AD_UNIT_ID
         val adRequest = AdRequest.Builder().build()
 
         mainHandler.post {
             InterstitialAd.load(
                 context.applicationContext,
-                targetAdUnitId,
+                INTERSTITIAL_AD_UNIT_ID,
                 adRequest,
                 object : InterstitialAdLoadCallback() {
                     override fun onAdLoaded(ad: InterstitialAd) {
-                        Log.d(TAG, "Interstitial ad successfully preloaded (unit: $targetAdUnitId).")
+                        Log.d(TAG, "Interstitial ad successfully preloaded (unit: $INTERSTITIAL_AD_UNIT_ID).")
                         interstitialAd = ad
                         isInterstitialLoading.set(false)
                     }
 
                     override fun onAdFailedToLoad(loadAdError: LoadAdError) {
-                        Log.w(TAG, "Interstitial failed to load on $targetAdUnitId: ${loadAdError.message} (code: ${loadAdError.code})")
+                        Log.w(TAG, "Interstitial failed to load on $INTERSTITIAL_AD_UNIT_ID: ${loadAdError.message} (code: ${loadAdError.code})")
                         interstitialAd = null
                         isInterstitialLoading.set(false)
-
-                        // If primary production ID had no fill or error, try the test unit once
-                        if (!isRetryWithFallback) {
-                            Log.d(TAG, "Retrying interstitial preload with standard test unit...")
-                            preloadInterstitial(context, isRetryWithFallback = true)
-                        }
                     }
                 }
             )

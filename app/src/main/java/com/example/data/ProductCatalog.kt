@@ -160,6 +160,35 @@ object ProductCatalog {
         }
     }
 
+    /**
+     * The subject packages that owning [productId] opens in full. Covers the
+     * bot's own names (such as "exit-exam") and ids saved by older app versions.
+     *
+     * Semester-level freshman products are absent on purpose: they open only some
+     * subjects, which [requiredProductForSubject] decides.
+     */
+    fun packagesUnlockedBy(productId: String): Set<String> = when {
+        productId.startsWith("euee") || productId == "grade12" -> setOf("euee_natural", "euee_social")
+        productId == "aau_uat" || productId == "aau_uat_full" -> setOf("aau_uat")
+        productId.startsWith("uat_aastu_astu") -> setOf("uat_aastu_astu")
+        productId.startsWith("uat") -> setOf("aau_uat", "uat_aastu_astu")
+        productId.startsWith("exit") -> setOf("exit_exam")
+        productId.startsWith("university") || productId.startsWith("department") -> setOf("department")
+        productId == "freshman" -> setOf("freshman_natural", "freshman_social")
+        else -> setOf(productId)
+    }
+
+    /** The package whose home screen a student should see after buying [productId]. */
+    fun homePackageFor(productId: String): String = when {
+        productId == "euee" -> productId // the student's saved stream decides
+        productId == "euee_social" -> productId
+        productId.startsWith("freshman_natural") -> "freshman_natural"
+        productId.startsWith("freshman_social") -> "freshman_social"
+        else -> packagesUnlockedBy(productId).let { if (it == ALL_UAT) "uat_all" else it.first() }
+    }
+
+    private val ALL_UAT = setOf("aau_uat", "uat_aastu_astu")
+
     /** University product required for a given course assignment. */
     fun universityProduct(departmentKey: String, year: Int, semester: Int): String =
         "university_${departmentKey}_y${year}_sem${if (semester == 1) 1 else 2}"

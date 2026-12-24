@@ -1602,8 +1602,6 @@ fun SleekVideosScreen(
 ) {
     val activeMode by viewModel.activeMode.collectAsState()
     val customVideos by viewModel.activeAnalyzedVideos.collectAsState()
-    val isAnalyzing by viewModel.isAnalyzingVideo.collectAsState()
-    val analysisError by viewModel.analysisError.collectAsState()
 
     val standardVideos = remember(subjectId) {
         when (subjectId) {
