@@ -38,10 +38,9 @@ class MainActivity : ComponentActivity() {
             requestPermissions(arrayOf(android.Manifest.permission.POST_NOTIFICATIONS), 101)
         }
 
-        // Initialize Notification Channels & Timed Daily Reminders
+        // Daily reminders are scheduled by StudyViewModel
         try {
             NotificationHelper.createNotificationChannel(this)
-            NotificationHelper.scheduleDailyStudyReminders(this)
         } catch (t: Throwable) {
             android.util.Log.e("MainActivity", "Failed to initialize notifications", t)
         }

@@ -27,10 +27,7 @@ class StudyViewModel(application: Application) : AndroidViewModel(application) {
 
     // Student Tools UI State
     val isToolsSidebarOpen = MutableStateFlow(false)
-    val isStudentToolsOpen = MutableStateFlow(false)
     val activeToolScreen = MutableStateFlow<String?>(null) // "timer_tasks", "calendar", "grades", "scanner"
-    val activeToolsTab = MutableStateFlow("timer_tasks") // "calendar", "grades", "scanner", "timer_tasks"
-    val toolsContextPrompt = MutableStateFlow<String?>(null)
     val activeLearningContext = MutableStateFlow<LearningContext?>(null)
 
     // Student Tools Reactive Flows
@@ -47,9 +44,6 @@ class StudyViewModel(application: Application) : AndroidViewModel(application) {
         viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList()
     )
     val gradeAssessments = studentToolsRepo.allAssessments.stateIn(
-        viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList()
-    )
-    val studySessions = studentToolsRepo.allStudySessions.stateIn(
         viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList()
     )
     val scannedDocs = studentToolsRepo.allScannedDocuments.stateIn(
@@ -154,30 +148,19 @@ class StudyViewModel(application: Application) : AndroidViewModel(application) {
         isToolsSidebarOpen.value = false
     }
 
-    fun toggleToolsSidebar() {
-        isToolsSidebarOpen.value = !isToolsSidebarOpen.value
-    }
-
     fun openToolScreen(screenId: String) {
         activeToolScreen.value = screenId
         isToolsSidebarOpen.value = false
-        isStudentToolsOpen.value = false
     }
 
     fun closeToolScreen() {
         activeToolScreen.value = null
     }
 
-    fun openStudentTools(tab: String = "timer_tasks", prompt: String? = null, context: LearningContext? = null) {
-        activeToolsTab.value = tab
-        toolsContextPrompt.value = prompt
-        activeLearningContext.value = context ?: deriveActiveLearningContext()
+    fun openStudentTools(tab: String) {
+        activeLearningContext.value = deriveActiveLearningContext()
         isToolsSidebarOpen.value = false
         openToolScreen(tab)
-    }
-
-    fun setLearningContext(context: LearningContext) {
-        activeLearningContext.value = context
     }
 
     fun updateActiveCourseInContext(newCourseName: String) {
@@ -193,21 +176,9 @@ class StudyViewModel(application: Application) : AndroidViewModel(application) {
         }
     }
 
-    fun closeStudentTools() {
-        isStudentToolsOpen.value = false
-        toolsContextPrompt.value = null
-        activeLearningContext.value = null
-    }
-
     fun addCalendarEvent(event: StudentCalendarEvent) {
         viewModelScope.launch {
             studentToolsRepo.insertCalendarEvent(event)
-        }
-    }
-
-    fun toggleCalendarEventCompletion(id: String, completed: Boolean) {
-        viewModelScope.launch {
-            studentToolsRepo.updateCalendarEventCompletion(id, completed)
         }
     }
 
@@ -459,10 +430,6 @@ class StudyViewModel(application: Application) : AndroidViewModel(application) {
     val activeSubject = MutableStateFlow<StudySubject?>(null)
     val showStudyOptionsModal = MutableStateFlow(false)
 
-    fun setActiveMode(mode: String) {
-        // Active mode is now implicitly derived from activePackageId
-    }
-
     // Custom Video Analyzer Flows
     val activeAnalyzedVideos = activeSubject.flatMapLatest { subject ->
         if (subject == null) flowOf(emptyList())
@@ -532,25 +499,9 @@ class StudyViewModel(application: Application) : AndroidViewModel(application) {
             it.gradeLevel == "Freshman" || 
             it.gradeLevel.isBlank() 
         }
-        filtered.sortedWith(
-            compareBy<SubjectNote> { note ->
-                val uMatch = Regex("""(?:Unit|Chapter)\s*(\d+)""", RegexOption.IGNORE_CASE).find(note.unit)
-                val uNum = uMatch?.groupValues?.getOrNull(1)?.toIntOrNull()
-                val secInTitle = Regex("""(?:Section|Sec\.?|Sections)\s*(\d+)\.(\d+)""", RegexOption.IGNORE_CASE).find(note.title)
-                    ?: Regex("""\b(\d+)\.(\d+)\b""").find(note.title)
-                val secInUnit = Regex("""(?:Section|Sec\.?|Sections)\s*(\d+)\.(\d+)""", RegexOption.IGNORE_CASE).find(note.unit)
-                    ?: Regex("""\b(\d+)\.(\d+)\b""").find(note.unit)
-                uNum ?: secInTitle?.groupValues?.getOrNull(1)?.toIntOrNull()
-                    ?: secInUnit?.groupValues?.getOrNull(1)?.toIntOrNull() ?: 99
-            }.thenBy { note ->
-                val secMatch = Regex("""(?:Section|Sec\.?|Sections)\s*(\d+(?:\.\d+)?)""", RegexOption.IGNORE_CASE).find(note.title)
-                    ?: Regex("""\b(\d+\.\d+)\b""").find(note.title)
-                    ?: Regex("""(?:Section|Sec\.?|Sections)\s*(\d+(?:\.\d+)?)""", RegexOption.IGNORE_CASE).find(note.unit)
-                    ?: Regex("""\b(\d+\.\d+)\b""").find(note.unit)
-                secMatch?.groupValues?.getOrNull(1)?.toFloatOrNull() ?: 0f
-            }
-        )
-    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
+        sortNotesByUnitAndSection(filtered)
+    }.flowOn(Dispatchers.Default)
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
 
     val activeNoteIndex = MutableStateFlow(0)
     val showNotesView = MutableStateFlow(false)
@@ -601,7 +552,6 @@ class StudyViewModel(application: Application) : AndroidViewModel(application) {
 
     val cardMasteredSet = MutableStateFlow<Set<String>>(sharedPrefs.getStringSet("card_mastered_ids", emptySet()) ?: emptySet())
     val cardDifficultSet = MutableStateFlow<Set<String>>(sharedPrefs.getStringSet("card_difficult_ids", emptySet()) ?: emptySet())
-    val cardReviewHistory = MutableStateFlow<Map<String, Int>>(emptyMap())
 
     // Practice / Exam Selection & Play
     val showModeSelectionModal = MutableStateFlow(false)
@@ -639,14 +589,17 @@ class StudyViewModel(application: Application) : AndroidViewModel(application) {
     val showSavedQuestionsModal = MutableStateFlow(false)
     val showSavedMaterialPickerModal = MutableStateFlow(false)
 
-    // All database items so that selecting "Saved Materials" displays EVERYTHING saved across all subjects
-    val allDatabaseNotes: StateFlow<List<SubjectNote>> = repository.getAllNotes()
+    // Full content of the items the student saved, across all subjects
+    val savedNotes: StateFlow<List<SubjectNote>> = savedNotesSet
+        .flatMapLatest { repository.getNotesByIds(it) }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
 
-    val allDatabaseQuestions: StateFlow<List<ExamQuestion>> = repository.getAllQuestions()
+    val savedQuestions: StateFlow<List<ExamQuestion>> = savedQuestionsSet
+        .flatMapLatest { repository.getQuestionsByIds(it) }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
 
-    val allDatabaseFlashcards: StateFlow<List<Flashcard>> = repository.getAllFlashcards()
+    val savedFlashcards: StateFlow<List<Flashcard>> = savedFlashcardsSet
+        .flatMapLatest { repository.getFlashcardsByIds(it) }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
 
     // Completion particles trigger
@@ -684,55 +637,20 @@ class StudyViewModel(application: Application) : AndroidViewModel(application) {
     fun toggleSaveTextbookBookmark(editionFileName: String, pageNumber: Int) =
         toggleIdInSet(savedTextbookBookmarksSet, "saved_textbook_bookmarks", "${editionFileName}_$pageNumber")
 
-    fun isTextbookPageBookmarked(editionFileName: String, pageNumber: Int): Boolean {
-        return savedTextbookBookmarksSet.value.contains("${editionFileName}_$pageNumber")
-    }
-
-    fun getBookmarkedPagesForEdition(editionFileName: String): List<Int> {
-        val prefix = "${editionFileName}_"
-        return savedTextbookBookmarksSet.value
-            .filter { it.startsWith(prefix) }
-            .mapNotNull { it.removePrefix(prefix).toIntOrNull() }
-            .sorted()
-    }
-
     val subjectProgressMap: StateFlow<Map<String, Float>> = combine(
-        combine(repository.getAllNotes(), repository.getAllFlashcards(), repository.getAllQuestions()) { n, f, q ->
-            Triple(n, f, q)
-        },
-        combine(userProgress, readNotesSet, answeredQuestionsSet) { p, r, a ->
-            Triple(p, r, a)
-        }
-    ) { (notes, flashcards, questions), (progress, readNotes, answeredQuestions) ->
-        val completedSet = progress.completedSubjects.split(",").filter { it.isNotEmpty() }.toSet()
-        val allSubjectIds = (notes.map { it.subjectId } + flashcards.map { it.subjectId } + questions.map { it.subjectId } + completedSet).toSet()
-
-        val map = mutableMapOf<String, Float>()
-        for (subjectId in allSubjectIds) {
-            if (completedSet.contains(subjectId)) {
-                map[subjectId] = 1.0f
-                continue
-            }
-
-            val subjectNotes = notes.filter { it.subjectId == subjectId }
-            val subjectCards = flashcards.filter { it.subjectId == subjectId }
-            val subjectQuestions = questions.filter { it.subjectId == subjectId }
-
-            val total = subjectNotes.size + subjectCards.size + subjectQuestions.size
-            if (total == 0) {
-                map[subjectId] = 0.0f
-                continue
-            }
-
-            val usedNotes = subjectNotes.count { readNotes.contains(it.id) }
-            val usedCards = subjectCards.count { it.isKnown }
-            val usedQuestions = subjectQuestions.count { answeredQuestions.contains(it.id) }
-
-            val used = usedNotes + usedCards + usedQuestions
-            map[subjectId] = (used.toFloat() / total.toFloat()).coerceIn(0f, 1f)
-        }
-        map
-    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyMap())
+        combine(repository.getNoteKeys(), repository.getQuestionKeys(), repository.getFlashcardTotals(), ::Triple),
+        combine(userProgress, readNotesSet, answeredQuestionsSet, ::Triple)
+    ) { (notes, questions, flashcards), (progress, readNotes, answeredQuestions) ->
+        computeSubjectProgress(
+            notes = notes,
+            questions = questions,
+            flashcards = flashcards,
+            completedSubjects = progress.completedSubjects.split(",").filter { it.isNotEmpty() }.toSet(),
+            readNotes = readNotes,
+            answeredQuestions = answeredQuestions
+        )
+    }.flowOn(Dispatchers.Default)
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyMap())
 
     fun markNoteAsRead(noteId: String) {
         if (readNotesSet.value.contains(noteId)) return
@@ -803,9 +721,6 @@ class StudyViewModel(application: Application) : AndroidViewModel(application) {
 
     val isSplashChecking = MutableStateFlow(true)
     val showPaymentVerificationScreen = MutableStateFlow(false)
-    val paymentTxnIdInput = MutableStateFlow("")
-    val paymentSenderPhoneInput = MutableStateFlow("")
-    val paymentScreenshotPathInput = MutableStateFlow("")
 
     // User editing state
     val profileUsernameEditInput = MutableStateFlow("Ananya")
@@ -842,35 +757,38 @@ class StudyViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     private fun checkSavedEntitlementOnLaunch() {
-        val savedToken = sharedPrefs.getString("access_token", null)
-        if (!savedToken.isNullOrEmpty()) {
-            isSplashChecking.value = true
-            viewModelScope.launch(Dispatchers.IO) {
-                try {
-                    withTimeoutOrNull(3000L) {
-                        val response = TinatApiClient.apiService.getEntitlement("Bearer $savedToken")
-                        if (response.isSuccessful && response.body()?.success == true) {
-                            val body = response.body()
-                            val pkgId = body?.`package`?.id ?: body?.entitlement?.packageKey ?: "euee_natural"
-                            val normalizedPkg = when {
-                                pkgId == "euee" || pkgId == "euee_prep" || pkgId == "grade12" -> "euee_natural"
-                                else -> pkgId
-                            }
-                            repository.approvePayment(packageId = normalizedPkg)
-                            repository.grantEntitlement(productId = normalizedPkg)
-                        } else if (response.code() == 401 || response.code() == 404) {
-                            // Clear invalid or revoked token
-                            sharedPrefs.edit().remove("access_token").apply()
-                        }
-                    }
-                } catch (t: Throwable) {
-                    // Offline or network glitch: retain offline functionality
-                } finally {
-                    isSplashChecking.value = false
-                }
+        viewModelScope.launch(Dispatchers.IO) {
+            // Purchases are stored on the device, so the splash only waits for the local profile
+            try {
+                withTimeoutOrNull(3000L) { repository.userProgress.filterNotNull().first() }
+            } finally {
+                isSplashChecking.value = false
             }
-        } else {
-            isSplashChecking.value = false
+
+            val savedToken = sharedPrefs.getString("access_token", null)
+            if (savedToken.isNullOrEmpty()) return@launch
+            try {
+                val response = TinatApiClient.apiService.getEntitlement("Bearer $savedToken")
+                val body = response.body()
+                if (response.isSuccessful && body?.success == true) {
+                    val pkgId = body.`package`?.id ?: body.entitlement?.packageKey ?: "euee_natural"
+                    val normalizedPkg = when (pkgId) {
+                        "euee", "euee_prep", "grade12" -> "euee_natural"
+                        else -> pkgId
+                    }
+                    // Already unlocked: leave the package the student is currently using selected
+                    val current = repository.userProgress.first()
+                    val alreadyUnlocked = current?.paymentStatus == "approved" &&
+                        normalizedPkg in current.purchasedPackageId.split(",").map { it.trim() }
+                    if (!alreadyUnlocked) repository.approvePayment(packageId = normalizedPkg)
+                    repository.grantEntitlement(productId = normalizedPkg)
+                } else if (response.code() == 401 || response.code() == 404) {
+                    // Clear invalid or revoked token
+                    sharedPrefs.edit().remove("access_token").apply()
+                }
+            } catch (t: Throwable) {
+                // Offline or network glitch: retain offline functionality
+            }
         }
     }
 
@@ -1206,7 +1124,8 @@ class StudyViewModel(application: Application) : AndroidViewModel(application) {
 
         viewModelScope.launch {
             contentLoading.value = true
-            delay(1200) // Rich loading indicator for chapters and questions
+            // Show the loader only until the questions are ready, never longer than before
+            withTimeoutOrNull(1200L) { activeQuestions.first { it.isNotEmpty() } }
             contentLoading.value = false
             showContentPlayView.value = true
 
@@ -1231,20 +1150,6 @@ class StudyViewModel(application: Application) : AndroidViewModel(application) {
         showScoreResultModal.value = false
         contentLoading.value = false
         activeExamMode.value = null
-    }
-
-    fun openFlashcardsForCurrentUnit(unitName: String) {
-        val currentSub = activeSubject.value
-        showNotesView.value = false
-        showNotesTableOfContents.value = false
-        showContentPlayView.value = false
-        if (currentSub != null) {
-            showFlashcardSubjectDetailId.value = currentSub.id
-            selectedFlashcardUnit.value = unitName
-            currentFlashcardIndex.value = 0
-            isFlashcardFlipped.value = false
-        }
-        currentTab.value = "flashcards"
     }
 
     fun openSavedNote(note: SubjectNote) {
@@ -1322,42 +1227,6 @@ class StudyViewModel(application: Application) : AndroidViewModel(application) {
         }
     }
 
-    fun submitManualPayment(txnId: String, senderPhone: String, screenshotPath: String) {
-        viewModelScope.launch {
-            contentLoading.value = true
-            delay(1000)
-            repository.submitPaymentIntent(txnId, senderPhone, screenshotPath)
-            contentLoading.value = false
-            showPaymentVerificationScreen.value = false
-        }
-    }
-
-    fun approvePaymentAction() {
-        viewModelScope.launch {
-            val current = userProgress.value
-            val currentPkg = current.activePackageId ?: "euee_natural"
-            val normalizedPkg = when {
-                currentPkg == "euee" || currentPkg == "euee_prep" || currentPkg == "grade12" -> "euee_natural"
-                else -> currentPkg
-            }
-            repository.approvePayment(packageId = normalizedPkg)
-            isOnboardingCompleted.value = true
-            showPaymentVerificationScreen.value = false
-            showFreeTrialPaywall.value = false
-            showStudyOptionsModal.value = false
-            showContentPlayView.value = false
-            currentTab.value = "home"
-            contentLoading.value = false
-            isSplashChecking.value = false
-        }
-    }
-
-    fun rejectPaymentAction() {
-        viewModelScope.launch {
-            repository.rejectPayment()
-        }
-    }
-
     fun submitUsername() {
         viewModelScope.launch {
             val newName = profileUsernameEditInput.value.trim()
@@ -1374,22 +1243,9 @@ class StudyViewModel(application: Application) : AndroidViewModel(application) {
         }
     }
 
-    fun toggleTelegramConnection() {
-        viewModelScope.launch {
-            val current = userProgress.value.telegramConnected
-            repository.updateTelegramStatus(!current)
-        }
-    }
-
     fun toggleFlashcardStarred(cardId: String, isKnown: Boolean, isCurrentlyStarred: Boolean) {
         viewModelScope.launch {
             repository.updateFlashcard(cardId, isKnown = isKnown, isStarred = !isCurrentlyStarred)
-        }
-    }
-
-    fun toggleFlashcardKnown(cardId: String, isCurrentlyKnown: Boolean, isStarred: Boolean) {
-        viewModelScope.launch {
-            repository.updateFlashcard(cardId, isKnown = !isCurrentlyKnown, isStarred = isStarred)
         }
     }
 
@@ -1480,20 +1336,6 @@ class StudyViewModel(application: Application) : AndroidViewModel(application) {
         return true
     }
 
-    fun redeemCodeWithProductContext(phoneNumber: String, redeemCode: String, productId: String): Boolean {
-        val success = activatePremiumWithRedeemCode(phoneNumber, redeemCode, productId)
-        if (success && productId.isNotEmpty()) {
-            viewModelScope.launch(Dispatchers.IO) {
-                repository.grantEntitlement(productId = productId)
-            }
-        }
-        return success
-    }
-
-    fun activatePremiumWithCredentials(username: String, password: String, packageId: String): Boolean {
-        return activatePremiumWithRedeemCode(phoneNumber = username, redeemCode = password, packageId = packageId)
-    }
-
     val studentName = MutableStateFlow(sharedPrefs.getString("student_name", "") ?: "")
     val studentEmail = MutableStateFlow(sharedPrefs.getString("student_email", "") ?: "")
     val studentClassLevel = MutableStateFlow(sharedPrefs.getString("student_class_level", "Grade 12 EUEE Prep") ?: "Grade 12 EUEE Prep")
@@ -1502,7 +1344,6 @@ class StudyViewModel(application: Application) : AndroidViewModel(application) {
 
     val academicYear = MutableStateFlow(sharedPrefs.getString("academic_year", "") ?: "")
     val academicDepartment = MutableStateFlow(sharedPrefs.getString("academic_department", "") ?: "")
-    val showDepartmentSetupModal = MutableStateFlow(false)
 
     fun saveDepartmentSetup(dept: String, year: String) {
         academicDepartment.value = dept
@@ -1511,7 +1352,6 @@ class StudyViewModel(application: Application) : AndroidViewModel(application) {
             .putString("academic_department", dept)
             .putString("academic_year", year)
             .apply()
-        showDepartmentSetupModal.value = false
     }
 
     fun saveStudentProfile(

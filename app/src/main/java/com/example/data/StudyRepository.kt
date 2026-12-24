@@ -4,6 +4,8 @@ import android.content.Context
 import android.util.Log
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.withContext
 
 class StudyRepository(
@@ -15,6 +17,12 @@ class StudyRepository(
 
     override val userProgress: Flow<UserProgress?> = dao.getUserProgress()
     override val subjects: Flow<List<StudySubject>> = dao.getSubjects()
+
+    // SQLite on older Android versions allows at most 999 bound values per query.
+    private fun <T> queryByIds(ids: Set<String>, query: (List<String>) -> Flow<List<T>>): Flow<List<T>> {
+        if (ids.isEmpty()) return flowOf(emptyList())
+        return combine(ids.chunked(900).map(query)) { chunks -> chunks.toList().flatten() }
+    }
 
     private val seededFreshmanSet = java.util.concurrent.ConcurrentHashMap.newKeySet<String>()
     private val seededUatSet = java.util.concurrent.ConcurrentHashMap.newKeySet<String>()
@@ -32,7 +40,8 @@ class StudyRepository(
             send(list)
         }
     }
-    override fun getAllNotes(): Flow<List<SubjectNote>> = dao.getAllNotes()
+    override fun getNoteKeys(): Flow<List<ItemKey>> = dao.getNoteKeys()
+    override fun getNotesByIds(ids: Set<String>): Flow<List<SubjectNote>> = queryByIds(ids, dao::getNotesByIds)
     override fun getNotesByGrade(gradeLevel: String): Flow<List<SubjectNote>> = dao.getNotesByGrade(gradeLevel)
     override fun searchNotes(query: String): Flow<List<SubjectNote>> = dao.searchNotes(query)
     override suspend fun insertNotes(notes: List<SubjectNote>) = withContext(Dispatchers.IO) {
@@ -55,7 +64,8 @@ class StudyRepository(
             send(list)
         }
     }
-    override fun getAllQuestions(): Flow<List<ExamQuestion>> = dao.getAllQuestions()
+    override fun getQuestionKeys(): Flow<List<ItemKey>> = dao.getQuestionKeys()
+    override fun getQuestionsByIds(ids: Set<String>): Flow<List<ExamQuestion>> = queryByIds(ids, dao::getQuestionsByIds)
     override suspend fun getQuestionById(questionId: String): ExamQuestion? = withContext(Dispatchers.IO) {
         dao.getQuestionById(questionId)
     }
@@ -64,7 +74,8 @@ class StudyRepository(
     }
 
     override fun getFlashcardsBySubject(subjectId: String): Flow<List<Flashcard>> = dao.getFlashcardsBySubject(subjectId)
-    override fun getAllFlashcards(): Flow<List<Flashcard>> = dao.getAllFlashcards()
+    override fun getFlashcardTotals(): Flow<List<FlashcardTotals>> = dao.getFlashcardTotals()
+    override fun getFlashcardsByIds(ids: Set<String>): Flow<List<Flashcard>> = queryByIds(ids, dao::getFlashcardsByIds)
     override fun getStarredFlashcards(): Flow<List<Flashcard>> = dao.getStarredFlashcards()
     override suspend fun insertFlashcards(flashcards: List<Flashcard>) = withContext(Dispatchers.IO) {
         dao.insertFlashcards(flashcards)
@@ -108,18 +119,6 @@ class StudyRepository(
         dao.insertUserProgress(updated)
     }
 
-    override suspend fun submitPaymentIntent(txnId: String, senderPhone: String, screenshotPath: String) = withContext(Dispatchers.IO) {
-        val current = dao.getUserProgressDirect() ?: UserProgress()
-        Log.d(TAG, "submitPaymentIntent: txnId=$txnId, phone=$senderPhone")
-        val updated = current.copy(
-            paymentStatus = "pending",
-            paymentTxnId = txnId,
-            paymentSenderPhone = senderPhone,
-            paymentScreenshotPath = screenshotPath
-        )
-        dao.insertUserProgress(updated)
-    }
-
     override suspend fun approvePayment(packageId: String?, username: String?) = withContext(Dispatchers.IO) {
         val current = dao.getUserProgressDirect() ?: UserProgress()
         val currentPkg = packageId ?: current.activePackageId
@@ -147,17 +146,6 @@ class StudyRepository(
         Unit
     }
 
-    override suspend fun rejectPayment() = withContext(Dispatchers.IO) {
-        val current = dao.getUserProgressDirect() ?: UserProgress()
-        val updated = current.copy(
-            paymentStatus = "none",
-            paymentTxnId = "",
-            paymentSenderPhone = "",
-            paymentScreenshotPath = ""
-        )
-        dao.insertUserProgress(updated)
-    }
-
     override suspend fun updateUsername(newName: String) = withContext(Dispatchers.IO) {
         val current = dao.getUserProgressDirect() ?: UserProgress()
         val updated = current.copy(username = newName)
@@ -171,12 +159,6 @@ class StudyRepository(
             .toMutableSet()
         set.add(subjectId)
         val updated = current.copy(completedSubjects = set.joinToString(","))
-        dao.insertUserProgress(updated)
-    }
-
-    override suspend fun updateTelegramStatus(connected: Boolean) = withContext(Dispatchers.IO) {
-        val current = dao.getUserProgressDirect() ?: UserProgress()
-        val updated = current.copy(telegramConnected = connected)
         dao.insertUserProgress(updated)
     }
 
@@ -361,6 +343,7 @@ class StudyRepository(
 
         // 2. Seed Notes if needed
         if (notesCount < 400) {
+            // Freshman notes from assets were already inserted in step 0.5.
             Log.d(TAG, "seedDatabaseIfEmpty: Notes count low ($notesCount), seeding comprehensive notes...")
             val notesList = listOf(
                 // Biology
@@ -439,7 +422,7 @@ class StudyRepository(
                     "• Classification: Australopithecus afarensis. She represents a highly complete skeletal link demonstrating evolutionary upright bipedalism, combined with small chimpanzee-sized brain cavities.\n" +
                     "• Paleontological Context: Discoveries like Ardi (Ardipithecus ramidus) further cement the Great Rift Valley as a global goldmine for human origin research."
                 )
-            ) + (if (context != null) FreshmanNotesLoader.getAllFreshmanNotes(context) else getFreshmanNotes() + getSemester2Notes()) + getUatNotes() + getEueeNotes() + getDepartmentNotes() + getExitExamNotes() + Grade9MathNotes.getGrade9MathNotes() + Grade9EnglishNotes.getGrade9EnglishNotes() + Grade9PhysicsNotes.getGrade9PhysicsNotes() + Grade9BiologyNotes.getGrade9BiologyNotes() + Grade9ChemistryNotes.getGrade9ChemistryNotes() + Grade9HistoryNotes.getGrade9HistoryNotes() + Grade9GeographyNotes.getGrade9GeographyNotes() + Grade9EconomicsNotes.getGrade9EconomicsNotes() + Grade10MathNotes.getGrade10MathNotes() + Grade10EnglishNotes.getGrade10EnglishNotes() + Grade10ChemistryNotes.getGrade10ChemistryNotes() + Grade10PhysicsNotes.getGrade10PhysicsNotes() + Grade10BiologyNotes.getGrade10BiologyNotes() + Grade10HistoryNotes.getGrade10HistoryNotes() + Grade10GeographyNotes.getGrade10GeographyNotes() + Grade10EconomicsNotes.getGrade10EconomicsNotes() + Grade11BiologyNotes.getGrade11BiologyNotes() + Grade11ChemistryNotes.getGrade11ChemistryNotes() + Grade11EconomicsNotes.getGrade11EconomicsNotes() + Grade11EnglishNotes.getGrade11EnglishNotes() + Grade11GeographyNotes.getGrade11GeographyNotes() + Grade11HistoryNotes.getGrade11HistoryNotes() + Grade11MathNotes.getGrade11MathNotes() + Grade11PhysicsNotes.getGrade11PhysicsNotes() + Grade12BiologyNotes.getGrade12BiologyNotes() + Grade12ChemistryNotes.getGrade12ChemistryNotes() + Grade12EconomicsNotes.getGrade12EconomicsNotes() + Grade12EnglishNotes.getGrade12EnglishNotes() + Grade12GeographyNotes.getGrade12GeographyNotes() + Grade12HistoryNotes.getGrade12HistoryNotes() + Grade12MathNotes.getGrade12MathNotes() + Grade12PhysicsNotes.getGrade12PhysicsNotes()
+            ) + (if (context != null) emptyList() else getFreshmanNotes() + getSemester2Notes()) + getUatNotes() + getEueeNotes() + getDepartmentNotes() + getExitExamNotes() + Grade9MathNotes.getGrade9MathNotes() + Grade9EnglishNotes.getGrade9EnglishNotes() + Grade9PhysicsNotes.getGrade9PhysicsNotes() + Grade9BiologyNotes.getGrade9BiologyNotes() + Grade9ChemistryNotes.getGrade9ChemistryNotes() + Grade9HistoryNotes.getGrade9HistoryNotes() + Grade9GeographyNotes.getGrade9GeographyNotes() + Grade9EconomicsNotes.getGrade9EconomicsNotes() + Grade10MathNotes.getGrade10MathNotes() + Grade10EnglishNotes.getGrade10EnglishNotes() + Grade10ChemistryNotes.getGrade10ChemistryNotes() + Grade10PhysicsNotes.getGrade10PhysicsNotes() + Grade10BiologyNotes.getGrade10BiologyNotes() + Grade10HistoryNotes.getGrade10HistoryNotes() + Grade10GeographyNotes.getGrade10GeographyNotes() + Grade10EconomicsNotes.getGrade10EconomicsNotes() + Grade11BiologyNotes.getGrade11BiologyNotes() + Grade11ChemistryNotes.getGrade11ChemistryNotes() + Grade11EconomicsNotes.getGrade11EconomicsNotes() + Grade11EnglishNotes.getGrade11EnglishNotes() + Grade11GeographyNotes.getGrade11GeographyNotes() + Grade11HistoryNotes.getGrade11HistoryNotes() + Grade11MathNotes.getGrade11MathNotes() + Grade11PhysicsNotes.getGrade11PhysicsNotes() + Grade12BiologyNotes.getGrade12BiologyNotes() + Grade12ChemistryNotes.getGrade12ChemistryNotes() + Grade12EconomicsNotes.getGrade12EconomicsNotes() + Grade12EnglishNotes.getGrade12EnglishNotes() + Grade12GeographyNotes.getGrade12GeographyNotes() + Grade12HistoryNotes.getGrade12HistoryNotes() + Grade12MathNotes.getGrade12MathNotes() + Grade12PhysicsNotes.getGrade12PhysicsNotes()
             dao.insertNotes(notesList)
             Log.d(TAG, "seedDatabaseIfEmpty: Inserted ${notesList.size} notes.")
         }
@@ -511,7 +494,7 @@ class StudyRepository(
                     "B",
                     "Australopithecus afarensis is the bipedal hominid ancestor dating back 3.2 million years, with Lucy being its quintessential specimen."
                 )
-            ) + (if (context != null) UatQuestionsLoader.loadUatQuestions(context) else emptyList()) + getFreshmanQuestions() + getSemester2Questions() + getUatQuestions() + getEueeQuestions() + getDepartmentQuestions() + getExitExamQuestions() + Grade9MathQuestions.get750Questions()
+            ) + getFreshmanQuestions() + getSemester2Questions() + getUatQuestions() + getEueeQuestions() + getDepartmentQuestions() + getExitExamQuestions() + Grade9MathQuestions.get750Questions()
             dao.insertQuestions(questionsList)
             Log.d(TAG, "seedDatabaseIfEmpty: Inserted ${questionsList.size} questions.")
         }

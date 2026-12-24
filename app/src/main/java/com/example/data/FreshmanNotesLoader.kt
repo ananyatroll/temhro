@@ -46,8 +46,24 @@ object FreshmanNotesLoader {
         "freshman_soc_critical_thinking"
     )
 
-    fun isFreshmanSubject(subjectId: String): Boolean {
-        return subjectId.startsWith("freshman_")
+    // Courses whose notes are identical in both streams. Only the Natural Science file is shipped.
+    private val SHARED_COURSES = setOf(
+        "anthropology",
+        "civics",
+        "critical_thinking",
+        "emerging_tech",
+        "english_1",
+        "english_2",
+        "geography",
+        "history",
+        "physical_fitness",
+        "psychology",
+    )
+
+    internal fun assetFileFor(subjectId: String): String {
+        val course = subjectId.removePrefix("freshman_soc_")
+        val fileId = if (course != subjectId && course in SHARED_COURSES) "freshman_nat_$course" else subjectId
+        return "freshman_notes/$fileId.md"
     }
 
     /**
@@ -55,7 +71,7 @@ object FreshmanNotesLoader {
      * Returns a list of SubjectNote objects split cleanly by chapter/unit.
      */
     fun loadNotesForSubject(context: Context, subjectId: String): List<SubjectNote> {
-        val assetFileName = "freshman_notes/$subjectId.md"
+        val assetFileName = assetFileFor(subjectId)
         val rawMarkdown = try {
             context.assets.open(assetFileName).use { inputStream ->
                 BufferedReader(InputStreamReader(inputStream, Charsets.UTF_8)).use { reader ->

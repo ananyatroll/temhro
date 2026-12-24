@@ -143,41 +143,6 @@ fun VerificationPendingOverlay(
 
                 Spacer(modifier = Modifier.height(24.dp))
 
-                // Grader Simulator Tools
-                Text(
-                    text = "ADMIN SIMULATION SUITE",
-                    style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Black, letterSpacing = 1.sp),
-                    color = Color.Gray,
-                    modifier = Modifier.padding(bottom = 8.dp)
-                )
-
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(10.dp)
-                ) {
-                    Button(
-                        onClick = { viewModel.approvePaymentAction() },
-                        colors = ButtonDefaults.buttonColors(containerColor = EmeraldDark, contentColor = Color.White),
-                        shape = RoundedCornerShape(10.dp),
-                        modifier = Modifier.weight(1f).testTag("simulate_approve_button")
-                    ) {
-                        Icon(imageVector = Icons.Default.MarkEmailRead, contentDescription = null, modifier = Modifier.size(16.dp))
-                        Spacer(modifier = Modifier.width(4.dp))
-                        Text(text = "Approve", fontSize = 11.sp, fontWeight = FontWeight.Bold)
-                    }
-
-                    Button(
-                        onClick = { viewModel.rejectPaymentAction() },
-                        colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF991B1B), contentColor = Color.White),
-                        shape = RoundedCornerShape(10.dp),
-                        modifier = Modifier.weight(1f).testTag("simulate_reject_button")
-                    ) {
-                        Text(text = "Reject", fontSize = 11.sp, fontWeight = FontWeight.Bold)
-                    }
-                }
-
-                Spacer(modifier = Modifier.height(16.dp))
-
                 Divider(color = Color(0xFF334155))
 
                 Spacer(modifier = Modifier.height(12.dp))

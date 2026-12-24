@@ -41,7 +41,7 @@ fun SavedNotesDialog(
     val isDarkTheme by viewModel.isDarkTheme.collectAsState()
     val currentLang by viewModel.currentLanguage.collectAsState()
     val savedIds by viewModel.savedNotesSet.collectAsState()
-    val allNotes by viewModel.allDatabaseNotes.collectAsState()
+    val allNotes by viewModel.savedNotes.collectAsState()
     val subjectsList by viewModel.subjects.collectAsState()
 
     val savedNotes = remember(savedIds, allNotes, subjectsList) {
@@ -197,7 +197,7 @@ fun SavedFlashcardsDialog(
     val isDarkTheme by viewModel.isDarkTheme.collectAsState()
     val currentLang by viewModel.currentLanguage.collectAsState()
     val savedIds by viewModel.savedFlashcardsSet.collectAsState()
-    val allCards by viewModel.allDatabaseFlashcards.collectAsState()
+    val allCards by viewModel.savedFlashcards.collectAsState()
     val subjectsList by viewModel.subjects.collectAsState()
 
     val savedCards = remember(savedIds, allCards, subjectsList) {
@@ -361,7 +361,7 @@ fun SavedQuestionsDialog(
     val isDarkTheme by viewModel.isDarkTheme.collectAsState()
     val currentLang by viewModel.currentLanguage.collectAsState()
     val savedIds by viewModel.savedQuestionsSet.collectAsState()
-    val allQuestions by viewModel.allDatabaseQuestions.collectAsState()
+    val allQuestions by viewModel.savedQuestions.collectAsState()
     val subjectsList by viewModel.subjects.collectAsState()
 
     val savedQuestions = remember(savedIds, allQuestions, subjectsList) {

@@ -52,8 +52,8 @@ fun StudentToolsSidebar(
     val isTrialExpired = viewModel.isFreeTrialExpired()
     var trialRemainingMs by remember { mutableStateOf(viewModel.getFreeTrialRemainingMillis()) }
 
-    LaunchedEffect(trialActivatedAt) {
-        while (true) {
+    LaunchedEffect(trialActivatedAt, isOpen) {
+        while (isOpen) {
             trialRemainingMs = viewModel.getFreeTrialRemainingMillis()
             kotlinx.coroutines.delay(1000L)
         }

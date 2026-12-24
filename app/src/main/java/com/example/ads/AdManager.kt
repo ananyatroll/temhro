@@ -300,9 +300,3 @@ object InterstitialAdManager {
     fun showIfAllowed(activity: Activity, onComplete: () -> Unit) =
         AdManager.showInterstitialIfAllowed(activity, onComplete)
 }
-
-object AdConfig {
-    const val ADS_ENABLED = true
-    const val BANNER_ADS_ENABLED = true
-    const val INTERSTITIAL_ADS_ENABLED = true
-}

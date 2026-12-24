@@ -32,8 +32,11 @@ interface EducationDao {
     @Query("DELETE FROM subject_notes WHERE subjectId LIKE 'freshman_%' OR id LIKE 'fn_%'")
     suspend fun clearFreshmanNotes()
 
-    @Query("SELECT * FROM subject_notes")
-    fun getAllNotes(): Flow<List<SubjectNote>>
+    @Query("SELECT id, subjectId FROM subject_notes")
+    fun getNoteKeys(): Flow<List<ItemKey>>
+
+    @Query("SELECT * FROM subject_notes WHERE id IN (:ids) ORDER BY rowid")
+    fun getNotesByIds(ids: List<String>): Flow<List<SubjectNote>>
 
     @Query("SELECT COUNT(*) FROM subject_notes")
     suspend fun getNotesCount(): Int
@@ -50,8 +53,11 @@ interface EducationDao {
     @Query("SELECT * FROM exam_questions WHERE subjectId = :subjectId")
     fun getQuestionsBySubject(subjectId: String): Flow<List<ExamQuestion>>
 
-    @Query("SELECT * FROM exam_questions")
-    fun getAllQuestions(): Flow<List<ExamQuestion>>
+    @Query("SELECT id, subjectId FROM exam_questions")
+    fun getQuestionKeys(): Flow<List<ItemKey>>
+
+    @Query("SELECT * FROM exam_questions WHERE id IN (:ids) ORDER BY rowid")
+    fun getQuestionsByIds(ids: List<String>): Flow<List<ExamQuestion>>
 
     @Query("SELECT COUNT(*) FROM exam_questions")
     suspend fun getQuestionsCount(): Int
@@ -65,8 +71,11 @@ interface EducationDao {
     @Query("SELECT * FROM flashcards WHERE subjectId = :subjectId")
     fun getFlashcardsBySubject(subjectId: String): Flow<List<Flashcard>>
 
-    @Query("SELECT * FROM flashcards")
-    fun getAllFlashcards(): Flow<List<Flashcard>>
+    @Query("SELECT subjectId, COUNT(*) AS total, SUM(isKnown) AS known FROM flashcards GROUP BY subjectId")
+    fun getFlashcardTotals(): Flow<List<FlashcardTotals>>
+
+    @Query("SELECT * FROM flashcards WHERE id IN (:ids) ORDER BY rowid")
+    fun getFlashcardsByIds(ids: List<String>): Flow<List<Flashcard>>
 
     @Query("SELECT COUNT(*) FROM flashcards")
     suspend fun getFlashcardsCount(): Int

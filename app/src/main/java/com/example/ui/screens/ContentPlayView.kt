@@ -146,9 +146,9 @@ fun ContentPlayView(viewModel: StudyViewModel) {
             || (activeSub?.packageId?.startsWith("uat") == true)
             || (activeSub?.packageId?.startsWith("coc") == true)
 
-    val allNotes by viewModel.allDatabaseNotes.collectAsState()
-    val allQuestions by viewModel.allDatabaseQuestions.collectAsState()
-    val allFlashcards by viewModel.allDatabaseFlashcards.collectAsState()
+    val allNotes by viewModel.savedNotes.collectAsState()
+    val allQuestions by viewModel.savedQuestions.collectAsState()
+    val allFlashcards by viewModel.savedFlashcards.collectAsState()
     val subjectsList by viewModel.subjects.collectAsState()
     
     val scopedNotesCount = remember(savedNotesSet, allNotes, subjectsList) {

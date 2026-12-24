@@ -1,10 +1,9 @@
 package com.example.ui.api
 
 import com.squareup.moshi.Json
+import com.squareup.moshi.JsonClass
 import com.squareup.moshi.Moshi
-import com.squareup.moshi.kotlin.reflect.KotlinJsonAdapterFactory
 import okhttp3.OkHttpClient
-import okhttp3.logging.HttpLoggingInterceptor
 import org.json.JSONObject
 import retrofit2.Response
 import retrofit2.Retrofit
@@ -19,16 +18,19 @@ object TinatNetworkConfig {
     const val BASE_URL = "https://web-production-16f9b.up.railway.app/"
 }
 
+@JsonClass(generateAdapter = true)
 data class ActivateRequest(
     @Json(name = "phone") val phone: String,
     @Json(name = "code") val code: String
 )
 
+@JsonClass(generateAdapter = true)
 data class PackageDto(
     @Json(name = "id") val id: String? = null,
     @Json(name = "name") val name: String? = null
 )
 
+@JsonClass(generateAdapter = true)
 data class ActivateResponse(
     @Json(name = "success") val success: Boolean,
     @Json(name = "accessToken") val accessToken: String? = null,
@@ -36,6 +38,7 @@ data class ActivateResponse(
     @Json(name = "error") val error: String? = null
 )
 
+@JsonClass(generateAdapter = true)
 data class EntitlementDto(
     @Json(name = "entitlementId") val entitlementId: String? = null,
     @Json(name = "packageKey") val packageKey: String? = null,
@@ -43,6 +46,7 @@ data class EntitlementDto(
     @Json(name = "activatedAt") val activatedAt: String? = null
 )
 
+@JsonClass(generateAdapter = true)
 data class EntitlementResponse(
     @Json(name = "success") val success: Boolean,
     @Json(name = "package") val `package`: PackageDto? = null,
@@ -50,6 +54,7 @@ data class EntitlementResponse(
     @Json(name = "error") val error: String? = null
 )
 
+@JsonClass(generateAdapter = true)
 data class PurchaseRequestDto(
     @Json(name = "reference") val reference: String,
     @Json(name = "productId") val productId: String,
@@ -63,6 +68,7 @@ data class PurchaseRequestDto(
     @Json(name = "language") val language: String = "en"
 )
 
+@JsonClass(generateAdapter = true)
 data class PurchaseRequestResponse(
     @Json(name = "success") val success: Boolean,
     @Json(name = "reference") val reference: String? = null,
@@ -88,11 +94,8 @@ interface TinatApiService {
 }
 
 object TinatApiClient {
-    private val moshi = Moshi.Builder()
-        .add(KotlinJsonAdapterFactory())
-        .build()
+    private val moshi = Moshi.Builder().build()
 
-    // Note: Logging interceptor set to NONE or BASIC without logging sensitive tokens or phones
     private val okHttpClient = OkHttpClient.Builder()
         .connectTimeout(30, TimeUnit.SECONDS)
         .readTimeout(30, TimeUnit.SECONDS)
