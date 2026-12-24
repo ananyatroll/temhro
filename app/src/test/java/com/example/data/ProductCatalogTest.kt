@@ -62,6 +62,26 @@ class ProductCatalogTest {
     }
 
     @Test
+    fun testUniversityStudentsOrderTheirOwnDepartment() {
+        val departments = mapOf(
+            "Accounting and Finance" to "accounting_finance", "Economics" to "economics",
+            "Management" to "management", "Marketing Management" to "marketing_management",
+            "Logistics and Supply Chain Management (LSCM)" to "lscm",
+            "Business Administration and Information Systems (BAIS)" to "bais",
+            "Public Administration and Development Management (PADM)" to "padm",
+            "Computer Science" to "computer_science", "Software Engineering" to "software_engineering",
+            "Information Sciences" to "information_sciences",
+            "Electrical Engineering" to "electrical_engineering",
+            "Mechanical Engineering" to "mechanical_engineering", "Psychology" to "psychology",
+            "Political Science and International Relations (PSIR)" to "psir", "Law" to "ethiopian_law"
+        )
+        departments.forEach { (name, key) ->
+            assertEquals("university_${key}_y3_sem2", ProductCatalog.departmentPurchaseId(name, "Year 3", "sem2"))
+        }
+        assertEquals("department", ProductCatalog.departmentPurchaseId("", "Year 3", "sem2"))
+    }
+
+    @Test
     fun testHomePackage() {
         val expected = mapOf(
             "freshman_natural_science_y1_sem1" to "freshman_natural",

@@ -2359,8 +2359,14 @@ fun FreeTrialPaywallDialog(
                     Button(
                         onClick = {
                             if (hasSemesterPlans) {
+                                val isDepartment = !packageId.startsWith("freshman")
                                 val stream = if (packageId.contains("social")) "social_science" else "natural_science"
-                                val targetProductId = "freshman_${stream}_y1_${selectedPlan}"
+                                val targetProductId = if (isDepartment) {
+                                    com.example.data.ProductCatalog.departmentPurchaseId(
+                                        viewModel.academicDepartment.value, viewModel.academicYear.value, selectedPlan)
+                                } else {
+                                    "freshman_${stream}_y1_${selectedPlan}"
+                                }
                                 val matched = com.example.data.ProductCatalog.get(targetProductId)
                                     ?: com.example.data.Product(
                                         id = targetProductId,

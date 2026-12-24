@@ -273,7 +273,8 @@ fun ChooseToolScreen(viewModel: StudyViewModel) {
                     description = t("pkg_exit_desc"),
                     comingSoon = false
                 )
-            ).filter { it.title.lowercase().contains(searchQuery.lowercase()) || it.description.lowercase().contains(searchQuery.lowercase()) }
+            ).filter { it.id != "coc" || com.example.data.ProductCatalog.COC_ON_SALE }
+                .filter { it.title.lowercase().contains(searchQuery.lowercase()) || it.description.lowercase().contains(searchQuery.lowercase()) }
 
             if (cardsList.isEmpty() && searchQuery.isNotEmpty()) {
                 item {

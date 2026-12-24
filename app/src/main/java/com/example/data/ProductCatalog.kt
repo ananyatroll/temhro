@@ -75,7 +75,9 @@ object ProductCatalog {
     // University products: university_<department>_y<year>_<plan>
     // Departments mirror the existing department model used in DashboardScreen.
     // ---------------------------------------------------------------------
-    val PRICE_COC_ETB = 300
+    /** Off until the app has COC lessons. The bot has its own COC_ON_SALE setting; change both. */
+    const val COC_ON_SALE = false
+    const val PRICE_COC_ETB = 300
 
     val universityDepartments = listOf(
         "accounting_finance", "economics", "management", "marketing_management",
@@ -189,12 +191,13 @@ object ProductCatalog {
 
     private val ALL_UAT = setOf("aau_uat", "uat_aastu_astu")
 
-    /** University product required for a given course assignment. */
-    fun universityProduct(departmentKey: String, year: Int, semester: Int): String =
-        "university_${departmentKey}_y${year}_sem${if (semester == 1) 1 else 2}"
-
-    fun universityFullYearProduct(departmentKey: String, year: Int): String =
-        "university_${departmentKey}_y${year}_full_year"
+    /**
+     * What a University student orders for [plan] ("sem1", "sem2" or "full_year").
+     * Before they have picked a department this is the general University package.
+     */
+    fun departmentPurchaseId(department: String, yearLabel: String, plan: String): String =
+        "university_${departmentKeyFor(department)}_y${yearNumberFor(yearLabel)}_$plan"
+            .takeIf(::isKnown) ?: "department"
 
     // Maps the existing academicDepartment display strings to stable keys.
     fun departmentKeyFor(displayName: String): String {
