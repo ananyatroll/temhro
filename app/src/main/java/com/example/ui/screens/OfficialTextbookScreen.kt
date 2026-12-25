@@ -1,5 +1,6 @@
 package com.example.ui.screens
 
+import com.example.ui.components.pressBounce
 import com.example.ui.components.Crumb
 import com.example.ui.components.hairline
 import com.example.ui.theme.CardBgDark
@@ -1221,6 +1222,7 @@ fun OfficialTextbookScreen(subject: StudySubject, onClose: () -> Unit, viewModel
                 filesChanged++
             }
             downloading = null
+            if (!failed) viewModel.confirm("done_book")
         }
     }
 
@@ -1319,7 +1321,7 @@ fun OfficialTextbookScreen(subject: StudySubject, onClose: () -> Unit, viewModel
                 Box(Modifier.hairline(56.dp)) {
                     Column {
                         Row(
-                            Modifier.fillMaxWidth().focusRing().clickable(role = Role.Button) { openUnit = if (isOpen) null else unit }.heightIn(min = 56.dp).padding(horizontal = 16.dp, vertical = 8.dp),
+                            Modifier.fillMaxWidth().pressBounce().focusRing().clickable(role = Role.Button) { openUnit = if (isOpen) null else unit }.heightIn(min = 56.dp).padding(horizontal = 16.dp, vertical = 8.dp),
                             verticalAlignment = Alignment.CenterVertically,
                             horizontalArrangement = Arrangement.spacedBy(16.dp)
                         ) {
@@ -1461,7 +1463,7 @@ fun InAppPdfTextbookReader(
                     downloadProgress = 0
                     downloadError = null
                     val ok = downloadTextbookToCache(bookDownloadUrl, dest) { downloadProgress = it }
-                    if (ok) reloadTrigger++
+                    if (ok) { reloadTrigger++; viewModel.confirm("done_book") }
                     else downloadError = t("books_failed")
                     downloadProgress = null
                 }
@@ -1661,7 +1663,7 @@ fun InAppPdfTextbookReader(
                                         if (!dir.exists()) dir.mkdirs()
                                         val dest = File(dir, edition.fileName)
                                         val ok = downloadTextbookToCache(bookDownloadUrl, dest) { downloadProgress = it }
-                                        if (ok) reloadTrigger++
+                                        if (ok) { reloadTrigger++; viewModel.confirm("done_book") }
                                         else downloadError = t("books_failed")
                                         downloadProgress = null
                                     }

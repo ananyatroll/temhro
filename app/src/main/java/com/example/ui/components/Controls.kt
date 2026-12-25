@@ -278,7 +278,7 @@ fun IconAction(
     icon: ImageVector, label: String, modifier: Modifier = Modifier, tint: Color = Color.Unspecified, enabled: Boolean = true, onClick: () -> Unit
 ) {
     TooltipBox(TooltipDefaults.rememberPlainTooltipPositionProvider(), tooltip = { PlainTooltip { Text(label, style = MaterialTheme.typography.bodyMedium) } }, state = rememberTooltipState()) {
-        IconButton(onClick = onClick, enabled = enabled, modifier = modifier.focusRing()) {
+        IconButton(onClick = onClick, enabled = enabled, modifier = modifier.pressBounce(0.82f, stiffness = Spring.StiffnessMedium).focusRing()) {
             SwapIcon(icon, label, if (tint == Color.Unspecified) LocalContentColor.current else tint, turns = icon == Icons.Default.Bookmark || icon == Icons.Default.BookmarkBorder)
         }
     }
@@ -319,7 +319,7 @@ fun ListRow(
     start: @Composable () -> Unit, end: @Composable () -> Unit = {}
 ) {
     Row(
-        modifier.fillMaxWidth().focusRing().then(if (side == 0.dp) Modifier.clip(ControlShape) else Modifier).clickable(enabled, role = Role.Button, onClick = onClick)
+        modifier.fillMaxWidth().then(if (enabled) Modifier.pressBounce(0.97f, stiffness = Spring.StiffnessMedium) else Modifier).focusRing().then(if (side == 0.dp) Modifier.clip(ControlShape) else Modifier).clickable(enabled, role = Role.Button, onClick = onClick)
             .heightIn(min = 64.dp).padding(horizontal = side, vertical = 8.dp).testTag(tag),
         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp)
     ) {

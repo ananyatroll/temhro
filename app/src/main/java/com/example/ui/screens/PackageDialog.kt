@@ -1,5 +1,6 @@
 package com.example.ui.screens
 
+import com.example.ui.components.pressBounce
 import com.example.ui.theme.isDarkSurface
 import com.example.ui.components.glassLight
 import com.example.ui.components.lineColor
@@ -347,6 +348,7 @@ private fun ChoiceRow(label: String, price: String?, selected: Boolean, tag: Str
         border = choiceBorder(selected),
         modifier = modifier
             .fillMaxWidth()
+            .pressBounce()
             .focusRing()
             .clip(ControlShape)
             .selectable(selected, role = Role.RadioButton, onClick = onClick)

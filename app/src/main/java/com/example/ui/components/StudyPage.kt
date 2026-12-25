@@ -1,5 +1,6 @@
 package com.example.ui.components
 
+import androidx.compose.animation.core.Spring
 import com.example.ui.theme.accentText
 import androidx.compose.animation.core.spring
 import com.example.ui.theme.EmeraldPrimary
@@ -151,7 +152,7 @@ fun UnderlineTabs(tabs: List<Pair<String, String>>, chosen: Int, modifier: Modif
             val drawn by animateFloatAsState(if (isChosen) 1f else 0f, spring(0.6f, 500f), label = "underline")
             val color = accentText
             Box(
-                Modifier.bringIntoViewRequester(place).focusRing(LabelShape).clip(LabelShape).selectable(isChosen, role = Role.Tab) { onChoose(index) }
+                Modifier.bringIntoViewRequester(place).pressBounce(0.92f, stiffness = Spring.StiffnessMedium).focusRing(LabelShape).clip(LabelShape).selectable(isChosen, role = Role.Tab) { onChoose(index) }
                     .heightIn(min = 48.dp).padding(horizontal = 12.dp).testTag(tag),
                 contentAlignment = Alignment.Center
             ) {
@@ -227,6 +228,7 @@ fun ChoiceChip(label: String, selected: Boolean, color: Color, tag: String = "",
         border = BorderStroke(1.dp, if (selected) color else if (takenReason != null) lineColor else controlLine),
         modifier = Modifier
             .bringIntoViewRequester(place)
+            .pressBounce(0.94f, stiffness = Spring.StiffnessMedium)
             .focusRing(ControlShape)
             .clip(ControlShape)
             .selectable(selected, enabled = takenReason == null, role = Role.Tab, onClick = onClick)

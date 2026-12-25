@@ -1,5 +1,14 @@
 package com.example.ui.components
 
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.animation.slideOutVertically
+import androidx.compose.animation.slideInVertically
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.runtime.key
+import androidx.compose.ui.platform.LocalView
+import android.view.HapticFeedbackConstants
+import android.os.Build
+import com.example.ui.Confirmation
 import com.example.ui.theme.CardBgDark
 import com.example.ui.theme.ReaderBgDark
 import com.example.ui.theme.CardShape
@@ -77,16 +86,16 @@ import kotlinx.coroutines.launch
 
 /** A circle that fills with a small bounce, then a tick that draws itself. */
 @Composable
-fun AnimatedCheck(modifier: Modifier = Modifier, size: Dp = 112.dp) {
+fun AnimatedCheck(modifier: Modifier = Modifier, size: Dp = 112.dp, isQuick: Boolean = false) {
     val ring = remember { Animatable(0f) }
     val disc = remember { Animatable(0f) }
     val tick = remember { Animatable(0f) }
     val pulse = remember { Animatable(0f) }
     LaunchedEffect(Unit) {
-        ring.animateTo(1f, tween(350, easing = FastOutSlowInEasing))
+        ring.animateTo(1f, tween(if (isQuick) 80 else 350, easing = FastOutSlowInEasing))
         launch { disc.animateTo(1f, spring(dampingRatio = 0.5f, stiffness = Spring.StiffnessMediumLow)) }
-        delay(120)
-        tick.animateTo(1f, tween(320, easing = FastOutSlowInEasing))
+        delay(if (isQuick) 40 else 120)
+        tick.animateTo(1f, tween(if (isQuick) 200 else 320, easing = FastOutSlowInEasing))
         pulse.animateTo(1f, tween(450, easing = FastOutSlowInEasing))
     }
     val path = remember { Path() }
@@ -234,6 +243,39 @@ private fun ReceiptRow(label: String, value: String) {
             textAlign = TextAlign.End,
             modifier = Modifier.weight(0.55f)
         )
+    }
+}
+
+/** The answer to a small action that worked, such as saving a note: a tick draws itself beside a few words, with a light tap in the hand. */
+@Composable
+fun ConfirmBar(confirmation: Confirmation?, currentLang: String, onShown: () -> Unit, modifier: Modifier = Modifier) {
+    var last by remember { mutableStateOf(confirmation) }
+    val view = LocalView.current
+    LaunchedEffect(confirmation) {
+        if (confirmation != null) {
+            last = confirmation
+            view.performHapticFeedback(if (Build.VERSION.SDK_INT >= 30) HapticFeedbackConstants.CONFIRM else HapticFeedbackConstants.VIRTUAL_KEY)
+            delay(1600)
+            onShown()
+        }
+    }
+    AnimatedVisibility(
+        confirmation != null, modifier,
+        enter = slideInVertically(spring(0.65f, 500f)) { -it } + fadeIn(tween(120)), exit = slideOutVertically(tween(160)) { -it } + fadeOut(tween(160))
+    ) {
+        Surface(
+            shape = CircleShape, color = popupColor, contentColor = MaterialTheme.colorScheme.onSurface, border = cardBorder,
+            modifier = Modifier.padding(top = 64.dp, start = 16.dp, end = 16.dp).softShadow(CircleShape).testTag("confirm_bar")
+        ) {
+            Row(
+                Modifier.heightIn(min = 48.dp).padding(start = 8.dp, end = 24.dp).semantics { liveRegion = LiveRegionMode.Polite },
+                verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                // A new key each time, so the tick is drawn again when two things are saved in a row
+                key(last) { AnimatedCheck(size = 32.dp, isQuick = true) }
+                Text(TranslationManager.get(last?.messageKey.orEmpty(), currentLang), style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold))
+            }
+        }
     }
 }
 

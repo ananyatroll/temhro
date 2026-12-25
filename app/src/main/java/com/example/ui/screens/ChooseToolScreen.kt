@@ -146,7 +146,7 @@ fun LanguageDialog(viewModel: StudyViewModel, onDismiss: () -> Unit) {
     val lang by viewModel.currentLanguage.collectAsState()
     var chosen by remember { mutableStateOf(lang) }
     fun t(key: String) = TranslationManager.get(key, lang)
-    FormDialog(t("pref_lang_title"), t("language_save"), t("btn_cancel"), canSave = true, onSave = { viewModel.setLanguage(chosen); onDismiss() }, onDismiss = onDismiss) {
+    FormDialog(t("pref_lang_title"), t("language_save"), t("btn_cancel"), canSave = true, onSave = { viewModel.setLanguage(chosen); viewModel.confirm("done_language"); onDismiss() }, onDismiss = onDismiss) {
         languageOptions.forEach { (code, label) -> OptionRow(label, chosen == code, "language_$code") { chosen = code } }
     }
 }

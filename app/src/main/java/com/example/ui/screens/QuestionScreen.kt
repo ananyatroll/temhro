@@ -1,5 +1,8 @@
 package com.example.ui.screens
 
+import com.example.ui.components.pressBounce
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.animation.core.spring
 import com.example.ui.components.RowIcon
 import com.example.ui.components.ListRow
 import com.example.ui.components.controlLine
@@ -287,6 +290,16 @@ private fun AnswerRow(letter: String, text: String, selected: Boolean, result: B
         wrong -> Color(0xFFB91C1C)
         else -> color
     }
+    // Right answers hop, wrong ones shake. Not when an old answer is opened again.
+    val first = remember { result }
+    val move = remember { Animatable(0f) }
+    LaunchedEffect(result) {
+        if (result != first && (right || wrong)) {
+            move.animateTo(1f, tween(if (right) 120 else 60))
+            if (wrong) move.animateTo(-1f, tween(90))
+            move.animateTo(0f, spring(0.35f, 600f))
+        }
+    }
     Surface(
         shape = ControlShape,
         color = when {
@@ -297,6 +310,10 @@ private fun AnswerRow(letter: String, text: String, selected: Boolean, result: B
         border = BorderStroke(if (selected || right) 2.dp else 1.dp, if (selected || right) accent else controlLine),
         modifier = Modifier
             .fillMaxWidth()
+            .graphicsLayer {
+                if (wrong) translationX = move.value * 8.dp.toPx() else (1f + move.value * 0.04f).let { scaleX = it; scaleY = it }
+            }
+            .then(if (result == null) Modifier.pressBounce() else Modifier)
             .clip(ControlShape)
             .selectable(selected, role = Role.RadioButton, onClick = onClick)
             .testTag("answer_$letter")

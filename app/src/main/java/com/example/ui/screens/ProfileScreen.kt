@@ -1,5 +1,6 @@
 package com.example.ui.screens
 
+import com.example.ui.components.pressBounce
 import com.example.ui.components.TopBar
 import com.example.ui.components.RowIcon
 import com.example.ui.theme.onBrand
@@ -144,7 +145,7 @@ private fun packageName(packageId: String, t: (String) -> String): String = when
 @Composable
 private fun SettingRow(title: String, note: String?, icon: ImageVector, tag: String, onClick: () -> Unit) {
     Row(
-        Modifier.fillMaxWidth().clickable(role = Role.Button, onClick = onClick).heightIn(min = 64.dp).padding(horizontal = 16.dp, vertical = 8.dp).testTag(tag),
+        Modifier.fillMaxWidth().pressBounce().clickable(role = Role.Button, onClick = onClick).heightIn(min = 64.dp).padding(horizontal = 16.dp, vertical = 8.dp).testTag(tag),
         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp)
     ) {
         RowIcon(icon)

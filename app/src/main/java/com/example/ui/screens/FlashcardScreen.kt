@@ -257,7 +257,7 @@ private fun FlashcardDeck(subject: StudySubject, viewModel: StudyViewModel) {
             if (knows && card.id !in masteredIds) viewModel.markFlashcardMastered(card.id)
             if (!knows && card.id !in hardIds) viewModel.markFlashcardDifficult(card.id)
             val isLast = position == deck.lastIndex
-            if (knows && isLast) viewModel.triggerCompletionCelebration()
+            if (knows && isLast) viewModel.triggerCompletionCelebration() else if (knows) viewModel.confirm("cards_i_know_it")
             // A card that leaves this list makes room for the next one at the same place
             val staysHere = when (show) {
                 "all" -> true

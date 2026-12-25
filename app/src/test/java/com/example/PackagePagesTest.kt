@@ -16,6 +16,7 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performScrollToNode
 import androidx.test.core.app.ApplicationProvider
+import androidx.compose.runtime.collectAsState
 import com.example.data.AppDatabase
 import com.example.data.ProductCatalog
 import com.example.data.StudyRepository
@@ -193,6 +194,28 @@ class PackagePagesTest {
     assertTrue(viewModel.showTextbookReader.value)
     assertEquals("Biology", viewModel.activeSubject.value?.name)
     rule.onNodeWithText("Grade 11, Page 12").assertExists()
+  }
+
+  @Test
+  fun everySmallSuccessShowsATick() {
+    val viewModel = viewModel("euee_natural")
+    fun said() = viewModel.confirmation.value?.messageKey.also { viewModel.confirmation.value = null }
+    viewModel.toggleSaveNote("n1").also { assertEquals("done_saved", said()) }
+    viewModel.unsave { viewModel.toggleSaveNote("n1") }.also { assertEquals(null, said()) }
+    viewModel.undo().also { assertEquals("undo_done", said()) }
+    viewModel.toggleSaveNote("n1").also { assertEquals("undo_unsaved", said()) }
+    viewModel.toggleTaskCompletion("t1", true).also { assertEquals("done_ticked", said()) }
+    viewModel.toggleTaskCompletion("t1", false).also { assertEquals(null, said()) }
+
+    rule.setContent { MyApplicationTheme { com.example.ui.components.ConfirmBar(viewModel.confirmation.collectAsState().value, "en", { viewModel.confirmation.value = null }) } }
+    rule.onNodeWithTag("confirm_bar").assertDoesNotExist()
+    viewModel.confirm("done_saved")
+    rule.waitForIdle()
+    rule.onNodeWithTag("confirm_bar").assertExists()
+    rule.onNodeWithText("Saved").assertExists()
+    rule.mainClock.advanceTimeBy(3_000)
+    rule.waitForIdle()
+    rule.onNodeWithTag("confirm_bar").assertDoesNotExist()
   }
 
   @Test

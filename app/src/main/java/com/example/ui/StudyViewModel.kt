@@ -34,6 +34,9 @@ private const val MIN_CHECKING_MS = 400L
 
 data class SubjectContent(val notes: Int, val questions: Int, val flashcards: Int)
 
+/** Not a data class: saving twice in a row must show the tick twice. */
+class Confirmation(val messageKey: String)
+
 class UndoOffer(val messageKey: String, val onExpire: () -> Unit, val restore: () -> Unit)
 
 class StudyViewModel(application: Application) : AndroidViewModel(application) {
@@ -129,6 +132,7 @@ class StudyViewModel(application: Application) : AndroidViewModel(application) {
         viewModelScope.launch {
             studentToolsRepo.insertCalendarEvent(event)
         }
+        confirm("done_date")
     }
 
     fun deleteCalendarEvent(event: StudentCalendarEvent) {
@@ -140,12 +144,14 @@ class StudyViewModel(application: Application) : AndroidViewModel(application) {
         viewModelScope.launch {
             studentToolsRepo.insertTask(task)
         }
+        confirm("done_task")
     }
 
     fun toggleTaskCompletion(id: String, completed: Boolean) {
         viewModelScope.launch {
             studentToolsRepo.updateTaskCompletion(id, completed)
         }
+        if (completed) confirm("done_ticked")
     }
 
     fun deleteTask(task: StudyTask) {
@@ -157,18 +163,21 @@ class StudyViewModel(application: Application) : AndroidViewModel(application) {
         viewModelScope.launch {
             studentToolsRepo.insertGradeCourse(course)
         }
+        confirm("done_course")
     }
 
     fun deleteGradeCourse(courseId: String) {
         viewModelScope.launch {
             studentToolsRepo.deleteGradeCourse(courseId)
         }
+        confirm("undo_deleted")
     }
 
     fun addGradeAssessment(assessment: GradeAssessment) {
         viewModelScope.launch {
             studentToolsRepo.insertAssessment(assessment)
         }
+        confirm("done_score")
     }
 
     fun deleteGradeAssessment(assessment: GradeAssessment) {
@@ -248,11 +257,19 @@ class StudyViewModel(application: Application) : AndroidViewModel(application) {
         offerUndo(onExpire = { photo.delete() }) { pdfPhotos.value = pdfPhotos.value.toMutableList().apply { add(index.coerceAtMost(size), photo) } }
     }
 
+    /** Something small that just worked. The page shows a tick and a few words, then it goes away by itself. */
+    val confirmation = MutableStateFlow<Confirmation?>(null)
+
+    fun confirm(messageKey: String) {
+        confirmation.value = Confirmation(messageKey)
+    }
+
     /** What was just removed and can still come back. */
     val undoOffer = MutableStateFlow<UndoOffer?>(null)
 
     fun offerUndo(messageKey: String = "undo_deleted", onExpire: () -> Unit = {}, restore: () -> Unit) {
         undoOffer.value?.onExpire?.invoke()
+        confirmation.value = null // the undo bar says it already
         undoOffer.value = UndoOffer(messageKey, onExpire, restore)
     }
 
@@ -278,6 +295,7 @@ class StudyViewModel(application: Application) : AndroidViewModel(application) {
         val offer = undoOffer.value ?: return
         undoOffer.value = null
         offer.restore()
+        confirm("undo_done")
     }
 
     fun endUndo(offer: UndoOffer) {
@@ -677,9 +695,11 @@ class StudyViewModel(application: Application) : AndroidViewModel(application) {
 
     private fun toggleIdInSet(flow: MutableStateFlow<Set<String>>, prefKey: String, id: String) {
         val current = flow.value.toMutableSet()
-        if (!current.add(id)) current.remove(id)
+        val isAdded = current.add(id)
+        if (!isAdded) current.remove(id)
         flow.value = current
         sharedPrefs.edit().putStringSet(prefKey, current).apply()
+        confirm(if (isAdded) "done_saved" else "undo_unsaved")
     }
 
     fun toggleSaveNote(noteId: String) = toggleIdInSet(savedNotesSet, "saved_notes_ids", noteId)
@@ -1450,6 +1470,7 @@ class StudyViewModel(application: Application) : AndroidViewModel(application) {
             repository.updateUsername(studentName.value)
             repository.resetEnrollment()
             isOnboardingCompleted.value = true
+            confirm("done_answers")
         }
     }
 

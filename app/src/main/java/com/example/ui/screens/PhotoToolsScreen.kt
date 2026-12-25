@@ -160,7 +160,7 @@ fun PhotoPdfScreen(viewModel: StudyViewModel, onBack: () -> Unit) {
             subtitle = personal(t("pdf_hint"), name)
         )
         LazyColumn(contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(16.dp), modifier = Modifier.weight(1f), state = list) {
-            item { PhotoButtons(::t, many = true, enabled = !busy, onPhotos = { problem = ""; viewModel.pdfPhotos.value += it }) { problem = "photo_failed" } }
+            item { PhotoButtons(::t, many = true, enabled = !busy, onPhotos = { problem = ""; viewModel.pdfPhotos.value += it; if (it.isNotEmpty()) viewModel.confirm("done_photos") }) { problem = "photo_failed" } }
             if (problem.isNotEmpty()) item { Problem(t(problem)) }
             if (photos.isEmpty()) item { EmptyStudyPage(t("pdf_empty"), Icons.Default.PictureAsPdf) }
             else item {
@@ -274,7 +274,7 @@ fun PhotoTextScreen(viewModel: StudyViewModel, onBack: () -> Unit) {
                 StudyCard {
                     TextInput(text, { text = it }, t("text_result"), "text_result", singleLine = false)
                     Row(Modifier.fillMaxWidth().padding(top = 8.dp), horizontalArrangement = Arrangement.spacedBy(4.dp), verticalAlignment = Alignment.CenterVertically) {
-                        IconAction(Icons.Default.ContentCopy, t("btn_copy"), modifier = Modifier.testTag("text_copy")) { clipboard.setText(AnnotatedString(text)); viewModel.successMessage.value = "text_copied" }
+                        IconAction(Icons.Default.ContentCopy, t("btn_copy"), modifier = Modifier.testTag("text_copy")) { clipboard.setText(AnnotatedString(text)); viewModel.confirm("text_copied") }
                         IconAction(Icons.Default.Share, t("btn_share")) { runCatching { PhotoTools.shareText(context, text) } }
                         IconAction(Icons.Default.Close, t("btn_clear"), modifier = Modifier.testTag("text_clear")) { text = "" }
                         Spacer(Modifier.weight(1f))

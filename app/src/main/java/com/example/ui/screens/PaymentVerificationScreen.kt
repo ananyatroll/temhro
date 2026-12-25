@@ -134,9 +134,9 @@ fun SleekPaymentVerificationScreen(viewModel: StudyViewModel, onClose: () -> Uni
             }
 
             PaymentCard("1. " + t("pay_step_pay").replace("{amount}", price), t("pay_step_pay_hint")) {
-                AccountRow(t("cbe_bank"), CBE_ACCOUNT, "copy_cbe_account_button", ::t)
+                AccountRow(t("cbe_bank"), CBE_ACCOUNT, "copy_cbe_account_button", ::t) { viewModel.confirm("pay_copied") }
                 Spacer(Modifier.height(16.dp))
-                AccountRow("Telebirr", TELEBIRR_PHONE, "copy_telebirr_phone_button", ::t)
+                AccountRow("Telebirr", TELEBIRR_PHONE, "copy_telebirr_phone_button", ::t) { viewModel.confirm("pay_copied") }
             }
 
             PaymentCard("2. " + t("pay_step_receipt"), t("pay_step_receipt_hint").replace("{order}", order.reference).replace("{package}", packageName)) {
@@ -206,7 +206,7 @@ private fun PaymentCard(title: String, hint: String? = null, content: @Composabl
 }
 
 @Composable
-private fun AccountRow(bank: String, number: String, tag: String, t: (String) -> String) {
+private fun AccountRow(bank: String, number: String, tag: String, t: (String) -> String, onCopied: () -> Unit) {
     val clipboard = LocalClipboardManager.current
     var copied by remember { mutableStateOf(false) }
     LaunchedEffect(copied) {
@@ -221,6 +221,6 @@ private fun AccountRow(bank: String, number: String, tag: String, t: (String) ->
             Text(number, style = MaterialTheme.typography.titleMedium.copy(fontFamily = CodeFontFamily, fontWeight = FontWeight.Bold), color = MaterialTheme.colorScheme.onSurface)
             Text(ACCOUNT_NAME, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurface)
         }
-        IconAction(if (copied) Icons.Default.Check else Icons.Default.ContentCopy, t(if (copied) "pay_copied" else "pay_copy"), modifier = Modifier.testTag(tag), tint = accentText) { clipboard.setText(AnnotatedString(number)); copied = true }
+        IconAction(if (copied) Icons.Default.Check else Icons.Default.ContentCopy, t(if (copied) "pay_copied" else "pay_copy"), modifier = Modifier.testTag(tag), tint = accentText) { clipboard.setText(AnnotatedString(number)); copied = true; onCopied() }
     }
 }

@@ -110,6 +110,7 @@ private fun SavedPage(
             )
             content()
         }
+        ConfirmBar(viewModel.confirmation.collectAsState().value, viewModel.currentLanguage.collectAsState().value, { viewModel.confirmation.value = null }, Modifier.align(Alignment.TopCenter))
         UndoBar(viewModel.undoOffer.collectAsState().value, ::t, viewModel::undo, viewModel::endUndo, Modifier.align(Alignment.BottomCenter))
         }
     }

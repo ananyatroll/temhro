@@ -1,5 +1,6 @@
 package com.example.ui.screens
 
+import com.example.ui.components.pressBounce
 import com.example.ui.components.hairline
 import androidx.compose.ui.semantics.Role
 import com.example.ui.components.ListRow
@@ -158,7 +159,7 @@ fun SyllabusNotesTableOfContents(viewModel: StudyViewModel, onDismiss: () -> Uni
                         Row(
                             Modifier
                                 .fillMaxWidth()
-                                .focusRing().clickable(role = Role.Button) { if (single) open(chapter.notes.first()) else openChapter = if (isOpen) null else chapter.number }
+                                .pressBounce().focusRing().clickable(role = Role.Button) { if (single) open(chapter.notes.first()) else openChapter = if (isOpen) null else chapter.number }
                                 .heightIn(min = 56.dp).padding(horizontal = 16.dp, vertical = 8.dp),
                             verticalAlignment = Alignment.CenterVertically,
                             horizontalArrangement = Arrangement.spacedBy(16.dp)
