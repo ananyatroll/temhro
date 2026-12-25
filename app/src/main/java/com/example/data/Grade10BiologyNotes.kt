@@ -1,5 +1,6 @@
 package com.example.data
 
+// Generated from Temhro Grade 10 Biology materials aligned to the official Ministry of Education textbook.
 object Grade10BiologyNotes {
 
     fun getGrade10BiologyNotes(): List<SubjectNote> {
@@ -22,57 +23,39 @@ object Grade10BiologyNotes {
         }
 
         addNote(
-            "Unit 1 - Applied Biology and Biotechnology",
-            "Scientific Method and Biotechnology Applications (Sections 1.1 - 1.3)",
-            """
-            • Pure vs. Applied Biology: Pure biology discovers mechanisms (botany, zoology, cytology); Applied biology uses knowledge for practical solutions (biotechnology, pharmacology, agriculture).
-            • Scientific Method: Observation ➔ Hypothesis ➔ Experimentation ➔ Data Collection & Analysis ➔ Conclusion.
-            • Biotechnology: Fermentation in food/beverage industry, recombinant DNA, insulin production, gene therapy, bio-fuels, GMOs.
-            """.trimIndent()
+            "Unit 1: Sub-fields of Biology — Pure and Applied Fields, Discoveries and Ethiopian Biologists",
+            "Unit 1: Sub-fields of Biology — Pure and Applied Fields, Discoveries and Ethiopian Biologists",
+            "- **Biology** is the scientific study of living things. It is divided by the organism studied into **zoology** (animals), **botany** (plants) and **microbiology** (microscopic organisms).\n- By structure and process it includes **cytology** (cells), **histology** (tissues), **anatomy** (internal structure), **morphology** (external form) and **physiology** (function).\n- Other sub-fields include **genetics** (heredity), **ecology** (organisms and environment), **taxonomy** (classification), **biochemistry** (chemical processes in cells) and **molecular biology** (DNA, RNA and proteins).\n- **Pure biology** seeks knowledge for its own sake. **Applied biology** uses knowledge in medicine, agriculture, biotechnology, pharmacology and environmental protection.\n- Major discoveries include Hooke naming cells, Leeuwenhoek observing microbes, Mendel founding genetics, Darwin proposing natural selection, Pasteur advancing germ theory, Fleming discovering penicillin, and Watson and Crick modelling DNA.\n- Biological discoveries improve society through vaccines, antibiotics, improved crops, disease diagnosis, food production and conservation, but must be used ethically.\n- Ethiopian contributors include **Aklilu Lemma** (endod and bilharzia control), **Gebisa Ejeta** (drought tolerant sorghum) and **Yalemtsehay Mekonnen** (medicinal plants research).\n- The **scientific method** uses observation, hypothesis, controlled experiment, data analysis, conclusion and communication."
         )
 
         addNote(
-            "Unit 2 - Human Body Systems and Health",
-            "Organ Systems, Nutrition, and Immunity (Sections 2.1 - 2.4)",
-            """
-            • Homeostasis: Coordination of organ systems (digestive, respiratory, circulatory, excretory, nervous, endocrine, immune).
-            • Human Nutrition: Carbohydrates, proteins, lipids, vitamins, minerals, water; enzymatic breakdown in alimentary canal.
-            • Pathogens & Disease: Communicable (bacteria, viruses, fungi, protozoa) vs. Non-communicable diseases.
-            • Immune System: Innate immunity (physical barriers, phagocytes) vs. Adaptive immunity (B & T lymphocytes, antibodies, vaccines).
-            """.trimIndent()
+            "Unit 2: Plants — Characteristics, Structure, Reproduction, Photosynthesis and Transport",
+            "Unit 2: Plants — Characteristics, Structure, Reproduction, Photosynthesis and Transport",
+            "- Plants are multicellular eukaryotes with cellulose cell walls, chloroplasts in green parts, and usually a fixed life style. Most make food by **photosynthesis**: carbon dioxide + water, using light and chlorophyll, produce glucose and oxygen.\n- **Flowering plants (angiosperms)** produce flowers and seeds inside fruit. **Non-flowering plants** include ferns and mosses reproducing by spores, and gymnosperms such as conifers with naked seeds.\n- **Monocotyledons** such as teff and maize have one seed leaf and parallel leaf veins. **Dicotyledons** such as beans have two seed leaves and net like veins.\n- **Roots** anchor the plant and absorb water and minerals through root hairs. **Stems** support leaves and transport materials. **Leaves** are adapted for photosynthesis with a large surface, chlorophyll, stomata and veins.\n- **Xylem** carries water and minerals upward; transpiration from stomata helps pull the water column. **Phloem** translocates dissolved food from leaves to growing and storage parts.\n- In a flower, the **anther** makes pollen and the **stigma** receives it. **Pollination** may be by insects, wind or water. After fertilisation the ovule becomes a seed and the ovary becomes fruit.\n- A seed contains an embryo with **plumule** (shoot), **radicle** (root) and cotyledon food store. Dispersal by wind, water, animals or explosion reduces competition.\n- **Germination** needs water, oxygen and suitable temperature. The radicle emerges first, then the plumule grows towards light.\n- Plants respond to stimuli: shoots show positive phototropism, roots positive geotropism and hydrotropism. Hormones such as auxin, gibberellin, abscisic acid and ethylene control growth, dormancy and ripening.\n- Medicinal and useful Ethiopian plants include moringa, aloe, neem, enset, teff and coffee. Plant diversity must be conserved because it supports food, medicine, income and ecosystems."
         )
 
         addNote(
-            "Unit 3 - Heredity and Genetics",
-            "Mendelian Genetics, DNA, and Protein Synthesis (Sections 3.1 - 3.4)",
-            """
-            • Mendelian Inheritance: Law of Segregation and Law of Independent Assortment; monohybrid and dihybrid Punnett square crosses.
-            • DNA & RNA: Double helix structure (A-T, C-G base pairing). RNA contains Uracil instead of Thymine.
-            • Protein Synthesis:
-              - Transcription: mRNA synthesized from DNA template in nucleus.
-              - Translation: Ribosome reads mRNA codons; tRNA brings corresponding amino acids.
-            • Mutations: Point and chromosomal mutations as sources of variation.
-            """.trimIndent()
+            "Unit 3: Biochemical Molecules — Water, Ions, Carbohydrates, Lipids, Proteins and Nucleic Acids",
+            "Unit 3: Biochemical Molecules — Water, Ions, Carbohydrates, Lipids, Proteins and Nucleic Acids",
+            "- **Biochemical molecules** are molecules in living organisms. **Inorganic** examples are water and mineral ions. **Organic** molecules are carbon based: carbohydrates, lipids, proteins and nucleic acids.\n- **Water** is a solvent for reactions, transports substances, cools by evaporation, and has cohesion, adhesion and high specific heat capacity, helping temperature stability.\n- **Inorganic ions** include sodium and potassium for nerves, calcium for bones and clotting, iron for haemoglobin, magnesium for chlorophyll, nitrate for protein making and phosphate for DNA and ATP.\n- **Carbohydrates** provide energy. Monosaccharides include glucose, fructose and galactose; disaccharides include sucrose, maltose and lactose; polysaccharides include starch, glycogen and cellulose.\n- Sugars join by **condensation** with loss of water and split by **hydrolysis** with addition of water.\n- **Lipids** store energy, insulate the body and form membranes. A triglyceride is glycerol joined to three fatty acids. Phospholipids form cell membranes; steroids include cholesterol and some hormones.\n- **Proteins** are chains of amino acids joined by peptide bonds. They act as enzymes, antibodies, haemoglobin, keratin and collagen. Heat or extreme pH can denature an enzyme by changing its active site.\n- **Nucleic acids** store and use genetic information. DNA is double stranded with bases A, T, C and G. RNA is single stranded with uracil instead of thymine and helps make proteins.\n- Food tests: iodine turns blue black with starch, Benedict solution turns brick red with reducing sugar on heating, Biuret reagent turns purple with protein, and lipids give a cloudy emulsion with ethanol and water."
         )
 
         addNote(
-            "Unit 4 - Evolution and Biodiversity",
-            "Darwinism, Natural Selection, and Conservation (Sections 4.1 - 4.4)",
-            """
-            • Evolutionary Theories: Lamarck (acquired characteristics) vs. Darwin & Wallace (natural selection: variation, overproduction, differential survival).
-            • Evidence for Evolution: Fossils, homologous structures (common origin), analogous structures, embryology, molecular DNA comparison.
-            • Biodiversity & Conservation: Threats (habitat loss, overexploitation, climate change) and protected areas / management.
-            """.trimIndent()
+            "Unit 4: Cell Reproduction — Cell Cycle, Mitosis and Meiosis",
+            "Unit 4: Cell Reproduction — Cell Cycle, Mitosis and Meiosis",
+            "- The **cell cycle** is interphase followed by division. In **G1** the cell grows, in **S** phase DNA is replicated, and in **G2** the cell prepares to divide.\n- **Mitosis** produces two genetically identical diploid daughter cells for growth, repair and asexual reproduction. Stages are prophase, metaphase, anaphase and telophase, followed by cytokinesis.\n- In prophase chromosomes condense; in metaphase they align at the equator; in anaphase sister chromatids separate to poles; in telophase new nuclei form. Plant cells form a cell plate, animal cells a cleavage furrow.\n- **Meiosis** produces four genetically different haploid gametes. Homologous chromosomes pair, crossing over exchanges segments, and independent assortment shuffles combinations, creating variation.\n- Meiosis I is the reduction division halving chromosome number; meiosis II separates sister chromatids. Fertilisation restores the diploid number in the zygote.\n- Human body cells have 46 chromosomes (2n); human gametes have 23 (n).\n- Cell division is controlled by checkpoints. Uncontrolled division can form a tumour; malignant tumours are cancers that may spread.\n- Stem cells can divide and differentiate into specialised cells."
         )
 
         addNote(
-            "Unit 5 - Ecology and Environmental Sustainability",
-            "Energy Flow, Biogeochemical Cycles, and Sustainability (Sections 5.1 - 5.3)",
-            """
-            • Ecosystem Dynamics: Trophic levels (producers, consumers, decomposers), food webs, energy pyramids.
-            • Biogeochemical Cycles: Carbon cycle, Nitrogen cycle, Water cycle.
-            • Sustainability: Deforestation, soil erosion, climate change, reforestation, and ecological preservation.
-            """.trimIndent()
+            "Unit 5: Human Biology — Digestive, Circulatory, Breathing, Urinary and Immune Systems",
+            "Unit 5: Human Biology — Digestive, Circulatory, Breathing, Urinary and Immune Systems",
+            "- The body is organised as: **cells → tissues → organs → organ systems → organism**. Example: muscle cells form muscle tissue, which forms the heart, part of the circulatory system.\n- **Digestive system:** Mouth chews food, stomach mixes it with acid and enzymes, small intestine absorbs nutrients into blood, large intestine absorbs water. Enzymes speed up digestion: amylase breaks starch, protease breaks protein, lipase breaks fats.\n- **Circulatory system:** The heart pumps blood. Arteries carry blood away from the heart, veins return it, capillaries exchange materials with cells. Red blood cells carry oxygen using haemoglobin; white blood cells fight disease; platelets help clotting.\n- **Respiratory system:** Air enters through the nose and trachea to the lungs. In tiny air sacs called **alveoli**, oxygen passes into blood and carbon dioxide passes out. Breathing rate rises during exercise because muscles need more oxygen.\n- **Excretory system:** Kidneys filter blood and make urine, removing urea and extra water and salts. Skin removes some waste in sweat. This control of internal balance is **homeostasis**.\n- **Nervous system:** Brain, spinal cord, and nerves carry electrical messages fast. **Endocrine system:** Glands release hormones into blood for slower control, such as insulin controlling blood sugar and adrenaline preparing the body for danger.\n- **Skeletal and muscular systems:** Bones support, protect organs, and work with muscles for movement. Joints allow bending; ligaments join bone to bone, tendons join muscle to bone.\n- **Balanced diet:** Carbohydrates for energy (injera, rice, bread), proteins for growth and repair (meat, eggs, beans, lentils, shiro), fats for energy and insulation, vitamins and minerals for health, fibre for digestion, and water. No single food has everything.\n- **Deficiency diseases:** Lack of iron causes anaemia, vitamin A lack harms eyesight, vitamin C lack causes scurvy, iodine lack causes goitre, protein lack in children causes kwashiorkor. Eating varied local foods prevents most of them.\n- **Immunity:** The body's defence against pathogens (disease-causing microbes). Skin and mucus are barriers. White blood cells engulf microbes and make **antibodies** that attack specific pathogens. Memory cells remember them, so the second attack is stopped faster.\n- **Vaccination** gives a weakened or dead pathogen, or part of it, so the body makes antibodies and memory cells without getting sick. This protects the person and the community (**herd immunity**).\n- Health habits: wash hands with soap, drink clean water, use latrines, sleep enough, exercise, avoid smoking and excess alcohol, and complete vaccinations. Malaria is spread by mosquitoes, so nets and removing standing water help prevent it."
+        )
+
+        addNote(
+            "Unit 6: Ecological Interactions — Trophic Levels and Cycling of Materials",
+            "Unit 6: Ecological Interactions — Trophic Levels and Cycling of Materials",
+            "- **Ecology** studies how living things interact with each other and their environment. An **ecosystem** is all the living things in an area plus the non-living parts such as soil, water, and sunlight, for example Lake Tana and its shores.\n- **Producers** (green plants and algae) make food by photosynthesis: carbon dioxide + water → glucose + oxygen, using sunlight. **Consumers** eat other organisms: herbivores eat plants, carnivores eat animals, omnivores eat both. **Decomposers** (bacteria and fungi) break down dead matter and return nutrients to soil.\n- A **food chain** shows energy flow: grass → grasshopper → frog → snake → eagle. A **food web** is many connected food chains and is more realistic. Arrows point in the direction energy moves, from food to eater.\n- **Energy pyramid:** Only about 10% of energy passes to the next level; the rest is lost as heat, movement, and waste. So there are many producers, fewer herbivores, and very few top carnivores. Eating lower on the chain feeds more people.\n- **Carbon cycle:** Plants take in CO2 for photosynthesis, animals release CO2 in respiration, decomposers release CO2 from dead matter, and burning fossil fuels and forests adds extra CO2, warming the climate.\n- **Nitrogen cycle:** Air is 78% nitrogen but plants cannot use it directly. Nitrogen-fixing bacteria in legume roots (beans, peas, lentils) convert it to usable compounds. Plants absorb nitrates, animals eat plants, decomposers return nitrogen to soil. Growing legumes improves soil naturally.\n- **Water cycle:** Evaporation from lakes and land, transpiration from leaves, condensation into clouds, precipitation as rain, and collection in rivers, lakes, and groundwater. Forests help rain soak into soil instead of running off.\n- Other cycles: phosphorus moves slowly from rocks to soil to plants; there is no gas stage. All cycles recycle matter, but energy flows one way and is lost as heat — matter is recycled, energy is not.\n- **Population** is all members of one species in an area. Populations grow when births and immigration exceed deaths and emigration. **Carrying capacity** is the largest population an environment can support long term.\n- **Sustainability** means meeting today's needs without harming future generations' ability to meet theirs. Examples: using solar energy, planting trees, rotating crops, using compost, saving water, and recycling.\n- Environmental problems in Ethiopia: deforestation for fuelwood, soil erosion on steep farms, overgrazing, water pollution, and climate change bringing drought and floods. Solutions include terraces, tree planting, biogas and improved stoves, and protecting watersheds.\n- Everyone can help: reduce waste, reuse and recycle, save water and electricity, plant and care for trees, avoid littering rivers, and use public transport or walk when possible. Small actions by many people protect the environment."
         )
 
         return notesList
