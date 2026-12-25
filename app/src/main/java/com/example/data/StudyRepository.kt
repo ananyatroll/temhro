@@ -51,8 +51,8 @@ class StudyRepository(
 
     override fun getQuestionsBySubject(subjectId: String): Flow<List<ExamQuestion>> = kotlinx.coroutines.flow.channelFlow {
         dao.getQuestionsBySubject(subjectId).collect { list ->
-            if ((subjectId == "uat_verbal" || subjectId == "uat_quantitative") && context != null && list.isEmpty() && seededUatSet.add(subjectId)) {
-                val uatQuestions = UatQuestionsLoader.loadUatQuestions(context)
+            if ((subjectId == "uat_verbal" || subjectId == "uat_quantitative") && list.isEmpty() && seededUatSet.add(subjectId)) {
+                val uatQuestions = if (subjectId == "uat_verbal") AauUatVerbalQuestions.get750Questions() else AauUatQuantitativeQuestions.get750Questions()
                 if (uatQuestions.isNotEmpty()) {
                     dao.insertQuestions(uatQuestions)
                     val matching = uatQuestions.filter { it.subjectId == subjectId }
@@ -155,12 +155,23 @@ class StudyRepository(
         val prefs = context?.getSharedPreferences("offline_study_local_cache", Context.MODE_PRIVATE)
         // Phones that already have the app get the notes and questions that were added after they installed it
         val hasNewContent = prefs != null && prefs.getInt("content_version", 0) < CONTENT_VERSION
-        if (prefs != null && !hasNewContent && prefs.getBoolean("db_fully_seeded_v3", false)) {
+        // v9: exit items were regenerated from updated materials (and
+        // department items replace placeholders); an install without the
+        // v9 flag must replace exit/department items once.
+        val needsReseed = prefs != null && !prefs.getBoolean("db_fully_seeded_v9", false)
+        if (prefs != null && !hasNewContent && prefs.getBoolean("db_fully_seeded_v9", false)) {
             val user = dao.getUserProgressDirect()
             if (user == null) {
                 dao.insertUserProgress(UserProgress())
             }
-            return@withContext
+            // The flag lives in prefs, which survive a destructive DB
+            // migration; only trust it when the seeded rows are still there.
+            if (dao.getSubjectsCount() >= 79 && dao.getNotesCount() >= 400 &&
+                dao.getQuestionsCount() >= 82000 && dao.getFlashcardsCount() >= 54000
+            ) {
+                return@withContext
+            }
+            Log.d(TAG, "seedDatabaseIfEmpty: seeded flag set but rows missing, reseeding.")
         }
 
         val startTime = System.currentTimeMillis()
@@ -192,32 +203,57 @@ class StudyRepository(
             }
         }
 
-        // 0.6 Ensure AAU UAT Questions from assets/uat are inserted into SQLite DB
+        // 0.6 AAU UAT questions come from the 750-question sets seeded below
         val hasUatQuestions = try {
-            dao.getQuestionById("aau_uat_quant_1") != null && dao.getQuestionById("aau_uat_verbal_1") != null
+            dao.getQuestionById("uat_quantitative_q_1") != null && dao.getQuestionById("uat_verbal_q_1") != null
         } catch (e: Exception) { false }
-
-        if ((hasNewContent || !hasUatQuestions) && context != null) {
-            val uatQuestions = UatQuestionsLoader.loadUatQuestions(context)
-            if (uatQuestions.isNotEmpty()) {
-                dao.insertQuestions(uatQuestions)
-                Log.d(TAG, "seedDatabaseIfEmpty: Seeded ${uatQuestions.size} AAU UAT questions from assets.")
-            }
-        }
 
         val updatedNotesCount = dao.getNotesCount()
         val updatedQuestionsCount = dao.getQuestionsCount()
 
         // Fast path: If all data is already populated and verified, return immediately without instantiating large lists
-        if (!hasNewContent && subjectsCount >= 75 && updatedNotesCount >= 400 && updatedQuestionsCount >= 2000 && flashcardsCount >= 17000 && hasRichFreshmanNotes && hasUatQuestions) {
+        // Seeded totals: 79 subjects, 84008 questions (111 x 750 + 750 Grade 9
+        // maths copies for the social stream + base), 55512 flashcards
+        // (111 x 500 + base); thresholds stay below those.
+        if (!hasNewContent && !needsReseed && subjectsCount >= 79 && updatedNotesCount >= 400 && updatedQuestionsCount >= 82000 && flashcardsCount >= 54000 && hasRichFreshmanNotes && hasUatQuestions) {
             val elapsed = System.currentTimeMillis() - startTime
             Log.d(TAG, "seedDatabaseIfEmpty: Database verified in ${elapsed}ms. DB is fully populated with subjects, notes, questions, and flashcards.")
-            prefs?.edit()?.putBoolean("db_fully_seeded_v3", true)?.apply()
+            prefs?.edit()?.putBoolean("db_fully_seeded_v9", true)?.apply()
             return@withContext
         }
 
+        // 0.7 Replace exit/department items on installs seeded before v9.
+        // Clear dept rows first (drops legacy orphan ids); other courses untouched.
+        if (needsReseed && updatedQuestionsCount >= 71000 && flashcardsCount >= 47000) {
+            dao.clearDeptQuestions()
+            dao.clearDeptFlashcards()
+            dao.insertQuestions(
+                ExitAccountingFinanceQuestions.get750Questions() + ExitEconomicsQuestions.get750Questions() +
+                ExitManagementQuestions.get750Questions() + ExitLSCMQuestions.get750Questions() +
+                ExitBAISQuestions.get750Questions() + ExitPSIRQuestions.get750Questions() +
+                ExitMarketingManagementQuestions.get750Questions() + ExitPADMQuestions.get750Questions() +
+                ExitComputerScienceQuestions.get750Questions() + ExitInformationSciencesQuestions.get750Questions() +
+                ExitPsychologyQuestions.get750Questions() + ExitSoftwareEngineeringQuestions.get750Questions() +
+                ExitMechanicalEngineeringQuestions.get750Questions() + ExitElectricalEngineeringQuestions.get750Questions() +
+                ExitLawQuestions.get750Questions() +
+                DeptAccountingFinanceQuestions.get750Questions() + DeptEconomicsQuestions.get750Questions() + DeptManagementQuestions.get750Questions() + DeptLSCMQuestions.get750Questions() + DeptBAISQuestions.get750Questions() + DeptPSIRQuestions.get750Questions() + DeptMarketingManagementQuestions.get750Questions() + DeptPADMQuestions.get750Questions() + DeptComputerScienceQuestions.get750Questions() + DeptInformationSciencesQuestions.get750Questions() + DeptPsychologyQuestions.get750Questions() + DeptSoftwareEngineeringQuestions.get750Questions() + DeptMechanicalEngineeringQuestions.get750Questions() + DeptElectricalEngineeringQuestions.get750Questions() + DeptLawQuestions.get750Questions()
+            )
+            dao.insertFlashcards(
+                ExitAccountingFinanceFlashcards.get500Flashcards() + ExitEconomicsFlashcards.get500Flashcards() +
+                ExitManagementFlashcards.get500Flashcards() + ExitLSCMFlashcards.get500Flashcards() +
+                ExitBAISFlashcards.get500Flashcards() + ExitPSIRFlashcards.get500Flashcards() +
+                ExitMarketingManagementFlashcards.get500Flashcards() + ExitPADMFlashcards.get500Flashcards() +
+                ExitComputerScienceFlashcards.get500Flashcards() + ExitInformationSciencesFlashcards.get500Flashcards() +
+                ExitPsychologyFlashcards.get500Flashcards() + ExitSoftwareEngineeringFlashcards.get500Flashcards() +
+                ExitMechanicalEngineeringFlashcards.get500Flashcards() + ExitElectricalEngineeringFlashcards.get500Flashcards() +
+                ExitLawFlashcards.get500Flashcards() +
+                DeptAccountingFinanceFlashcards.get500Flashcards() + DeptEconomicsFlashcards.get500Flashcards() + DeptManagementFlashcards.get500Flashcards() + DeptLSCMFlashcards.get500Flashcards() + DeptBAISFlashcards.get500Flashcards() + DeptPSIRFlashcards.get500Flashcards() + DeptMarketingManagementFlashcards.get500Flashcards() + DeptPADMFlashcards.get500Flashcards() + DeptComputerScienceFlashcards.get500Flashcards() + DeptInformationSciencesFlashcards.get500Flashcards() + DeptPsychologyFlashcards.get500Flashcards() + DeptSoftwareEngineeringFlashcards.get500Flashcards() + DeptMechanicalEngineeringFlashcards.get500Flashcards() + DeptElectricalEngineeringFlashcards.get500Flashcards() + DeptLawFlashcards.get500Flashcards()
+            )
+            Log.d(TAG, "seedDatabaseIfEmpty: Replaced exit/department questions and flashcards for v9.")
+        }
+
         // 1. Seed Subjects if needed
-        if (hasNewContent || subjectsCount < 75) {
+        if (hasNewContent || subjectsCount < 79) {
             val subjectsList = listOf(
                 // EUEE Natural Science Stream Subjects
                 StudySubject("euee_nat_maths", "Mathematics", "maths", "euee_natural"),
@@ -404,13 +440,13 @@ class StudyRepository(
                     "• Classification: Australopithecus afarensis. She represents a highly complete skeletal link demonstrating evolutionary upright bipedalism, combined with small chimpanzee-sized brain cavities.\n" +
                     "• Paleontological Context: Discoveries like Ardi (Ardipithecus ramidus) further cement the Great Rift Valley as a global goldmine for human origin research."
                 )
-            ) + (if (context != null) emptyList() else getFreshmanNotes() + getSemester2Notes()) + getUatNotes() + getEueeNotes() + getDepartmentNotes() + getExitExamNotes() + Grade9MathNotes.getGrade9MathNotes() + Grade9EnglishNotes.getGrade9EnglishNotes() + Grade9PhysicsNotes.getGrade9PhysicsNotes() + Grade9BiologyNotes.getGrade9BiologyNotes() + Grade9ChemistryNotes.getGrade9ChemistryNotes() + Grade9HistoryNotes.getGrade9HistoryNotes() + Grade9GeographyNotes.getGrade9GeographyNotes() + Grade9EconomicsNotes.getGrade9EconomicsNotes() + Grade10MathNotes.getGrade10MathNotes() + Grade10EnglishNotes.getGrade10EnglishNotes() + Grade10ChemistryNotes.getGrade10ChemistryNotes() + Grade10PhysicsNotes.getGrade10PhysicsNotes() + Grade10BiologyNotes.getGrade10BiologyNotes() + Grade10HistoryNotes.getGrade10HistoryNotes() + Grade10GeographyNotes.getGrade10GeographyNotes() + Grade10EconomicsNotes.getGrade10EconomicsNotes() + Grade11BiologyNotes.getGrade11BiologyNotes() + Grade11ChemistryNotes.getGrade11ChemistryNotes() + Grade11EconomicsNotes.getGrade11EconomicsNotes() + Grade11EnglishNotes.getGrade11EnglishNotes() + Grade11GeographyNotes.getGrade11GeographyNotes() + Grade11HistoryNotes.getGrade11HistoryNotes() + Grade11MathNotes.getGrade11MathNotes() + Grade11PhysicsNotes.getGrade11PhysicsNotes() + Grade12BiologyNotes.getGrade12BiologyNotes() + Grade12ChemistryNotes.getGrade12ChemistryNotes() + Grade12EconomicsNotes.getGrade12EconomicsNotes() + Grade12EnglishNotes.getGrade12EnglishNotes() + Grade12GeographyNotes.getGrade12GeographyNotes() + Grade12HistoryNotes.getGrade12HistoryNotes() + Grade12MathNotes.getGrade12MathNotes() + Grade12PhysicsNotes.getGrade12PhysicsNotes()
+            ) + (if (context != null) emptyList() else getFreshmanNotes() + getSemester2Notes()) + getUatNotes() + getEueeNotes() + getDepartmentNotes() + Grade9MathNotes.getGrade9MathNotes() + Grade9EnglishNotes.getGrade9EnglishNotes() + Grade9PhysicsNotes.getGrade9PhysicsNotes() + Grade9BiologyNotes.getGrade9BiologyNotes() + Grade9ChemistryNotes.getGrade9ChemistryNotes() + Grade9HistoryNotes.getGrade9HistoryNotes() + Grade9GeographyNotes.getGrade9GeographyNotes() + Grade9EconomicsNotes.getGrade9EconomicsNotes() + Grade10MathNotes.getGrade10MathNotes() + Grade10EnglishNotes.getGrade10EnglishNotes() + Grade10ChemistryNotes.getGrade10ChemistryNotes() + Grade10PhysicsNotes.getGrade10PhysicsNotes() + Grade10BiologyNotes.getGrade10BiologyNotes() + Grade10HistoryNotes.getGrade10HistoryNotes() + Grade10GeographyNotes.getGrade10GeographyNotes() + Grade10EconomicsNotes.getGrade10EconomicsNotes() + Grade11BiologyNotes.getGrade11BiologyNotes() + Grade11ChemistryNotes.getGrade11ChemistryNotes() + Grade11EconomicsNotes.getGrade11EconomicsNotes() + Grade11EnglishNotes.getGrade11EnglishNotes() + Grade11GeographyNotes.getGrade11GeographyNotes() + Grade11HistoryNotes.getGrade11HistoryNotes() + Grade11MathNotes.getGrade11MathNotes() + Grade11PhysicsNotes.getGrade11PhysicsNotes() + Grade12BiologyNotes.getGrade12BiologyNotes() + Grade12ChemistryNotes.getGrade12ChemistryNotes() + Grade12EconomicsNotes.getGrade12EconomicsNotes() + Grade12EnglishNotes.getGrade12EnglishNotes() + Grade12GeographyNotes.getGrade12GeographyNotes() + Grade12HistoryNotes.getGrade12HistoryNotes() + Grade12MathNotes.getGrade12MathNotes() + Grade12PhysicsNotes.getGrade12PhysicsNotes()
             dao.insertNotes(notesList)
             Log.d(TAG, "seedDatabaseIfEmpty: Inserted ${notesList.size} notes.")
         }
 
         // 3. Seed Questions if needed
-        if (hasNewContent || questionsCount < 796) {
+        if (hasNewContent || questionsCount < 71000 || !hasUatQuestions) {
             Log.d(TAG, "seedDatabaseIfEmpty: Questions count low ($questionsCount), seeding questions...")
             val questionsList = listOf(
                 // Biology
@@ -476,13 +512,17 @@ class StudyRepository(
                     "B",
                     "Australopithecus afarensis is the bipedal hominid ancestor dating back 3.2 million years, with Lucy being its quintessential specimen."
                 )
-            ) + getFreshmanQuestions() + getSemester2Questions() + getUatQuestions() + getEueeQuestions() + getDepartmentQuestions() + getExitExamQuestions() + grade9MathForBothStreams()
+            ) + DeptAccountingFinanceQuestions.get750Questions() + DeptEconomicsQuestions.get750Questions() + DeptManagementQuestions.get750Questions() + DeptLSCMQuestions.get750Questions() + DeptBAISQuestions.get750Questions() + DeptPSIRQuestions.get750Questions() + DeptMarketingManagementQuestions.get750Questions() + DeptPADMQuestions.get750Questions() + DeptComputerScienceQuestions.get750Questions() + DeptInformationSciencesQuestions.get750Questions() + DeptPsychologyQuestions.get750Questions() + DeptSoftwareEngineeringQuestions.get750Questions() + DeptMechanicalEngineeringQuestions.get750Questions() + DeptElectricalEngineeringQuestions.get750Questions() + DeptLawQuestions.get750Questions() + ExitAccountingFinanceQuestions.get750Questions() + ExitEconomicsQuestions.get750Questions() + ExitManagementQuestions.get750Questions() + ExitLSCMQuestions.get750Questions() + ExitBAISQuestions.get750Questions() + ExitPSIRQuestions.get750Questions() + ExitMarketingManagementQuestions.get750Questions() + ExitPADMQuestions.get750Questions() + ExitComputerScienceQuestions.get750Questions() + ExitInformationSciencesQuestions.get750Questions() + ExitPsychologyQuestions.get750Questions() + ExitSoftwareEngineeringQuestions.get750Questions() + ExitMechanicalEngineeringQuestions.get750Questions() + ExitElectricalEngineeringQuestions.get750Questions() + ExitLawQuestions.get750Questions() + EueeNaturalMathematicsQuestions.get750Questions() + EueeNaturalEnglishQuestions.get750Questions() + EueeNaturalAptitudeQuestions.get750Questions() + EueeNaturalPhysicsQuestions.get750Questions() + EueeNaturalBiologyQuestions.get750Questions() + EueeNaturalChemistryQuestions.get750Questions() + EueeSocialHistoryQuestions.get750Questions() + EueeSocialGeographyQuestions.get750Questions() + EueeSocialMathematicsQuestions.get750Questions() + EueeSocialEnglishQuestions.get750Questions() + EueeSocialEconomicsQuestions.get750Questions() + EueeSocialAptitudeQuestions.get750Questions() + FreshmanNaturalEnglish1Questions.get750Questions() + FreshmanNaturalPsychologyQuestions.get750Questions() + FreshmanNaturalGeographyQuestions.get750Questions() + FreshmanNaturalCriticalThinkingQuestions.get750Questions() + FreshmanNaturalPhysicalFitnessQuestions.get750Questions() + FreshmanNaturalMathematicsQuestions.get750Questions() + FreshmanNaturalPhysicsQuestions.get750Questions() + FreshmanNaturalHistoryQuestions.get750Questions() + FreshmanNaturalAppliedMathematicsQuestions.get750Questions() + FreshmanNaturalEnglish2Questions.get750Questions() + FreshmanNaturalComputerProgrammingQuestions.get750Questions() + FreshmanNaturalEntrepreneurshipQuestions.get750Questions() + FreshmanNaturalEmergingTechQuestions.get750Questions() + FreshmanNaturalAnthropologyQuestions.get750Questions() + FreshmanNaturalCivicsQuestions.get750Questions() + FreshmanNaturalBiologyQuestions.get750Questions() + FreshmanNaturalChemistryQuestions.get750Questions() + FreshmanSocialCivicsQuestions.get750Questions() + FreshmanSocialAnthropologyQuestions.get750Questions() + FreshmanSocialEnglish1Questions.get750Questions() + FreshmanSocialGlobalTrendsQuestions.get750Questions() + FreshmanSocialEconomicsQuestions.get750Questions() + FreshmanSocialEmergingTechQuestions.get750Questions() + FreshmanSocialEntrepreneurshipQuestions.get750Questions() + FreshmanSocialGeographyQuestions.get750Questions() + FreshmanSocialHistoryQuestions.get750Questions() + FreshmanSocialInclusivenessQuestions.get750Questions() + FreshmanSocialPhysicalFitnessQuestions.get750Questions() + FreshmanSocialEnglish2Questions.get750Questions() + FreshmanSocialPsychologyQuestions.get750Questions() + FreshmanSocialMathematicsQuestions.get750Questions() + FreshmanSocialCriticalThinkingQuestions.get750Questions() + AauUatVerbalQuestions.get750Questions() + AauUatQuantitativeQuestions.get750Questions() + AastuUatStemMathematicsQuestions.get750Questions() + AastuUatEngineeringPhysicsQuestions.get750Questions() + AastuUatTechnicalEnglishQuestions.get750Questions() + Grade9BiologyQuestions.get750Questions() + Grade9ChemistryQuestions.get750Questions() + Grade9EconomicsQuestions.get750Questions() + Grade9EnglishQuestions.get750Questions() + Grade9GeographyQuestions.get750Questions() + Grade9HistoryQuestions.get750Questions() + grade9MathForBothStreams() + Grade9PhysicsQuestions.get750Questions() + Grade10BiologyQuestions.get750Questions() + Grade10ChemistryQuestions.get750Questions() + Grade10EconomicsQuestions.get750Questions() + Grade10EnglishQuestions.get750Questions() + Grade10GeographyQuestions.get750Questions() + Grade10HistoryQuestions.get750Questions() + Grade10MathQuestions.get750Questions() + Grade10PhysicsQuestions.get750Questions() + Grade11BiologyQuestions.get750Questions() + Grade11ChemistryQuestions.get750Questions() + Grade11EconomicsQuestions.get750Questions() + Grade11EnglishQuestions.get750Questions() + Grade11GeographyQuestions.get750Questions() + Grade11HistoryQuestions.get750Questions() + Grade11MathQuestions.get750Questions() + Grade11PhysicsQuestions.get750Questions() + Grade12BiologyQuestions.get750Questions() + Grade12ChemistryQuestions.get750Questions() + Grade12EconomicsQuestions.get750Questions() + Grade12EnglishQuestions.get750Questions() + Grade12GeographyQuestions.get750Questions() + Grade12HistoryQuestions.get750Questions() + Grade12MathQuestions.get750Questions() + Grade12PhysicsQuestions.get750Questions()
+            dao.clearGradeQuestions()
+            dao.clearCourseQuestions()
+            dao.clearExitQuestions()
+            dao.clearDeptQuestions()
             dao.insertQuestions(questionsList)
             Log.d(TAG, "seedDatabaseIfEmpty: Inserted ${questionsList.size} questions.")
         }
 
         // 4. Seed Flashcards if needed
-        if (flashcardsCount < 17000) {
+        if (flashcardsCount < 47000) {
             Log.d(TAG, "seedDatabaseIfEmpty: Flashcards count low ($flashcardsCount), seeding flashcards...")
             val flashcardsList = listOf(
                 // Biology
@@ -504,7 +544,11 @@ class StudyRepository(
                 Flashcard("anth_fc_1", "anthropology", "Lucy (Dinkinesh)", "Famous bipedal Australopithecus afarensis skeleton discovered in Afar in 1974.", false, false),
                 Flashcard("anth_fc_2", "anthropology", "Four-Field Approach", "Traditional fields: Archaeology, Cultural, Biological, and Linguistic Anthropology.", false, false),
                 Flashcard("anth_fc_3", "anthropology", "Bipedalism", "The evolutionary anatomical capacity to stand and walk upright on two legs.", false, false)
-            ) + getEueeFlashcards() + getFreshmanFlashcards() + getDepartmentFlashcards() + getExitExamFlashcards() + Grade9MathFlashcards.get500Flashcards() + Grade9EnglishFlashcards.get500Flashcards() + Grade9PhysicsFlashcards.get500Flashcards() + Grade9BiologyFlashcards.get500Flashcards() + Grade9ChemistryFlashcards.get500Flashcards() + Grade9HistoryFlashcards.get500Flashcards() + Grade9GeographyFlashcards.get500Flashcards() + Grade9EconomicsFlashcards.get500Flashcards() + Grade10MathFlashcards.get500Flashcards() + Grade10EnglishFlashcards.get500Flashcards() + Grade10ChemistryFlashcards.get500Flashcards() + Grade10PhysicsFlashcards.get500Flashcards() + Grade10BiologyFlashcards.get500Flashcards() + Grade10HistoryFlashcards.get500Flashcards() + Grade10GeographyFlashcards.get500Flashcards() + Grade10EconomicsFlashcards.get500Flashcards() + Grade11BiologyFlashcards.get500Flashcards() + Grade11ChemistryFlashcards.get500Flashcards() + Grade11EconomicsFlashcards.get500Flashcards() + Grade11EnglishFlashcards.get500Flashcards() + Grade11GeographyFlashcards.get500Flashcards() + Grade11HistoryFlashcards.get500Flashcards() + Grade11MathFlashcards.get500Flashcards() + Grade11PhysicsFlashcards.get500Flashcards() + Grade12BiologyFlashcards.get500Flashcards() + Grade12ChemistryFlashcards.get500Flashcards() + Grade12EconomicsFlashcards.get500Flashcards() + Grade12EnglishFlashcards.get500Flashcards() + Grade12GeographyFlashcards.get500Flashcards() + Grade12HistoryFlashcards.get500Flashcards() + Grade12MathFlashcards.get500Flashcards() + Grade12PhysicsFlashcards.get500Flashcards()
+            ) + DeptAccountingFinanceFlashcards.get500Flashcards() + DeptEconomicsFlashcards.get500Flashcards() + DeptManagementFlashcards.get500Flashcards() + DeptLSCMFlashcards.get500Flashcards() + DeptBAISFlashcards.get500Flashcards() + DeptPSIRFlashcards.get500Flashcards() + DeptMarketingManagementFlashcards.get500Flashcards() + DeptPADMFlashcards.get500Flashcards() + DeptComputerScienceFlashcards.get500Flashcards() + DeptInformationSciencesFlashcards.get500Flashcards() + DeptPsychologyFlashcards.get500Flashcards() + DeptSoftwareEngineeringFlashcards.get500Flashcards() + DeptMechanicalEngineeringFlashcards.get500Flashcards() + DeptElectricalEngineeringFlashcards.get500Flashcards() + DeptLawFlashcards.get500Flashcards() + ExitAccountingFinanceFlashcards.get500Flashcards() + ExitEconomicsFlashcards.get500Flashcards() + ExitManagementFlashcards.get500Flashcards() + ExitLSCMFlashcards.get500Flashcards() + ExitBAISFlashcards.get500Flashcards() + ExitPSIRFlashcards.get500Flashcards() + ExitMarketingManagementFlashcards.get500Flashcards() + ExitPADMFlashcards.get500Flashcards() + ExitComputerScienceFlashcards.get500Flashcards() + ExitInformationSciencesFlashcards.get500Flashcards() + ExitPsychologyFlashcards.get500Flashcards() + ExitSoftwareEngineeringFlashcards.get500Flashcards() + ExitMechanicalEngineeringFlashcards.get500Flashcards() + ExitElectricalEngineeringFlashcards.get500Flashcards() + ExitLawFlashcards.get500Flashcards() + EueeNaturalMathematicsFlashcards.get500Flashcards() + EueeNaturalEnglishFlashcards.get500Flashcards() + EueeNaturalAptitudeFlashcards.get500Flashcards() + EueeNaturalPhysicsFlashcards.get500Flashcards() + EueeNaturalBiologyFlashcards.get500Flashcards() + EueeNaturalChemistryFlashcards.get500Flashcards() + EueeSocialHistoryFlashcards.get500Flashcards() + EueeSocialGeographyFlashcards.get500Flashcards() + EueeSocialMathematicsFlashcards.get500Flashcards() + EueeSocialEnglishFlashcards.get500Flashcards() + EueeSocialEconomicsFlashcards.get500Flashcards() + EueeSocialAptitudeFlashcards.get500Flashcards() + FreshmanNaturalEnglish1Flashcards.get500Flashcards() + FreshmanNaturalPsychologyFlashcards.get500Flashcards() + FreshmanNaturalGeographyFlashcards.get500Flashcards() + FreshmanNaturalCriticalThinkingFlashcards.get500Flashcards() + FreshmanNaturalPhysicalFitnessFlashcards.get500Flashcards() + FreshmanNaturalMathematicsFlashcards.get500Flashcards() + FreshmanNaturalPhysicsFlashcards.get500Flashcards() + FreshmanNaturalHistoryFlashcards.get500Flashcards() + FreshmanNaturalAppliedMathematicsFlashcards.get500Flashcards() + FreshmanNaturalEnglish2Flashcards.get500Flashcards() + FreshmanNaturalComputerProgrammingFlashcards.get500Flashcards() + FreshmanNaturalEntrepreneurshipFlashcards.get500Flashcards() + FreshmanNaturalEmergingTechFlashcards.get500Flashcards() + FreshmanNaturalAnthropologyFlashcards.get500Flashcards() + FreshmanNaturalCivicsFlashcards.get500Flashcards() + FreshmanNaturalBiologyFlashcards.get500Flashcards() + FreshmanNaturalChemistryFlashcards.get500Flashcards() + FreshmanSocialCivicsFlashcards.get500Flashcards() + FreshmanSocialAnthropologyFlashcards.get500Flashcards() + FreshmanSocialEnglish1Flashcards.get500Flashcards() + FreshmanSocialGlobalTrendsFlashcards.get500Flashcards() + FreshmanSocialEconomicsFlashcards.get500Flashcards() + FreshmanSocialEmergingTechFlashcards.get500Flashcards() + FreshmanSocialEntrepreneurshipFlashcards.get500Flashcards() + FreshmanSocialGeographyFlashcards.get500Flashcards() + FreshmanSocialHistoryFlashcards.get500Flashcards() + FreshmanSocialInclusivenessFlashcards.get500Flashcards() + FreshmanSocialPhysicalFitnessFlashcards.get500Flashcards() + FreshmanSocialEnglish2Flashcards.get500Flashcards() + FreshmanSocialPsychologyFlashcards.get500Flashcards() + FreshmanSocialMathematicsFlashcards.get500Flashcards() + FreshmanSocialCriticalThinkingFlashcards.get500Flashcards() + AauUatVerbalFlashcards.get500Flashcards() + AauUatQuantitativeFlashcards.get500Flashcards() + AastuUatStemMathematicsFlashcards.get500Flashcards() + AastuUatEngineeringPhysicsFlashcards.get500Flashcards() + AastuUatTechnicalEnglishFlashcards.get500Flashcards() + Grade9MathFlashcards.get500Flashcards() + Grade9EnglishFlashcards.get500Flashcards() + Grade9PhysicsFlashcards.get500Flashcards() + Grade9BiologyFlashcards.get500Flashcards() + Grade9ChemistryFlashcards.get500Flashcards() + Grade9HistoryFlashcards.get500Flashcards() + Grade9GeographyFlashcards.get500Flashcards() + Grade9EconomicsFlashcards.get500Flashcards() + Grade10MathFlashcards.get500Flashcards() + Grade10EnglishFlashcards.get500Flashcards() + Grade10ChemistryFlashcards.get500Flashcards() + Grade10PhysicsFlashcards.get500Flashcards() + Grade10BiologyFlashcards.get500Flashcards() + Grade10HistoryFlashcards.get500Flashcards() + Grade10GeographyFlashcards.get500Flashcards() + Grade10EconomicsFlashcards.get500Flashcards() + Grade11BiologyFlashcards.get500Flashcards() + Grade11ChemistryFlashcards.get500Flashcards() + Grade11EconomicsFlashcards.get500Flashcards() + Grade11EnglishFlashcards.get500Flashcards() + Grade11GeographyFlashcards.get500Flashcards() + Grade11HistoryFlashcards.get500Flashcards() + Grade11MathFlashcards.get500Flashcards() + Grade11PhysicsFlashcards.get500Flashcards() + Grade12BiologyFlashcards.get500Flashcards() + Grade12ChemistryFlashcards.get500Flashcards() + Grade12EconomicsFlashcards.get500Flashcards() + Grade12EnglishFlashcards.get500Flashcards() + Grade12GeographyFlashcards.get500Flashcards() + Grade12HistoryFlashcards.get500Flashcards() + Grade12MathFlashcards.get500Flashcards() + Grade12PhysicsFlashcards.get500Flashcards()
+            dao.clearGradeFlashcards()
+            dao.clearCourseFlashcards()
+            dao.clearExitFlashcards()
+            dao.clearDeptFlashcards()
             dao.insertFlashcards(flashcardsList)
             Log.d(TAG, "seedDatabaseIfEmpty: Inserted ${flashcardsList.size} flashcards.")
         }
@@ -512,6 +556,7 @@ class StudyRepository(
         prefs?.edit()?.putInt("content_version", CONTENT_VERSION)?.apply()
         val elapsed = System.currentTimeMillis() - startTime
         Log.d(TAG, "seedDatabaseIfEmpty: Seeding & verification completed in ${elapsed}ms. DB is fully populated and verified.")
+        prefs?.edit()?.putBoolean("db_fully_seeded_v9", true)?.apply()
         Unit
     }
 
@@ -1334,18 +1379,6 @@ class StudyRepository(
         )
     }
 
-    private fun getExitExamNotes(): List<SubjectNote> {
-        return listOf(
-            SubjectNote("exit_cs_note1", "exit_cs", "UNIT 1", "Software Engineering exit high-yield guide",
-                "High-yield guide for computer science exit exam. Focus is on software engineering patterns, system design architectures, MVC design, client-server models, API design principles, and microservices."),
-            SubjectNote("exit_mgmt_note1", "exit_mgmt", "UNIT 1", "Strategic Management & Leadership",
-                "Top-tier concepts for business majors. Detailed study of SWOT analysis, Porter's Five Forces model, leadership styles, corporate financial models, and strategic resource allocation."),
-            SubjectNote("exit_med_note1", "exit_med", "UNIT 1", "Clinical Public Health Interventions",
-                "Crucial health exit exam topics. Clinical diagnostics, infectious disease epidemiology, maternal-child health protocols, community health indicators, and emergency medicine procedures."),
-            SubjectNote("exit_law_note1", "exit_law", "UNIT 1", "Constitutional Law & Jurisprudence",
-                "Major legal exit benchmarks. Focuses on Ethiopian constitutional history, civil penal codes, court systems, international human rights treaties, and contract law case study analyses.")
-        )
-    }
 
     private fun getDepartmentQuestions(): List<ExamQuestion> {
         return listOf(
@@ -1357,14 +1390,6 @@ class StudyRepository(
         )
     }
 
-    private fun getExitExamQuestions(): List<ExamQuestion> {
-        return listOf(
-            ExamQuestion("exit_q1", "exit_cs", "Which architectural pattern separates an interactive application into three distinct components: data management, user interface, and routing control?", "Microservices", "Model-View-Controller (MVC)", "Peer-to-Peer (P2P)", "Monolithic Layered Architecture", "B", "The Model-View-Controller pattern modularizes business logic, UI, and event handling controls separately."),
-            ExamQuestion("exit_q2", "exit_mgmt", "What strategic framework, formulated by Michael Porter, analyzes competitors based on forces such as buyer power, threat of new entrants, and substitution?", "SWOT Analysis", "Porter's Five Forces Model", "BCG Growth-Share Matrix", "Value Chain Analysis", "B", "Porter's Five Forces model assesses competitive intensity, attractiveness, and structural profitability within any industry."),
-            ExamQuestion("exit_q3", "exit_med", "What is the primary medication class used to treat acute bacterial pneumonia infections in clinical and public health guidelines?", "Antivirals", "Antibiotics (e.g., Ceftriaxone, Amoxicillin)", "Antihistamines", "Corticosteroids", "B", "Infectious bacterial diseases like pneumonia require targeted bacterial eradication using standard antibiotics clinical pathways."),
-            ExamQuestion("exit_q4", "exit_law", "Under Ethiopian Constitutional Law, which parliamentary assembly is legally empowered to resolve constitutional interpretation disputes?", "House of Peoples' Representatives", "Federal Supreme Court", "House of Federation", "Prime Minister's Cabinet", "C", "The House of Federation holds the supreme sovereignty and constitutional competence to interpret and resolve disputes in Ethiopia.")
-        )
-    }
 
     private fun getDepartmentFlashcards(): List<Flashcard> {
         return listOf(
@@ -1374,13 +1399,6 @@ class StudyRepository(
         )
     }
 
-    private fun getExitExamFlashcards(): List<Flashcard> {
-        return listOf(
-            Flashcard("exit_fc1", "exit_cs", "API (Application Programming Interface)", "A system of structural requirements permitting distinct applications to exchange data and services securely.", false, false),
-            Flashcard("exit_fc2", "exit_mgmt", "SWOT Analysis", "A structured planning tool evaluating Strengths, Weaknesses, Opportunities, and Threats for an enterprise.", false, false),
-            Flashcard("exit_fc3", "exit_med", "Epidemiology", "The clinical study of how frequently diseases occur and why they happen in distinct social populations.", false, false)
-        )
-    }
 
     override suspend fun grantEntitlement(productId: String, reference: String) {
         withContext(Dispatchers.IO) {

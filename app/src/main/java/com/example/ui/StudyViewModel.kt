@@ -495,7 +495,13 @@ class StudyViewModel(application: Application) : AndroidViewModel(application) {
         else repository.getNotesBySubject(subject.id)
     }
 
-    val activeNotes = combine(rawNotes, selectedGradeFilter) { notesList, grade ->
+    val activeNotes = combine(rawNotes, selectedGradeFilter, activeSubject) { dbNotes, grade, subject ->
+        // Bundled markdown notes win when a materials file exists for this
+        // subject (and grade); database notes remain the fallback.
+        val bundled = subject?.let {
+            MaterialsLoader.loadNotes(getApplication<Application>(), it.id, grade)
+        } ?: emptyList()
+        val notesList = if (bundled.isNotEmpty()) bundled else dbNotes
         val hasGrades = notesList.any { it.gradeLevel.startsWith("Grade", ignoreCase = true) }
         val filtered = if (!hasGrades || grade == "All") notesList
         else notesList.filter { 
@@ -504,7 +510,10 @@ class StudyViewModel(application: Application) : AndroidViewModel(application) {
             it.gradeLevel == "Freshman" || 
             it.gradeLevel.isBlank() 
         }
-        sortNotesByUnitAndSection(filtered)
+        // Bundled notes keep file (curriculum) order: sorting by unit number
+        // would interleave e.g. Grade 11 and Grade 12 units in EUEE files.
+        // Only database fallback notes, which have no query order, are sorted.
+        if (bundled.isNotEmpty()) filtered else sortNotesByUnitAndSection(filtered)
     }.flowOn(Dispatchers.Default)
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
 
@@ -1172,19 +1181,50 @@ class StudyViewModel(application: Application) : AndroidViewModel(application) {
     fun navigateToSourceNote(subjectId: String, grade: String, unit: String) {
         viewModelScope.launch {
             val sub = subjects.value.find { it.id == subjectId } ?: activeSubject.value ?: return@launch
-            val unitNumber = unit.filter(Char::isDigit)
-            openNote(sub) { note ->
-                (!grade.startsWith("Grade") || note.gradeLevel == grade) &&
-                    Regex("""(?:Unit|Chapter)\s*(\d+)""", RegexOption.IGNORE_CASE).find("${note.unit} ${note.title}")?.groupValues?.get(1) == unitNumber
+            val unitNumber = Regex("""(?:Unit|Chapter)\s*(\d+)""", RegexOption.IGNORE_CASE).find(unit)?.groupValues?.get(1)
+                ?: unit.filter(Char::isDigit)
+            openNote(sub, grade) { note ->
+                // The list is already the grade file/filter openNote selected;
+                // bundled notes may carry no Grade level, so only reject a
+                // note that is explicitly for another grade.
+                val gradeMatches = !grade.startsWith("Grade") ||
+                    !note.gradeLevel.startsWith("Grade") || note.gradeLevel == grade
+                val unitMatches = if (unitNumber.isEmpty()) {
+                    note.unit.contains(unit, ignoreCase = true) ||
+                        note.title.contains(unit, ignoreCase = true)
+                } else {
+                    Regex("""(?:Unit|Chapter)\s*(\d+)""", RegexOption.IGNORE_CASE)
+                        .find("${note.unit} ${note.title}")?.groupValues?.get(1) == unitNumber
+                }
+                gradeMatches && unitMatches
             }
         }
     }
 
-    /** Opens the first note that matches, counted in the same order as the reader shows them. */
-    private suspend fun openNote(subject: StudySubject, matches: (SubjectNote) -> Boolean) {
+    /**
+     * Opens the first note that matches, counted in the same order as the
+     * reader shows them. Bundled notes are searched first because
+     * activeNotes displays them instead of the database notes whenever a
+     * materials file exists for the subject and grade; the filtering and
+     * ordering below mirror activeNotes so the index lands in that list.
+     */
+    private suspend fun openNote(subject: StudySubject, grade: String = "All", matches: (SubjectNote) -> Boolean) {
         activeSubject.value = subject
-        selectedGradeFilter.value = "All"
-        val notes = sortNotesByUnitAndSection(repository.getNotesBySubject(subject.id).firstOrNull() ?: emptyList())
+        val filter = grade.ifBlank { "All" }
+        selectedGradeFilter.value = filter
+        val bundled = MaterialsLoader.loadNotes(getApplication<Application>(), subject.id, filter)
+        val notesList = if (bundled.isNotEmpty()) bundled
+            else repository.getNotesBySubject(subject.id).firstOrNull() ?: emptyList()
+        val hasGrades = notesList.any { it.gradeLevel.startsWith("Grade", ignoreCase = true) }
+        val filtered = if (!hasGrades || filter == "All") notesList
+        else notesList.filter {
+            it.gradeLevel.equals(filter, ignoreCase = true) ||
+                it.gradeLevel == "General" ||
+                it.gradeLevel == "Freshman" ||
+                it.gradeLevel.isBlank()
+        }
+        // Bundled notes keep curriculum order; database notes are sorted.
+        val notes = if (bundled.isNotEmpty()) filtered else sortNotesByUnitAndSection(filtered)
         activeNoteIndex.value = notes.indexOfFirst(matches).coerceAtLeast(0)
         showNotesTableOfContents.value = false
         showStudyOptionsModal.value = false

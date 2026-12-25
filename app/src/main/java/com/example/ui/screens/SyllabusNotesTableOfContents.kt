@@ -88,6 +88,7 @@ fun SyllabusNotesTableOfContents(viewModel: StudyViewModel, onDismiss: () -> Uni
     val name by viewModel.studentName.collectAsState()
     val classLevel by viewModel.studentClassLevel.collectAsState()
     val notes by viewModel.activeNotes.collectAsState()
+    val selectedGrade by viewModel.selectedGradeFilter.collectAsState()
     val content by viewModel.subjectContent.collectAsState()
     val readIds by viewModel.readNotesSet.collectAsState()
     val lastNoteId by viewModel.lastStudiedNoteId.collectAsState()
@@ -118,6 +119,21 @@ fun SyllabusNotesTableOfContents(viewModel: StudyViewModel, onDismiss: () -> Uni
             backLabel = t("btn_back"),
             crumbs = listOf(Crumb(packageCrumb(subject.packageId, ::t), onDismiss))
         )
+        // EUEE subjects also have per-grade bundled notes: "All" shows the
+        // EUEE file, Grade 9-12 switch the bundled file activeNotes loads,
+        // which the chapter grade tabs below cannot do on their own.
+        // Aptitude has no per-grade files, so it gets no selector.
+        if (subject.packageId.startsWith("euee") && !subject.id.contains("aptitude")) {
+            val gradeOptions = listOf("All", "Grade 9", "Grade 10", "Grade 11", "Grade 12")
+            UnderlineTabs(
+                gradeOptions.map { (if (it == "All") "EUEE" else it) to "grade_$it" },
+                gradeOptions.indexOf(selectedGrade).coerceAtLeast(0),
+                Modifier.padding(top = 8.dp)
+            ) {
+                viewModel.selectedGradeFilter.value = gradeOptions[it]
+                viewModel.activeNoteIndex.value = 0
+            }
+        }
         if (notes.isEmpty()) {
             if (content == null || content!!.notes > 0) ListSkeleton(rows = 7, modifier = Modifier.padding(16.dp))
             else EmptyStudyPage(t("notes_empty"), Icons.Default.MenuBook, action = t("browse_courses"), onAction = onDismiss)
