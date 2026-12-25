@@ -37,8 +37,8 @@ fun toolSubjects(viewModel: StudyViewModel): List<String> {
 @Composable
 fun SubjectChips(subjects: List<String>, selected: String, general: String, onSelect: (String) -> Unit) {
     ChipRow {
-        ChoiceChip(general, selected.isEmpty(), brandFill, "subject_general") { onSelect("") }
-        subjects.forEach { name -> ChoiceChip(name, selected == name, brandFill, "subject_$name") { onSelect(name) } }
+        ChoiceChip(general, selected.isEmpty(), "subject_general") { onSelect("") }
+        subjects.forEach { name -> ChoiceChip(name, selected == name, "subject_$name") { onSelect(name) } }
     }
 }
 
@@ -193,7 +193,7 @@ private fun AddTaskDialog(subjects: List<String>, t: (String) -> String, onDismi
         TextInput(title, { title = it }, t("task_what"), "task_title")
         Labelled(t("subject_label")) { SubjectChips(subjects, subject, t("subject_general")) { subject = it } }
         Labelled(t("task_when")) { ChipRow {
-            listOf(0L, 1L, 3L, 7L, 14L).forEach { n -> ChoiceChip(dayText(n, t), days == n, brandFill, "due_$n") { days = n } }
+            listOf(0L, 1L, 3L, 7L, 14L).forEach { n -> ChoiceChip(dayText(n, t), days == n, "due_$n") { days = n } }
         } }
     }
 }

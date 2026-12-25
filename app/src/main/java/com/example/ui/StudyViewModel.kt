@@ -34,6 +34,9 @@ private const val MIN_CHECKING_MS = 400L
 
 data class SubjectContent(val notes: Int, val questions: Int, val flashcards: Int)
 
+/** The guided tour: which stop it is on, and the subject it opens on the way. */
+data class Tour(val subject: StudySubject, val hasUpNext: Boolean, val step: String = "welcome")
+
 /** Not a data class: saving twice in a row must show the tick twice. */
 class Confirmation(val messageKey: String)
 
@@ -305,6 +308,34 @@ class StudyViewModel(application: Application) : AndroidViewModel(application) {
     /** Puts a week plan in the calendar in place of the plan that was there. */
     fun saveWeekPlan(events: List<StudentCalendarEvent>) {
         viewModelScope.launch { studentToolsRepo.replaceWeekPlan(events, LocalDate.now().toEpochDay()) }
+    }
+
+    val tour = MutableStateFlow<Tour?>(null)
+    val wantsTour = MutableStateFlow(!sharedPrefs.getBoolean("tour_seen", false))
+
+    fun startTour(subject: StudySubject, hasUpNext: Boolean) {
+        val isBusy = showStudyOptionsModal.value || isToolsSidebarOpen.value || activeToolScreen.value != null ||
+            showFreeTrialPaywall.value || showPaymentVerificationScreen.value || currentTab.value != "home"
+        if (isBusy || tour.value != null) return
+        activeSubject.value = subject // so its notes and questions are counted before the tour gets to them
+        tour.value = Tour(subject, hasUpNext)
+    }
+
+    fun goToTourStep(step: String) {
+        tour.value = tour.value?.copy(step = step)
+    }
+
+    fun endTour() {
+        tour.value = null
+        wantsTour.value = false
+        sharedPrefs.edit().putBoolean("tour_seen", true).apply()
+        showStudyOptionsModal.value = false
+        closeToolsSidebar()
+    }
+
+    fun showTourAgain() {
+        currentTab.value = "home"
+        wantsTour.value = true
     }
 
     // Translation Language state flow ("en", "am", "om", "so", "ti")

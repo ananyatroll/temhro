@@ -1,5 +1,10 @@
 package com.example.ui.screens
 
+import com.example.ui.components.ChoiceLook
+import com.example.ui.components.ChoiceButton
+import kotlinx.coroutines.delay
+import androidx.compose.ui.platform.LocalAccessibilityManager
+import com.example.ui.components.LocalThemeWave
 import com.example.ui.components.StepSlider
 import com.example.ui.components.Crumb
 import com.example.ui.components.Reveal
@@ -76,6 +81,8 @@ private val papers = listOf(
     Paper("dark", "paper_dark", ReaderBgDark, Color(0xFFF8FAFC), Color(0xFF94A3B8))
 )
 
+private const val SETTINGS_STAY_MS = 4_000L
+
 @Composable
 fun NotesReader(
     subject: StudySubject,
@@ -99,6 +106,15 @@ fun NotesReader(
     val paper = papers.firstOrNull { it.id == paperId } ?: papers.first { it.id == if (isDarkTheme) "dark" else "white" }
     val look = packageLook(subject.packageId)
     val isSaved = note != null && note.id in savedNotes
+
+    // The settings fold away by themselves once they are left alone. With a screen reader the wait is longer.
+    val accessibility = LocalAccessibilityManager.current
+    LaunchedEffect(showSettings, textScale, paperId) {
+        if (showSettings) {
+            delay(accessibility?.calculateRecommendedTimeoutMillis(SETTINGS_STAY_MS, containsIcons = true, containsText = true, containsControls = true) ?: SETTINGS_STAY_MS)
+            showSettings = false
+        }
+    }
 
     LaunchedEffect(note?.id) {
         if (note != null) {
@@ -141,7 +157,7 @@ fun NotesReader(
                     }
                     val minutes = remember(note.id) { (note.content.split(Regex("\\s+")).size / 180).coerceAtLeast(1) }
                     Text(
-                        listOf(t("notes_position").replace("{n}", "${index + 1}").replace("{total}", "$totalNotes"), note.gradeLevel.takeIf { it.startsWith("Grade") }, t("read_minutes").replace("{n}", "$minutes"))
+                        listOf(t("notes_position").replace("{n}", "${index + 1}"), note.gradeLevel.takeIf { it.startsWith("Grade") }, t("read_minutes").replace("{n}", "$minutes"))
                             .filterNotNull().joinToString(", "),
                         style = MaterialTheme.typography.bodyMedium,
                         color = paper.muted,
@@ -173,6 +189,7 @@ fun NotesReader(
 
 @Composable
 private fun ReaderSettings(paper: Paper, textScale: Float, viewModel: StudyViewModel, t: (String) -> String) {
+    val wave = LocalThemeWave.current
     Surface(color = paper.background, contentColor = paper.text, border = BorderStroke(1.dp, paper.muted.copy(alpha = 0.3f)), modifier = Modifier.fillMaxWidth()) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
             ValueSlider(
@@ -181,11 +198,9 @@ private fun ReaderSettings(paper: Paper, textScale: Float, viewModel: StudyViewM
             Row(Modifier.selectableGroup(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 papers.forEach { option ->
                     val selected = option.id == paper.id
-                    Surface(
-                        shape = ControlShape, color = option.background, contentColor = option.text,
-                        // Same width of space for the chosen and the other ones, so nothing moves
-                        border = BorderStroke(if (selected) 3.dp else 1.dp, if (selected) EmeraldPrimary else paper.muted),
-                        modifier = Modifier.weight(1f).focusRing().clip(ControlShape).selectable(selected, role = Role.RadioButton) { viewModel.setReaderPaper(option.id) }.testTag("paper_${option.id}")
+                    ChoiceButton(
+                        selected, "paper_${option.id}", { if (!selected) wave { viewModel.setReaderPaper(option.id) } }, Modifier.weight(1f),
+                        look = ChoiceLook(option.background, if (selected) (if (paper.isDark) Color(0xFF818CF8) else Color(0xFF4F46E5)) else paper.muted, option.text)
                     ) {
                         Box(Modifier.heightIn(min = 48.dp).padding(horizontal = 8.dp), contentAlignment = Alignment.Center) { OneLineText(t(option.labelKey), MaterialTheme.typography.bodyMedium) }
                     }

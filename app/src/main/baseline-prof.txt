@@ -1,0 +1,9 @@
+# Compiled when the app is installed, so the first taps and scrolls are smooth on slow phones too
+HSPLcom/example/MainActivity;->**(**)**
+HSPLcom/example/MainActivity$**;->**(**)**
+HSPLcom/example/ComposableSingletons**;->**(**)**
+HSPLcom/example/ui/**->**(**)**
+HSPLcom/example/data/**->**(**)**
+Lcom/example/MainActivity;
+Lcom/example/ui/**;
+Lcom/example/data/**;

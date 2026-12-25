@@ -12,12 +12,12 @@ import java.util.Calendar
 
 object NotificationHelper {
     const val CHANNEL_ID = "academic_motivation_channel"
-    private const val CHANNEL_NAME = "Daily Academic Motivation & Study Alerts"
-    private const val CHANNEL_DESC = "Timed alerts motivating you to study and track trial deadlines."
+    private const val CHANNEL_NAME = "Study reminders"
+    private const val CHANNEL_DESC = "Daily reminders, your study timer, your exams and the end of the free trial."
     private const val TIMER_ID = 2001
 
     /** These run while the app is closed, so the language comes from the saved settings. */
-    private fun textsFor(context: Context): (String) -> String {
+    fun textsFor(context: Context): (String) -> String {
         val lang = context.getSharedPreferences("offline_study_local_cache", Context.MODE_PRIVATE).getString("user_selected_lang", "en") ?: "en"
         return { key -> TranslationManager.get(key, lang) }
     }
@@ -92,14 +92,11 @@ object NotificationHelper {
             createNotificationChannel(context)
             val alarmManager = context.getSystemService(Context.ALARM_SERVICE) as? AlarmManager ?: return
 
-            val t = textsFor(context)
-            val reminders = listOf(Triple(8, 0, t("notice_morning")), Triple(14, 0, t("notice_afternoon")), Triple(20, 0, t("notice_evening")))
-
-            reminders.forEachIndexed { index, (hour, minute, message) ->
+            NoticeTime.entries.forEachIndexed { index, time ->
                 val calendar = Calendar.getInstance().apply {
                     timeInMillis = System.currentTimeMillis()
-                    set(Calendar.HOUR_OF_DAY, hour)
-                    set(Calendar.MINUTE, minute)
+                    set(Calendar.HOUR_OF_DAY, time.hour)
+                    set(Calendar.MINUTE, 0)
                     set(Calendar.SECOND, 0)
                     set(Calendar.MILLISECOND, 0)
                     if (timeInMillis <= System.currentTimeMillis()) {
@@ -108,8 +105,7 @@ object NotificationHelper {
                 }
 
                 val intent = Intent(context, FreeTrialReceiver::class.java).apply {
-                    putExtra("title", t("notice_daily_title"))
-                    putExtra("msg", message)
+                    putExtra("time", time.name)
                     putExtra("id", 8000 + index)
                 }
                 val pendingIntent = PendingIntent.getBroadcast(
@@ -134,18 +130,21 @@ object NotificationHelper {
             val expiresAt = activatedAtMillis + trialDurationMillis
 
             val t = textsFor(context)
-            val hoursLeft = listOf(70, 55, 48, 36, 24, 12, 5, 2, 1).map { it * 60 }
-            val minutesLeft = listOf(30, 10)
+            val hoursLeft = listOf(48, 24, 5, 1)
+            // An older version of the app planned eleven of these
+            repeat(11) { index ->
+                PendingIntent.getBroadcast(context, 5000 + index, Intent(context, FreeTrialReceiver::class.java), PendingIntent.FLAG_NO_CREATE or PendingIntent.FLAG_IMMUTABLE)?.let(alarmManager::cancel)
+            }
 
             val now = System.currentTimeMillis()
 
-            (hoursLeft + minutesLeft).forEachIndexed { index, minutes ->
-                val triggerTime = expiresAt - minutes * 60_000L
-                val timeLeft = if (minutes >= 60) t("time_hours").replace("{n}", "${minutes / 60}") else t("minutes_n").replace("{n}", "$minutes")
+            hoursLeft.forEachIndexed { index, hours ->
+                val triggerTime = expiresAt - hours * 3_600_000L
+                val timeLeft = t(if (hours == 1) "time_hour" else "time_hours").replace("{n}", "$hours")
                 if (triggerTime > now) {
                     val intent = Intent(context, FreeTrialReceiver::class.java).apply {
                         putExtra("title", t("notice_trial_title").replace("{time}", timeLeft))
-                        putExtra("msg", t("notice_trial"))
+                        putExtra("msg", t(if (hours > 5) "notice_trial" else "notice_trial_last"))
                         putExtra("id", 5000 + index)
                     }
                     val pendingIntent = PendingIntent.getBroadcast(

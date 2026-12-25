@@ -1,5 +1,7 @@
 package com.example.ui.screens
 
+import com.example.ui.components.tourSpot
+import com.example.ui.components.TourOverlay
 import com.example.ui.components.RowIcon
 import com.example.ui.theme.tabular
 import com.example.ui.components.ListRow
@@ -146,7 +148,8 @@ fun ContentPlayView(viewModel: StudyViewModel) {
                 onNotesClick = { viewModel.startNotes() },
                 onExamsClick = { viewModel.initiateModeSelection() },
                 onFlashcardsClick = { viewModel.startFlashcards() },
-                onTextbookClick = { viewModel.startTextbook() }
+                onTextbookClick = { viewModel.startTextbook() },
+                overlay = { TourOverlay(viewModel) }
             )
         }
 
@@ -287,13 +290,14 @@ fun SubjectDetailModal(
     onNotesClick: () -> Unit,
     onExamsClick: () -> Unit,
     onFlashcardsClick: () -> Unit,
-    onTextbookClick: () -> Unit
+    onTextbookClick: () -> Unit,
+    overlay: @Composable () -> Unit = {}
 ) {
     fun t(key: String) = TranslationManager.get(key, currentLang)
     val questionsOnly = setOf(ProductCatalog.familyOf(subject.packageId), ProductCatalog.familyOf(mode)).any { it in setOf("exit_exam", "coc", "uat") }
     val hasTextbook = remember(subject.name) { OfficialTextbookRegistry.getTextbooksForSubject(subject.name).any { it.downloadUrl != null } }
 
-    PopupCard(onDismiss = onDismiss, growsFrom = remember { TappedCard.bounds }) {
+    PopupCard(onDismiss = onDismiss, growsFrom = remember { TappedCard.bounds }, overlay = overlay) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
             CourseIcon(subject.name)
             Text(subject.name.withoutCourseCode, style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold), modifier = Modifier.weight(1f))
@@ -301,16 +305,16 @@ fun SubjectDetailModal(
         }
         Column {
         if (!questionsOnly) {
-            StudyOption(t("opt_syllabus_notes"), Icons.Default.MenuBook, content?.notes, content == null, ::t, "study_option_notes", onNotesClick)
+            StudyOption(t("opt_syllabus_notes"), Icons.Default.MenuBook, content?.notes, ::t, "study_option_notes", Modifier.tourSpot("notes"), onNotesClick)
         }
         StudyOption(
             t(if (questionsOnly) "opt_exams_only" else "opt_past_exams"), Icons.Default.Quiz,
-            content?.questions, content == null, ::t, "study_option_exams", onExamsClick
+            content?.questions, ::t, "study_option_exams", Modifier.tourSpot("exams"), onExamsClick
         )
         if (!questionsOnly) {
-            StudyOption(t("opt_flashcards"), Icons.Default.Layers, content?.flashcards, content == null, ::t, "study_option_flashcards", onFlashcardsClick)
+            StudyOption(t("opt_flashcards"), Icons.Default.Layers, content?.flashcards, ::t, "study_option_flashcards", Modifier.tourSpot("cards"), onFlashcardsClick)
             if (hasTextbook) {
-                StudyOption(t("opt_official_textbook"), Icons.Default.AutoStories, null, false, ::t, "study_option_textbook", onTextbookClick)
+                StudyOption(t("opt_official_textbook"), Icons.Default.AutoStories, null, ::t, "study_option_textbook", Modifier.tourSpot("book"), onTextbookClick)
             }
         }
         }
@@ -323,16 +327,11 @@ private fun StudyOption(
     label: String,
     icon: androidx.compose.ui.graphics.vector.ImageVector,
     count: Int?,
-    isCounting: Boolean,
     t: (String) -> String,
     tag: String,
+    modifier: Modifier,
     onClick: () -> Unit
 ) {
     val isEmpty = count == 0
-    ListRow(label, if (isEmpty) t("status_coming_soon") else null, tag, onClick, enabled = !isEmpty, side = 0.dp, start = { RowIcon(icon, isMuted = isEmpty) }) {
-        when {
-            isCounting -> Box(Modifier.size(width = 32.dp, height = 14.dp).skeleton(dark = isDarkSurface))
-            count != null && !isEmpty -> Text("$count", style = MaterialTheme.typography.titleMedium.tabular, color = mutedText)
-        }
-    }
+    ListRow(label, if (isEmpty) t("status_coming_soon") else null, tag, onClick, modifier, enabled = !isEmpty, side = 0.dp, start = { RowIcon(icon, isMuted = isEmpty) })
 }

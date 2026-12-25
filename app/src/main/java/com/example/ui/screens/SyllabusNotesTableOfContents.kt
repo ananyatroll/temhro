@@ -112,7 +112,7 @@ fun SyllabusNotesTableOfContents(viewModel: StudyViewModel, onDismiss: () -> Uni
         TopBar(
             title = subject.name.withoutCourseCode,
             subtitle = if (notes.isEmpty()) null
-                else personal(t("notes_progress"), name).replace("{done}", "$readCount").replace("{total}", "${notes.size}"),
+                else personal(t("notes_progress"), name).replace("{done}", "$readCount"),
             progress = if (notes.isEmpty()) null else readCount.toFloat() / notes.size,
             onBack = onDismiss,
             backLabel = t("btn_back"),
@@ -168,9 +168,9 @@ fun SyllabusNotesTableOfContents(viewModel: StudyViewModel, onDismiss: () -> Uni
                             UnitNumber("${chapter.number}", done, t("notes_read"))
                             Column(Modifier.weight(1f)) {
                                 Text(chapter.title, style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurface)
-                                if (!single) {
+                                if (!single && readHere > 0) {
                                     Text(
-                                        t("notes_chapter_read").replace("{done}", "$readHere").replace("{total}", "${chapter.notes.size}"),
+                                        t("notes_chapter_read").replace("{done}", "$readHere"),
                                         style = MaterialTheme.typography.bodyMedium,
                                         color = mutedText
                                     )

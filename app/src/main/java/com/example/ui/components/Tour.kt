@@ -1,0 +1,254 @@
+package com.example.ui.components
+
+import androidx.activity.compose.BackHandler
+import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.animateRectAsState
+import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.relocation.BringIntoViewRequester
+import androidx.compose.foundation.relocation.bringIntoViewRequester
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.LinearProgressIndicator
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.withFrameNanos
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.geometry.RoundRect
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.PathFillType
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.layout.LayoutCoordinates
+import androidx.compose.ui.layout.boundsInWindow
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.IntOffset
+import androidx.compose.ui.unit.IntSize
+import androidx.compose.ui.unit.dp
+import com.example.data.ProductCatalog
+import com.example.ui.StudyViewModel
+import com.example.ui.TranslationManager
+import com.example.ui.screens.OfficialTextbookRegistry
+import com.example.ui.theme.CardShape
+import com.example.ui.theme.ControlShape
+import com.example.ui.theme.EmeraldPrimary
+import com.example.ui.theme.accentText
+import com.example.ui.theme.mutedText
+
+enum class TourPlace { Home, Course, Menu }
+
+/** One stop of the tour. The words are in tour_[id] and tour_[id]_text. */
+class TourStep(val id: String, val place: TourPlace, val spot: String? = id)
+
+@OptIn(ExperimentalFoundationApi::class)
+private class TourSpot(val scroller: BringIntoViewRequester, var place: LayoutCoordinates? = null)
+
+private val spots = mutableMapOf<String, TourSpot>()
+
+/** Marks a real button that the tour can point at. */
+@OptIn(ExperimentalFoundationApi::class)
+@Composable
+fun Modifier.tourSpot(id: String): Modifier {
+    val spot = remember(id) { TourSpot(BringIntoViewRequester()) }
+    return bringIntoViewRequester(spot.scroller).onGloballyPositioned {
+        spot.place = it
+        spots[id] = spot
+    }
+}
+
+/** Only what this student really has: an option with nothing in it is not on the tour. */
+@Composable
+private fun tourSteps(viewModel: StudyViewModel): List<TourStep> {
+    val tour = viewModel.tour.collectAsState().value ?: return emptyList()
+    val content by viewModel.subjectContent.collectAsState()
+    return remember(tour.subject.id, tour.hasUpNext, content) {
+        val questionsOnly = ProductCatalog.familyOf(tour.subject.packageId) in setOf("exit_exam", "coc", "uat")
+        val hasBook = !questionsOnly && OfficialTextbookRegistry.getTextbooksForSubject(tour.subject.name).any { it.downloadUrl != null }
+        listOfNotNull(
+            TourStep("welcome", TourPlace.Home, null),
+            TourStep("next", TourPlace.Home).takeIf { tour.hasUpNext },
+            TourStep("subject", TourPlace.Home),
+            TourStep("notes", TourPlace.Course).takeIf { !questionsOnly && content?.notes != 0 },
+            TourStep("exams", TourPlace.Course).takeIf { content?.questions != 0 },
+            TourStep("cards", TourPlace.Course).takeIf { !questionsOnly && content?.flashcards != 0 },
+            TourStep("book", TourPlace.Course).takeIf { hasBook },
+            TourStep("timer", TourPlace.Menu), TourStep("calendar", TourPlace.Menu), TourStep("grades", TourPlace.Menu),
+            TourStep("pdf", TourPlace.Menu), TourStep("text", TourPlace.Menu), TourStep("saved", TourPlace.Menu), TourStep("profile", TourPlace.Menu),
+            TourStep("theme", TourPlace.Home), TourStep("menu", TourPlace.Home)
+        )
+    }
+}
+
+/** Opens the page that the current stop is on, and closes it again after the stop. */
+@Composable
+fun TourGuide(viewModel: StudyViewModel) {
+    val tour = viewModel.tour.collectAsState().value ?: return
+    val step = tourSteps(viewModel).firstOrNull { it.id == tour.step } ?: return
+    LaunchedEffect(step.place) {
+        if (step.place == TourPlace.Course) TappedCard.bounds = spots["subject"]?.place?.takeIf { it.isAttached }?.boundsInWindow()
+        viewModel.showStudyOptionsModal.value = step.place == TourPlace.Course
+        viewModel.isToolsSidebarOpen.value = step.place == TourPlace.Menu
+    }
+    if (step.place != TourPlace.Course) TourOverlay(viewModel)
+}
+
+/** The page goes dark except for the thing the tour talks about, with a few words beside it. The course popup is its own window and needs its own overlay. */
+@OptIn(ExperimentalFoundationApi::class)
+@Composable
+fun TourOverlay(viewModel: StudyViewModel) {
+    val tour = viewModel.tour.collectAsState().value ?: return
+    val steps = tourSteps(viewModel)
+    val index = steps.indexOfFirst { it.id == tour.step }
+    val step = steps.getOrNull(index) ?: return
+    val lang by viewModel.currentLanguage.collectAsState()
+    val name by viewModel.studentName.collectAsState()
+    fun t(key: String) = TranslationManager.get(key, lang)
+
+    val here = remember { arrayOfNulls<LayoutCoordinates>(1) }
+    var size by remember { mutableStateOf(IntSize.Zero) }
+    var cardHeight by remember { mutableStateOf(0) }
+    var hole by remember { mutableStateOf<Rect?>(null) }
+
+    LaunchedEffect(step.id, size) {
+        if (step.spot == null) {
+            hole = null
+            return@LaunchedEffect
+        }
+        var hasScrolled = false
+        // The menu slides in and the popup grows, so the place is followed until they stand still
+        val start = withFrameNanos { it }
+        var now = start
+        while (now - start < 900_000_000L) {
+            val spot = spots[step.spot]
+            val place = spot?.place?.takeIf { it.isAttached }
+            val page = here[0]?.takeIf { it.isAttached }
+            if (place != null && page != null) {
+                if (!hasScrolled) {
+                    hasScrolled = true
+                    spot.scroller.bringIntoView()
+                }
+                hole = place.boundsInWindow().translate(-page.boundsInWindow().topLeft).takeIf { it.width > 0f && it.height > 0f }
+            }
+            now = withFrameNanos { it }
+        }
+        if (spots[step.spot]?.place?.isAttached != true) hole = null
+    }
+
+    fun goTo(next: Int) {
+        val stop = steps.getOrNull(next)
+        if (stop == null) viewModel.endTour() else viewModel.goToTourStep(stop.id)
+    }
+    BackHandler { goTo(index - 1) }
+
+    val density = LocalDensity.current
+    val gap = with(density) { 16.dp.toPx() }
+    val middle = Rect(Offset(size.width / 2f, size.height / 2f), 0f)
+    // Read while drawing and on a tap only, so the moving light never recomposes the page
+    val lightState = animateRectAsState(hole?.inflate(gap / 4) ?: middle, spring(0.8f, 380f), label = "tourLight")
+    val goOn by rememberUpdatedState { goTo(index + 1) }
+    val dark by animateFloatAsState(if (size == IntSize.Zero) 0f else 0.68f, tween(200), label = "tourDark")
+    val cardTop = when (val spot = hole) {
+        null -> (size.height - cardHeight) / 2f
+        else -> when {
+            spot.bottom + gap * 2 + cardHeight <= size.height -> spot.bottom + gap
+            spot.top - gap * 2 - cardHeight >= 0f -> spot.top - gap - cardHeight
+            else -> size.height - cardHeight - gap
+        }
+    }.coerceAtLeast(0f)
+    val top = animateDpAsState(with(density) { cardTop.toDp() }, spring(0.85f, 380f), label = "tourCard")
+
+    Box(
+        Modifier
+            .fillMaxSize()
+            .onGloballyPositioned { here[0] = it }
+            .onSizeChanged { size = it }
+            .drawBehind {
+                val light = lightState.value
+                // Also behind the clock and the buttons of the phone
+                val page = Rect(-400f, -400f, this.size.width + 400f, this.size.height + 400f)
+                val corner = CornerRadius(16.dp.toPx())
+                val window = Path().apply {
+                    fillType = PathFillType.EvenOdd
+                    addRect(page)
+                    if (light.width > 1f) addRoundRect(RoundRect(light, corner))
+                }
+                drawPath(window, Color.Black.copy(alpha = dark))
+                if (light.width > 1f) drawRoundRect(EmeraldPrimary, light.topLeft, light.size, corner, style = Stroke(3.dp.toPx()))
+            }
+            .pointerInput(Unit) { detectTapGestures { if (lightState.value.contains(it)) goOn() } }
+            .testTag("tour")
+    ) {
+        Surface(
+            shape = CardShape, color = popupColor, contentColor = MaterialTheme.colorScheme.onSurface, border = cardBorder,
+            modifier = Modifier
+                .align(Alignment.TopCenter).offset { IntOffset(0, top.value.roundToPx()) }
+                .padding(horizontal = 16.dp).widthIn(max = 480.dp).fillMaxWidth()
+                .onSizeChanged { cardHeight = it.height }
+                .pointerInput(Unit) { detectTapGestures { } }
+        ) {
+            Column(Modifier.padding(16.dp)) {
+                LinearProgressIndicator(
+                    progress = { (index + 1f) / steps.size }, color = EmeraldPrimary, trackColor = lineColor, strokeCap = StrokeCap.Round, drawStopIndicator = {},
+                    modifier = Modifier.fillMaxWidth().height(4.dp)
+                )
+                key(step.id) {
+                    Column(
+                        Modifier.padding(vertical = 16.dp).heightIn(max = 320.dp).verticalScroll(rememberScrollState()).semantics { liveRegion = LiveRegionMode.Polite },
+                        verticalArrangement = Arrangement.spacedBy(4.dp)
+                    ) {
+                        Text(personal(t("tour_${step.id}"), name), style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold), modifier = Modifier.testTag("tour_title"))
+                        Text(t("tour_${step.id}_text"), style = MaterialTheme.typography.bodyLarge, color = mutedText)
+                    }
+                }
+                val isLast = index == steps.lastIndex
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    if (!isLast) TextButton(onClick = viewModel::endTour, shape = ControlShape, modifier = Modifier.heightIn(min = 48.dp).testTag("tour_skip")) {
+                        Text(t("tour_skip"), style = MaterialTheme.typography.titleMedium, color = accentText)
+                    }
+                    Spacer(Modifier.weight(1f))
+                    PrimaryButton(t(when { index == 0 -> "tour_start"; isLast -> "tour_done"; else -> "btn_next" }), null, "tour_next") { goTo(index + 1) }
+                }
+            }
+        }
+    }
+}

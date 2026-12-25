@@ -410,7 +410,7 @@ fun SearchBar(value: String, onValueChange: (String) -> Unit, label: String, exa
             fieldModifier = Modifier.onFocusChanged { if (!it.hasFocus) keep() }
         ) { keep(); focus.clearFocus() }
         if (value.isEmpty() && recent.isNotEmpty()) {
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) { recent.forEach { word -> ChoiceChip(word, false, brandFill, "recent_$word") { onValueChange(word) } } }
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) { recent.forEach { word -> ChoiceChip(word, false, "recent_$word") { onValueChange(word) } } }
         }
     }
 }

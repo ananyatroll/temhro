@@ -1,5 +1,8 @@
 package com.example.ui.screens
 
+import com.example.ui.components.ChoiceLooks
+import kotlinx.coroutines.withContext
+import com.example.ui.components.LocalThemeWave
 import com.example.ui.components.pressBounce
 import com.example.ui.components.Crumb
 import com.example.ui.components.hairline
@@ -13,7 +16,6 @@ import com.example.ui.components.lineColor
 import com.example.ui.components.cardColor
 import com.example.ui.components.controlLine
 import com.example.ui.components.UnitNumber
-import com.example.ui.theme.chosenFill
 import com.example.ui.theme.dangerText
 import android.graphics.Bitmap
 import android.graphics.Canvas
@@ -1012,58 +1014,6 @@ object OfficialTextbookRegistry {
  * Keeps at most [maxEntries] rendered page bitmaps in memory (LRU eviction),
  * lazily rendering pages on demand on an IO/Default dispatcher to avoid OOM.
  */
-object PdfPageBitmapCache {
-    private val memoryCache = object : android.util.LruCache<String, Bitmap>(16) {
-        override fun entryRemoved(evicted: Boolean, key: String?, oldValue: Bitmap?, newValue: Bitmap?) {
-            // Memory managed safely by Android GC
-        }
-    }
-
-    fun get(key: String): Bitmap? = synchronized(this) {
-        val bmp = memoryCache.get(key)
-        if (bmp != null && !bmp.isRecycled) bmp else null
-    }
-
-    fun put(key: String, bitmap: Bitmap) = synchronized(this) {
-        memoryCache.put(key, bitmap)
-    }
-
-    fun clear() = synchronized(this) {
-        memoryCache.evictAll()
-    }
-}
-
-suspend fun renderPdfPageBitmap(
-    pdfFile: File,
-    pageNumber: Int, // 1-indexed
-    scaleFactor: Float = 1.75f
-): Bitmap? = kotlinx.coroutines.withContext(Dispatchers.IO) {
-    val cacheKey = "${pdfFile.absolutePath}_p${pageNumber}_s$scaleFactor"
-    PdfPageBitmapCache.get(cacheKey)?.let { return@withContext it }
-
-    try {
-        ParcelFileDescriptor.open(pdfFile, ParcelFileDescriptor.MODE_READ_ONLY).use { pfd ->
-            PdfRenderer(pfd).use { renderer ->
-                val safePageIdx = (pageNumber - 1).coerceIn(0, renderer.pageCount - 1)
-                renderer.openPage(safePageIdx).use { page ->
-                    val renderWidth = (page.width * scaleFactor).toInt().coerceAtLeast(720)
-                    val renderHeight = (page.height * scaleFactor).toInt().coerceAtLeast(1020)
-                    val bmp = Bitmap.createBitmap(renderWidth, renderHeight, Bitmap.Config.ARGB_8888)
-                    bmp.eraseColor(android.graphics.Color.WHITE)
-                    val canvas = Canvas(bmp)
-                    canvas.drawColor(android.graphics.Color.WHITE)
-                    page.render(bmp, null, null, PdfRenderer.Page.RENDER_MODE_FOR_DISPLAY)
-                    PdfPageBitmapCache.put(cacheKey, bmp)
-                    bmp
-                }
-            }
-        }
-    } catch (e: Exception) {
-        e.printStackTrace()
-        null
-    }
-}
-
 suspend fun downloadTextbookToCache(
     url: String,
     dest: File,
@@ -1368,15 +1318,18 @@ fun InAppPdfTextbookReader(
     edition: TextbookEdition,
     initialPage: Int,
     onClose: () -> Unit,
-    viewModel: StudyViewModel
+    viewModel: StudyViewModel,
+    openBook: (File) -> PageSource = ::PdfFile
 ) {
     val lang by viewModel.currentLanguage.collectAsState()
     fun t(key: String) = TranslationManager.get(key, lang)
     val barColor = packageLook(viewModel.activeSubject.collectAsState().value?.packageId ?: "euee").color
     var totalPages by remember { mutableStateOf(edition.pageCount) }
     var currentPage by remember { mutableStateOf(initialPage.coerceIn(1, totalPages)) }
-    var scale by remember { mutableStateOf(1f) }
-    var offset by remember { mutableStateOf(Offset.Zero) }
+    val zoom = remember { PageZoom() }
+    var showsBars by remember { mutableStateOf(true) }
+    val isDark by viewModel.isDarkTheme.collectAsState()
+    val wave = LocalThemeWave.current
     var showJumpDialog by remember { mutableStateOf(false) }
     var showTocModal by remember { mutableStateOf(false) }
     var selectedTocTab by remember { mutableStateOf("units") } // "units", "bookmarks"
@@ -1386,25 +1339,19 @@ fun InAppPdfTextbookReader(
     val scope = rememberCoroutineScope()
     val context = LocalContext.current
 
+    var book by remember { mutableStateOf<PdfBook?>(null) }
     LaunchedEffect(edition.fileName, reloadTrigger) {
-        kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
-            try {
-                val realPdfFile = getOrCreateTextbookPdfFile(context, edition)
-                if (realPdfFile != null && realPdfFile.exists() && realPdfFile.length() > 0) {
-                    android.os.ParcelFileDescriptor.open(realPdfFile, android.os.ParcelFileDescriptor.MODE_READ_ONLY).use { pfd ->
-                        android.graphics.pdf.PdfRenderer(pfd).use { renderer ->
-                            val actualCount = renderer.pageCount
-                            totalPages = actualCount
-                            if (currentPage > actualCount) {
-                                currentPage = actualCount
-                            }
-                        }
-                    }
-                }
-            } catch (e: Exception) {
-                // Ignore, use fallback edition.pageCount
-            }
+        if (book != null) return@LaunchedEffect
+        val file = getOrCreateTextbookPdfFile(context, edition) ?: return@LaunchedEffect
+        book = withContext(Dispatchers.IO) { try { PdfBook(openBook(file)) } catch (e: Exception) { null } }
+        book?.let {
+            totalPages = it.pageCount
+            currentPage = currentPage.coerceIn(1, it.pageCount)
         }
+    }
+    DisposableEffect(book) {
+        val opened = book // by the time it is closed, [book] is already the next one
+        onDispose { opened?.close() }
     }
 
     // Reactively observe saved textbook bookmarks so bookmark state updates instantly in UI
@@ -1417,37 +1364,6 @@ fun InAppPdfTextbookReader(
 
     val currentUnit = remember(currentPage, edition) {
         edition.units.findLast { it.pageStart <= currentPage } ?: edition.units.firstOrNull()
-    }
-
-    // Lazily load and render PDF pages on IO dispatcher using LRU memory cache
-    var pdfBitmap by remember { mutableStateOf<Bitmap?>(null) }
-    var isRenderingPage by remember { mutableStateOf(false) }
-
-    LaunchedEffect(currentPage, edition.fileName, reloadTrigger) {
-        val realPdfFile = getOrCreateTextbookPdfFile(context, edition)
-        if (realPdfFile != null && realPdfFile.exists() && realPdfFile.length() > 0) {
-            val cached = PdfPageBitmapCache.get("${realPdfFile.absolutePath}_p${currentPage}_s1.75")
-            if (cached != null) {
-                pdfBitmap = cached
-            } else {
-                isRenderingPage = true
-                val bmp = renderPdfPageBitmap(realPdfFile, currentPage, 1.75f)
-                pdfBitmap = bmp
-                isRenderingPage = false
-            }
-
-            // Prefetch adjacent pages in background for instant navigation
-            kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
-                if (currentPage + 1 <= totalPages) {
-                    renderPdfPageBitmap(realPdfFile, currentPage + 1, 1.75f)
-                }
-                if (currentPage - 1 >= 1) {
-                    renderPdfPageBitmap(realPdfFile, currentPage - 1, 1.75f)
-                }
-            }
-        } else {
-            pdfBitmap = null
-        }
     }
 
     // Seamless auto-download in background if textbook not yet cached
@@ -1471,17 +1387,11 @@ fun InAppPdfTextbookReader(
         }
     }
 
-    // Reader UI Theme Tokens (Adapts to app light/dark theme while document retains original white-paper appearance)
     val viewerBg = MaterialTheme.colorScheme.background
     val barBg = cardColor
     val textColor = MaterialTheme.colorScheme.onSurface
     val textMuted = mutedText
     val barBorderColor = lineColor
-
-    val transformState = rememberTransformableState { zoomChange, offsetChange, _ ->
-        scale = (scale * zoomChange).coerceIn(0.8f, 3.5f)
-        offset += offsetChange
-    }
 
     fun leave() {
         val activity = AdsManager.findActivity(context)
@@ -1491,74 +1401,41 @@ fun InAppPdfTextbookReader(
     Scaffold(
         containerColor = viewerBg,
         topBar = {
-            TopBar(
-                title = currentUnit?.title ?: edition.title,
-                subtitle = "${edition.grade}, " + t("book_page").replace("{n}", "$currentPage"),
+            Reveal(showsBars) { TopBar(
+                title = null,
                 onBack = ::leave,
                 backLabel = t("btn_back"),
                 crumbs = listOf(Crumb(viewModel.activeSubject.collectAsState().value?.name?.withoutCourseCode ?: t("books_title"), ::leave))
             ) {
-                IconAction(Icons.Default.ZoomOut, t("book_zoom_out")) { scale = (scale - 0.25f).coerceAtLeast(0.8f) }
-                IconAction(Icons.Default.ZoomIn, t("book_zoom_in")) { scale = (scale + 0.25f).coerceAtMost(3.5f) }
+                if (book != null) {
+                    IconAction(if (zoom.isZoomed) Icons.Default.ZoomOut else Icons.Default.ZoomIn, t(if (zoom.isZoomed) "book_zoom_out" else "book_zoom_in"), modifier = Modifier.testTag("book_zoom")) {
+                        scope.launch { zoom.toggleAt(Offset(zoom.view.width / 2f, zoom.view.height / 2f)) }
+                    }
+                    IconAction(if (isDark) Icons.Default.DarkMode else Icons.Default.WbSunny, t("profile_dark"), modifier = Modifier.testTag("book_dark")) { wave(viewModel::toggleDarkTheme) }
+                }
                 IconAction(Icons.Default.FormatListBulleted, t("book_contents")) { showTocModal = true }
                 IconAction(if (isBookmarked) Icons.Default.Bookmark else Icons.Default.BookmarkBorder, t(if (isBookmarked) "btn_unsave" else "btn_save")) { viewModel.toggleSaveTextbookBookmark(edition.fileName, currentPage) }
-            }
+            } }
         },
         bottomBar = {
-            Surface(
-                color = barBg,
-                border = BorderStroke(1.dp, barBorderColor)
-            ) {
-                Column(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(horizontal = 16.dp, vertical = 8.dp)
-                        .navigationBarsPadding()
-                ) {
-                    // Page Scrub Slider
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.SpaceBetween
-                    ) {
-                        Text("1", style = MaterialTheme.typography.labelSmall, color = textMuted)
+            // One thin row, so the page gets the rest of the screen
+            Reveal(showsBars && book != null) {
+                Surface(color = barBg, border = BorderStroke(1.dp, barBorderColor)) {
+                    Row(Modifier.fillMaxWidth().navigationBarsPadding().padding(horizontal = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+                        IconAction(Icons.Default.ChevronLeft, t("btn_previous"), modifier = Modifier.testTag("book_previous"), enabled = currentPage > 1) { currentPage -= 1 }
+                        var sliding by remember { mutableStateOf<Int?>(null) }
                         Slider(
-                            value = currentPage.toFloat(),
-                            onValueChange = { currentPage = it.toInt().coerceIn(1, totalPages) },
-                            valueRange = 1f..totalPages.toFloat(),
+                            value = (sliding ?: currentPage).toFloat(),
+                            onValueChange = { sliding = it.toInt().coerceIn(1, totalPages) },
+                            onValueChangeFinished = { sliding?.let { currentPage = it }; sliding = null },
+                            valueRange = 1f..totalPages.coerceAtLeast(2).toFloat(),
                             modifier = Modifier.weight(1f).padding(horizontal = 8.dp),
-                            colors = SliderDefaults.colors(
-                                thumbColor = barColor,
-                                activeTrackColor = barColor,
-                                inactiveTrackColor = lineColor
-                            )
+                            colors = SliderDefaults.colors(thumbColor = barColor, activeTrackColor = barColor, inactiveTrackColor = lineColor)
                         )
-                        Text("$totalPages", style = MaterialTheme.typography.labelSmall, color = textMuted)
-                    }
-
-                    // Bottom Navigation Buttons
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        OutlineButton(t("btn_previous"), null, "book_previous", enabled = currentPage > 1) { currentPage -= 1 }
-
-                        Surface(
-                            shape = LabelShape,
-                            color = Color.Transparent,
-                            border = BorderStroke(1.dp, controlLine),
-                            modifier = Modifier.clip(LabelShape).clickable { showJumpDialog = true }
-                        ) {
-                            Text(
-                                text = "$currentPage / $totalPages",
-                                style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Bold),
-                                color = textColor,
-                                modifier = Modifier.padding(horizontal = 16.dp, vertical = 16.dp)
-                            )
+                        Box(Modifier.heightIn(min = 48.dp).clip(LabelShape).clickable(role = Role.Button) { showJumpDialog = true }.padding(horizontal = 8.dp).testTag("book_jump"), contentAlignment = Alignment.Center) {
+                            Text("${sliding ?: currentPage} / $totalPages", style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.Bold), color = textColor)
                         }
-
-                        PrimaryButton(t("btn_next"), null, "book_next", enabled = currentPage < totalPages) { currentPage += 1 }
+                        IconAction(Icons.Default.ChevronRight, t("btn_next"), modifier = Modifier.testTag("book_next"), enabled = currentPage < totalPages) { currentPage += 1 }
                     }
                 }
             }
@@ -1568,41 +1445,14 @@ fun InAppPdfTextbookReader(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(padding)
-                .background(viewerBg)
-                .transformable(state = transformState),
+                .background(viewerBg),
             contentAlignment = Alignment.Center
         ) {
-            if (pdfBitmap != null) {
-                // Render Genuine PDF Page Bitmap rendered directly from Android PdfRenderer
-                Column(
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .verticalScroll(rememberScrollState())
-                        .padding(16.dp),
-                    horizontalAlignment = Alignment.CenterHorizontally
-                ) {
-                    Image(
-                        bitmap = pdfBitmap!!.asImageBitmap(),
-                        contentDescription = t("book_page").replace("{n}", "$currentPage"),
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .softShadow(RoundedCornerShape(2.dp), CardBgDark)
-                            .clip(RoundedCornerShape(2.dp))
-                            .background(Color.White)
-                            .graphicsLayer(
-                                scaleX = scale,
-                                scaleY = scale,
-                                translationX = offset.x,
-                                translationY = offset.y
-                            )
-                    )
-                }
-            } else if (isRenderingPage) {
-                // A blank page with lines, where the real page will appear
-                com.example.ui.components.TextSkeleton(
-                    lines = 18,
-                    modifier = Modifier.padding(16.dp).background(Color.White).padding(24.dp),
-                    dark = false
+            val open = book
+            if (open != null) {
+                PdfPageView(
+                    open, currentPage, isDark, zoom, t("book_page").replace("{n}", "$currentPage"),
+                    onTap = { showsBars = !showsBars }, onTurn = { currentPage = (currentPage + it).coerceIn(1, totalPages) }
                 )
             } else {
                 val bookDownloadUrl = edition.downloadUrl ?: OfficialBookLinks.urls[edition.fileName]
@@ -1615,6 +1465,7 @@ fun InAppPdfTextbookReader(
                         verticalArrangement = Arrangement.spacedBy(8.dp),
                         modifier = Modifier.padding(24.dp)
                     ) {
+                        Text("${edition.grade}, " + t("book_page").replace("{n}", "$currentPage"), style = MaterialTheme.typography.bodyMedium, color = textMuted)
                         if (downloadProgress != null) {
                             CircularProgressIndicator(color = accentText, strokeWidth = 3.dp)
                             Text(
@@ -1721,7 +1572,7 @@ fun InAppPdfTextbookReader(
                                         showTocModal = false
                                     },
                                 shape = ControlShape,
-                                color = if (currentUnit?.unitNumber == unit.unitNumber) chosenFill else Color.Transparent
+                                color = if (currentUnit?.unitNumber == unit.unitNumber) ChoiceLooks.picked.face else Color.Transparent
                             ) {
                                 Row(
                                     modifier = Modifier
@@ -1781,7 +1632,7 @@ fun InAppPdfTextbookReader(
                                             showTocModal = false
                                         },
                                     shape = ControlShape,
-                                    color = if (currentPage == pageNum) chosenFill else Color.Transparent
+                                    color = if (currentPage == pageNum) ChoiceLooks.picked.face else Color.Transparent
                                 ) {
                                     Row(
                                         modifier = Modifier

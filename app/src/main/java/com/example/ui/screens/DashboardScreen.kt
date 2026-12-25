@@ -1,5 +1,8 @@
 package com.example.ui.screens
 
+import kotlinx.coroutines.flow.first
+import com.example.ui.components.LocalThemeWave
+import com.example.ui.components.tourSpot
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.clickable
 import androidx.compose.ui.semantics.Role
@@ -151,6 +154,17 @@ fun DashboardScreen(viewModel: StudyViewModel) {
     val openCourses = groups.sortedByDescending { it.startsOpen }.flatMap { group -> group.courses.filter { !isLocked(group, it) } }.filter { howFar(it) < 0.999f }
     val upNext = openCourses.filter { howFar(it) > 0f }.maxByOrNull(::howFar) ?: openCourses.firstOrNull()
 
+    // The tour needs a card that is on the page, so its group is open
+    val tourSubject = upNext ?: groups.firstOrNull { it.startsOpen }?.courses?.firstOrNull()
+    val wantsTour by viewModel.wantsTour.collectAsState()
+    LaunchedEffect(wantsTour, tourSubject != null) {
+        if (!wantsTour || tourSubject == null) return@LaunchedEffect
+        delay(900)
+        viewModel.successMessage.first { it == null }
+        viewModel.activationState.first { it == null }
+        viewModel.startTour(tourSubject, hasUpNext = upNext != null)
+    }
+
     LaunchedEffect(Unit) {
         delay(600)
         if (viewModel.checkAndClaimDailyLoginBonus()) viewModel.successMessage.value = "daily_bonus"
@@ -186,7 +200,7 @@ fun DashboardScreen(viewModel: StudyViewModel) {
                 }
                 if (isOpen) items(group.courses, key = { "${group.id}_${it.id}" }) { course ->
                     val locked = isLocked(group, course)
-                    SubjectHexCard(course, howFar(course), locked, viewModel, ::t) { open(course, locked) }
+                    SubjectHexCard(course, howFar(course), locked, viewModel, ::t, if (course.id == tourSubject?.id) Modifier.tourSpot("subject") else Modifier) { open(course, locked) }
                 }
                 if (group.id == "sem1" && ProductCatalog.COC_ON_SALE) wide("next_sem1") { NextStepCard("freshman_sem1", viewModel) }
             }
@@ -199,11 +213,12 @@ fun DashboardScreen(viewModel: StudyViewModel) {
 private fun HomeHeader(viewModel: StudyViewModel, name: String, packageId: String, department: String, done: Pair<Int, Int>, t: (String) -> String) {
     val streak by viewModel.dailyStreakCount.collectAsState()
     val isDark by viewModel.isDarkTheme.collectAsState()
+    val wave = LocalThemeWave.current
     var choosesLanguage by remember { mutableStateOf(false) }
     Column(Modifier.padding(bottom = 8.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             Row(
-                Modifier.offset(x = (-8).dp).focusRing().clip(ControlShape).clickable(role = Role.Button, onClick = viewModel::openToolsSidebar).height(48.dp).padding(horizontal = 8.dp).testTag("tools_sidebar_toggle"),
+                Modifier.offset(x = (-8).dp).focusRing().clip(ControlShape).clickable(role = Role.Button, onClick = viewModel::openToolsSidebar).height(48.dp).tourSpot("menu").padding(horizontal = 8.dp).testTag("tools_sidebar_toggle"),
                 verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)
             ) {
                 Icon(Icons.Default.Menu, contentDescription = t("tools_title"), tint = MaterialTheme.colorScheme.onSurface)
@@ -217,7 +232,7 @@ private fun HomeHeader(viewModel: StudyViewModel, name: String, packageId: Strin
                 }
             }
             TrialPill(viewModel, t)
-            HeaderPill("theme_toggle", viewModel::toggleDarkTheme) {
+            HeaderPill("theme_toggle", { wave(viewModel::toggleDarkTheme) }, Modifier.tourSpot("theme")) {
                 SwapIcon(if (isDark) Icons.Default.DarkMode else Icons.Default.WbSunny, contentDescription = t("profile_dark"), tint = MaterialTheme.colorScheme.onSurface, modifier = Modifier.size(24.dp))
             }
             HeaderPill("language_button", { choosesLanguage = true }) {
@@ -250,8 +265,8 @@ fun packageTitleKey(packageId: String): String = when (ProductCatalog.familyOf(p
 }
 
 @Composable
-fun HeaderPill(tag: String, onClick: () -> Unit, content: @Composable RowScope.() -> Unit) {
-    Surface(onClick = onClick, shape = ControlShape, color = Color.Transparent, modifier = Modifier.focusRing().testTag(tag)) {
+fun HeaderPill(tag: String, onClick: () -> Unit, modifier: Modifier = Modifier, content: @Composable RowScope.() -> Unit) {
+    Surface(onClick = onClick, shape = ControlShape, color = Color.Transparent, modifier = modifier.focusRing().testTag(tag)) {
         Row(
             Modifier.height(48.dp).widthIn(min = 48.dp).padding(horizontal = 8.dp), verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(4.dp, Alignment.CenterHorizontally), content = content
@@ -299,7 +314,7 @@ private fun TrialPill(viewModel: StudyViewModel, t: (String) -> String) {
 private fun UpNextCard(course: StudySubject, howFar: Float, t: (String) -> String, onOpen: () -> Unit) {
     Surface(
         onClick = onOpen, shape = CardShape, color = brandFill, contentColor = onBrand,
-        modifier = Modifier.fillMaxWidth().softShadow(CardShape).focusRing(CardShape).pressBounce().testTag("up_next_open")
+        modifier = Modifier.tourSpot("next").fillMaxWidth().softShadow(CardShape).focusRing(CardShape).pressBounce().testTag("up_next_open")
     ) {
         Row(Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
             CourseIcon(course.name, size = 48.dp)
@@ -317,7 +332,7 @@ private fun UpNextCard(course: StudySubject, howFar: Float, t: (String) -> Strin
 }
 
 @Composable
-private fun SubjectHexCard(course: StudySubject, howFar: Float, isLocked: Boolean, viewModel: StudyViewModel, t: (String) -> String, onOpen: () -> Unit) {
+private fun SubjectHexCard(course: StudySubject, howFar: Float, isLocked: Boolean, viewModel: StudyViewModel, t: (String) -> String, modifier: Modifier, onOpen: () -> Unit) {
     var holds by remember { mutableStateOf(false) }
     val isDone = howFar >= 0.999f
     val place = remember { arrayOfNulls<Rect>(1) }
@@ -327,7 +342,7 @@ private fun SubjectHexCard(course: StudySubject, howFar: Float, isLocked: Boolea
         shape = CardShape, color = cardColor,
         border = if (isDone) BorderStroke(1.5.dp, EmeraldPrimary) else cardBorder,
         // Large text needs a taller card, and all cards in a row need the same height
-        modifier = Modifier.fillMaxWidth().height(144.dp * LocalDensity.current.fontScale.coerceIn(1f, 1.6f)).onGloballyPositioned { place[0] = it.boundsInWindow() }.pressBounce(pressedScale = 0.96f).focusRing(CardShape).clip(CardShape)
+        modifier = modifier.fillMaxWidth().height(144.dp * LocalDensity.current.fontScale.coerceIn(1f, 1.6f)).onGloballyPositioned { place[0] = it.boundsInWindow() }.pressBounce(pressedScale = 0.96f).focusRing(CardShape).clip(CardShape)
             .tapOrHold(t("more_actions"), onHold = { if (isLocked) tap() else holds = true }, onTap = ::tap).testTag("subject_card_${course.icon}")
     ) {
         Box {

@@ -211,7 +211,7 @@ private fun AddEventDialog(day: String, subjects: List<String>, t: (String) -> S
         onSave = { onSave(title.trim(), subject, kind) }
     ) {
         Text(day, color = mutedText)
-        ChipRow { listOf(EXAM, ASSIGNMENT, STUDY).forEach { k -> ChoiceChip(kindLabel(k, t), kind == k, brandFill, "kind_$k") { kind = k } } }
+        ChipRow { listOf(EXAM, ASSIGNMENT, STUDY).forEach { k -> ChoiceChip(kindLabel(k, t), kind == k, "kind_$k") { kind = k } } }
         TextInput(title, { title = it }, t("event_what"), "event_title", example = t("event_example"))
         Labelled(t("subject_label")) { SubjectChips(subjects, subject, t("subject_general")) { subject = it } }
     }
@@ -245,7 +245,7 @@ private fun WeekPlan(
                     Labelled(t("plan_when")) { WheelPicker(startHours.map { "%02d:00".format(Locale.US, it) }, startHours.indexOf(startHour).coerceAtLeast(0), "plan_start") { startHour = startHours[it] } }
                     Labelled(t("plan_subjects")) { FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         subjects.forEach { name ->
-                            ChoiceChip(name, name in chosen, brandFill, "plan_subject_$name") {
+                            ChoiceChip(name, name in chosen, "plan_subject_$name") {
                                 if (name !in chosen) chosen = chosen + name else if (chosen.size > 1) chosen = chosen - name
                             }
                         }
@@ -254,7 +254,7 @@ private fun WeekPlan(
                     Reveal(showsWeak) {
                         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                             subjects.filter { it in chosen }.forEach { name ->
-                                ChoiceChip(name, name in weak, IndigoActive, "plan_weak_$name") { weak = if (name in weak) weak - name else weak + name }
+                                ChoiceChip(name, name in weak, "plan_weak_$name") { weak = if (name in weak) weak - name else weak + name }
                             }
                         }
                     }

@@ -1,5 +1,7 @@
 package com.example.ui.screens
 
+import androidx.compose.material.icons.filled.Explore
+import com.example.ui.components.LocalThemeWave
 import com.example.ui.components.pressBounce
 import com.example.ui.components.TopBar
 import com.example.ui.components.RowIcon
@@ -35,6 +37,7 @@ import com.example.ui.theme.*
 
 @Composable
 fun ProfileScreen(viewModel: StudyViewModel) {
+    val wave = LocalThemeWave.current
     val progress by viewModel.userProgress.collectAsState()
     val lang by viewModel.currentLanguage.collectAsState()
     val name by viewModel.studentName.collectAsState()
@@ -105,7 +108,7 @@ fun ProfileScreen(viewModel: StudyViewModel) {
                 Column {
                     SettingRow(t("profile_language"), languageOptions.firstOrNull { it.first == lang }?.second, Icons.Default.Language, "profile_language") { choosesLanguage = true }
                     Row(
-                        Modifier.fillMaxWidth().toggleable(isDark, role = Role.Switch) { viewModel.setDarkTheme(it) }.heightIn(min = 64.dp).padding(horizontal = 16.dp, vertical = 8.dp).testTag("profile_dark"),
+                        Modifier.fillMaxWidth().toggleable(isDark, role = Role.Switch) { wave { viewModel.setDarkTheme(it) } }.heightIn(min = 64.dp).padding(horizontal = 16.dp, vertical = 8.dp).testTag("profile_dark"),
                         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp)
                     ) {
                         RowIcon(Icons.Default.DarkMode)
@@ -125,6 +128,11 @@ fun ProfileScreen(viewModel: StudyViewModel) {
             }
         }
         item { SectionHeading(t("settings_about"), Modifier.padding(top = 16.dp)) }
+        item {
+            Surface(shape = CardShape, color = cardColor, border = cardBorder, modifier = Modifier.fillMaxWidth()) {
+                SettingRow(t("tour_again"), t("tour_again_note"), Icons.Default.Explore, "profile_tour", viewModel::showTourAgain)
+            }
+        }
         item { LegalLinksFooter(currentLang = lang, screenTagPrefix = "profile") }
     }
     }

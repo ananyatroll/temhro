@@ -49,7 +49,7 @@ class WelcomeTest {
     rule.onNodeWithTag("onboarding_name_field").performTextInput("Abebe")
     next()
     next.assertIsNotEnabled()
-    tap("onboarding_class_1")
+    tap("onboarding_class_2")
     next()
 
     // Going back keeps the answers

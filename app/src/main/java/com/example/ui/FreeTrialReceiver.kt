@@ -1,5 +1,12 @@
 package com.example.ui
 
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.CoroutineScope
+import java.time.LocalDate
+import com.example.data.AppDatabase
+import com.example.R
 import android.app.NotificationManager
 import android.app.PendingIntent
 import android.content.BroadcastReceiver
@@ -22,19 +29,35 @@ class FreeTrialReceiver : BroadcastReceiver() {
                 return
             }
 
-            val msg = intent.getStringExtra("msg") ?: return
-            val title = intent.getStringExtra("title") ?: "Temhiro"
             val id = intent.getIntExtra("id", 5000)
-
-            // Reschedule daily reminders when triggered
-            if (id >= 8000) {
-                NotificationHelper.scheduleDailyStudyReminders(context)
+            val time = NoticeTime.entries.firstOrNull { it.name == intent.getStringExtra("time") }
+            if (time == null) {
+                show(context, id, intent.getStringExtra("title") ?: "Temhiro", intent.getStringExtra("msg") ?: return)
+                return
             }
+            NotificationHelper.scheduleDailyStudyReminders(context) // the next one
+            val result = goAsync()
+            CoroutineScope(Dispatchers.IO).launch {
+                try {
+                    val today = LocalDate.now().toEpochDay()
+                    val events = try { AppDatabase.getDatabase(context).studentToolsDao().getAllCalendarEvents().first() } catch (e: Exception) { emptyList() }
+                    val (title, msg) = dailyNotice(time, today, noticeFacts(context, today, events), NotificationHelper.textsFor(context))
+                    show(context, id, title, msg)
+                } finally {
+                    result?.finish()
+                }
+            }
+        } catch (t: Throwable) {
+            android.util.Log.e("FreeTrialReceiver", "Error in onReceive: ${t.message}", t)
+        }
+    }
 
+    private fun show(context: Context, id: Int, title: String, msg: String) {
+        try {
             NotificationHelper.createNotificationChannel(context)
 
             val mainIntent = Intent(context, MainActivity::class.java).apply {
-                flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
+                flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP // keeps the page the student was on
             }
             val pendingIntent = PendingIntent.getActivity(
                 context,
@@ -44,7 +67,8 @@ class FreeTrialReceiver : BroadcastReceiver() {
             )
 
             val builder = NotificationCompat.Builder(context, NotificationHelper.CHANNEL_ID)
-                .setSmallIcon(android.R.drawable.ic_dialog_info)
+                .setSmallIcon(R.drawable.ic_notice)
+                .setColor(0xFF047857.toInt())
                 .setContentTitle(title)
                 .setContentText(msg)
                 .setStyle(NotificationCompat.BigTextStyle().bigText(msg))
@@ -57,7 +81,7 @@ class FreeTrialReceiver : BroadcastReceiver() {
             val notificationManager = context.getSystemService(Context.NOTIFICATION_SERVICE) as? NotificationManager
             notificationManager?.notify(id, builder.build())
         } catch (t: Throwable) {
-            android.util.Log.e("FreeTrialReceiver", "Error in onReceive: ${t.message}", t)
+            android.util.Log.e("FreeTrialReceiver", "Error showing a notification: ${t.message}", t)
         }
     }
 }

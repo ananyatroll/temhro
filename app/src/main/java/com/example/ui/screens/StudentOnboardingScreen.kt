@@ -1,9 +1,12 @@
 package com.example.ui.screens
 
+import androidx.compose.material.icons.filled.MedicalServices
+import androidx.compose.material.icons.filled.Psychology
+import com.example.ui.components.ChoiceButton
+import com.example.ui.components.LocalThemeWave
 import com.example.ui.components.LinkText
 import com.example.ui.components.lineColor
 import com.example.ui.components.controlColor
-import com.example.ui.theme.chosenFill
 import com.example.ui.components.TextInput
 import com.example.ui.components.focusRing
 import com.example.ui.theme.onBrand
@@ -112,13 +115,16 @@ val languageOptions = listOf(
     "ti" to "ትግርኛ (Tigrigna)"
 )
 
-private class ClassOption(val value: String, val labelKey: String, val icon: ImageVector, val goalKeys: List<String>)
+private class ClassOption(val value: String, val labelKey: String, val icon: ImageVector, val exampleKey: String, val goalKeys: List<String>)
 
+// In the order students go through them
 private val classOptions = listOf(
-    ClassOption("Grade 12 (EUEE Prep)", "class_grade12", Icons.Default.School, listOf("goal_matric_500", "goal_top_placement", "goal_classes_grades")),
-    ClassOption("University Freshman", "class_freshman", Icons.Default.AccountBalance, listOf("goal_cgpa_4", "goal_top_placement", "goal_classes_grades")),
-    ClassOption("Department student", "class_department", Icons.Default.MenuBook, listOf("goal_cgpa_4", "goal_exit_exam", "goal_classes_grades")),
-    ClassOption("National Exit Exam Prep", "class_exit_exam", Icons.Default.WorkspacePremium, listOf("goal_exit_exam", "goal_cgpa_4", "goal_classes_grades"))
+    ClassOption("Grade 12 (EUEE Prep)", "class_grade12", Icons.Default.School, "matric_target", listOf("goal_matric_500", "goal_top_placement", "goal_university", "goal_classes_grades")),
+    ClassOption("UAT Exam Prep", "class_uat", Icons.Default.Psychology, "goal_uat_example", listOf("goal_uat_score", "goal_uat_aau", "goal_uat_tech", "goal_top_placement")),
+    ClassOption("University Freshman", "class_freshman", Icons.Default.AccountBalance, "goal_cgpa_example", listOf("goal_cgpa_4", "goal_top_placement", "goal_cgpa_35", "goal_classes_grades")),
+    ClassOption("COC Exam Prep", "class_coc", Icons.Default.MedicalServices, "goal_coc_example", listOf("goal_coc_score", "goal_coc_medicine", "goal_coc_law_eng", "goal_coc_first")),
+    ClassOption("Department student", "class_department", Icons.Default.MenuBook, "goal_cgpa_example", listOf("goal_cgpa_4", "goal_distinction", "goal_exit_exam", "goal_classes_grades")),
+    ClassOption("National Exit Exam Prep", "class_exit_exam", Icons.Default.WorkspacePremium, "goal_exit_example", listOf("goal_exit_exam", "goal_exit_80", "goal_first_job", "goal_distinction"))
 )
 
 /** The welcome pages: one question on each, with the answer kept when going back. */
@@ -126,6 +132,7 @@ private val classOptions = listOf(
 fun StudentOnboardingScreen(viewModel: StudyViewModel) {
     val currentLang by viewModel.currentLanguage.collectAsState()
     val isDarkTheme by viewModel.isDarkTheme.collectAsState()
+    val wave = LocalThemeWave.current
     fun t(key: String): String = TranslationManager.get(key, currentLang)
 
     // Someone who comes back from the profile page has already joined and agreed
@@ -206,7 +213,7 @@ fun StudentOnboardingScreen(viewModel: StudyViewModel) {
                             classLevel = it
                         }
                         WelcomeStep.Goal -> GoalStep(classLevel, goal, ::t, onChange = { goal = it }, onDone = ::goOn)
-                        WelcomeStep.Theme -> ThemeStep(isDarkTheme, ::t) { viewModel.setDarkTheme(it) }
+                        WelcomeStep.Theme -> ThemeStep(isDarkTheme, ::t) { if (it != isDarkTheme) wave { viewModel.setDarkTheme(it) } }
                         WelcomeStep.Telegram -> TelegramStep(openedTelegram, ::t) { openedTelegram = true }
                         WelcomeStep.Terms -> TermsStep(agreed, ::t) { agreed = it }
                     }
@@ -265,30 +272,14 @@ private fun Options(content: @Composable ColumnScope.() -> Unit) {
 
 @Composable
 fun OptionRow(label: String, selected: Boolean, tag: String, icon: ImageVector? = null, onClick: () -> Unit) {
-    Surface(
-        shape = ControlShape,
-        color = if (selected) chosenFill else controlColor,
-        border = BorderStroke(2.dp, if (selected) EmeraldPrimary else lineColor),
-        modifier = Modifier
-            .fillMaxWidth()
-            .focusRing()
-            .clip(ControlShape)
-            .selectable(selected = selected, role = Role.RadioButton, onClick = onClick)
-            .testTag(tag)
-    ) {
+    ChoiceButton(selected, tag, onClick, Modifier.fillMaxWidth()) {
         Row(
             modifier = Modifier.heightIn(min = 56.dp).padding(horizontal = 16.dp, vertical = 8.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(16.dp)
         ) {
-            if (icon != null) Icon(icon, contentDescription = null, tint = accentText, modifier = Modifier.size(24.dp))
-            Text(
-                label,
-                style = MaterialTheme.typography.titleMedium.copy(fontWeight = if (selected) FontWeight.Bold else FontWeight.Normal),
-                color = primaryText,
-                modifier = Modifier.weight(1f)
-            )
-            if (selected) Icon(Icons.Default.CheckCircle, contentDescription = null, tint = accentText)
+            if (icon != null) Icon(icon, contentDescription = null, modifier = Modifier.size(24.dp))
+            Text(label, style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold), modifier = Modifier.weight(1f))
         }
     }
 }
@@ -329,7 +320,8 @@ private fun ClassStep(selected: String, t: (String) -> String, onSelect: (String
 
 @Composable
 private fun GoalStep(classLevel: String, goal: String, t: (String) -> String, onChange: (String) -> Unit, onDone: () -> Unit) {
-    val suggestions = (classOptions.firstOrNull { it.value == classLevel } ?: classOptions.first()).goalKeys.map(t)
+    val option = classOptions.firstOrNull { it.value == classLevel } ?: classOptions.first()
+    val suggestions = option.goalKeys.map(t)
     Question(t("pref_goal_title"))
     Options {
         suggestions.forEachIndexed { index, suggestion ->
@@ -338,7 +330,7 @@ private fun GoalStep(classLevel: String, goal: String, t: (String) -> String, on
     }
     Spacer(Modifier.height(24.dp))
     TextInput(
-        if (goal in suggestions) "" else goal, onChange, t("goal_own"), "onboarding_goal_field", example = t("matric_target"),
+        if (goal in suggestions) "" else goal, onChange, t("goal_own"), "onboarding_goal_field", example = t(option.exampleKey),
         capitals = KeyboardCapitalization.Sentences, ime = ImeAction.Done, onDone = onDone
     )
 }

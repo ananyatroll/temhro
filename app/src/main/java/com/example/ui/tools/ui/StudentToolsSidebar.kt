@@ -1,5 +1,6 @@
 package com.example.ui.tools.ui
 
+import com.example.ui.components.tourSpot
 import com.example.ui.components.RowIcon
 import com.example.ui.components.ListRow
 import androidx.compose.animation.AnimatedVisibility
@@ -95,18 +96,18 @@ private fun ToolMenu(viewModel: StudyViewModel, onClose: () -> Unit) {
                 )
             }
             SectionHeading(t("tools_plan"), group)
-            MenuRow(Icons.Default.Timer, t("tab_timer_tasks"), if (timer.isRunning) clockText(timer.leftAt(now)) else t("tool_timer_note"), "tool_timer") { open("timer_tasks") }
-            MenuRow(Icons.Default.CalendarMonth, t("tab_calendar_plan"), t("tool_calendar_note"), "tool_calendar") { open("calendar") }
-            MenuRow(Icons.Default.Calculate, t("tab_target_grades"), t("tool_grades_note"), "tool_grades") { open("grades") }
+            MenuRow(Icons.Default.Timer, t("tab_timer_tasks"), if (timer.isRunning) clockText(timer.leftAt(now)) else t("tool_timer_note"), "tool_timer", Modifier.tourSpot("timer")) { open("timer_tasks") }
+            MenuRow(Icons.Default.CalendarMonth, t("tab_calendar_plan"), t("tool_calendar_note"), "tool_calendar", Modifier.tourSpot("calendar")) { open("calendar") }
+            MenuRow(Icons.Default.Calculate, t("tab_target_grades"), t("tool_grades_note"), "tool_grades", Modifier.tourSpot("grades")) { open("grades") }
             SectionHeading(t("tools_papers"), group)
-            MenuRow(Icons.Default.PictureAsPdf, t("tool_photo_pdf"), t("tool_pdf_note"), "tool_photo_pdf") { open("photo_pdf") }
-            MenuRow(Icons.Default.TextSnippet, t("tool_photo_text"), t("tool_text_note"), "tool_photo_text") { open("photo_text") }
-            MenuRow(Icons.Default.Bookmark, t("tab_saved_materials"), t("tool_saved_note"), "tool_saved") {
+            MenuRow(Icons.Default.PictureAsPdf, t("tool_photo_pdf"), t("tool_pdf_note"), "tool_photo_pdf", Modifier.tourSpot("pdf")) { open("photo_pdf") }
+            MenuRow(Icons.Default.TextSnippet, t("tool_photo_text"), t("tool_text_note"), "tool_photo_text", Modifier.tourSpot("text")) { open("photo_text") }
+            MenuRow(Icons.Default.Bookmark, t("tab_saved_materials"), t("tool_saved_note"), "tool_saved", Modifier.tourSpot("saved")) {
                 onClose()
                 viewModel.showSavedMaterialPickerModal.value = true
             }
             SectionHeading(t("tools_more"), group)
-            MenuRow(Icons.Default.Person, t("tool_profile"), t("tool_profile_note"), "tool_profile") {
+            MenuRow(Icons.Default.Person, t("tool_profile"), t("tool_profile_note"), "tool_profile", Modifier.tourSpot("profile")) {
                 onClose()
                 viewModel.currentTab.value = "profile"
             }
@@ -121,4 +122,4 @@ private fun ToolMenu(viewModel: StudyViewModel, onClose: () -> Unit) {
 private val group = Modifier.padding(start = 16.dp, end = 16.dp, top = 24.dp, bottom = 4.dp)
 
 @Composable
-private fun MenuRow(icon: ImageVector, title: String, note: String, tag: String, onClick: () -> Unit) = ListRow(title, note, tag, onClick, start = { RowIcon(icon) })
+private fun MenuRow(icon: ImageVector, title: String, note: String, tag: String, modifier: Modifier = Modifier, onClick: () -> Unit) = ListRow(title, note, tag, onClick, modifier, start = { RowIcon(icon) })

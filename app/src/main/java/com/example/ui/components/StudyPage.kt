@@ -217,26 +217,17 @@ fun Modifier.struck(isStruck: Boolean): Modifier {
 /** A choice that is [takenReason] is struck through and says why. */
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
-fun ChoiceChip(label: String, selected: Boolean, color: Color, tag: String = "", takenReason: String? = null, onClick: () -> Unit) {
+fun ChoiceChip(label: String, selected: Boolean, tag: String = "", takenReason: String? = null, onClick: () -> Unit) {
     // The chosen one may start outside the screen
     val place = remember { BringIntoViewRequester() }
     LaunchedEffect(selected) { if (selected) place.bringIntoView() }
-    Surface(
-        shape = ControlShape,
-        color = if (selected) color else controlColor,
-        contentColor = if (selected) onBrand else if (takenReason != null) mutedText else MaterialTheme.colorScheme.onSurface,
-        border = BorderStroke(1.dp, if (selected) color else if (takenReason != null) lineColor else controlLine),
-        modifier = Modifier
-            .bringIntoViewRequester(place)
-            .pressBounce(0.94f, stiffness = Spring.StiffnessMedium)
-            .focusRing(ControlShape)
-            .clip(ControlShape)
-            .selectable(selected, enabled = takenReason == null, role = Role.Tab, onClick = onClick)
-            .testTag(tag)
+    ChoiceButton(
+        selected, tag, onClick, Modifier.bringIntoViewRequester(place), enabled = takenReason == null, role = Role.Tab,
+        look = when { takenReason != null -> ChoiceLooks.off; selected -> ChoiceLooks.picked; else -> ChoiceLooks.idle }
     ) {
         Box(Modifier.heightIn(min = 48.dp).padding(horizontal = 16.dp), contentAlignment = Alignment.Center) {
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                Text(label, style = MaterialTheme.typography.titleSmall, maxLines = 1, modifier = Modifier.struck(takenReason != null))
+                Text(label, style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold), maxLines = 1, modifier = Modifier.struck(takenReason != null))
                 if (takenReason != null) Text(takenReason, style = MaterialTheme.typography.titleSmall, maxLines = 1)
             }
         }

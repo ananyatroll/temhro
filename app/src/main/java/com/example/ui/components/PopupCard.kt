@@ -77,6 +77,7 @@ fun PopupCard(
     growsFrom: Rect? = null,
     isGlass: Boolean = false,
     actions: (@Composable ColumnScope.() -> Unit)? = null,
+    overlay: @Composable () -> Unit = {},
     content: @Composable ColumnScope.() -> Unit
 ) {
     Dialog(onDismiss, DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false)) {
@@ -122,6 +123,7 @@ fun PopupCard(
                 } }
             }
         }
+        overlay()
     }
 }
 

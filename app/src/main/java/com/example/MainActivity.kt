@@ -122,6 +122,7 @@ class MainActivity : ComponentActivity() {
                         !showScoreResultModal &&
                         !isToolsSidebarOpen
 
+                ThemeWave {
                 Scaffold(
                     modifier = Modifier.fillMaxSize(),
                     containerColor = MaterialTheme.colorScheme.background
@@ -250,6 +251,7 @@ class MainActivity : ComponentActivity() {
                                 }
                             }
 
+                            TourGuide(viewModel)
                             if (showCelebration) CompletionParticleEffect()
                             UndoBar(undoOffer, { key -> com.example.ui.TranslationManager.get(key, currentLang) }, viewModel::undo, viewModel::endUndo, Modifier.align(androidx.compose.ui.Alignment.BottomCenter))
                             ConfirmBar(viewModel.confirmation.collectAsState().value, currentLang, { viewModel.confirmation.value = null }, Modifier.align(androidx.compose.ui.Alignment.TopCenter))
@@ -257,6 +259,7 @@ class MainActivity : ComponentActivity() {
                             ActivationOverlay(activationState, currentLang, onDone = { viewModel.activationState.value = null })
                         }
                     }
+                }
                 }
             }
         }

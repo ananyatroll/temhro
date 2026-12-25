@@ -64,8 +64,8 @@ fun GradePlannerScreen(viewModel: StudyViewModel, onBack: () -> Unit) {
             LazyColumn(contentPadding = PaddingValues(vertical = 16.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
                 item {
                     ChipRow {
-                        courses.forEach { c -> ChoiceChip(c.courseName, c.id == course.id, brandFill, "course_${c.courseName}") { chosenId = c.id } }
-                        ChoiceChip(t("course_add"), false, brandFill, "course_add") { addsCourse = true }
+                        courses.forEach { c -> ChoiceChip(c.courseName, c.id == course.id, "course_${c.courseName}") { chosenId = c.id } }
+                        ChoiceChip(t("course_add"), false, "course_add") { addsCourse = true }
                     }
                 }
                 item {
@@ -166,15 +166,15 @@ private fun AddCourseDialog(subjects: List<String>, taken: Set<String>, isUniver
         t("course_add"), t("course_save"), t("btn_cancel"), canSave = name.isNotBlank(), onDismiss = onDismiss,
         onSave = { onSave(GradeCourse(courseName = name.trim(), creditHours = credits, targetGradePct = target)) }
     ) {
-        if (subjects.isNotEmpty()) ChipRow { subjects.sortedBy { it in taken }.forEach { s -> ChoiceChip(s, name == s, brandFill, "pick_$s", takenReason = if (s in taken) t("course_taken") else null) { name = s } } }
+        if (subjects.isNotEmpty()) ChipRow { subjects.sortedBy { it in taken }.forEach { s -> ChoiceChip(s, name == s, "pick_$s", takenReason = if (s in taken) t("course_taken") else null) { name = s } } }
         TextInput(name, { name = it }, t("course_name"), "course_name")
         Labelled(t("grades_target")) { ChipRow {
             GradeCalculator.scale.filter { it.first >= 50 }.forEach { (pct, letter) ->
-                ChoiceChip("$letter  ${pct.toInt()}%", target == pct, brandFill, "target_$letter") { target = pct }
+                ChoiceChip("$letter  ${pct.toInt()}%", target == pct, "target_$letter") { target = pct }
             }
         } }
         if (isUniversity) {
-            Labelled(t("course_credits")) { ChipRow { (1..6).forEach { n -> ChoiceChip("$n", credits == n, brandFill, "credits_$n") { credits = n } } } }
+            Labelled(t("course_credits")) { ChipRow { (1..6).forEach { n -> ChoiceChip("$n", credits == n, "credits_$n") { credits = n } } } }
         }
     }
 }

@@ -131,7 +131,7 @@ private fun FlashcardSubjects(subjects: List<StudySubject>, viewModel: StudyView
                     val locked = viewModel.isSubjectLocked(subject)
                     ListRow(
                         subject.name.withoutCourseCode,
-                        count?.let { if (it == 0) t("status_coming_soon") else t("cards_count").replace("{total}", "$it") },
+                        count?.let { t("status_coming_soon").takeIf { _ -> it == 0 } },
                         "deck_${subject.id}", enabled = count != 0, isMuted = locked || count == 0,
                         onClick = {
                             if (viewModel.checkFreeTrialAccess(subject)) {
@@ -203,7 +203,7 @@ private fun FlashcardDeck(subject: StudySubject, viewModel: StudyViewModel) {
         TopBar(
             title = subject.name.withoutCourseCode,
             subtitle = if (inUnit.isEmpty()) null
-                else personal(t("cards_progress"), name).replace("{done}", "$knownCount").replace("{total}", "${inUnit.size}"),
+                else personal(t("cards_known"), name).replace("{done}", "$knownCount"),
             progress = if (inUnit.isEmpty()) null else knownCount.toFloat() / inUnit.size,
             onBack = { viewModel.showAllFlashcardSubjects() },
             backLabel = t("flashcards_all_subjects"),
@@ -233,15 +233,15 @@ private fun FlashcardDeck(subject: StudySubject, viewModel: StudyViewModel) {
             }
             if (offersUnits) {
                 ChipRow {
-                    ChoiceChip(t("filter_all_units"), unit == "All", look.color) { viewModel.selectedFlashcardUnit.value = "All"; goTo(0) }
+                    ChoiceChip(t("filter_all_units"), unit == "All") { viewModel.selectedFlashcardUnit.value = "All"; goTo(0) }
                     units.forEach { option ->
-                        ChoiceChip(option, unit != "All" && unitKey(option) == unitKey(unit), look.color) { viewModel.selectedFlashcardUnit.value = option; goTo(0) }
+                        ChoiceChip(option, unit != "All" && unitKey(option) == unitKey(unit)) { viewModel.selectedFlashcardUnit.value = option; goTo(0) }
                     }
                 }
             }
             ChipRow {
                 listOf("all" to "cards_all", "learn" to "cards_to_learn", "hard" to "cards_hard", "known" to "cards_i_know").forEach { (id, label) ->
-                    ChoiceChip(t(label), show == id, look.color, "cards_$id") { show = id; goTo(0) }
+                    ChoiceChip(t(label), show == id, "cards_$id") { show = id; goTo(0) }
                 }
             }
         }
@@ -269,7 +269,7 @@ private fun FlashcardDeck(subject: StudySubject, viewModel: StudyViewModel) {
 
         Row(Modifier.fillMaxWidth().padding(start = 16.dp, end = 4.dp, top = 8.dp), verticalAlignment = Alignment.CenterVertically) {
             Text(
-                t("card_position").replace("{n}", "${position + 1}").replace("{total}", "${deck.size}"),
+                t("card_position").replace("{n}", "${position + 1}"),
                 style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold),
                 color = mutedText,
                 modifier = Modifier.weight(1f)

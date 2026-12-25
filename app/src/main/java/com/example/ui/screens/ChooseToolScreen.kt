@@ -1,5 +1,6 @@
 package com.example.ui.screens
 
+import com.example.ui.components.LocalThemeWave
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
@@ -32,6 +33,8 @@ import com.example.ui.theme.*
 
 /** The package that fits the class the student chose on the welcome pages. */
 fun recommendedPackageFor(classLevel: String): String? = when {
+    classLevel.contains("UAT") -> "aau_uat"
+    classLevel.contains("COC") -> "coc"
     classLevel.contains("Freshman") -> "freshman"
     classLevel.contains("Department") -> "department"
     classLevel.contains("Exit") -> "exit_exam"
@@ -53,6 +56,7 @@ fun ChooseToolScreen(viewModel: StudyViewModel) {
     val classLevel by viewModel.studentClassLevel.collectAsState()
     val isDark by viewModel.isDarkTheme.collectAsState()
     val context = LocalContext.current
+    val wave = LocalThemeWave.current
     var choosesLanguage by remember { mutableStateOf(false) }
     fun t(key: String) = TranslationManager.get(key, lang)
 
@@ -75,8 +79,9 @@ fun ChooseToolScreen(viewModel: StudyViewModel) {
         }
     }
 
-    // One package stands out: the one already paid for, or the one for the student's class
-    val first = packages.map { it.first }.let { ids -> ids.firstOrNull(::isBought) ?: recommendedPackageFor(classLevel) ?: ids.first() }
+    // Where the student is now comes first, then what they paid for, then the rest in the order of the years
+    val now = recommendedPackageFor(classLevel)
+    val first = now?.takeIf { id -> packages.any { it.first == id } } ?: packages.map { it.first }.let { ids -> ids.firstOrNull(::isBought) ?: if (now == "coc") "freshman" else ids.first() }
 
     LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
         item {
@@ -85,7 +90,7 @@ fun ChooseToolScreen(viewModel: StudyViewModel) {
                     PageTitle(t("choose_tool"))
                     Text(t("choose_tool_desc"), style = MaterialTheme.typography.bodyLarge, color = mutedText)
                 }
-                HeaderPill("theme_toggle", viewModel::toggleDarkTheme) {
+                HeaderPill("theme_toggle", { wave(viewModel::toggleDarkTheme) }) {
                     SwapIcon(if (isDark) Icons.Default.DarkMode else Icons.Default.WbSunny, contentDescription = t("profile_dark"), tint = MaterialTheme.colorScheme.onSurface, modifier = Modifier.size(24.dp))
                 }
                 HeaderPill("language_button", { choosesLanguage = true }) {
@@ -93,10 +98,14 @@ fun ChooseToolScreen(viewModel: StudyViewModel) {
                 }
             }
         }
-        items(packages.sortedByDescending { it.first == first }, key = { it.first }) { (id, key) ->
+        // The app has no COC lessons yet, so a COC student is told so instead of being sold something
+        if (now == "coc") item(key = "coc") {
+            PackageCard(t("next_coc"), t("coc_soon"), packageLook("coc").icon, badge = t("status_coming_soon"), action = null, tag = "package_coc", onOpen = null)
+        }
+        items(packages.sortedBy { (id, _) -> when { id == first -> 0; isBought(id) -> 1; else -> 2 } }, key = { it.first }) { (id, key) ->
             PackageCard(
                 title = t("pkg_${key}_title"), text = t(packageTexts.getValue(id)), icon = packageLook(id).icon,
-                badge = when { isBought(id) -> t("package_yours"); id == first && classLevel.isNotBlank() -> personal(t("package_for_you"), name); else -> null },
+                badge = when { isBought(id) -> t("package_yours"); id == now -> personal(t("package_for_you"), name); else -> null },
                 action = if (id == first) t(if (isBought(id)) "btn_open" else "package_start") else null,
                 tag = "enroll_button_$id"
             ) { open(id) }
@@ -117,11 +126,11 @@ fun ChooseToolScreen(viewModel: StudyViewModel) {
 
 /** Only the first card has a green button. On the others the whole card is the button. */
 @Composable
-private fun PackageCard(title: String, text: String, icon: ImageVector, badge: String?, action: String?, tag: String, onOpen: () -> Unit) {
+private fun PackageCard(title: String, text: String, icon: ImageVector, badge: String?, action: String?, tag: String, onOpen: (() -> Unit)?) {
     val card = Modifier.fillMaxWidth().clip(CardShape)
     Surface(
         shape = CardShape, color = cardColor, border = if (action != null) BorderStroke(1.5.dp, EmeraldPrimary) else cardBorder,
-        modifier = if (action != null) card else card.focusRing(CardShape).clickable(role = Role.Button, onClick = onOpen).testTag(tag)
+        modifier = if (onOpen == null) card.testTag(tag) else if (action != null) card else card.focusRing(CardShape).clickable(role = Role.Button, onClick = onOpen).testTag(tag)
     ) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
@@ -133,10 +142,10 @@ private fun PackageCard(title: String, text: String, icon: ImageVector, badge: S
                     )
                     if (badge != null) GoldBadge(badge)
                 }
-                if (action == null) Icon(Icons.Default.ChevronRight, contentDescription = null, tint = mutedText)
+                if (action == null && onOpen != null) Icon(Icons.Default.ChevronRight, contentDescription = null, tint = mutedText)
             }
             Text(text, style = MaterialTheme.typography.bodyMedium, color = mutedText)
-            if (action != null) PrimaryButton(action, null, tag, Modifier.fillMaxWidth().padding(top = 8.dp), isMain = true, onClick = onOpen)
+            if (action != null && onOpen != null) PrimaryButton(action, null, tag, Modifier.fillMaxWidth().padding(top = 8.dp), isMain = true, onClick = onOpen)
         }
     }
 }

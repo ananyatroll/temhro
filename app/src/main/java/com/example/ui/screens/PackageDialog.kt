@@ -1,12 +1,12 @@
 package com.example.ui.screens
 
+import com.example.ui.components.ChoiceButton
 import com.example.ui.components.pressBounce
 import com.example.ui.theme.isDarkSurface
 import com.example.ui.components.glassLight
 import com.example.ui.components.lineColor
 import com.example.ui.components.popupColor
 import com.example.ui.components.controlColor
-import com.example.ui.theme.chosenFill
 import com.example.ui.components.OneLineText
 import com.example.ui.components.QuietButton
 import com.example.ui.components.focusRing
@@ -268,19 +268,8 @@ private fun OrderOptions(choice: OrderChoice, t: (String) -> String) {
             Row(Modifier.fillMaxWidth().selectableGroup(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 (2..5).forEach { year ->
                     val selected = choice.year == year
-                    Surface(
-                        shape = ControlShape,
-                        color = choiceColor(selected),
-                        border = choiceBorder(selected),
-                        modifier = Modifier
-                            .weight(1f)
-                            .clip(ControlShape)
-                            .selectable(selected, role = Role.RadioButton) { choice.year = year }
-                            .testTag("order_year_$year")
-                    ) {
-                        Box(Modifier.heightIn(min = 48.dp), contentAlignment = Alignment.Center) {
-                            Text("$year", fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface)
-                        }
+                    ChoiceButton(selected, "order_year_$year", { choice.year = year }, Modifier.weight(1f)) {
+                        Box(Modifier.heightIn(min = 48.dp), contentAlignment = Alignment.Center) { Text("$year", fontWeight = FontWeight.Bold) }
                     }
                 }
             }
@@ -342,37 +331,20 @@ private fun Choices(title: String, rows: @Composable () -> Unit) {
 
 @Composable
 private fun ChoiceRow(label: String, price: String?, selected: Boolean, tag: String, modifier: Modifier = Modifier, note: String? = null, onClick: () -> Unit) {
-    Surface(
-        shape = ControlShape,
-        color = choiceColor(selected),
-        border = choiceBorder(selected),
-        modifier = modifier
-            .fillMaxWidth()
-            .pressBounce()
-            .focusRing()
-            .clip(ControlShape)
-            .selectable(selected, role = Role.RadioButton, onClick = onClick)
-            .testTag(tag)
-    ) {
+    ChoiceButton(selected, tag, onClick, modifier.fillMaxWidth()) {
         Row(
             Modifier.heightIn(min = 48.dp).padding(horizontal = 16.dp, vertical = 8.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(8.dp)
         ) {
             Column(Modifier.weight(1f)) {
-                Text(label, color = MaterialTheme.colorScheme.onSurface)
-                if (note != null) Text(note, style = MaterialTheme.typography.bodySmall, color = accentText)
+                Text(label, fontWeight = FontWeight.SemiBold)
+                if (note != null) Text(note, style = MaterialTheme.typography.bodySmall)
             }
-            if (price != null) Text(price, style = MaterialTheme.typography.bodyLarge.copy(fontWeight = FontWeight.Bold).tabular, color = MaterialTheme.colorScheme.onSurface)
+            if (price != null) Text(price, style = MaterialTheme.typography.bodyLarge.copy(fontWeight = FontWeight.Bold).tabular)
         }
     }
 }
-
-@Composable
-private fun choiceColor(selected: Boolean): Color = if (selected) EmeraldPrimary.copy(alpha = 0.10f) else if (isDarkSurface) Color.White.copy(alpha = 0.06f) else Color.White.copy(alpha = 0.55f)
-
-@Composable
-private fun choiceBorder(selected: Boolean) = BorderStroke(2.dp, if (selected) EmeraldPrimary else lineColor)
 
 /** Asked once, before the 72 hours start. */
 @Composable

@@ -1,5 +1,15 @@
 package com.example.ui.screens
 
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.shrinkVertically
+import androidx.compose.animation.expandVertically
+import androidx.compose.animation.AnimatedVisibility
+import com.example.ui.theme.LabelShape
+import androidx.compose.foundation.border
+import com.example.ui.components.ChoiceLooks
+import com.example.ui.components.ChoiceButton
 import com.example.ui.components.pressBounce
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.animation.core.spring
@@ -8,7 +18,6 @@ import com.example.ui.components.ListRow
 import com.example.ui.components.controlLine
 import com.example.ui.theme.tileFill
 import com.example.ui.theme.wrongFill
-import com.example.ui.theme.chosenFill
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import com.example.ui.components.DangerDialog
@@ -219,7 +228,7 @@ fun QuestionsArena(
                 verticalArrangement = Arrangement.spacedBy(8.dp)
             ) {
                 Text(
-                    t("question_position").replace("{n}", "${index + 1}").replace("{total}", "$totalQuestions"),
+                    t("question_position").replace("{n}", "${index + 1}"),
                     style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold),
                     color = mutedText
                 )
@@ -239,26 +248,18 @@ fun QuestionsArena(
                                 letter = letter,
                                 text = text,
                                 selected = chosen == letter,
-                                result = if (isRevealed) letter.equals(question.correctOption, ignoreCase = true) else null,
-                                color = look.color
+                                result = if (isRevealed) letter.equals(question.correctOption, ignoreCase = true) else null
                             ) { if (!isRevealed) onSelectOption(question.id, letter) }
                         }
                 }
                 // Opens like a blind, from the top down
                 Reveal(isRevealed) {
-                    val isRight = chosen.equals(question.correctOption, ignoreCase = true)
                     Column(Modifier.padding(top = 16.dp)) {
-                        Text(
-                            if (isRight) personal(t("answer_right"), name) else t("answer_is").replace("{answer}", question.correctOption),
-                            style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
-                            color = accentText
-                        )
                         if (question.explanation.isNotBlank()) {
                             Text(
                                 question.explanation,
                                 style = MaterialTheme.typography.bodyLarge,
-                                color = MaterialTheme.colorScheme.onSurface,
-                                modifier = Modifier.padding(top = 8.dp)
+                                color = MaterialTheme.colorScheme.onSurface
                             )
                         }
                     }
@@ -266,6 +267,12 @@ fun QuestionsArena(
             }
         }
 
+        val answer = selectedAnswers[question.id]
+        val isRight = answer.equals(question.correctOption, ignoreCase = true)
+        AnswerVerdict(
+            !isExam && question.id in revealedAnswers, isRight,
+            if (isRight) personal(t("answer_right"), name) else t("answer_is").replace("{answer}", question.correctOption)
+        )
         Row(Modifier.fillMaxWidth().padding(16.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             if (index > 0) {
                 OutlineButton(t("btn_previous"), null, "question_previous", Modifier.weight(1f), onClick = onPrevious)
@@ -282,14 +289,9 @@ fun QuestionsArena(
 
 /** [result] is null until the answer is checked, then says if this option is the right one. */
 @Composable
-private fun AnswerRow(letter: String, text: String, selected: Boolean, result: Boolean?, color: Color, onClick: () -> Unit) {
+private fun AnswerRow(letter: String, text: String, selected: Boolean, result: Boolean?, onClick: () -> Unit) {
     val right = result == true
     val wrong = result == false && selected
-    val accent = when {
-        right -> Color(0xFF047857)
-        wrong -> Color(0xFFB91C1C)
-        else -> color
-    }
     // Right answers hop, wrong ones shake. Not when an old answer is opened again.
     val first = remember { result }
     val move = remember { Animatable(0f) }
@@ -300,41 +302,44 @@ private fun AnswerRow(letter: String, text: String, selected: Boolean, result: B
             move.animateTo(0f, spring(0.35f, 600f))
         }
     }
-    Surface(
-        shape = ControlShape,
-        color = when {
-            right -> chosenFill
-            wrong -> wrongFill
-            else -> cardColor
-        },
-        border = BorderStroke(if (selected || right) 2.dp else 1.dp, if (selected || right) accent else controlLine),
-        modifier = Modifier
-            .fillMaxWidth()
-            .graphicsLayer {
-                if (wrong) translationX = move.value * 8.dp.toPx() else (1f + move.value * 0.04f).let { scaleX = it; scaleY = it }
-            }
-            .then(if (result == null) Modifier.pressBounce() else Modifier)
-            .clip(ControlShape)
-            .selectable(selected, role = Role.RadioButton, onClick = onClick)
-            .testTag("answer_$letter")
+    val look = when {
+        right -> ChoiceLooks.right
+        wrong -> ChoiceLooks.wrong
+        selected -> ChoiceLooks.picked
+        else -> ChoiceLooks.idle
+    }
+    ChoiceButton(
+        selected, "answer_$letter", onClick, look = look,
+        modifier = Modifier.fillMaxWidth().graphicsLayer {
+            if (wrong) translationX = move.value * 8.dp.toPx() else (1f + move.value * 0.05f).let { scaleX = it; scaleY = it }
+        }
     ) {
         Row(
             Modifier.heightIn(min = 60.dp).padding(horizontal = 16.dp, vertical = 8.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(16.dp)
         ) {
-            val filled = selected || right
-            Box(
-                Modifier.size(32.dp).clip(CircleShape).background(if (filled) accent else tileFill),
-                contentAlignment = Alignment.Center
-            ) {
-                when {
-                    right -> Icon(Icons.Default.Check, contentDescription = null, tint = Color.White, modifier = Modifier.size(24.dp))
-                    wrong -> Icon(Icons.Default.Close, contentDescription = null, tint = Color.White, modifier = Modifier.size(24.dp))
-                    else -> Text(letter, fontWeight = FontWeight.Bold, color = if (filled) Color.White else MaterialTheme.colorScheme.onSurface)
-                }
+            Box(Modifier.size(32.dp).border(2.dp, if (right || wrong) look.ink else look.edge, LabelShape), contentAlignment = Alignment.Center) {
+                Text(letter, fontWeight = FontWeight.Bold)
             }
-            Text(text, style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurface, modifier = Modifier.weight(1f))
+            Text(text, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))
+        }
+    }
+}
+
+/** Slides up over the buttons once the answer is checked: a tick or a cross, and which answer it was. */
+@Composable
+private fun AnswerVerdict(isShown: Boolean, isRight: Boolean, text: String) {
+    AnimatedVisibility(isShown, enter = expandVertically(spring(0.75f, 500f)) + fadeIn(tween(120)), exit = shrinkVertically(tween(120))) {
+        val look = if (isRight) ChoiceLooks.right else ChoiceLooks.wrong
+        Row(
+            Modifier.fillMaxWidth().background(look.face).padding(16.dp).semantics { liveRegion = LiveRegionMode.Polite }.testTag("answer_verdict"),
+            verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp)
+        ) {
+            Box(Modifier.size(32.dp).background(Color.White, CircleShape), contentAlignment = Alignment.Center) {
+                Icon(if (isRight) Icons.Default.Check else Icons.Default.Close, contentDescription = null, tint = look.face, modifier = Modifier.size(24.dp))
+            }
+            Text(text, style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold), color = look.ink)
         }
     }
 }
