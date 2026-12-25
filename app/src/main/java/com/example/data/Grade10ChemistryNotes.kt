@@ -1,5 +1,6 @@
 package com.example.data
 
+// Generated from Temhro Grade 10 Chemistry materials aligned to the official Ministry of Education textbook.
 object Grade10ChemistryNotes {
 
     fun getGrade10ChemistryNotes(): List<SubjectNote> {
@@ -22,70 +23,39 @@ object Grade10ChemistryNotes {
         }
 
         addNote(
-            "Unit 1 - Chemical Reactions and Stoichiometry",
-            "Chemical Equations, Redox, and Stoichiometric Calculations (Sections 1.1 - 1.6)",
-            """
-            • Chemical Reactions & Equations: Reactants ➔ Products with state symbols. Law of Conservation of Mass requires balanced equations.
-            • Types of Reactions: Combination (A+B ➔ AB), Decomposition (AB ➔ A+B), Single Displacement (A+BC ➔ AC+B), Double Displacement (AB+CD ➔ AD+CB).
-            • Redox Reactions: Oxidation (loss of electrons / increase in oxidation number) vs. Reduction (gain of electrons / decrease in oxidation number).
-            • Stoichiometry: Mole concept (6.022 × 10²³ particles), Molar Mass, Empirical vs. Molecular formulas.
-            • Limiting Reactant & Yield: Percentage Yield = (Actual Yield / Theoretical Yield) × 100%.
-            """.trimIndent()
+            "Unit 1: Chemical Reactions and Stoichiometry — Chemical Equations, Redox, and Stoichiometric Calculations",
+            "Unit 1: Chemical Reactions and Stoichiometry — Chemical Equations, Redox, and Stoichiometric Calculations",
+            "- A chemical equation shows reactants on the left, products on the right, and an arrow meaning \"reacts to form\". State symbols: (s) solid, (l) liquid, (g) gas, (aq) dissolved in water.\n- Equations must balance because atoms are not created or destroyed (law of conservation of mass). Change only the big numbers in front (coefficients), never the small numbers inside a formula.\n- Example: 2H2(g) + O2(g) → 2H2O(l). Left: 4 H and 2 O. Right: 4 H and 2 O. Balanced.\n- Reaction types: combination (A + B → AB), decomposition (AB → A + B), single replacement (A + BC → AC + B), double replacement (AB + CD → AD + CB), and combustion (fuel + O2 → CO2 + H2O).\n- Combustion example: CH4(g) + 2O2(g) → CO2(g) + 2H2O(g). Charcoal burning in a stove is mostly C(s) + O2(g) → CO2(g).\n- Oxidation is loss of electrons (or gain of oxygen). Reduction is gain of electrons (or loss of oxygen). Remember: OIL RIG — Oxidation Is Loss, Reduction Is Gain.\n- Oxidation numbers: free element = 0, oxygen usually −2, hydrogen usually +1, and the sum in a neutral compound = 0. In H2SO4, sulfur is +6 because 2(+1) + S + 4(−2) = 0.\n- The substance that is oxidised is the reducing agent. The substance that is reduced is the oxidising agent. In Zn(s) + CuSO4(aq) → ZnSO4(aq) + Cu(s), zinc is oxidised, so zinc is the reducing agent.\n- One mole contains 6.02 × 10^23 particles (Avogadro's number). Moles = mass (g) ÷ molar mass (g/mol). Example: 18 g of water is 18 ÷ 18 = 1 mol.\n- Stoichiometry uses the mole ratio from the balanced equation. For 2H2 + O2 → 2H2O, 4 mol H2 needs 2 mol O2 and makes 4 mol H2O.\n- At STP (0°C, 1 atm), 1 mol of any gas takes 22.4 L. Gas volume = moles × 22.4 L/mol at STP.\n- The limiting reactant runs out first and stops the reaction; the other reactant is in excess. Percent yield = (actual yield ÷ theoretical yield) × 100%."
         )
 
         addNote(
-            "Unit 2 - Solutions",
-            "Mixtures, Solution Process, Concentration, and Titrations (Sections 2.1 - 2.7)",
-            """
-            • Solution Types: Homogeneous mixture of solute in solvent. Solvation follows 'like dissolves like'.
-            • Solubility: Maximum solute dissolved at given temperature; affected by temperature and pressure (Henry's Law for gases).
-            • Concentration Units:
-              - Molarity (M) = moles of solute / Liters of solution
-              - Molality (m) = moles of solute / kg of solvent
-              - Mass/Volume Percentage, Mole Fraction
-            • Dilution Formula: M₁V₁ = M₂V₂.
-            """.trimIndent()
+            "Unit 2: Solutions — Mixtures, Solution Process, Concentration, and Titrations",
+            "Unit 2: Solutions — Mixtures, Solution Process, Concentration, and Titrations",
+            "- A mixture contains substances mixed but not chemically joined. Homogeneous mixtures look the same throughout (salt water, air); heterogeneous mixtures show separate parts (sand in water, injera batter with lumps).\n- A solution has a solute (the substance dissolved, smaller amount) and a solvent (the substance doing the dissolving, larger amount). In tea, water is the solvent and sugar is the solute.\n- Dissolving happens when solvent particles pull solute particles apart. \"Like dissolves like\": polar solvents like water dissolve polar and ionic solutes; oil does not dissolve in water.\n- Factors that speed up dissolving: stirring, smaller particle size (crushing), and higher temperature. These change the rate, not always the amount that can dissolve.\n- A saturated solution holds the maximum solute at that temperature; extra solute stays undissolved. Unsaturated can still dissolve more. Supersaturated holds more than normal and is unstable.\n- Solubility of most solids increases with temperature, but solubility of gases decreases when heated — warm soda goes flat faster than cold soda.\n- Concentration tells how much solute is in a given volume. Molarity (mol/L) = moles of solute ÷ volume of solution in litres. Example: 0.5 mol in 250 mL (0.25 L) = 2 mol/L.\n- Percent concentration: % by mass = (mass of solute ÷ mass of solution) × 100%. A 10% salt solution has 10 g salt in 100 g of solution.\n- Dilution adds solvent, so moles of solute stay the same: M1V1 = M2V2. Adding water to 100 mL of 2 M acid to make 400 mL gives 0.5 M.\n- Electrolytes dissolve to form ions and conduct electricity (NaCl, HCl). Non-electrolytes like sugar dissolve as molecules and do not conduct.\n- A titration finds an unknown concentration by reacting it with a solution of known concentration (standard solution) from a burette. The end point is where the indicator changes colour.\n- Titration calculation: use moles = molarity × volume (L), then the mole ratio from the balanced equation. For HCl + NaOH → NaCl + H2O the ratio is 1 : 1."
         )
 
         addNote(
-            "Unit 3 - Important Inorganic Compounds",
-            "Oxides, Acids, Bases, and Salts (Sections 3.1 - 3.5)",
-            """
-            • Oxides: Basic oxides (metal + O₂), Acidic oxides (nonmetal + O₂), Amphoteric oxides (react with both acids & bases like Al₂O₃, ZnO), Neutral oxides (NO, CO).
-            • Acids & Bases: Arrhenius, Brønsted-Lowry (proton donor/acceptor), Lewis (electron pair acceptor/donor) theories. Strong vs. weak electrolytes.
-            • Salts: Formed by neutralization (acid + base ➔ salt + water). Hydrolysis determines acidic, basic, or neutral pH of salt solutions.
-            """.trimIndent()
+            "Unit 3: Important Inorganic Compounds — Oxides, Acids, Bases, and Salts",
+            "Unit 3: Important Inorganic Compounds — Oxides, Acids, Bases, and Salts",
+            "- Oxides are compounds of an element with oxygen. Metal oxides are usually basic (CaO, MgO); nonmetal oxides are usually acidic (CO2, SO2); some like Al2O3 and ZnO are amphoteric, reacting with both acids and bases.\n- Basic oxide + acid → salt + water: CaO + 2HCl → CaCl2 + H2O. Acidic oxide + base → salt + water: CO2 + 2NaOH → Na2CO3 + H2O.\n- Acids produce H+ ions in water (Arrhenius). Strong acids (HCl, H2SO4, HNO3) ionise completely; weak acids (ethanoic acid in vinegar, citric acid in lemon) ionise partly.\n- Bases produce OH− ions in water; soluble bases are alkalis (NaOH, KOH). Ammonia solution is a weak alkali: NH3 + H2O ⇌ NH4+ + OH−.\n- pH scale runs 0–14: below 7 acidic, 7 neutral, above 7 alkaline. Each step of 1 means 10 times more or less H+. Indicators: litmus is red in acid, blue in alkali; phenolphthalein is colourless in acid, pink in alkali.\n- General acid reactions: acid + metal → salt + hydrogen (Zn + 2HCl → ZnCl2 + H2); acid + carbonate → salt + water + CO2 (CaCO3 + 2HCl → CaCl2 + H2O + CO2); acid + base → salt + water (neutralisation).\n- Neutralisation ionic equation is always H+(aq) + OH−(aq) → H2O(l), whichever acid and alkali you use.\n- Salts are made by neutralisation, by acid + metal, acid + carbonate, or precipitation. Soluble salts are recovered by evaporation/crystallisation; insoluble salts by filtration.\n- Solubility rules: all nitrates are soluble; most chlorides soluble except AgCl and PbCl2; most sulfates soluble except BaSO4, PbSO4, CaSO4 (slightly); most carbonates insoluble except sodium, potassium, ammonium.\n- Common useful compounds: Ca(OH)2 (slaked lime, used in construction and treating acidic soil), Na2CO3 (washing soda), NaHCO3 (baking soda), NH4NO3 and urea (fertilisers), CaSO4·2H2O (gypsum).\n- Acid rain forms when SO2 and nitrogen oxides dissolve in rain: SO2 + H2O → H2SO3, and further oxidation gives sulfuric acid. It damages buildings, crops, and lakes.\n- Handling: concentrated acids are corrosive. Always add acid to water slowly, never water to concentrated acid, and wear eye protection."
         )
 
         addNote(
-            "Unit 4 - Energy Changes and Electrochemistry",
-            "Thermochemistry, Galvanic Cells, and Electrolysis (Sections 4.1 - 4.4)",
-            """
-            • Thermochemistry: Exothermic (ΔH < 0, heat released) vs. Endothermic (ΔH > 0, heat absorbed) reactions.
-            • Galvanic (Voltaic) Cells: Spontaneous redox reaction generates electricity (e.g. Daniell cell, Zn/Cu electrodes, salt bridge).
-            • Electrolytic Cells: Non-spontaneous reaction driven by external DC power; applications in electroplating, aluminum extraction (Hall-Héroult), chlor-alkali.
-            """.trimIndent()
+            "Unit 4: Energy Changes and Electrochemistry — Thermochemistry, Galvanic Cells, and Electrolysis",
+            "Unit 4: Energy Changes and Electrochemistry — Thermochemistry, Galvanic Cells, and Electrolysis",
+            "- Exothermic reactions release heat to the surroundings (temperature rises): combustion, neutralisation, respiration. Endothermic reactions absorb heat (temperature falls): photosynthesis, dissolving ammonium nitrate.\n- Enthalpy change ΔH is negative for exothermic and positive for endothermic. Burning methane: CH4 + 2O2 → CO2 + 2H2O, ΔH = −890 kJ/mol.\n- Bond breaking absorbs energy; bond making releases energy. A reaction is exothermic when energy released making new bonds is greater than energy used breaking old bonds.\n- Heat change in solution: q = m × c × ΔT, where m is mass of solution (g), c = 4.18 J/g°C for water, and ΔT is temperature change. Example: 100 g water warming 5°C absorbs 100 × 4.18 × 5 = 2090 J.\n- Activation energy is the minimum energy particles need to react. Catalysts lower activation energy and speed reactions without being used up, e.g. enzymes in the body, iron in ammonia manufacture.\n- A galvanic (voltaic) cell turns chemical energy into electrical energy using a spontaneous redox reaction, like a dry cell battery powering a torch.\n- In a Zn/Cu cell: zinc is the anode (oxidation: Zn → Zn2+ + 2e−), copper is the cathode (reduction: Cu2+ + 2e− → Cu). Electrons flow through the wire from zinc to copper; a salt bridge completes the circuit.\n- The more reactive metal is the anode and loses electrons. Bigger difference in reactivity between the two metals gives a bigger voltage.\n- Electrolysis uses electricity to drive a non-spontaneous reaction. It needs an electrolyte (molten or in solution) and electrodes; inert electrodes are graphite or platinum.\n- In electrolysis, cations (+) move to the cathode (−) and are reduced; anions (−) move to the anode (+) and are oxidised. Remember: reduction at cathode, oxidation at anode, in both cell types.\n- Electrolysis of molten NaCl: cathode Na+ + e− → Na; anode 2Cl− → Cl2 + 2e−. Electrolysis of water (with a little acid): 2H2O → 2H2 + O2, hydrogen volume double the oxygen.\n- Uses of electrolysis: extracting reactive metals (aluminium from bauxite), electroplating (coating objects with a thin metal layer), purifying copper, and making chlorine and NaOH from brine."
         )
 
         addNote(
-            "Unit 5 - Metals and Nonmetals",
-            "Properties, Metallurgy, and Nonmetal Production (Sections 5.1 - 5.3)",
-            """
-            • Metals: Luster, high electrical/thermal conductivity, malleability, ductility. Extracted via pyrometallurgy (blast furnace for iron), electrometallurgy.
-            • Nonmetals: Production and properties of sulfur (Contact process for H₂SO₄), nitrogen/ammonia (Haber process), chlorine.
-            """.trimIndent()
+            "Unit 5: Metals and Nonmetals — Properties, Metallurgy, and Nonmetal Production",
+            "Unit 5: Metals and Nonmetals — Properties, Metallurgy, and Nonmetal Production",
+            "- Metals are generally shiny, malleable (can be hammered into sheets), ductile (drawn into wires), good conductors of heat and electricity, and form positive ions. Nonmetals are often dull, brittle, poor conductors, and form negative ions or share electrons.\n- Reactivity series (most to least): potassium, sodium, calcium, magnesium, aluminium, zinc, iron, lead, hydrogen, copper, silver, gold. A more reactive metal displaces a less reactive one from its compound.\n- Metals above hydrogen react with dilute acid to give hydrogen; copper, silver, and gold do not. Potassium and sodium react violently with cold water; magnesium reacts slowly with hot water/steam.\n- Metallurgy is extracting metals from ores. Ores are rocks containing enough metal compound to be worth mining, e.g. bauxite (aluminium), haematite Fe2O3 (iron), galena PbS (lead).\n- Extraction method depends on reactivity: very reactive metals (K, Na, Ca, Mg, Al) by electrolysis; medium metals (Zn, Fe, Pb) by reduction with carbon; unreactive metals (Cu, Ag, Au) found native or by simple heating.\n- Iron is extracted in a blast furnace: coke burns C + O2 → CO2, then CO2 + C → 2CO, and carbon monoxide reduces the ore: Fe2O3 + 3CO → 2Fe + 3CO2. Limestone removes sandy impurities as slag.\n- Aluminium is extracted by electrolysis of molten aluminium oxide dissolved in cryolite, which lowers the melting point and saves energy.\n- Alloys are mixtures of metals (or metal + carbon) with better properties: steel (iron + carbon, stronger), brass (copper + zinc), bronze (copper + tin), stainless steel (iron + chromium + nickel, resists rust).\n- Rusting needs both oxygen and water: iron + oxygen + water → hydrated iron(III) oxide. Prevent rust by painting, oiling, galvanising (zinc coating), or sacrificial protection with a more reactive metal.\n- Nonmetal production: oxygen and nitrogen by fractional distillation of liquid air; chlorine and hydrogen from electrolysis of brine; sulfur from underground deposits or from oil/gas purification.\n- Ammonia is made by the Haber process: N2 + 3H2 ⇌ 2NH3, using an iron catalyst, about 450°C and high pressure. Ammonia is mainly used for fertilisers.\n- Sulfuric acid is made by the Contact process: S + O2 → SO2; 2SO2 + O2 ⇌ 2SO3 (vanadium(V) oxide catalyst); SO3 is absorbed into concentrated H2SO4 to make oleum, then diluted. It is used for fertilisers, detergents, and car batteries."
         )
 
         addNote(
-            "Unit 6 - Hydrocarbons and Their Natural Sources",
-            "Alkanes, Alkenes, Alkynes, Aromatics, and Petroleum (Sections 6.1 - 6.5)",
-            """
-            • Hydrocarbons: Organic compounds containing only carbon and hydrogen.
-            • Alkanes (C_n H_{2n+2}): Saturated, single bonds, substitution reactions.
-            • Alkenes (C_n H_{2n}) & Alkynes (C_n H_{2n-2}): Unsaturated, double/triple bonds, addition reactions.
-            • Aromatics (Benzene C₆H₆): Delocalized π-electron ring, resonance stability.
-            • Natural Sources: Crude oil fractional distillation, cracking processes, natural gas.
-            """.trimIndent()
+            "Unit 6: Hydrocarbons and Their Natural Sources — Alkanes, Alkenes, Alkynes, Aromatics, and Petroleum",
+            "Unit 6: Hydrocarbons and Their Natural Sources — Alkanes, Alkenes, Alkynes, Aromatics, and Petroleum",
+            "- Organic chemistry studies carbon compounds. Hydrocarbons contain only carbon and hydrogen. Carbon forms four covalent bonds, so it makes long chains, branches, and rings.\n- Alkanes are saturated (only single bonds), general formula CnH2n+2: methane CH4, ethane C2H6, propane C3H8, butane C4H10. They are fairly unreactive but burn well as fuels.\n- Alkane combustion: complete combustion gives CO2 + H2O (CH4 + 2O2 → CO2 + 2H2O). Incomplete combustion in limited oxygen gives poisonous carbon monoxide: 2CH4 + 3O2 → 2CO + 4H2O.\n- Alkenes are unsaturated with one C=C double bond, general formula CnH2n: ethene C2H4, propene C3H6. The double bond makes them reactive.\n- Alkene test: bromine water turns from orange to colourless with an alkene, because bromine adds across the double bond: C2H4 + Br2 → C2H4Br2 (addition reaction).\n- Alkenes undergo addition polymerisation to make plastics: many ethene molecules join into poly(ethene). Other addition reactions add H2 (hydrogenation), water (to make ethanol), or HBr across the double bond.\n- Alkynes have a C≡C triple bond, general formula CnH2n−2: ethyne (acetylene) C2H2, used in welding torches because it burns with a very hot flame.\n- Aromatic hydrocarbons contain a benzene ring, C6H6, with alternating double bonds drawn as a circle. Benzene is used to make plastics, dyes, and medicines; it is toxic, so handle with care.\n- Isomers have the same molecular formula but different structures, e.g. butane and methylpropane are both C4H10 but have different boiling points.\n- Petroleum (crude oil) is a mixture of hydrocarbons formed from ancient sea organisms buried under rock for millions of years. Natural gas is mainly methane.\n- Fractional distillation separates crude oil by boiling point: refinery gases (LPG for cooking), petrol (gasoline), kerosene (jet fuel and lamps), diesel, lubricating oils, bitumen (road tar). Shorter chains boil at lower temperatures and are more flammable and less viscous.\n- Cracking breaks long-chain alkanes into shorter, more useful alkanes and alkenes using heat and a catalyst, e.g. C10H22 → C8H18 + C2H4. This increases petrol supply and provides ethene for plastics."
         )
 
         return notesList
