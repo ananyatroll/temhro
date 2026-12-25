@@ -23,7 +23,7 @@ object Grade12EnglishNotes {
 
         // Unit 1
         addNote(
-            "Unit 1 - Sustainable Development",
+            "Unit 1 Sustainable Development",
             "Grammar Skills: Present Perfect and Past Simple / Used to and Would",
             """
             • The Past Simple is used to talk about completed actions at a specific time in the past.
@@ -40,19 +40,20 @@ object Grade12EnglishNotes {
 
         // Unit 2
         addNote(
-            "Unit 2 - Global Warming",
-            "Grammar Skills: The Passive Voice",
+            "Unit 2 Time Management",
+            "Grammar Skills: Result Clauses, Wish and Gerunds",
             """
-            • The Passive Voice is used when the focus is on the action or the receiver of the action rather than the doer.
-            • Structure: Form of 'be' + Past Participle (V3).
-            • Example (Present Simple Passive): "Trees are planted every year."
-            • Example (Past Simple Passive): "The report was written by the committee."
+            • Key words: deadline (latest time to finish), schedule (plan of times), prioritise (most important first), procrastinate (delay without reason), punctual (on time).
+            • Result: so + adjective/adverb + that; such + (a/an) + adjective + noun + that. Connectors: therefore, consequently, as a result.
+            • Wish: present wish = wish + past simple (I wish I had more time); past regret = wish + past perfect; complaint = wish + would.
+            • A gerund is verb + -ing used as a noun: subject (Planning saves time), object (She enjoys reading), after a preposition (good at organising), complement (My aim is becoming a teacher).
+            • Fix run-on sentences by splitting them, using a semicolon, or adding a comma and a conjunction. Set SMART goals and do urgent and important tasks first.
             """.trimIndent()
         )
 
         // Unit 3
         addNote(
-            "Unit 3 - Evidence on Traffic Accident",
+            "Unit 3 Evidence on Traffic Accident",
             "Grammar Skills: Tense Balance in Conditional Sentences",
             """
             • Zero Conditional: Used for general truths and facts. Structure: If + Present Simple, Present Simple.
@@ -65,7 +66,7 @@ object Grade12EnglishNotes {
 
         // Unit 4
         addNote(
-            "Unit 4 - Natural Resource Management",
+            "Unit 4 Natural Resource Management",
             "Grammar Skills: Adverbial Clauses of Time",
             """
             • Adverbial clauses of time tell us when something happens. They start with conjunctions like when, before, after, while, as, by the time, until, since, and as soon as.
@@ -82,7 +83,7 @@ object Grade12EnglishNotes {
 
         // Unit 5
         addNote(
-            "Unit 5 - Mechanized Agriculture",
+            "Unit 5 Mechanized Agriculture",
             "Grammar Skills: Gerunds, Infinitives, and Participles",
             """
             • Gerunds: The -ing form of a verb acting as a noun. Used after certain verbs like 'enjoy', 'finish', 'avoid'.
@@ -95,7 +96,7 @@ object Grade12EnglishNotes {
 
         // Unit 6
         addNote(
-            "Unit 6 - Green Economies",
+            "Unit 6 Green Economies",
             "Grammar Skills: Relative Pronouns",
             """
             • WHO: Relates to people (subject).
@@ -112,7 +113,7 @@ object Grade12EnglishNotes {
 
         // Unit 7
         addNote(
-            "Unit 7 - National Pride",
+            "Unit 7 National Pride",
             "Grammar Skills: Direct and Indirect Speech",
             """
             • Direct Speech: Quoting the exact words spoken.
@@ -125,18 +126,22 @@ object Grade12EnglishNotes {
 
         // Unit 8
         addNote(
-            "Unit 8 - Telemedicine",
+            "Unit 8 Telemedicine",
             "Grammar Skills: Active and Passive Voice Revision",
             """
             • Active Voice: The subject performs the action.
             • Passive Voice: The subject receives the action.
             • Passive is often used when the doer is unknown or unimportant.
+            
+            • Active voice: subject does the action. *Doctors treat patients.* Passive voice: subject receives the action. *Patients are treated by doctors.*
+            • To change active to passive: object becomes subject, use correct form of be + past participle, add by + old subject if needed.
+            • Present perfect: *He has sent the results → The results have been sent.*
             """.trimIndent()
         )
 
         // Unit 9
         addNote(
-            "Unit 9 - Conflict Management",
+            "Unit 9 Conflict Management",
             "Grammar Skills: Faulty Subject-Verb Agreement",
             """
             • The subject and verb must agree in number (singular or plural).
@@ -144,6 +149,19 @@ object Grade12EnglishNotes {
             • Subjects joined by 'or' or 'nor' take a verb that agrees with the nearer subject.
             • Example: "Neither spoken words nor body language are unimportant."
             • Example: "An apple or grapes makes a better choice."
+            """.trimIndent()
+        )
+
+        // Unit 10
+        addNote(
+            "Unit 10 Robotics",
+            "Grammar Skills: Conjunctions, Sentence Errors and Writing a CV",
+            """
+            • Robotics combines computer science and engineering. A robot senses, processes information and acts, often autonomously. Sensors detect, the controller decides, actuators move.
+            • Key words: replicate (exact copy), mimic (imitate), hazardous (involving risk), end effector (tool at the end of a robot arm), manipulator (the arm).
+            • Coordinating conjunctions: for, and, nor, but, or, yet, so. Subordinating: although (contrast), unless (condition), so that (purpose), whenever (time). Correlative pairs: either...or, both...and.
+            • Correct fragments, run-on sentences, faulty parallelism (reading, writing and speaking) and subject-verb agreement (each robot has).
+            • A CV summarises education, experience and skills: contact details, objective, education and experience most recent first, skills, referees. Never include false information.
             """.trimIndent()
         )
 

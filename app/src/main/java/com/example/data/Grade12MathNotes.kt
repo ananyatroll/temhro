@@ -23,7 +23,7 @@ object Grade12MathNotes {
 
         // Unit 1
         addNote(
-            "Unit 1 - Sequences and Series",
+            "Unit 1: Sequences and Series",
             "Sequence / Arithmetic and Geometric Sequences / Sigma Notation and Partial Sums / Infinite Series / Applications",
             """
             • A sequence is an arrangement of numbers in a definite order according to some rule. A sequence is a function whose domain is the collection of all integers greater than or equal to a given integer m (usually 0 or 1).
@@ -35,12 +35,13 @@ object Grade12MathNotes {
             • Sum of Geometric Sequence: S_n = G_1(1 - r^n) / (1 - r) for r ≠ 1.
             • Infinite Series: Converges if the sequence of partial sums {S_n} converges to a limit S. Sum of infinite geometric series: S = G_1 / (1 - r) if |r| < 1.
             • Applications include salary increases (arithmetic), population growth (geometric), and financial calculations.
+                        • Official subtopics: Recursive sequences: Fibonacci and Mulatu, each term from earlier terms.
             """.trimIndent()
         )
 
         // Unit 2
         addNote(
-            "Unit 2 - Introductions to Calculus",
+            "Unit 2: Introductions to Calculus",
             "Introduction to Derivatives / Application of Derivative / Introduction to Integration",
             """
             • Rate of Change: A measure of how a function's value changes as its input changes. Average Rate of Change on [a, b]: Δy/Δx = (f(b) - f(a)) / (b - a).
@@ -50,12 +51,13 @@ object Grade12MathNotes {
             • Integration: The process of finding a function from its derivative, also known as anti-differentiation.
             • Riemann Sum: For a partition P = {x_0, x_1, ..., x_n} on [a, b], the sum Σ (k=1 to n) f(t_k)Δx_k is a Riemann sum.
             • Definite Integral: If f is a function over [a, b] and F is any anti-derivative of f, then ∫ (a to b) f(x)dx = F(b) - F(a).
+                        • Official subtopics: Limits: derivative is limit of average rate of change, slope of tangent.
             """.trimIndent()
         )
 
         // Unit 3
         addNote(
-            "Unit 3 - Statistics",
+            "Unit 3: Statistics",
             "Measures of Absolute Dispersions / Interpretation of Relative Dispersions / Use of Frequency Curves / Sampling Techniques",
             """
             • Measure of Dispersion: The degree to which numerical data tends to spread about an average value.
@@ -67,12 +69,13 @@ object Grade12MathNotes {
             • Skewness: Describes the lack of symmetry in a distribution.
             • Sampling: The collection of data from a subset (sample) of a population. Random Sampling: Every individual has an equal chance of selection (e.g., lottery method).
             • Importance: Statistics is used in schools, business forecasting, weather forecasting, and health insurance.
+                        • Official subtopics: Skewness: right tail means mean above median; left tail means mean below median.
             """.trimIndent()
         )
 
         // Unit 4
         addNote(
-            "Unit 4 - Introduction to Linear Programming",
+            "Unit 4: Introduction to Linear Programming",
             "Graphical Solutions of System of Linear Inequalities / Maximum and Minimum Values",
             """
             • Linear Inequality: A statement involving signs like <, >, ≤, or ≥.
@@ -86,7 +89,7 @@ object Grade12MathNotes {
 
         // Unit 5
         addNote(
-            "Unit 5 - Mathematical Applications in Business",
+            "Unit 5: Mathematical Applications in Business",
             "Basic Mathematical Concepts in Business / Time Value of Money / Saving, Investing and Borrowing Money / Taxation",
             """
             • Ratio: A comparison of two numbers by division. Rate: A comparison of two quantities with different units. Proportion: A statement that two ratios are equal. Percentage: A ratio whose second term is 100.

@@ -23,7 +23,7 @@ object Grade12GeographyNotes {
 
         // Unit 1
         addNote(
-            "Unit 1 - Major Geological Processes Associated with Plate Tectonics",
+            "Unit 1: Major Geological Processes Associated with Plate Tectonics",
             "Continental Drift Theory / Major Geological Processes",
             """
             • Continental Drift Theory: Presupposes that earth's continents have moved over geologic time relative to each other, appearing to have "drifted" across the ocean bed.
@@ -35,12 +35,13 @@ object Grade12GeographyNotes {
             • River Landforms: Meanders (winding curves), Ox-bow lakes (U-shaped cut-offs), Flood plains (sediment deposits), and Deltas (triangular land at mouth).
             • Desert Landforms: Sand dunes (hills of sand), Barkhans (crescent-shaped), and Loess (fertile wind-blown deposits).
             • Mass Wasting: Downslope movement of rock and soil under gravity, influenced by water, slope angle, and human activities.
+                        • Official subtopics: Plate boundaries: convergent (fold mountains, trenches), divergent (rift valleys), transform (earthquakes).
             """.trimIndent()
         )
 
         // Unit 2
         addNote(
-            "Unit 2 - Climate Change",
+            "Unit 2: Climate Change",
             "Basic Concepts of Climate Change / Consequences of Climate Change",
             """
             • Evidence: Atmospheric concentrations of greenhouse gases like CO₂, methane (CH₄), and nitrous oxide (N₂O) have increased over the last few centuries.
@@ -49,12 +50,13 @@ object Grade12GeographyNotes {
             • Human Induced: Steady increase in CO₂ due to burning fossil fuels and deforestation. Trees store CO₂; when burned, it returns to the atmosphere.
             • Global average temperatures have risen by about 1°C since the late 19th century.
             • Projected impacts: Substantial warming, increased water vapor, extreme precipitation, worsening droughts, melting sea ice, and rising sea levels.
+                        • Official subtopics: Climate trends and causes; mitigation versus adaptation; international agreements; Ethiopia CRGE strategy.
             """.trimIndent()
         )
 
         // Unit 3
         addNote(
-            "Unit 3 - Management of Conflict over Resources",
+            "Unit 3: Management of Conflict over Resources",
             "Resource Use Policies and Related Conflicts / Governance of Natural Resources",
             """
             • Drivers of Conflict: Competition over scarce renewable resources, poor governance, and transboundary dynamics.
@@ -67,19 +69,20 @@ object Grade12GeographyNotes {
 
         // Unit 4
         addNote(
-            "Unit 4 - Population Policies, Programs and the Environment",
+            "Unit 4: Population Policies, Programs and the Environment",
             "Theories on Population Growth and Development",
             """
             • Malthusian Theory: Population grows geometrically while food production increases linearly, leading to a "Malthusian crisis" of poverty and hunger.
             • Malthusian Checks: Preventive checks (moral restraint/late marriage) and Positive checks (disease, war, famine).
             • Boserup's Hypothesis: Population growth drives agricultural innovation and intensification.
             • Ultimate Resource Theory: Julian Simon argued that people are the ultimate resource, capable of innovating to sustain growth.
+                        • Official subtopics: Population policies: family planning, girls education, health services; effects on development and environment.
             """.trimIndent()
         )
 
         // Unit 5
         addNote(
-            "Unit 5 - Challenges of Economic Development",
+            "Unit 5: Challenges of Economic Development",
             "Faces of Poverty / Globalization / Corruption",
             """
             • Absolute Poverty: Comparing households based on a fixed income level regardless of economic growth.
@@ -89,12 +92,13 @@ object Grade12GeographyNotes {
             • Trade Imbalance: Occurs when a country borrows to pay for imports (current account deficit) or when companies outsource manufacturing.
             • Corruption Perceptions Index (CPI): A composite indicator by Transparency International scoring countries from 0 (most corrupt) to 100 (least corrupt).
             • Remedial Measures: Strong leadership example, credible investigations, involving citizens, and a responsible press.
+                        • Official subtopics: Global health crises reduce productivity and slow development.
             """.trimIndent()
         )
 
         // Unit 6
         addNote(
-            "Unit 6 - Solutions to Environmental and Sustainability Problems",
+            "Unit 6: Solutions to Environmental and Sustainability Problems",
             "Environmental Problems / Environmentally Friendly Indigenous Practices",
             """
             • Environment Formula: I = f(PAT), where I is impact, P is population, A is affluence/consumption, and T is technology.
@@ -107,7 +111,7 @@ object Grade12GeographyNotes {
 
         // Unit 7
         addNote(
-            "Unit 7 - Contemporary Global Geographic Issues and Public Concerns",
+            "Unit 7: Contemporary Global Geographic Issues and Public Concerns",
             "Desertification / Drought",
             """
             • Desertification: Land degradation in drylands (arid, semi-arid, sub-humid areas).
@@ -116,16 +120,22 @@ object Grade12GeographyNotes {
             • Types: Meteorological (lack of rain), Hydrological (impact on water bodies), and Agricultural (moisture deficit affecting crops).
             • Indices: Palmer Drought Severity Index (PDSI), Crop Moisture Index (CMI), and Standardized Precipitation Index (SPI).
             • Socio-economic Impacts: Reduced income for farmers, increased food prices, and migration for relief food.
+                        • Official subtopics: Famine and food insecurity: drought, conflict and poverty; early warning and food reserves.
             """.trimIndent()
         )
 
         // Unit 8
         addNote(
-            "Unit 8 - Geographical Enquiry and Map Making",
+            "Unit 8: Geographical Enquiry and Map Making",
             "Fundamentals of Research in Geography",
             """
             • Research Approaches: Quantitative (numerical data), Qualitative (descriptive/meaning), and Mixed (combining both).
             • GIS Map Classification: Natural breaks (Jenks) and Equal interval mapping are methods used to categorize data for visualization.
+            
+            • Geographical enquiry: a systematic way to ask and answer questions about places, people, and environment using evidence.
+            • Steps of enquiry: (1) identify a problem or question, (2) form a hypothesis, (3) plan data collection, (4) collect data, (5) analyse and present data, (6) draw conclusions, (7) evaluate the method.
+            • Research question: clear and focused, for example: Why is soil erosion severe on the hills near our school?
+                        • Official subtopics: GIS layers spatial data; map making needs scale, legend, title and north arrow.
             """.trimIndent()
         )
 

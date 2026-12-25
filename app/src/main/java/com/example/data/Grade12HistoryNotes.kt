@@ -23,7 +23,7 @@ object Grade12HistoryNotes {
 
         // Unit 1
         addNote(
-            "Unit 1 - Development of Capitalism and Nationalism from 1815 to 1914",
+            "Unit 1: Development of Capitalism and Nationalism 1815-1914",
             "Development of Capitalism / The Industrial Revolution and Imperialism / Unification of Italy and Germany",
             """
             • Capitalism emerged in Northwestern Europe (Great Britain and the Netherlands) from the 16th to 17th centuries during the era of mercantilism.
@@ -36,23 +36,25 @@ object Grade12HistoryNotes {
             • Count Camillo di Cavour: The architect of Italian unification "from above"; he led Piedmont-Sardinia in the unification process.
             • Giuseppe Garibaldi: A skilled military leader who led the Sicilian uprising and the "Thousand Volunteers" to unite southern Italy.
             • Otto von Bismarck: The key figure in German unification, using "blood and iron" to unite the German states under Prussian leadership.
+                        • Official subtopics: American Civil War 1861-1865 ended slavery; Eastern Question: rivalry over weakening Ottoman lands.
             """.trimIndent()
         )
 
         // Unit 2
         addNote(
-            "Unit 2 - Africa and the Colonial Experience (1880s - 1960s)",
+            "Unit 2: Africa and the Colonial Experience 1880s-1960s",
             "Colonial Empires and Resistance",
             """
             • Legitimate Trade: The transition from the slave trade to trade in natural products like palm oil, cocoa, and rubber.
             • African Resistance: Took two forms—violent and non-violent; West Africa achieved independence with relative ease due to fewer white settlers.
             • Leaders of Independence: Nnamdi Azikwe (Nigeria) and Kwame Nkrumah (Ghana) were key figures in West African nationalist movements.
+                        • Official subtopics: Era of legitimate trade after slave trade abolition, leading to colonial empires after Berlin Conference 1884-1885.
             """.trimIndent()
         )
 
         // Unit 3
         addNote(
-            "Unit 3 - Social, Economic and Political Developments in Ethiopia, Mid 19th C. to 1941",
+            "Unit 3: Social, Economic and Political Developments in Ethiopia, Mid 19th Century to 1941",
             "Power Rivalry and Consolidating Central Government / External Relations and the Treaty of Wuchale",
             """
             • Emperor Yohannis IV: Fought successful wars against Egyptian invaders and Mahadist forces; he died at the Battle of Metemma in 1889.
@@ -66,7 +68,7 @@ object Grade12HistoryNotes {
 
         // Unit 4
         addNote(
-            "Unit 4 - Society and Politics in the Age of World Wars, 1914 - 1945",
+            "Unit 4: Society and Politics in Age of World Wars 1914-1945",
             "World War I and Alliances / World War II and Italian Occupation",
             """
             • Dual Alliance (1879): Between Germany and Austria-Hungary to isolate France and counter Russia.
@@ -79,7 +81,7 @@ object Grade12HistoryNotes {
 
         // Unit 5
         addNote(
-            "Unit 5 - Global and Regional Developments Since 1945",
+            "Unit 5: Global and Regional Developments Since 1945",
             "Post-War Europe and the Cold War / Cold War Conflicts and Reforms",
             """
             • Bipolarization: The rivalry for influence between the USA (West) and the Soviet Union (Eastern Bloc) after WWII.
@@ -94,7 +96,7 @@ object Grade12HistoryNotes {
 
         // Unit 6
         addNote(
-            "Unit 6 - Ethiopia: Internal Developments and External Influences from 1941 to 1991",
+            "Unit 6: Ethiopia Internal Developments and External Influences 1941-1991",
             "Restoration of Imperial Rule and Eritrea / The 1974 Revolution and the Derg",
             """
             • Eritrean Question: Resolved by the UN in 1950 by federating Eritrea with Ethiopia; the federation was put into effect in 1952.
@@ -108,18 +110,19 @@ object Grade12HistoryNotes {
 
         // Unit 7
         addNote(
-            "Unit 7 - Africa since the 1960s",
+            "Unit 7: Africa since 1960s",
             "Road to Independence",
             """
             • Portuguese Colonies: Angola (led by MPLA) and Mozambique (led by FRELIMO) achieved independence in 1975 after violent struggles.
             • OAU to AU: The Organization of African Unity (OAU) was replaced by the African Union (AU), officially inaugurated in July 2002 in Durban.
             • Sirte Declaration (1999): Called for the establishment of the AU to hasten African integration.
+                        • Official subtopics: Pan-Africanism, OAU 1963 to African Union; Cold War rivalry in Africa.
             """.trimIndent()
         )
 
         // Unit 8
         addNote(
-            "Unit 8 - Post 1991 Developments in Ethiopia",
+            "Unit 8: Post 1991 Developments in Ethiopia",
             "The Transitional Government and Constitution",
             """
             • Transitional Government of Ethiopia (TGE): Formed in 1991 after the EPRDF overthrew the Derg; it operated under the Transitional Period Charter.
@@ -131,11 +134,12 @@ object Grade12HistoryNotes {
 
         // Unit 9
         addNote(
-            "Unit 9 - Indigenous Knowledge Systems and Heritages of Ethiopia",
+            "Unit 9: Indigenous Knowledge Systems and Heritages of Ethiopia",
             "Indigenous Knowledge",
             """
             • Definition: Knowledge systems developed by local communities over generations, unique to their culture and environment.
             • Hydro-Politics of the Nile: Ethiopia was excluded from the 1929 and 1959 Nile treaties; the Grand Ethiopian Renaissance Dam (GERD) was founded to assert Ethiopia's rights.
+                        • Official subtopics: Tangible and intangible heritage; recording elders, guarding sites and UNESCO listing protect it.
             """.trimIndent()
         )
 

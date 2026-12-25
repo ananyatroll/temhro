@@ -23,7 +23,7 @@ object Grade12EconomicsNotes {
 
         // Unit 1
         addNote(
-            "Unit 1 - The Fundamental Concepts of Macroeconomics",
+            "Unit 1: Fundamental Concepts of Macroeconomics",
             "Definition and Focus Areas of Macroeconomics / Key Challenges in Macroeconomics / Schools of Thought in Macroeconomic Analysis",
             """
             • Macroeconomics: The study of overall or aggregate behavior of the economy, such as the overall level of output, prices, and employment.
@@ -45,7 +45,7 @@ object Grade12EconomicsNotes {
 
         // Unit 2
         addNote(
-            "Unit 2 - Aggregate Demand and Aggregate Supply Analysis",
+            "Unit 2: Aggregate Demand and Aggregate Supply Analysis",
             "Aggregate Demand (AD) / Aggregate Supply (AS)",
             """
             • Definition: The total amount that different sectors in the economy (households, firms, and governments) willingly spend in a given period.
@@ -54,12 +54,13 @@ object Grade12EconomicsNotes {
             • Aggregate Supply (AS): The total quantity of goods and services that firms are willing and able to produce and sell at various price levels.
             • Short-Run AS (SRAS): Upward sloping because of sticky wages and prices.
             • Long-Run AS (LRAS): Vertical at the level of natural real GDP (QN) when wages and prices have fully adjusted.
+                        • Official subtopics: AD-AS equilibrium; demand shocks shift AD, supply shocks shift AS and can cause stagflation.
             """.trimIndent()
         )
 
         // Unit 3
         addNote(
-            "Unit 3 - Market Failure and Consumer Protection",
+            "Unit 3: Market Failure and Consumer Protection",
             "Market Failure / Asymmetric Information / Consumer Protection",
             """
             • Definition: Occurs when individuals in a group end up worse off than if they had not acted in perfectly rational self-interest; leads to inefficient outcomes.
@@ -71,12 +72,13 @@ object Grade12EconomicsNotes {
               - Solutions: Signalling (agent conveys info) and Screening (principal gathers info).
             • Consumer Protection: Safeguarding the interests and rights of consumers from unethical malpractices like adulteration, spurious goods, and false weights.
             • Proclamation No. 813/2013: The Ethiopian legal framework providing rights to consumers.
+                        • Official subtopics: Public goods (non-excludable, non-rival, free riders) and externalities corrected by taxes, subsidies and regulation.
             """.trimIndent()
         )
 
         // Unit 4
         addNote(
-            "Unit 4 - Macroeconomic Policy Instruments",
+            "Unit 4: Macroeconomic Policy Instruments",
             "Fiscal Policy / Monetary Policy / Foreign Exchange Policies",
             """
             • Fiscal Policy: The expenditure and revenue (tax) policy of the government to achieve desired objectives.
@@ -88,12 +90,13 @@ object Grade12EconomicsNotes {
               - Fixed Exchange Rate: Rates are pegged to a currency or gold; provides certainty but may be unable to respond to shocks.
               - Floating Exchange Rate: Rates are determined by market forces; protects from external shocks but can be unstable.
               - Ethiopia's System: Transitioned from a fixed rate (pegged to USD) to an auction-based system and currently an interbank foreign exchange market.
+                        • Official subtopics: Income policy: wage guidelines and price controls against inflation, with shortage risks.
             """.trimIndent()
         )
 
         // Unit 5
         addNote(
-            "Unit 5 - Tax Theory and Practice",
+            "Unit 5: Tax Theory and Practice",
             "Taxes: Definition and Principles / Tax Schedules in Ethiopia",
             """
             • Direct Taxes: Burden falls on the same person who earns the income (e.g., income tax).
@@ -104,12 +107,13 @@ object Grade12EconomicsNotes {
               - Schedule B: Rental income tax.
               - Schedule C: Business income tax.
               - Schedule D: Other income (royalties, dividends, etc.).
+                        • Official subtopics: Tax equity: benefit approach versus ability-to-pay approach supporting progressive tax.
             """.trimIndent()
         )
 
         // Unit 6
         addNote(
-            "Unit 6 - Poverty and Inequality",
+            "Unit 6: Poverty and Inequality",
             "Concept of Poverty / Indigenous Knowledge in Reducing Poverty",
             """
             • Absolute Poverty: Living below a fixed minimum level of income/consumption needed for basic necessities.
@@ -118,28 +122,31 @@ object Grade12EconomicsNotes {
             • Indigenous Knowledge in Reducing Poverty:
               - Iqub and Idir: Traditional financial and social associations in Ethiopia providing mutual benefits and lessening societal burdens.
               - Debo: A traditional work group where community members assist individuals on a rotational basis.
+                        • Official subtopics: Poverty line, headcount and poverty gap; Lorenz curve and Gini coefficient (0 equality, 1 total inequality).
             """.trimIndent()
         )
 
         // Unit 7
         addNote(
-            "Unit 7 - Macroeconomic Reforms in Ethiopia",
+            "Unit 7: Macroeconomic Reforms in Ethiopia",
             "National Development Plans",
             """
             • GTP I (2010/11-2014/15): Focused on scaling up agricultural practices and creating structural transformation through industrialization.
             • GTP II (2015/16-2019/20): Aimed at accelerating human development, technological capacity, and building a climate-resilient green economy.
             • Ten-Year Development Plan: Vision to make Ethiopia an "African Beacon of Prosperity."
+                        • Official subtopics: Historical review: imperial feudal system, Derg central planning 1974-1991, market reforms after 1991.
             """.trimIndent()
         )
 
         // Unit 8
         addNote(
-            "Unit 8 - Economy, Environment and Climate Change",
+            "Unit 8: Economy, Environment and Climate Change",
             "Global Warming and Climate Change",
             """
             • Global Warming: Increasing average air and ocean temperatures attributed to human activities emitting greenhouse gases (GhG).
             • Primary Greenhouse Gases: CO₂, CH₄, N₂O, water vapour (H₂O), and ozone (O₃).
             • Climate Change Impacts: Include rising sea levels, extreme weather events, and vulnerability of rain-fed agriculture.
+                        • Official subtopics: Economy and environment: growth uses resources and creates waste; sustainable development balances both.
             """.trimIndent()
         )
 

@@ -23,7 +23,7 @@ object Grade12ChemistryNotes {
 
         // Unit 1
         addNote(
-            "Unit 1 - Acid-Base Equilibria",
+            "Unit 1: Acid-Base Equilibria",
             "Acid-Base Concepts / Ionic Equilibria of Weak Acids and Bases / Common Ion Effect and Buffer Solution / Hydrolysis of Salts / Acid-Base Indicators and Titrations",
             """
             • Arrhenius Concept: An acid produces H+ ions and a base produces OH- ions in aqueous solution.
@@ -45,7 +45,7 @@ object Grade12ChemistryNotes {
 
         // Unit 2
         addNote(
-            "Unit 2 - Electrochemistry",
+            "Unit 2: Electrochemistry",
             "Oxidation-Reduction Reactions / Electrolysis of Aqueous Solutions / Quantitative Aspects of Electrolysis / Voltaic Cells",
             """
             • Oxidation: A process in which an atom loses electrons, resulting in an increase in its oxidation number.
@@ -61,12 +61,13 @@ object Grade12ChemistryNotes {
             • Cell Notation: Conventional representation (e.g., Zn(s)|Zn²+(aq)||Cu²+(aq)|Cu(s)). Anode is on the left, cathode is on the right.
             • Standard Cell Potential (E°cell): The potential difference between two electrodes under standard conditions; E°cell = E°cathode - E°anode.
             • Nernst Equation: Relates cell potential to the concentrations of reactants and products under non-standard conditions.
+                        • Official subtopics: Industrial applications of electrolysis: aluminium extraction, copper refining, electroplating, chlorine and sodium hydroxide from brine.
             """.trimIndent()
         )
 
         // Unit 3
         addNote(
-            "Unit 3 - Industrial Chemistry",
+            "Unit 3: Industrial Chemistry",
             "Manufacturing of Valuable Products / Manufacturing Industries in Ethiopia",
             """
             • Ammonia (NH₃): Produced industrially by the Haber-Bosch process (direct combination of N₂ and H₂ under high pressure with a catalyst).
@@ -78,12 +79,13 @@ object Grade12ChemistryNotes {
             • Cement: Major raw materials in Ethiopia include limestone, clay, silica sand, gypsum, and pumice.
             • Tanning: The process of converting raw animal hides and skins into leather using tannin.
             • Saponification: The process of making soap by reacting long-chain fatty acids (fats/oils) with a strong base like NaOH or KOH.
+                        • Official subtopics: Natural resources and industry: raw materials, site factors (water, energy, transport, labour, market), sustainable use.
             """.trimIndent()
         )
 
         // Unit 4
         addNote(
-            "Unit 4 - Polymers",
+            "Unit 4: Polymers",
             "Polymerization Reactions / Classification of Polymers",
             """
             • Polymerization: The chemical change by which monomer units combine to form a large molecule (polymer).
@@ -93,12 +95,13 @@ object Grade12ChemistryNotes {
             • Synthetic Polymers: Man-made (e.g., Plastics, Nylon, Bakelite).
             • Thermoplastics: Soften when heated and can be remolded/recycled (e.g., Polyethylene).
             • Thermosetting Polymers: Do not soften on heating and cannot be remolded (e.g., Bakelite).
+                        • Official subtopics: Introduction to polymers: monomers join into long chains; natural (starch, cellulose, rubber) and synthetic (polyethene, PVC, nylon).
             """.trimIndent()
         )
 
         // Unit 5
         addNote(
-            "Unit 5 - Introduction to Environmental Chemistry",
+            "Unit 5: Introduction to Environmental Chemistry",
             "Components and Cycles of the Environment / Environmental Pollution / Green Chemistry",
             """
             • Natural Cycles: The environment circulates essential constituents through cycles like the hydrologic (water), oxygen, nitrogen, and carbon cycles.
@@ -109,6 +112,7 @@ object Grade12ChemistryNotes {
             • Global Warming: Caused by the greenhouse effect where gases like CO₂ and water vapor trap infrared radiation.
             • Green Chemistry: Designing chemical products and processes that reduce or eliminate the use and generation of hazardous substances.
             • Atom Economy: A principle of green chemistry that aims to maximize the incorporation of all materials used in a process into the final product.
+                        • Official subtopics: Global warming and climate change; green chemistry and cleaner production prevent waste and hazardous substances.
             """.trimIndent()
         )
 
