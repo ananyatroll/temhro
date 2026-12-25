@@ -1,0 +1,321 @@
+package com.example.ui.screens
+
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.gestures.detectTransformGestures
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.Backspace
+import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.CenterFocusStrong
+import androidx.compose.material.icons.filled.DeleteOutline
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clipToBounds
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.StrokeJoin
+import androidx.compose.ui.graphics.drawscope.DrawScope
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.TextMeasurer
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.drawText
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.rememberTextMeasurer
+import androidx.compose.ui.unit.dp
+import com.example.ui.StudyViewModel
+import com.example.ui.TranslationManager
+import com.example.ui.components.*
+import com.example.ui.theme.*
+import com.example.ui.tools.math.Formula
+import com.example.ui.tools.math.convert
+import com.example.ui.tools.math.formulaFrom
+import com.example.ui.tools.math.numberText
+import com.example.ui.tools.math.unitKinds
+import kotlin.math.abs
+import kotlin.math.floor
+import kotlin.math.log10
+import kotlin.math.pow
+
+private val keyRows = listOf(
+    listOf("sin", "cos", "tan", "ln", "log"),
+    listOf("sin⁻¹", "cos⁻¹", "tan⁻¹", "√", "^"),
+    listOf("π", "e", "x!", "(", ")"),
+    listOf("7", "8", "9", "⌫", "C"),
+    listOf("4", "5", "6", "×", "÷"),
+    listOf("1", "2", "3", "+", "−"),
+    listOf("0", ".", "%", "Ans", "=")
+)
+private val functions = setOf("sin", "cos", "tan", "ln", "log", "sin⁻¹", "cos⁻¹", "tan⁻¹", "√")
+private val betweenTwo = setOf("+", "−", "×", "÷", "^", "x!", "%")
+
+@Composable
+fun CalculatorScreen(viewModel: StudyViewModel, onBack: () -> Unit) {
+    val lang by viewModel.currentLanguage.collectAsState()
+    fun t(key: String) = TranslationManager.get(key, lang)
+    // Each key is one piece, so one tap on ⌫ takes away a whole "sin("
+    var pieces by rememberSaveable { mutableStateOf(listOf<String>()) }
+    var answer by rememberSaveable { mutableDoubleStateOf(0.0) }
+    var isDone by rememberSaveable { mutableStateOf(false) }
+    var inDegrees by rememberSaveable { mutableStateOf(true) }
+
+    val typed = pieces.joinToString("")
+    val result = remember(typed, inDegrees, answer, isDone) { if (isDone) answer else formulaFrom(typed, inDegrees, answer)?.at(0.0) }
+
+    fun press(key: String) {
+        when (key) {
+            "C" -> { pieces = emptyList(); isDone = false }
+            "⌫" -> { pieces = pieces.dropLast(1); isDone = false }
+            "=" -> if (!isDone && result != null && result.isFinite()) { answer = result; isDone = true }
+            else -> {
+                // After "=" a sign goes on with the answer, and anything else starts again
+                val before = if (!isDone) pieces else if (key in betweenTwo) listOf("Ans") else emptyList()
+                pieces = before + when (key) { in functions -> "$key("; "x!" -> "!"; else -> key }
+                isDone = false
+            }
+        }
+    }
+
+    Column(Modifier.fillMaxSize().studyPage().testTag("calculator_screen")) {
+        TopBar(t("tool_calculator"), onBack, t("btn_back"))
+        Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp).widthIn(max = 560.dp).align(Alignment.CenterHorizontally), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            StudyCard {
+                val scroll = rememberScrollState()
+                LaunchedEffect(typed) { scroll.scrollTo(scroll.maxValue) }
+                Row(Modifier.fillMaxWidth().horizontalScroll(scroll, reverseScrolling = false), horizontalArrangement = Arrangement.End) {
+                    Text(typed.ifEmpty { "0" }, style = MaterialTheme.typography.titleLarge.tabular, color = mutedText, maxLines = 1, modifier = Modifier.testTag("calc_typed"))
+                }
+                val shown = when {
+                    typed.isEmpty() -> ""
+                    result == null -> "" // still typing
+                    !result.isFinite() -> t("calc_no_answer")
+                    else -> "= " + numberText(result)
+                }
+                Row(Modifier.fillMaxWidth().heightIn(min = 40.dp).horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.End, verticalAlignment = Alignment.CenterVertically) {
+                    Text(
+                        shown, style = MaterialTheme.typography.displayLarge.tabular, color = if (isDone) accentText else MaterialTheme.colorScheme.onSurface, maxLines = 1,
+                        modifier = Modifier.testTag("calc_result").semantics { if (isDone) liveRegion = LiveRegionMode.Polite }
+                    )
+                }
+            }
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                ChoiceChip(t("calc_degrees"), inDegrees, "calc_degrees") { inDegrees = true; isDone = false }
+                ChoiceChip(t("calc_radians"), !inDegrees, "calc_radians") { inDegrees = false; isDone = false }
+            }
+            keyRows.forEach { row ->
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    row.forEach { key -> MathKey(key, when (key) { "⌫" -> t("calc_delete"); "C" -> t("calc_clear"); else -> key }, Modifier.weight(1f), isMain = key == "=", isNumber = key[0].isDigit() || key == ".") { press(key) } }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun MathKey(key: String, name: String, modifier: Modifier = Modifier, isMain: Boolean = false, isNumber: Boolean = false, onClick: () -> Unit) {
+    Surface(
+        onClick = onClick, shape = ControlShape, color = if (isMain) brandFill else if (isNumber) cardColor else controlColor,
+        contentColor = if (isMain) onBrand else MaterialTheme.colorScheme.onSurface, border = if (isMain) null else cardBorder,
+        modifier = modifier.pressBounce().focusRing().testTag("key_$key").semantics { contentDescription = name }
+    ) {
+        Box(Modifier.heightIn(min = 48.dp).padding(horizontal = 4.dp), contentAlignment = Alignment.Center) {
+            if (key == "⌫") Icon(Icons.AutoMirrored.Filled.Backspace, contentDescription = null, modifier = Modifier.size(24.dp))
+            else Text(key, style = MaterialTheme.typography.titleMedium.copy(fontWeight = if (isNumber || isMain) FontWeight.Bold else FontWeight.Medium), maxLines = 1)
+        }
+    }
+}
+
+/** The part of the plane on the screen: the middle, and how many units fit across. */
+private data class Window(val x: Double = 0.0, val y: Double = 0.0, val width: Double = 20.0)
+
+private const val MAX_LINES = 3
+
+@Composable
+fun GraphScreen(viewModel: StudyViewModel, onBack: () -> Unit) {
+    val lang by viewModel.currentLanguage.collectAsState()
+    fun t(key: String) = TranslationManager.get(key, lang)
+    var typed by rememberSaveable { mutableStateOf(listOf("x^2 - 4")) }
+    var active by rememberSaveable { mutableIntStateOf(0) }
+    var window by remember { mutableStateOf(Window()) }
+    var marked by remember { mutableStateOf<Double?>(null) }
+    val formulas = remember(typed) { typed.map { formulaFrom(it, inDegrees = false) } }
+    val colors = if (isDarkSurface) listOf(Color(0xFF34D399), Color(0xFFFBBF24), Color(0xFF93C5FD)) else listOf(Color(0xFF047857), Color(0xFFB45309), Color(0xFF1D4ED8))
+    fun change(index: Int, text: String) { typed = typed.toMutableList().also { it[index] = text } }
+
+    Column(Modifier.fillMaxSize().studyPage().testTag("graph_screen")) {
+        TopBar(t("tool_graph"), onBack, t("btn_back"), actions = {
+            IconAction(Icons.Default.CenterFocusStrong, t("graph_reset"), modifier = Modifier.testTag("graph_reset")) { window = Window(); marked = null }
+        })
+        Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(vertical = 16.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
+            val measurer = rememberTextMeasurer()
+            val labelStyle = MaterialTheme.typography.bodySmall.copy(color = mutedText)
+            val axis = MaterialTheme.colorScheme.onSurface
+            val grid = lineColor
+            Surface(shape = CardShape, color = cardColor, border = cardBorder, modifier = Modifier.padding(horizontal = 16.dp).fillMaxWidth()) {
+                Canvas(
+                    Modifier.fillMaxWidth().heightIn(max = 420.dp).aspectRatio(1.1f).clipToBounds().testTag("graph_page").semantics { contentDescription = t("graph_hint") }
+                        .pointerInput(Unit) {
+                            detectTransformGestures { _, move, zoom, _ ->
+                                val unit = window.width / size.width
+                                window = Window(window.x - move.x * unit, window.y + move.y * unit, (window.width / zoom).coerceIn(0.01, 100_000.0))
+                            }
+                        }
+                        .pointerInput(Unit) { detectTapGestures { marked = window.x + (it.x - size.width / 2.0) * window.width / size.width } }
+                ) {
+                    drawGrid(window, measurer, labelStyle, grid, axis)
+                    formulas.forEachIndexed { index, formula -> if (formula != null) drawFormula(formula, window, colors[index]) }
+                    marked?.let { x ->
+                        val across = ((x - window.x) / window.width * size.width + size.width / 2).toFloat()
+                        drawLine(axis.copy(alpha = 0.4f), Offset(across, 0f), Offset(across, size.height), 1.dp.toPx())
+                        formulas.forEachIndexed { index, formula ->
+                            val y = formula?.at(x) ?: Double.NaN
+                            if (y.isFinite()) drawCircle(colors[index], 6.dp.toPx(), Offset(across, down(y, window)))
+                        }
+                    }
+                }
+            }
+            val x = marked
+            if (x == null) {
+                Text(t("graph_hint"), style = MaterialTheme.typography.bodyMedium, color = mutedText, modifier = Modifier.padding(horizontal = 16.dp))
+            } else Column(Modifier.padding(horizontal = 16.dp).testTag("graph_values")) {
+                val near = nearest(x, window)
+                formulas.forEachIndexed { index, formula ->
+                    if (formula != null) Text(
+                        "x = ${numberText(near)}, y = ${formula.at(near).let { if (it.isFinite()) numberText(roundTo(it, window)) else t("calc_no_answer") }}",
+                        style = MaterialTheme.typography.titleMedium.tabular, color = colors[index]
+                    )
+                }
+            }
+            typed.forEachIndexed { index, text ->
+                Row(Modifier.padding(horizontal = 16.dp), verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Box(Modifier.padding(bottom = 20.dp).size(16.dp)) { Canvas(Modifier.fillMaxSize()) { drawCircle(colors[index]) } }
+                    TextInput(
+                        text, { change(index, it) }, "y =", "graph_formula_$index", Modifier.weight(1f), example = "sin(x)", onFocus = { active = index },
+                        problem = if (text.isNotBlank() && formulas[index] == null) t("graph_problem") else null, problemTag = "graph_problem_$index"
+                    )
+                    if (typed.size > 1) IconAction(Icons.Default.DeleteOutline, t("btn_delete"), modifier = Modifier.testTag("graph_remove_$index"), tint = mutedText) {
+                        typed = typed.filterIndexed { i, _ -> i != index }
+                        active = 0
+                    }
+                }
+            }
+            // Signs that are hard to find on a phone keyboard
+            Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                listOf("x", "^", "(", ")", "√(", "sin(", "cos(", "tan(", "ln(", "π", "/").forEach { sign ->
+                    MathKey(sign, sign, Modifier.widthIn(min = 48.dp)) { change(active, typed[active] + sign) }
+                }
+            }
+            if (typed.size < MAX_LINES) OutlineButton(t("graph_add"), Icons.Default.Add, "graph_add", Modifier.padding(horizontal = 16.dp).fillMaxWidth()) { typed = typed + ""; active = typed.lastIndex }
+        }
+    }
+}
+
+private fun DrawScope.down(y: Double, window: Window): Float {
+    val height = window.width * size.height / size.width
+    return ((window.y - y) / height * size.height + size.height / 2).coerceIn(-1e5, 1e5).toFloat()
+}
+
+/** 1, 2 or 5 times a power of ten, so that about eight lines fit. */
+private fun stepFor(width: Double): Double {
+    val rough = width / 8
+    val power = 10.0.pow(floor(log10(rough)))
+    return power * when { rough / power < 1.5 -> 1; rough / power < 3.5 -> 2; rough / power < 7.5 -> 5; else -> 10 }
+}
+
+/** A finger is not exact, so the marked place is rounded to what can be seen. */
+private fun nearest(x: Double, window: Window): Double = (stepFor(window.width) / 10).let { Math.round(x / it) * it }
+
+private fun roundTo(y: Double, window: Window): Double = (stepFor(window.width) / 1000).let { if (abs(y) / it < 1e12) Math.round(y / it) * it else y }
+
+private fun DrawScope.drawGrid(window: Window, measurer: TextMeasurer, style: TextStyle, grid: Color, axis: Color) {
+    val step = stepFor(window.width)
+    val line = 1.dp.toPx()
+    val height = window.width * size.height / size.width
+    fun across(x: Double) = ((x - window.x) / window.width * size.width + size.width / 2).toFloat()
+    val axisX = across(0.0)
+    val axisY = down(0.0, window)
+    val first = floor((window.x - window.width / 2) / step).toLong()
+    for (n in first..first + 14) {
+        val x = across(n * step)
+        drawLine(if (n == 0L) axis else grid, Offset(x, 0f), Offset(x, size.height), if (n == 0L) line * 1.5f else line)
+        val label = measurer.measure(numberText(n * step), style)
+        // The numbers stay on the page when the axis is outside it
+        if (n != 0L && x > 0 && x + label.size.width / 2 < size.width) drawText(label, topLeft = Offset(x - label.size.width / 2, (axisY + line * 4).coerceIn(0f, size.height - label.size.height)))
+    }
+    val low = floor((window.y - height / 2) / step).toLong()
+    for (n in low..low + 14) {
+        val y = down(n * step, window)
+        drawLine(if (n == 0L) axis else grid, Offset(0f, y), Offset(size.width, y), if (n == 0L) line * 1.5f else line)
+        val label = measurer.measure(numberText(n * step), style)
+        if (n != 0L && y > label.size.height / 2 && y + label.size.height / 2 < size.height) drawText(label, topLeft = Offset((axisX + line * 4).coerceIn(0f, size.width - label.size.width), y - label.size.height / 2))
+    }
+}
+
+private fun DrawScope.drawFormula(formula: Formula, window: Window, color: Color) {
+    val path = Path()
+    var isDown = false
+    var last = Double.NaN
+    val height = window.width * size.height / size.width
+    var pixel = 0f
+    while (pixel <= size.width) {
+        val y = formula.at(window.x + (pixel - size.width / 2.0) * window.width / size.width)
+        // tan(x) and 1/x jump from the top to the bottom, and no line belongs there
+        val jumps = (y > 0) != (last > 0) && abs(y - last) > height
+        if (!y.isFinite()) isDown = false
+        else if (isDown && !jumps) path.lineTo(pixel, down(y, window))
+        else { path.moveTo(pixel, down(y, window)); isDown = true }
+        last = y
+        pixel += 2f
+    }
+    drawPath(path, color, style = Stroke(2.5.dp.toPx(), cap = StrokeCap.Round, join = StrokeJoin.Round))
+}
+
+@Composable
+fun UnitsScreen(viewModel: StudyViewModel, onBack: () -> Unit) {
+    val lang by viewModel.currentLanguage.collectAsState()
+    fun t(key: String) = TranslationManager.get(key, lang)
+    var kindId by rememberSaveable { mutableStateOf(unitKinds.first().id) }
+    var symbol by rememberSaveable { mutableStateOf(unitKinds.first().units.first().symbol) }
+    var typed by rememberSaveable { mutableStateOf("1") }
+    val kind = unitKinds.first { it.id == kindId }
+    val from = kind.units.firstOrNull { it.symbol == symbol } ?: kind.units.first()
+    val value = numberFrom(typed.replace('−', '-'))
+
+    Column(Modifier.fillMaxSize().studyPage().testTag("units_screen")) {
+        TopBar(t("tool_units"), onBack, t("btn_back"))
+        Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(vertical = 16.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
+            ChipRow { unitKinds.forEach { ChoiceChip(t("units_${it.id}"), it === kind, "units_${it.id}") { kindId = it.id; symbol = it.units.first().symbol } } }
+            TextInput(typed, { typed = it }, t("units_value"), "units_value", Modifier.padding(horizontal = 16.dp), number = true)
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text(t("units_from"), style = MaterialTheme.typography.titleSmall, modifier = Modifier.padding(horizontal = 16.dp))
+                ChipRow { kind.units.forEach { ChoiceChip(it.symbol, it === from, "unit_${it.symbol}") { symbol = it.symbol } } }
+            }
+            if (value == null) Text(t("units_hint"), style = MaterialTheme.typography.bodyLarge, color = mutedText, modifier = Modifier.padding(horizontal = 16.dp))
+            else StudyCard(Modifier.padding(horizontal = 16.dp)) {
+                kind.units.filter { it !== from }.forEach { unit ->
+                    Row(Modifier.fillMaxWidth().heightIn(min = 48.dp), verticalAlignment = Alignment.CenterVertically) {
+                        Text(numberText(convert(value, from, unit)), style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold).tabular, modifier = Modifier.weight(1f).testTag("result_${unit.symbol}"))
+                        Text(unit.symbol, style = MaterialTheme.typography.titleMedium, color = mutedText)
+                    }
+                }
+            }
+        }
+    }
+}

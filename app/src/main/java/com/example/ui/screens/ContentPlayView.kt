@@ -1,9 +1,9 @@
 package com.example.ui.screens
 
+import com.example.ui.components.NoScreenshots
 import com.example.ui.components.tourSpot
 import com.example.ui.components.TourOverlay
 import com.example.ui.components.RowIcon
-import com.example.ui.theme.tabular
 import com.example.ui.components.ListRow
 import androidx.compose.animation.*
 import androidx.compose.animation.core.*
@@ -126,6 +126,8 @@ fun ContentPlayView(viewModel: StudyViewModel) {
 
     val subject = activeSub!!
 
+    if (showNotes || showNotesTOC || showQuestionsPlay || showResultsModal) NoScreenshots()
+
     // Root Backdrops / Modals / Active Reading overlays
     Box(modifier = Modifier.fillMaxSize()) {
 
@@ -239,7 +241,6 @@ fun ContentPlayView(viewModel: StudyViewModel) {
                 viewModel = viewModel,
                 onTimerToggle = { viewModel.togglePauseTimer() },
                 onSelectOption = { qId, opt -> viewModel.selectAnswer(qId, opt) },
-                onRevealAnswer = { qId -> viewModel.revealAnswer(qId) },
                 onPrevious = {
                     if (currentQuestionIdx > 0) {
                         viewModel.currentQuestionIndex.value = currentQuestionIdx - 1
@@ -295,7 +296,7 @@ fun SubjectDetailModal(
 ) {
     fun t(key: String) = TranslationManager.get(key, currentLang)
     val questionsOnly = setOf(ProductCatalog.familyOf(subject.packageId), ProductCatalog.familyOf(mode)).any { it in setOf("exit_exam", "coc", "uat") }
-    val hasTextbook = remember(subject.name) { OfficialTextbookRegistry.getTextbooksForSubject(subject.name).any { it.downloadUrl != null } }
+    val hasTextbook = remember(subject.name) { OfficialTextbookRegistry.booksFor(subject).isNotEmpty() }
 
     PopupCard(onDismiss = onDismiss, growsFrom = remember { TappedCard.bounds }, overlay = overlay) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp)) {

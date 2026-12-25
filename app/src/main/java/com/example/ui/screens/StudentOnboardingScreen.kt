@@ -1,17 +1,15 @@
 package com.example.ui.screens
 
+import androidx.compose.foundation.layout.offset
 import androidx.compose.material.icons.filled.MedicalServices
 import androidx.compose.material.icons.filled.Psychology
 import com.example.ui.components.ChoiceButton
 import com.example.ui.components.LocalThemeWave
-import com.example.ui.components.LinkText
 import com.example.ui.components.lineColor
-import com.example.ui.components.controlColor
 import com.example.ui.components.TextInput
-import com.example.ui.components.focusRing
 import com.example.ui.theme.onBrand
 import com.example.ui.components.IconAction
-import com.example.ui.components.legalPages
+import com.example.ui.components.LegalLinksFooter
 import com.example.ui.components.PrimaryButton
 import com.example.ui.components.OutlineButton
 import com.example.ui.theme.ControlShape
@@ -25,7 +23,6 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.animation.togetherWith
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -44,7 +41,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.verticalScroll
@@ -63,7 +59,6 @@ import androidx.compose.material3.CheckboxDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -84,7 +79,6 @@ import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalFocusManager
-import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.Role
@@ -115,16 +109,17 @@ val languageOptions = listOf(
     "ti" to "ትግርኛ (Tigrigna)"
 )
 
-private class ClassOption(val value: String, val labelKey: String, val icon: ImageVector, val exampleKey: String, val goalKeys: List<String>)
+/** The goals of a class are about that class only. */
+private class ClassOption(val value: String, val labelKey: String, val icon: ImageVector, val questionKey: String, val exampleKey: String, val goalKeys: List<String>)
 
 // In the order students go through them
 private val classOptions = listOf(
-    ClassOption("Grade 12 (EUEE Prep)", "class_grade12", Icons.Default.School, "matric_target", listOf("goal_matric_500", "goal_top_placement", "goal_university", "goal_classes_grades")),
-    ClassOption("UAT Exam Prep", "class_uat", Icons.Default.Psychology, "goal_uat_example", listOf("goal_uat_score", "goal_uat_aau", "goal_uat_tech", "goal_top_placement")),
-    ClassOption("University Freshman", "class_freshman", Icons.Default.AccountBalance, "goal_cgpa_example", listOf("goal_cgpa_4", "goal_top_placement", "goal_cgpa_35", "goal_classes_grades")),
-    ClassOption("COC Exam Prep", "class_coc", Icons.Default.MedicalServices, "goal_coc_example", listOf("goal_coc_score", "goal_coc_medicine", "goal_coc_law_eng", "goal_coc_first")),
-    ClassOption("Department student", "class_department", Icons.Default.MenuBook, "goal_cgpa_example", listOf("goal_cgpa_4", "goal_distinction", "goal_exit_exam", "goal_classes_grades")),
-    ClassOption("National Exit Exam Prep", "class_exit_exam", Icons.Default.WorkspacePremium, "goal_exit_example", listOf("goal_exit_exam", "goal_exit_80", "goal_first_job", "goal_distinction"))
+    ClassOption("Grade 12 (EUEE Prep)", "class_grade12", Icons.Default.School, "goal_ask_euee", "matric_target", listOf("goal_matric_500", "goal_euee_half", "goal_euee_university", "goal_euee_department")),
+    ClassOption("UAT Exam Prep", "class_uat", Icons.Default.Psychology, "goal_ask_uat", "goal_uat_example", listOf("goal_uat_score", "goal_uat_aau", "goal_uat_tech", "goal_uat_department")),
+    ClassOption("University Freshman", "class_freshman", Icons.Default.AccountBalance, "goal_ask_freshman", "goal_freshman_example", listOf("goal_freshman_4", "goal_freshman_35", "goal_freshman_department", "goal_freshman_pass")),
+    ClassOption("COC Exam Prep", "class_coc", Icons.Default.MedicalServices, "goal_ask_coc", "goal_coc_example", listOf("goal_coc_score", "goal_coc_medicine", "goal_coc_law_eng", "goal_coc_first")),
+    ClassOption("Department student", "class_department", Icons.Default.MenuBook, "goal_ask_department", "goal_department_example", listOf("goal_distinction", "goal_department_35", "goal_department_courses", "goal_department_project")),
+    ClassOption("National Exit Exam Prep", "class_exit_exam", Icons.Default.WorkspacePremium, "goal_ask_exit", "goal_exit_example", listOf("goal_exit_exam", "goal_exit_80", "goal_exit_first", "goal_exit_job"))
 )
 
 /** The welcome pages: one question on each, with the answer kept when going back. */
@@ -215,7 +210,7 @@ fun StudentOnboardingScreen(viewModel: StudyViewModel) {
                         WelcomeStep.Goal -> GoalStep(classLevel, goal, ::t, onChange = { goal = it }, onDone = ::goOn)
                         WelcomeStep.Theme -> ThemeStep(isDarkTheme, ::t) { if (it != isDarkTheme) wave { viewModel.setDarkTheme(it) } }
                         WelcomeStep.Telegram -> TelegramStep(openedTelegram, ::t) { openedTelegram = true }
-                        WelcomeStep.Terms -> TermsStep(agreed, ::t) { agreed = it }
+                        WelcomeStep.Terms -> TermsStep(agreed, currentLang, ::t) { agreed = it }
                     }
                 }
             }
@@ -322,7 +317,7 @@ private fun ClassStep(selected: String, t: (String) -> String, onSelect: (String
 private fun GoalStep(classLevel: String, goal: String, t: (String) -> String, onChange: (String) -> Unit, onDone: () -> Unit) {
     val option = classOptions.firstOrNull { it.value == classLevel } ?: classOptions.first()
     val suggestions = option.goalKeys.map(t)
-    Question(t("pref_goal_title"))
+    Question(t(option.questionKey))
     Options {
         suggestions.forEachIndexed { index, suggestion ->
             OptionRow(suggestion, goal == suggestion, "onboarding_goal_$index") { onChange(suggestion) }
@@ -369,13 +364,9 @@ private fun TelegramStep(opened: Boolean, t: (String) -> String, onOpened: () ->
 }
 
 @Composable
-private fun TermsStep(agreed: Boolean, t: (String) -> String, onChange: (Boolean) -> Unit) {
-    val uriHandler = LocalUriHandler.current
+private fun TermsStep(agreed: Boolean, lang: String, t: (String) -> String, onChange: (Boolean) -> Unit) {
     Question(t("terms_title"))
-    legalPages.forEach { (labelKey, _, url) ->
-        LinkText(t(labelKey), "onboarding_$labelKey") { runCatching { uriHandler.openUri(url) } }
-    }
-    Spacer(Modifier.height(16.dp))
+    LegalLinksFooter(lang, Modifier.offset(x = (-8).dp), "onboarding", Arrangement.Start)
     Row(
         modifier = Modifier
             .fillMaxWidth()

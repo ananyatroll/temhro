@@ -10,7 +10,6 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.draw.drawBehind
-import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.material.icons.filled.BookmarkBorder
 import androidx.compose.material.icons.filled.Bookmark
 import androidx.compose.material.icons.filled.SouthEast
@@ -54,7 +53,6 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -77,7 +75,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
@@ -126,7 +123,6 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.example.ui.theme.CardShape
 import com.example.ui.theme.ControlShape
 import com.example.ui.theme.EmeraldPrimary
 import com.example.ui.theme.LabelShape
@@ -231,19 +227,6 @@ fun LeavingArrow(source: InteractionSource, modifier: Modifier = Modifier) {
     Box(modifier.size(20.dp).clipToBounds()) {
         Icon(Icons.Default.ArrowOutward, contentDescription = null, modifier = Modifier.graphicsLayer { translationX = way.value * size.width; translationY = -way.value * size.height })
         Icon(Icons.Default.ArrowOutward, contentDescription = null, modifier = Modifier.graphicsLayer { translationX = (way.value - 1f) * size.width; translationY = (1f - way.value) * size.height })
-    }
-}
-
-/** Words that open a page outside the app. The line under them draws itself again while pressed. */
-@Composable
-fun LinkText(text: String, tag: String, modifier: Modifier = Modifier, color: Color = accentText, onClick: () -> Unit) {
-    val source = remember { MutableInteractionSource() }
-    Row(
-        modifier.focusRing(LabelShape).clip(LabelShape).clickable(source, null, role = Role.Button, onClick = onClick).heightIn(min = 48.dp).testTag(tag),
-        verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)
-    ) {
-        Text(text, style = MaterialTheme.typography.bodyMedium, color = color, modifier = Modifier.dripUnderline(source, color, rests = true))
-        CompositionLocalProvider(LocalContentColor provides color) { LeavingArrow(source) }
     }
 }
 
@@ -355,6 +338,7 @@ fun TextInput(
     fieldModifier: Modifier = Modifier,
     problem: String? = null,
     problemTag: String = "",
+    onFocus: () -> Unit = {},
     onDone: (() -> Unit)? = null
 ) {
     var hasFocus by remember { mutableStateOf(false) }
@@ -386,7 +370,7 @@ fun TextInput(
                 focusedBorderColor = EmeraldPrimary, cursorColor = EmeraldPrimary,
                 unfocusedBorderColor = controlLine
             ),
-            modifier = fieldModifier.fillMaxWidth().onFocusChanged { hasFocus = it.isFocused }.graphicsLayer { alpha = blink.value }.testTag(tag)
+            modifier = fieldModifier.fillMaxWidth().onFocusChanged { if (it.isFocused && !hasFocus) onFocus(); hasFocus = it.isFocused }.graphicsLayer { alpha = blink.value }.testTag(tag)
         )
         if (problem != null) Text(problem, style = MaterialTheme.typography.bodyMedium, color = dangerText, modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite }.testTag(problemTag))
     }
@@ -536,27 +520,6 @@ fun ContextMenu(isOpen: Boolean, onDismiss: () -> Unit, actions: List<MenuAction
                 onClick = { onDismiss(); action.onClick() },
                 modifier = Modifier.testTag(action.tag)
             )
-        }
-    }
-}
-
-/** A few choices about one thing, from the bottom where the thumb is. */
-@OptIn(ExperimentalMaterial3Api::class)
-@Composable
-fun ActionSheet(title: String, cancelLabel: String, actions: List<MenuAction>, onDismiss: () -> Unit) {
-    ModalBottomSheet(onDismissRequest = onDismiss, containerColor = popupColor, shape = CardShape) {
-        Column(Modifier.navigationBarsPadding().padding(start = 16.dp, end = 16.dp, bottom = 16.dp)) {
-            SectionHeading(title, Modifier.padding(bottom = 8.dp))
-            actions.sortedBy { it.isDanger }.forEach { action ->
-                val ink = if (action.isDanger) dangerText else MaterialTheme.colorScheme.onSurface
-                Surface(onClick = { onDismiss(); action.onClick() }, color = Color.Transparent, contentColor = ink, shape = ControlShape, modifier = Modifier.fillMaxWidth().focusRing().testTag(action.tag)) {
-                    Row(Modifier.heightIn(min = 56.dp).padding(horizontal = 8.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
-                        Icon(action.icon, contentDescription = null)
-                        Text(action.label, style = MaterialTheme.typography.bodyLarge)
-                    }
-                }
-            }
-            OutlineButton(cancelLabel, null, "sheet_cancel", Modifier.fillMaxWidth().padding(top = 16.dp), onClick = onDismiss)
         }
     }
 }

@@ -1,19 +1,14 @@
 package com.example.ui.screens
 
+import androidx.compose.foundation.ExperimentalFoundationApi
 import com.example.ui.components.ChoiceButton
-import com.example.ui.components.pressBounce
-import com.example.ui.theme.isDarkSurface
 import com.example.ui.components.glassLight
-import com.example.ui.components.lineColor
 import com.example.ui.components.popupColor
-import com.example.ui.components.controlColor
 import com.example.ui.components.OneLineText
 import com.example.ui.components.QuietButton
-import com.example.ui.components.focusRing
 import com.example.ui.theme.tabular
 import com.example.ui.components.IconAction
 import com.example.ui.theme.ControlShape
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -23,7 +18,6 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.AccountBalance
@@ -39,9 +33,11 @@ import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.foundation.relocation.BringIntoViewRequester
+import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -49,12 +45,10 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
@@ -69,8 +63,6 @@ import com.example.ui.components.PrimaryButton
 import com.example.ui.components.OutlineButton
 import com.example.ui.components.personal
 import com.example.ui.theme.brandFill
-import com.example.ui.theme.EmeraldPrimary
-import com.example.ui.theme.accentText
 import com.example.ui.theme.mutedText
 
 /** Every package has its own icon; the colour is always the app's emerald. */
@@ -98,17 +90,24 @@ private fun uatLabel(product: Product, t: (String) -> String) = if (product.id =
 fun orderTitle(product: Product, t: (String) -> String): String = when (product.category) {
     "freshman" -> t(if (product.stream == "social_science") "pkg_freshman_social_title" else "pkg_freshman_natural_title")
     "euee" -> t("pkg_euee_title")
-    "university" -> ProductCatalog.departmentNames[product.department] ?: t("pkg_dept_title")
+    "university" -> if (product.course != null) product.shortLabel else ProductCatalog.departmentNames[product.department] ?: t("pkg_dept_title")
     "exit_exam" -> t("pkg_exit_title")
     else -> uatLabel(product, t)
 }
 
 /** The rest of the choice, e.g. "Year 3, Semester 1". Empty when there was nothing to choose. */
 fun orderDetails(product: Product, t: (String) -> String): String = listOfNotNull(
+    if (product.course != null) ProductCatalog.departmentNames[product.department]?.departmentShortName else null,
     product.academicYear?.takeIf { product.category == "university" }?.let { t("year_n").replace("{n}", "$it") },
     if (product.category == "euee") t(if (product.stream == "social_science") "stream_social" else "stream_natural") else null,
-    planLabel(product.plan, t)
+    planLabel(if (product.course != null) product.field.orEmpty() else product.plan, t)
 ).joinToString(", ")
+
+/** "BAIS" for "Business Administration and Information Systems (BAIS)". */
+private val String.departmentShortName: String get() = substringAfter("(").substringBefore(")")
+
+/** The words of an order: a single course has its own, everything else those of its package. */
+fun wordsOf(product: Product): String = if (product.course != null) "course" else ProductCatalog.familyOf(product.id)
 
 private fun planLabel(plan: String, t: (String) -> String): String? = when (plan) {
     "sem1" -> t("plan_sem1")
@@ -122,6 +121,10 @@ private class OrderChoice(private val packageId: String, savedDepartment: String
     val asksStream = packageId == "euee" || packageId == "freshman"
     var stream by mutableStateOf(if (packageId.endsWith("social")) "social" else "natural")
     var plan by mutableStateOf("full_year")
+
+    /** Set when the student came from a locked course of a department. */
+    val wanted: Product? = ProductCatalog.get(packageId)?.takeIf { it.course != null }
+    var course by mutableStateOf(wanted?.course)
     var track by mutableStateOf(
         when {
             family == "coc" -> ProductCatalog.cocProducts.firstOrNull { it.id == packageId }?.id ?: "coc_medicine"
@@ -129,10 +132,11 @@ private class OrderChoice(private val packageId: String, savedDepartment: String
             else -> "aau_uat"
         }
     )
-    var department by mutableStateOf(ProductCatalog.departmentNames.values.firstOrNull { it == savedDepartment } ?: "")
-    var year by mutableStateOf(ProductCatalog.yearNumberFor(savedYear).coerceIn(2, 5))
+    var department by mutableStateOf(ProductCatalog.departmentNames[wanted?.department] ?: savedDepartment.takeIf { it in ProductCatalog.departmentNames.values }.orEmpty())
+    var year by mutableStateOf(wanted?.academicYear ?: ProductCatalog.yearNumberFor(savedYear).coerceIn(2, 5))
 
-    val product: Product? get() = product(plan)
+    val courses: List<Product> get() = if (department.isEmpty()) emptyList() else ProductCatalog.courseProducts(ProductCatalog.departmentKeyFor(department), year)
+    val product: Product? get() = if (plan == "course") courses.firstOrNull { it.course == course } else product(plan)
 
     fun product(plan: String): Product? = when (family) {
         "freshman" -> ProductCatalog.get("freshman_${stream}_science_y1_$plan")
@@ -186,13 +190,17 @@ private fun PackageDialog(
     val choice = remember(packageId) { OrderChoice(packageId, viewModel.academicDepartment.value, viewModel.academicYear.value) }
     val look = packageLook(packageId)
     val product = choice.product
+    val withLessons by viewModel.subjectIdsWithLessons.collectAsState()
+    // A course that is not ready cannot be sold, so then the dialog starts with the semesters
+    LaunchedEffect(choice, withLessons) { if (choice.wanted?.course in withLessons) choice.plan = "course" }
+    val isReady = product?.course == null || product.course in withLessons
 
     PopupCard(
         onDismiss = onDismiss,
         isGlass = true,
         actions = {
-            if (product == null) {
-                Text(t("choose_department_first"), style = MaterialTheme.typography.bodyMedium, color = mutedText)
+            if (product == null || !isReady) {
+                Text(t(if (choice.department.isEmpty()) "choose_department_first" else if (product == null) "choose_course_first" else "course_not_ready"), modifier = Modifier.testTag("package_hint"), style = MaterialTheme.typography.bodyMedium, color = mutedText)
             } else {
                 Row {
                     Text(t("pay_total"), style = MaterialTheme.typography.bodyLarge, color = mutedText, modifier = Modifier.weight(1f).alignByBaseline())
@@ -202,7 +210,7 @@ private fun PackageDialog(
                     )
                 }
             }
-            PrimaryButton(t("buy_${choice.family}"), null, buyTag, Modifier.fillMaxWidth().glassLight(ControlShape, 0.4f), enabled = product != null, isMain = true) { product?.let(viewModel::placeOrder) }
+            PrimaryButton(t(if (choice.plan == "course") "buy_course" else "buy_${choice.family}"), null, buyTag, Modifier.fillMaxWidth().glassLight(ControlShape, 0.4f), enabled = product != null && isReady, isMain = true) { product?.let(viewModel::placeOrder) }
             if (onTrial != null) {
                 OutlineButton(t("btn_activate_trial"), null, "modal_confirm_button", Modifier.fillMaxWidth()) {
                     if (choice.family == "university" || choice.family == "exit_exam") viewModel.saveDepartmentSetup(choice.department, "Year ${choice.year}")
@@ -225,13 +233,13 @@ private fun PackageDialog(
                 Text(offerText(choice, ::t), style = MaterialTheme.typography.bodyMedium, color = mutedText, modifier = Modifier.testTag("package_offer"))
             }
         }
-        OrderOptions(choice, ::t)
+        OrderOptions(choice, withLessons, ::t)
     }
 }
 
 /** The three UAT packages hold different lessons, so each has its own text. */
 private fun offerText(choice: OrderChoice, t: (String) -> String): String =
-    t(if (choice.family == "uat") "offer_${choice.track}" else "offer_${choice.family}")
+    t(if (choice.plan == "course") "offer_course" else if (choice.family == "uat") "offer_${choice.track}" else "offer_${choice.family}")
 
 private fun packageTitle(choice: OrderChoice, t: (String) -> String): String = when (choice.family) {
     "freshman" -> t("pkg_freshman_title")
@@ -243,7 +251,7 @@ private fun packageTitle(choice: OrderChoice, t: (String) -> String): String = w
 }
 
 @Composable
-private fun OrderOptions(choice: OrderChoice, t: (String) -> String) {
+private fun OrderOptions(choice: OrderChoice, withLessons: Set<String>, t: (String) -> String) {
     if (choice.asksStream) {
         Choices(t("modal_choose_stream")) {
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -283,6 +291,32 @@ private fun OrderOptions(choice: OrderChoice, t: (String) -> String) {
                 t("plan_full_year"), "${ProductCatalog.PRICE_FULL_YEAR_ETB} ETB", choice.plan == "full_year", "order_full_year", Modifier,
                 note = t("plan_saving").replace("{amount}", "${ProductCatalog.FULL_YEAR_SAVINGS_ETB} ETB")
             ) { choice.plan = "full_year" }
+            if (choice.family == "university") {
+                ChoiceRow(t("plan_course"), "${ProductCatalog.PRICE_COURSE_ETB} ETB", choice.plan == "course", "order_course", note = t("plan_course_note")) { choice.plan = "course" }
+            }
+        }
+    }
+    if (choice.plan == "course") CoursePicker(choice, withLessons, t)
+}
+
+/** The courses of the chosen year. All can be picked; the ones without lessons say so and cannot be bought yet. */
+@OptIn(ExperimentalFoundationApi::class)
+@Composable
+private fun CoursePicker(choice: OrderChoice, withLessons: Set<String>, t: (String) -> String) {
+    if (choice.department.isEmpty()) return
+    val scroll = remember { BringIntoViewRequester() }
+    LaunchedEffect(choice.year, choice.department) { scroll.bringIntoView() }
+    Column(Modifier.bringIntoViewRequester(scroll), verticalArrangement = Arrangement.spacedBy(16.dp)) {
+        if (choice.courses.isEmpty()) Text(t("course_none_year"), style = MaterialTheme.typography.bodyMedium, color = mutedText)
+        choice.courses.groupBy { it.field }.forEach { (semester, courses) ->
+            Choices(t("plan_$semester")) {
+                courses.forEach { course ->
+                    ChoiceRow(
+                        course.shortLabel, null, choice.course == course.course, "order_${course.course}",
+                        note = if (course.course in withLessons) null else t("course_soon")
+                    ) { choice.course = course.course }
+                }
+            }
         }
     }
 }

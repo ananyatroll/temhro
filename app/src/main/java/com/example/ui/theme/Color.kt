@@ -44,9 +44,7 @@ val dangerText: Color
 val chosenFill: Color
     @Composable get() = if (isDarkSurface) Color(0xFF1C4A3F) else EmeraldLight
 
-/** Behind a wrong answer. */
-val wrongFill: Color
-    @Composable get() = if (isDarkSurface) Color(0xFF5A2430) else Color(0xFFFEE2E2)
+
 
 /** The tile behind an icon or a number: always a little in front of what it lies on. */
 val tileFill: Color

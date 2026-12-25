@@ -1,3 +1,8 @@
+<!-- The T of the app icon in one colour. Android paints notification icons white itself. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="24dp" android:height="24dp" android:viewportWidth="24" android:viewportHeight="24">
-    <path android:fillColor="#FFFFFFFF" android:pathData="M4,4h16v4h-6v12h-4V8H4z" />
+    <group android:scaleX="0.095" android:scaleY="0.095" android:translateX="-7.1" android:translateY="-8.24">
+        <path android:fillColor="#FFFFFFFF" android:pathData="M90,158 C90,126 114,107 138,107 L303,107 Q312,107 309,116 L300,140 Q292,158 268,158 L219,158 L219,206 Q190,218 168,244 L168,158 Z" />
+        <path android:fillColor="#FFFFFFFF" android:pathData="M168,319 L168,288 C168,228 224,232 268,188 C250,222 219,238 219,254 L219,277 C219,304 204,319 182,319 Z" />
+        <path android:fillColor="#FFFFFFFF" android:pathData="M253,182 L288,168 L279,204 L270,187 Z" />
+    </group>
 </vector>

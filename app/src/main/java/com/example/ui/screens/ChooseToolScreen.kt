@@ -1,5 +1,7 @@
 package com.example.ui.screens
 
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.heading
 import com.example.ui.components.LocalThemeWave
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.clickable
@@ -66,7 +68,7 @@ fun ChooseToolScreen(viewModel: StudyViewModel) {
     }
 
     val bought = progress.purchasedPackageId.ifEmpty { if (progress.paymentStatus == "approved") progress.activePackageId ?: "euee_natural" else "" }
-    fun isBought(id: String) = viewModel.isPackagePurchased(bought, id)
+    fun isBought(id: String) = viewModel.isPackagePurchased(bought, id) || (id == "department" && viewModel.boughtCourses(progress).isNotEmpty())
     fun open(id: String) {
         if (!isBought(id)) {
             viewModel.enrollmentConfirmationPackage.value = id
@@ -153,9 +155,16 @@ private fun PackageCard(title: String, text: String, icon: ImageVector, badge: S
 @Composable
 fun LanguageDialog(viewModel: StudyViewModel, onDismiss: () -> Unit) {
     val lang by viewModel.currentLanguage.collectAsState()
-    var chosen by remember { mutableStateOf(lang) }
     fun t(key: String) = TranslationManager.get(key, lang)
-    FormDialog(t("pref_lang_title"), t("language_save"), t("btn_cancel"), canSave = true, onSave = { viewModel.setLanguage(chosen); viewModel.confirm("done_language"); onDismiss() }, onDismiss = onDismiss) {
-        languageOptions.forEach { (code, label) -> OptionRow(label, chosen == code, "language_$code") { chosen = code } }
+    PopupCard(onDismiss, actions = { QuietButton(t("btn_cancel"), "dialog_cancel", Modifier.fillMaxWidth(), onClick = onDismiss) }) {
+        Text(t("pref_lang_title"), style = MaterialTheme.typography.titleLarge, modifier = Modifier.semantics { heading() })
+        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            languageOptions.forEach { (code, label) ->
+                OptionRow(label, lang == code, "language_$code") {
+                    if (code != lang) { viewModel.setLanguage(code); viewModel.confirm("done_language") }
+                    onDismiss()
+                }
+            }
+        }
     }
 }

@@ -11,10 +11,7 @@ import com.example.ui.components.Reveal
 import com.example.ui.components.ValueSlider
 import com.example.ui.components.OneLineText
 import com.example.ui.components.focusRing
-import com.example.ui.theme.EmeraldPrimary
-import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
-import androidx.compose.ui.semantics.Role
 import com.example.ui.components.pageEnters
 import com.example.ui.components.IconAction
 import com.example.ui.components.PrimaryButton
@@ -54,7 +51,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag

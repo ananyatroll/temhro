@@ -14,7 +14,6 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.*
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeoutOrNull
-import java.io.File
 import java.time.DayOfWeek
 import java.time.LocalDate
 import java.time.ZoneId
@@ -40,7 +39,10 @@ data class Tour(val subject: StudySubject, val hasUpNext: Boolean, val step: Str
 /** Not a data class: saving twice in a row must show the tick twice. */
 class Confirmation(val messageKey: String)
 
-class UndoOffer(val messageKey: String, val onExpire: () -> Unit, val restore: () -> Unit)
+class UndoOffer(val messageKey: String, val restore: () -> Unit)
+
+/** Why the streak page is open: a new day was counted, or the student wants to look at it. */
+enum class StreakPage { NewDay, Look }
 
 class StudyViewModel(application: Application) : AndroidViewModel(application) {
 
@@ -49,12 +51,12 @@ class StudyViewModel(application: Application) : AndroidViewModel(application) {
     val studentToolsRepo = StudentToolsRepository(database.studentToolsDao())
     private val sharedPrefs = application.getSharedPreferences("offline_study_local_cache", Context.MODE_PRIVATE)
 
-    // Daily Study Streak Tracking
-    val dailyStreakCount = MutableStateFlow(sharedPrefs.getInt("user_daily_streak_count", 1))
+    val studyDays = MutableStateFlow(StudyDays.read(sharedPrefs))
+    val streakPage = MutableStateFlow<StreakPage?>(null)
 
     // Student Tools UI State
     val isToolsSidebarOpen = MutableStateFlow(false)
-    val activeToolScreen = MutableStateFlow<String?>(null) // "timer_tasks", "calendar", "grades", "photo_pdf", "photo_text"
+    val activeToolScreen = MutableStateFlow<String?>(null) // "timer_tasks", "calendar", "grades", "calculator", "graph", "units"
 
     // Student Tools Reactive Flows
     val calendarEvents = studentToolsRepo.allCalendarEvents.stateIn(
@@ -69,10 +71,6 @@ class StudyViewModel(application: Application) : AndroidViewModel(application) {
     val gradeAssessments = studentToolsRepo.allAssessments.stateIn(
         viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList()
     )
-    val savedTexts = studentToolsRepo.allScannedDocuments.stateIn(
-        viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList()
-    )
-
     /** Minutes studied with the timer since Monday. */
     val weekMinutes = studentToolsRepo.allStudySessions.map { sessions ->
         val monday = LocalDate.now().with(TemporalAdjusters.previousOrSame(DayOfWeek.MONDAY))
@@ -91,9 +89,6 @@ class StudyViewModel(application: Application) : AndroidViewModel(application) {
     )
     private var focusTimerJob: Job? = null
 
-    /** Photos waiting to become a PDF. */
-    val pdfPhotos = MutableStateFlow<List<File>>(emptyList())
-
     init {
         watchTimer()
         viewModelScope.launch {
@@ -103,7 +98,7 @@ class StudyViewModel(application: Application) : AndroidViewModel(application) {
             }
         }
         try {
-            updateDailyStreak()
+            countToday()
             val activatedTrial = sharedPrefs.getLong("free_trial_activated_at", 0L)
             if (activatedTrial > 0L) {
                 NotificationHelper.scheduleFreeTrialNotifications(application, activatedTrial)
@@ -244,22 +239,6 @@ class StudyViewModel(application: Application) : AndroidViewModel(application) {
         }
     }
 
-    fun saveText(title: String, text: String) {
-        viewModelScope.launch { studentToolsRepo.saveScannedDocument(title, 1, text) }
-    }
-
-    fun deleteSavedText(document: ScannedDocument) {
-        viewModelScope.launch { studentToolsRepo.deleteScannedDocument(document.id) }
-        offerUndo { viewModelScope.launch { studentToolsRepo.restoreScannedDocument(document) } }
-    }
-
-    fun removePdfPhoto(photo: File) {
-        val index = pdfPhotos.value.indexOf(photo)
-        if (index < 0) return
-        pdfPhotos.value -= photo
-        offerUndo(onExpire = { photo.delete() }) { pdfPhotos.value = pdfPhotos.value.toMutableList().apply { add(index.coerceAtMost(size), photo) } }
-    }
-
     /** Something small that just worked. The page shows a tick and a few words, then it goes away by itself. */
     val confirmation = MutableStateFlow<Confirmation?>(null)
 
@@ -270,10 +249,9 @@ class StudyViewModel(application: Application) : AndroidViewModel(application) {
     /** What was just removed and can still come back. */
     val undoOffer = MutableStateFlow<UndoOffer?>(null)
 
-    fun offerUndo(messageKey: String = "undo_deleted", onExpire: () -> Unit = {}, restore: () -> Unit) {
-        undoOffer.value?.onExpire?.invoke()
+    fun offerUndo(messageKey: String = "undo_deleted", restore: () -> Unit) {
         confirmation.value = null // the undo bar says it already
-        undoOffer.value = UndoOffer(messageKey, onExpire, restore)
+        undoOffer.value = UndoOffer(messageKey, restore)
     }
 
     /** Takes something off the saved list, and puts it back when the student changes their mind. */
@@ -302,7 +280,7 @@ class StudyViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     fun endUndo(offer: UndoOffer) {
-        if (undoOffer.compareAndSet(offer, null)) offer.onExpire()
+        undoOffer.compareAndSet(offer, null)
     }
 
     /** Puts a week plan in the calendar in place of the plan that was there. */
@@ -347,6 +325,7 @@ class StudyViewModel(application: Application) : AndroidViewModel(application) {
     fun setLanguage(lang: String) {
         currentLanguage.value = lang
         sharedPrefs.edit().putString("user_selected_lang", lang).apply()
+        NotificationHelper.createNotificationChannel(getApplication()) // its name is in the student's language too
     }
 
     fun setDarkTheme(enabled: Boolean) {
@@ -358,24 +337,15 @@ class StudyViewModel(application: Application) : AndroidViewModel(application) {
         setDarkTheme(!isDarkTheme.value)
     }
 
-    fun updateDailyStreak() {
-        val todayEpochDay = System.currentTimeMillis() / (1000 * 60 * 60 * 24)
-        val lastActiveEpochDay = sharedPrefs.getLong("user_last_active_epoch_day", -1L)
-        val currentStreak = sharedPrefs.getInt("user_daily_streak_count", 1)
+    /** Runs every time the app comes to the front, also when it was only asleep over midnight. */
+    fun countToday() {
+        StudyDays.open(sharedPrefs)
+        studyDays.value = StudyDays.read(sharedPrefs)
+    }
 
-        val newStreak = when {
-            lastActiveEpochDay == -1L -> 1
-            lastActiveEpochDay == todayEpochDay -> currentStreak
-            lastActiveEpochDay == todayEpochDay - 1 -> currentStreak + 1
-            else -> 1 // missed days reset to 1
-        }
-
-        sharedPrefs.edit()
-            .putLong("user_last_active_epoch_day", todayEpochDay)
-            .putInt("user_daily_streak_count", newStreak)
-            .apply()
-
-        dailyStreakCount.value = newStreak
+    private fun countStudied(what: String) {
+        StudyDays.count(sharedPrefs, what)
+        studyDays.value = StudyDays.read(sharedPrefs)
     }
 
     // Selected Semester Filter state flow ("all", "sem1", "sem2")
@@ -510,7 +480,6 @@ class StudyViewModel(application: Application) : AndroidViewModel(application) {
     val currentTab = MutableStateFlow("home") // "home", "flashcards", "rank", "profile"
 
     // Tool package picker
-    val searchQuery = MutableStateFlow("")
     val enrollmentConfirmationPackage = MutableStateFlow<String?>(null) // Contains package ID like "euee", "grade12"
 
     // Subject operations
@@ -518,11 +487,6 @@ class StudyViewModel(application: Application) : AndroidViewModel(application) {
     val showStudyOptionsModal = MutableStateFlow(false)
 
     // Custom Video Analyzer Flows
-    val activeAnalyzedVideos = activeSubject.flatMapLatest { subject ->
-        if (subject == null) flowOf(emptyList())
-        else repository.getAnalyzedVideos(subject.id)
-    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
-
     val selectedGradeFilter = MutableStateFlow("All") // "All", "Grade 9", "Grade 10", "Grade 11", "Grade 12"
 
     // Notes reading view
@@ -564,10 +528,7 @@ class StudyViewModel(application: Application) : AndroidViewModel(application) {
 
     // Last studied note tracking for "Continue where you left off"
     val lastStudiedNoteId = MutableStateFlow<String?>(sharedPrefs.getString("last_studied_note_id", null))
-    val lastStudiedUnit = MutableStateFlow<String?>(sharedPrefs.getString("last_studied_unit", null))
-    val lastStudiedTopic = MutableStateFlow<String?>(sharedPrefs.getString("last_studied_topic", null))
     val lastStudiedSubjectId = MutableStateFlow<String?>(sharedPrefs.getString("last_studied_subject_id", null))
-    val lastStudiedGrade = MutableStateFlow<String?>(sharedPrefs.getString("last_studied_grade", null))
 
     // Smart Flashcards: Unit filtering and spaced review status
     val selectedFlashcardUnit = MutableStateFlow("All")
@@ -595,11 +556,6 @@ class StudyViewModel(application: Application) : AndroidViewModel(application) {
         else repository.getFlashcardsBySubject(subject.id)
     }
 
-    val activeFlashcards = combine(rawFlashcards, selectedGradeFilter) { cardsList, grade ->
-        if (grade == "All") cardsList
-        else cardsList.filter { it.gradeLevel.equals(grade, ignoreCase = true) || it.gradeLevel == "General" }
-    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
-
     /** Every card of the open subject; null while they load. */
     val subjectFlashcards: StateFlow<List<Flashcard>?> = activeSubject.flatMapLatest { subject ->
         if (subject == null) flowOf(null)
@@ -611,15 +567,21 @@ class StudyViewModel(application: Application) : AndroidViewModel(application) {
         .map<List<FlashcardTotals>, Map<String, Int>?> { rows -> rows.associate { it.subjectId to it.total } }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), null)
 
+    /** True until the lessons are in the database, so screens show placeholders and not "nothing here". */
+    val isLibraryLoading = MutableStateFlow(true)
+
     /** What the chosen subject really contains; null while it is being counted. */
     val subjectContent: StateFlow<SubjectContent?> = activeSubject.flatMapLatest { subject ->
         if (subject == null) flowOf(null)
         else combine(
             repository.getNotesBySubject(subject.id),
             repository.getQuestionsBySubject(subject.id),
-            repository.getFlashcardsBySubject(subject.id)
-        ) { notes, questions, cards -> SubjectContent(notes.size, questions.size, cards.size) }
-            .map<SubjectContent, SubjectContent?> { it }
+            repository.getFlashcardsBySubject(subject.id),
+            isLibraryLoading
+        ) { notes, questions, cards, isLoading ->
+            // Nothing is called missing while the lessons are still being put in the database
+            SubjectContent(notes.size, questions.size, cards.size).takeUnless { isLoading && 0 in listOf(it.notes, it.questions, it.flashcards) }
+        }
             .onStart { emit(null) }
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), null)
 
@@ -700,7 +662,7 @@ class StudyViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     fun checkAndClaimDailyLoginBonus(): Boolean {
-        val currentEpochDay = System.currentTimeMillis() / (1000L * 60L * 60L * 24L)
+        val currentEpochDay = StudyDays.today()
         val lastClaimDay = sharedPrefs.getLong("last_daily_bonus_epoch_day", 0L)
         if (currentEpochDay > lastClaimDay) {
             dailyBonusXp.value += DAILY_BONUS_XP
@@ -709,9 +671,7 @@ class StudyViewModel(application: Application) : AndroidViewModel(application) {
                 .putInt("daily_bonus_xp", dailyBonusXp.value)
                 .apply()
             // On the very first day there is nothing to welcome the student back to
-            if (lastClaimDay == 0L) return false
-            triggerCompletionCelebration()
-            return true
+            return lastClaimDay != 0L
         }
         return false
     }
@@ -758,6 +718,7 @@ class StudyViewModel(application: Application) : AndroidViewModel(application) {
         if (readNotesSet.value.contains(noteId)) return
         val updated = readNotesSet.value + noteId
         readNotesSet.value = updated
+        countStudied("notes")
         sharedPrefs.edit().putStringSet("read_notes_ids", updated).apply()
     }
 
@@ -855,10 +816,15 @@ class StudyViewModel(application: Application) : AndroidViewModel(application) {
         }
     }
 
+    /** Subjects that have notes or questions. A single course is sold only when it is one of them. */
+    val subjectIdsWithLessons: StateFlow<Set<String>> =
+        combine(repository.getNoteKeys(), repository.getQuestionKeys()) { notes, questions ->
+            notes.mapTo(HashSet<String>()) { it.subjectId }.apply { questions.mapTo(this) { it.subjectId } }
+        }.flowOn(Dispatchers.Default).stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptySet())
+
     /** The subjects [product] opens, leaving out those that have no notes or questions yet. */
     fun subjectsWithLessons(product: Product): kotlinx.coroutines.flow.Flow<List<String>> =
-        combine(repository.subjects, repository.getNoteKeys(), repository.getQuestionKeys()) { subjects, notes, questions ->
-            val filled = notes.mapTo(HashSet()) { it.subjectId }.apply { questions.mapTo(this) { it.subjectId } }
+        combine(repository.subjects, subjectIdsWithLessons) { subjects, filled ->
             // EUEE opens both streams, but the student ordered one of them
             val packages = if (product.category == "euee") setOf(product.id)
                 else product.entitlementIds().flatMapTo(HashSet()) { ProductCatalog.packagesUnlockedBy(it) }
@@ -874,8 +840,6 @@ class StudyViewModel(application: Application) : AndroidViewModel(application) {
 
     val isSplashChecking = MutableStateFlow(true)
 
-    /** True until the lessons are in the database, so screens show placeholders and not "nothing here". */
-    val isLibraryLoading = MutableStateFlow(true)
     val showPaymentVerificationScreen = MutableStateFlow(false)
 
     // User editing state
@@ -1007,6 +971,10 @@ class StudyViewModel(application: Application) : AndroidViewModel(application) {
         correctAnswersCount.value = correct
         questionsCount.value = questions.size
         calculatedScorePercent.value = if (questions.isNotEmpty()) (correct * 100) / questions.size else 0
+        activeSubject.value?.takeIf { questions.isNotEmpty() }?.let { subject ->
+            sharedPrefs.edit().putInt("last_score_percent", calculatedScorePercent.value).putLong("last_score_day", StudyDays.today())
+                .putString("last_score_subject_id", subject.id).putString("last_score_subject", subject.name.substringBefore(" – ")).apply()
+        }
         showScoreResultModal.value = true
         viewModelScope.launch { repository.incrementExamScore(correct * 10) }
     }
@@ -1014,15 +982,22 @@ class StudyViewModel(application: Application) : AndroidViewModel(application) {
     // Free Trial Limitation Checking Logic
     fun checkFreeTrialAccess(subject: StudySubject): Boolean {
         if (isSubjectLocked(subject)) {
-            val pkgId = subject.packageId
             // Block access and show custom upgrade premium dialogue!
-            paywallPackageIdForUpgrade.value = pkgId
+            paywallPackageIdForUpgrade.value = offerFor(subject)
             showFreeTrialPaywall.value = true
             return false
         }
 
         return true
     }
+
+    /** What the paywall opens with: a department course can be bought alone, other lessons come with their package. */
+    private fun offerFor(subject: StudySubject): String =
+        ProductCatalog.courseProduct(ProductCatalog.departmentKeyFor(academicDepartment.value), subject.id)?.id ?: subject.packageId
+
+    /** The department courses the student bought one by one. */
+    fun boughtCourses(progress: UserProgress): List<StudySubject> =
+        if (progress.paymentStatus != "approved") emptyList() else progress.purchasedPackageId.split(",").mapNotNull { ProductCatalog.courseOf(it.trim()) }
 
     fun isPackagePurchased(purchasedPkgString: String, targetPackageId: String): Boolean {
         val target = if (targetPackageId == "euee") "euee_natural" else targetPackageId
@@ -1054,6 +1029,8 @@ class StudyViewModel(application: Application) : AndroidViewModel(application) {
         } else {
             ""
         }
+
+        if (boughtCourses(progress).any { it.id == subject.id }) return false
 
         val isPurchased = isPackagePurchased(effectivePurchased, subject.packageId)
 
@@ -1117,12 +1094,23 @@ class StudyViewModel(application: Application) : AndroidViewModel(application) {
         showStudyOptionsModal.value = true
     }
 
+    /** From a reminder or the streak page straight to the subject. */
+    fun openSubject(subjectId: String) {
+        viewModelScope.launch {
+            val all = withTimeoutOrNull(10_000L) { repository.subjects.first { it.isNotEmpty() } }.orEmpty()
+            val course = all.firstOrNull { it.id == subjectId } ?: com.example.data.departmentCurriculum(academicDepartment.value).flatMap { it.second }.flatMap { it.second }.firstOrNull { it.id == subjectId }
+            if (course == null || !isOnboardingCompleted.value) return@launch
+            currentTab.value = "home"
+            selectSubject(course)
+        }
+    }
+
     fun startNotes() {
         val sub = activeSubject.value ?: subjects.value.firstOrNull()
         if (sub == null) return
         if (isSubjectLocked(sub)) {
             showStudyOptionsModal.value = false
-            paywallPackageIdForUpgrade.value = sub.packageId
+            paywallPackageIdForUpgrade.value = offerFor(sub)
             showFreeTrialPaywall.value = true
             return
         }
@@ -1142,16 +1130,10 @@ class StudyViewModel(application: Application) : AndroidViewModel(application) {
 
     fun recordNoteStudied(note: SubjectNote) {
         lastStudiedNoteId.value = note.id
-        lastStudiedUnit.value = note.unit
-        lastStudiedTopic.value = note.title
         lastStudiedSubjectId.value = note.subjectId
-        lastStudiedGrade.value = note.gradeLevel
         sharedPrefs.edit()
             .putString("last_studied_note_id", note.id)
-            .putString("last_studied_unit", note.unit)
-            .putString("last_studied_topic", note.title)
             .putString("last_studied_subject_id", note.subjectId)
-            .putString("last_studied_grade", note.gradeLevel)
             .apply()
     }
 
@@ -1215,7 +1197,7 @@ class StudyViewModel(application: Application) : AndroidViewModel(application) {
         if (sub == null) return
         if (isSubjectLocked(sub)) {
             showStudyOptionsModal.value = false
-            paywallPackageIdForUpgrade.value = sub.packageId
+            paywallPackageIdForUpgrade.value = offerFor(sub)
             showFreeTrialPaywall.value = true
             return
         }
@@ -1235,7 +1217,7 @@ class StudyViewModel(application: Application) : AndroidViewModel(application) {
         if (subject != null) {
             if (isSubjectLocked(subject)) {
                 showStudyOptionsModal.value = false
-                paywallPackageIdForUpgrade.value = subject.packageId
+                paywallPackageIdForUpgrade.value = offerFor(subject)
                 showFreeTrialPaywall.value = true
                 return
             }
@@ -1251,7 +1233,7 @@ class StudyViewModel(application: Application) : AndroidViewModel(application) {
         val sub = activeSubject.value
         if (sub != null && isSubjectLocked(sub)) {
             showModeSelectionModal.value = false
-            paywallPackageIdForUpgrade.value = sub.packageId
+            paywallPackageIdForUpgrade.value = offerFor(sub)
             showFreeTrialPaywall.value = true
             return
         }
@@ -1266,6 +1248,7 @@ class StudyViewModel(application: Application) : AndroidViewModel(application) {
         viewModelScope.launch {
             contentLoading.value = true
             // Show the loader only until the questions are ready, never longer than before
+            withTimeoutOrNull(60_000L) { combine(activeQuestions, isLibraryLoading) { questions, isLoading -> questions.isNotEmpty() || !isLoading }.first { it } }
             withTimeoutOrNull(1200L) { activeQuestions.first { it.isNotEmpty() } }
             contentLoading.value = false
             showContentPlayView.value = true
@@ -1309,17 +1292,14 @@ class StudyViewModel(application: Application) : AndroidViewModel(application) {
         showTextbookReader.value = true
     }
 
+    /** In practice the first tap is the answer. In an exam it can be changed until the student goes on. */
     fun selectAnswer(questionId: String, option: String) {
         val current = userSelectedAnswers.value.toMutableMap()
+        if (questionId !in current) countStudied("questions")
         current[questionId] = option
         userSelectedAnswers.value = current
+        if (activeExamMode.value != "exam") revealedAnswers.value += questionId
         recordAnsweredQuestion(questionId)
-    }
-
-    fun revealAnswer(questionId: String) {
-        val current = revealedAnswers.value.toMutableSet()
-        current.add(questionId)
-        revealedAnswers.value = current
     }
 
     fun updateProgress(progress: UserProgress) {
@@ -1371,12 +1351,6 @@ class StudyViewModel(application: Application) : AndroidViewModel(application) {
     fun toggleCompleteSubject(subjectId: String) {
         viewModelScope.launch {
             repository.completeSubject(subjectId)
-        }
-    }
-
-    fun toggleFlashcardStarred(cardId: String, isKnown: Boolean, isCurrentlyStarred: Boolean) {
-        viewModelScope.launch {
-            repository.updateFlashcard(cardId, isKnown = isKnown, isStarred = !isCurrentlyStarred)
         }
     }
 
@@ -1481,7 +1455,7 @@ class StudyViewModel(application: Application) : AndroidViewModel(application) {
 
         studentName.value = if (trimmedName.isNotEmpty()) trimmedName else com.example.data.DEFAULT_USERNAME
         studentEmail.value = trimmedEmail
-        studentGoal.value = if (trimmedGoal.isNotEmpty()) trimmedGoal else "Score 500+ Matric Result"
+        studentGoal.value = trimmedGoal
         studentClassLevel.value = trimmedLevel
 
         setLanguage(language)

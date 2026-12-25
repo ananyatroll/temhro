@@ -45,7 +45,6 @@ import androidx.compose.material.icons.automirrored.filled.Send
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.ContentCopy
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -66,8 +65,6 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import com.example.data.ProductCatalog
-import com.example.ui.components.cardBorder
-import com.example.ui.components.cardColor
 import com.example.ui.components.studyPage
 import com.example.ui.StudyViewModel
 import com.example.ui.TranslationManager
@@ -119,7 +116,7 @@ fun SleekPaymentVerificationScreen(viewModel: StudyViewModel, onClose: () -> Uni
         )
 
         Column(Modifier.padding(horizontal = 16.dp, vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(24.dp)) {
-            PaymentCard(personal(t("order_$family"), name).replace("{department}", orderTitle(product, ::t)), t(if (family == "uat") "offer_${product.id}" else "offer_$family")) {
+            PaymentCard(personal(t("order_${wordsOf(product)}"), name).replace("{department}", orderTitle(product, ::t)), t(if (family == "uat") "offer_${product.id}" else "offer_${wordsOf(product)}")) {
                 Row(verticalAlignment = Alignment.Bottom) {
                     Column(Modifier.weight(1f)) {
                         Text(t("pay_total"), style = MaterialTheme.typography.bodyMedium, color = mutedText)
@@ -154,7 +151,7 @@ fun SleekPaymentVerificationScreen(viewModel: StudyViewModel, onClose: () -> Uni
                 )
 
                 PrimaryButton(
-                    t("unlock_$family"), null, "payment_submit_button", Modifier.fillMaxWidth().glassLight(ControlShape, 0.4f), isMain = true,
+                    t("unlock_${wordsOf(product)}"), null, "payment_submit_button", Modifier.fillMaxWidth().glassLight(ControlShape, 0.4f), isMain = true,
                     enabled = phoneNumberOrNull(phone) != null && code.isNotBlank() && !isActivating
                 ) { viewModel.activatePremiumWithRedeemCode(phone, code, product.id) }
             }

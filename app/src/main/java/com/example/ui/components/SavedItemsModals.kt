@@ -1,5 +1,6 @@
 package com.example.ui.components
 
+import androidx.compose.ui.window.SecureFlagPolicy
 import com.example.ui.theme.tabular
 import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.core.tween
@@ -65,7 +66,7 @@ private fun savedBookPages(viewModel: StudyViewModel): List<SavedBookPage> {
     return remember(subjects, saved) {
         if (saved.isEmpty()) emptyList()
         else subjects.flatMap { subject ->
-            OfficialTextbookRegistry.getTextbooksForSubject(subject.name).flatMap { book ->
+            OfficialTextbookRegistry.booksFor(subject).flatMap { book ->
                 saved.filter { it.startsWith(book.fileName + "_") }
                     .mapNotNull { it.removePrefix(book.fileName + "_").toIntOrNull() }
                     .sorted()
@@ -99,7 +100,7 @@ private fun SavedPage(
     val name by viewModel.studentName.collectAsState()
     val packageId = viewModel.userProgress.collectAsState().value.activePackageId ?: "euee"
     fun t(key: String) = TranslationManager.get(key, lang)
-    Dialog(onDismissRequest = onDismiss, properties = DialogProperties(usePlatformDefaultWidth = false)) {
+    Dialog(onDismissRequest = onDismiss, properties = DialogProperties(usePlatformDefaultWidth = false, securePolicy = SecureFlagPolicy.SecureOn)) {
         Box {
         Column(Modifier.fillMaxSize().studyPage().testTag(tag)) {
             TopBar(

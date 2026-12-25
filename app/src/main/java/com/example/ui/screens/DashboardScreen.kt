@@ -1,5 +1,6 @@
 package com.example.ui.screens
 
+import com.example.ui.StreakPage
 import kotlinx.coroutines.flow.first
 import com.example.ui.components.LocalThemeWave
 import com.example.ui.components.tourSpot
@@ -108,12 +109,16 @@ fun DashboardScreen(viewModel: StudyViewModel) {
     val groups: List<CourseGroup> = when {
         isDepartment -> {
             val ownYear = ProductCatalog.yearNumberFor(year).coerceIn(2, 5)
+            val hasAll = progress.paymentStatus == "approved" && viewModel.isPackagePurchased(progress.purchasedPackageId.ifEmpty { "department" }, "department")
+            val mine = if (hasAll) emptyList() else viewModel.boughtCourses(progress)
+            val mineIds = mine.map { it.id }
+            listOf(CourseGroup("mine", t("home_my_courses"), mine)) +
             remember(department) { departmentCurriculum(department) }.flatMap { (yearName, semesters) ->
                 val number = yearName.filter(Char::isDigit).toInt()
                 semesters.mapIndexed { index, (_, courses) ->
                     CourseGroup(
-                        id = "y${number}_s${index + 1}", title = t(if (index == 0) "plan_sem1" else "plan_sem2"), courses = courses, semester = index + 1,
-                        startsOpen = number == ownYear, isLocked = number > ownYear && progress.paymentStatus != "approved",
+                        id = "y${number}_s${index + 1}", title = t(if (index == 0) "plan_sem1" else "plan_sem2"), courses = courses.filter { it.id !in mineIds }, semester = index + 1,
+                        startsOpen = number == ownYear && mine.isEmpty(), isLocked = !hasAll && (number > ownYear || mine.isNotEmpty()),
                         year = t("year_n").replace("{n}", "$number")
                     )
                 }
@@ -139,11 +144,7 @@ fun DashboardScreen(viewModel: StudyViewModel) {
     }.filter { it.courses.isNotEmpty() }
 
     fun open(course: StudySubject, isLocked: Boolean) {
-        if (isDepartment && isLocked) {
-            viewModel.paywallPackageIdForUpgrade.value = "department"
-            viewModel.showFreeTrialPaywall.value = true
-            return
-        }
+        if (isLocked && !viewModel.checkFreeTrialAccess(course)) return
         val activity = AdsManager.findActivity(context)
         if (activity != null) InterstitialAdManager.showIfAllowed(activity) { viewModel.selectSubject(course) } else viewModel.selectSubject(course)
     }
@@ -160,14 +161,16 @@ fun DashboardScreen(viewModel: StudyViewModel) {
     LaunchedEffect(wantsTour, tourSubject != null) {
         if (!wantsTour || tourSubject == null) return@LaunchedEffect
         delay(900)
+        viewModel.streakPage.first { it == null }
         viewModel.successMessage.first { it == null }
         viewModel.activationState.first { it == null }
         viewModel.startTour(tourSubject, hasUpNext = upNext != null)
     }
 
-    LaunchedEffect(Unit) {
+    val today = viewModel.studyDays.collectAsState().value.today
+    LaunchedEffect(today) {
         delay(600)
-        if (viewModel.checkAndClaimDailyLoginBonus()) viewModel.successMessage.value = "daily_bonus"
+        if (viewModel.checkAndClaimDailyLoginBonus()) viewModel.streakPage.value = StreakPage.NewDay
     }
 
     LazyVerticalGrid(
@@ -211,7 +214,7 @@ fun DashboardScreen(viewModel: StudyViewModel) {
 
 @Composable
 private fun HomeHeader(viewModel: StudyViewModel, name: String, packageId: String, department: String, done: Pair<Int, Int>, t: (String) -> String) {
-    val streak by viewModel.dailyStreakCount.collectAsState()
+    val streak = viewModel.studyDays.collectAsState().value.streak
     val isDark by viewModel.isDarkTheme.collectAsState()
     val wave = LocalThemeWave.current
     var choosesLanguage by remember { mutableStateOf(false) }
@@ -226,7 +229,7 @@ private fun HomeHeader(viewModel: StudyViewModel, name: String, packageId: Strin
             }
             Spacer(Modifier.weight(1f))
             if (streak > 0) {
-                HeaderPill("home_streak", { viewModel.currentTab.value = "profile" }) {
+                HeaderPill("home_streak", { viewModel.streakPage.value = StreakPage.Look }) {
                     Icon(Icons.Default.LocalFireDepartment, contentDescription = t("streak_label"), tint = Color(0xFFF97316), modifier = Modifier.size(24.dp))
                     CountingText(streak, MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.Bold), color = if (isDark) GoldLight else Color(0xFF9A3412))
                 }

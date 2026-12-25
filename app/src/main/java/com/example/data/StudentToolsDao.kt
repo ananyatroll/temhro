@@ -76,14 +76,4 @@ interface StudentToolsDao {
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insertStudySession(session: StudySessionLog)
-
-    // Scanned Documents
-    @Query("SELECT * FROM scanned_documents ORDER BY createdAt DESC")
-    fun getAllScannedDocuments(): Flow<List<ScannedDocument>>
-
-    @Insert(onConflict = OnConflictStrategy.REPLACE)
-    suspend fun insertScannedDocument(doc: ScannedDocument)
-
-    @Query("DELETE FROM scanned_documents WHERE id = :id")
-    suspend fun deleteScannedDocument(id: String)
 }

@@ -22,6 +22,8 @@ data class Product(
     val plan: String,
     /** COC field ("medical"/"law"/"engineering"); null otherwise */
     val field: String? = null,
+    /** The one course this product opens, e.g. "bais_y2_s1_mgmt"; null for everything bigger. */
+    val course: String? = null,
     /** Price in ETB. Null = price not configured; UI must not show a buy button. */
     val amount: Int? = null,
     val currency: String = "ETB",
@@ -32,15 +34,13 @@ data class Product(
 ) {
     /** Entitlement ids this purchase grants. Bundles expand to their children. */
     fun entitlementIds(): List<String> = if (grants.isEmpty()) listOf(id) else grants
-
-    /** True if this product is purchasable right now (price configured). */
-    val isPurchasable: Boolean get() = amount != null
 }
 
 object ProductCatalog {
 
     const val PRICE_SEMESTER_ETB = 300
     const val PRICE_FULL_YEAR_ETB = 500
+    const val PRICE_COURSE_ETB = 100
     const val FULL_YEAR_SAVINGS_ETB = (2 * PRICE_SEMESTER_ETB) - PRICE_FULL_YEAR_ETB // 100
 
     // ---------------------------------------------------------------------
@@ -116,6 +116,30 @@ object ProductCatalog {
     private val allUniversityProducts: List<Product> =
         departmentNames.keys.flatMap { dept -> (2..5).flatMap { y -> universityProducts(dept, y) } }
 
+    // Single courses: university_<department>_course_<course id>. The bot reads the same ids from its courses.json.
+    private const val COURSE_MARK = "_course_"
+
+    private val coursesByProduct: Map<String, Pair<Product, StudySubject>> = departmentNames.flatMap { (key, name) ->
+        departmentCurriculum(name).flatMap { (yearName, semesters) ->
+            semesters.flatMapIndexed { index, (_, courses) ->
+                courses.map { course ->
+                    Product(
+                        "university_$key$COURSE_MARK${course.id}", "university", department = key, academicYear = yearNumberFor(yearName),
+                        plan = "course", field = "sem${index + 1}", course = course.id, amount = PRICE_COURSE_ETB, shortLabel = course.name
+                    ) to course
+                }
+            }
+        }
+    }.associateBy { it.first.id }
+
+    /** The courses of one department and year that can be bought one by one, semester by semester. */
+    fun courseProducts(departmentKey: String, year: Int): List<Product> =
+        coursesByProduct.values.map { it.first }.filter { it.department == departmentKey && it.academicYear == year }
+
+    fun courseProduct(departmentKey: String, courseId: String): Product? = coursesByProduct["university_$departmentKey$COURSE_MARK$courseId"]?.first
+
+    fun courseOf(productId: String): StudySubject? = coursesByProduct[productId]?.second
+
     // ---------------------------------------------------------------------
     // COC products — price is 300 ETB across all 15 fields
     // ---------------------------------------------------------------------
@@ -167,7 +191,7 @@ object ProductCatalog {
     }
 
     private val all: List<Product> =
-        examProducts + freshmanNaturalProducts + freshmanSocialProducts + allUniversityProducts + cocProducts + uatProducts
+        examProducts + freshmanNaturalProducts + freshmanSocialProducts + allUniversityProducts + coursesByProduct.values.map { it.first } + cocProducts + uatProducts
 
     private val byId: Map<String, Product> = all.associateBy { it.id }
 
@@ -217,6 +241,7 @@ object ProductCatalog {
         productId.startsWith("uat_aastu_astu") -> setOf("uat_aastu_astu")
         productId.startsWith("uat") -> setOf("aau_uat", "uat_aastu_astu")
         productId.startsWith("exit") -> setOf("exit_exam")
+        COURSE_MARK in productId -> emptySet() // opens that one course, not the department
         productId.startsWith("university") || productId.startsWith("department") -> setOf("department")
         productId == "freshman" -> setOf("freshman_natural", "freshman_social")
         else -> setOf(productId)
@@ -226,6 +251,7 @@ object ProductCatalog {
     fun homePackageFor(productId: String): String = when {
         productId == "euee" -> productId // the student's saved stream decides
         productId == "euee_social" -> productId
+        COURSE_MARK in productId -> "department"
         productId.startsWith("freshman_natural") -> "freshman_natural"
         productId.startsWith("freshman_social") -> "freshman_social"
         else -> packagesUnlockedBy(productId).let { if (it == ALL_UAT) "uat_all" else it.first() }

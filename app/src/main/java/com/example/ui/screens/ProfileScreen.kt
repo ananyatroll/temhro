@@ -43,7 +43,7 @@ fun ProfileScreen(viewModel: StudyViewModel) {
     val name by viewModel.studentName.collectAsState()
     val goal by viewModel.studentGoal.collectAsState()
     val isDark by viewModel.isDarkTheme.collectAsState()
-    val streak by viewModel.dailyStreakCount.collectAsState()
+    val days by viewModel.studyDays.collectAsState()
     val points by viewModel.totalXp.collectAsState()
     val answered by viewModel.answeredQuestionsSet.collectAsState()
     val editsName by viewModel.isProfileEditing.collectAsState()
@@ -73,12 +73,12 @@ fun ProfileScreen(viewModel: StudyViewModel) {
                         Column(Modifier.weight(1f)) {
                             // A smaller size for long names, so no name is cut in the middle of a word
                             Text(shownName, style = (if (shownName.split(" ").any { it.length > 9 }) MaterialTheme.typography.titleMedium else MaterialTheme.typography.titleLarge).copy(fontWeight = FontWeight.Bold), color = MaterialTheme.colorScheme.onSurface)
-                            if (goal.isNotBlank()) Text(goal, style = MaterialTheme.typography.bodyMedium, color = mutedText)
+                            if (goal.isNotBlank()) Text(TranslationManager.goalIn(goal, lang), style = MaterialTheme.typography.bodyMedium, color = mutedText)
                         }
                         IconAction(Icons.Default.Edit, t("profile_name"), modifier = Modifier.testTag("profile_edit_name"), tint = accentText) { viewModel.profileUsernameEditInput.value = shownName; viewModel.isProfileEditing.value = true }
                     }
                     Row(Modifier.padding(top = 16.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Stat(streak, t("streak_label"), Modifier.weight(1f))
+                        Stat(days.streak, t("streak_label"), Modifier.weight(1f))
                         Stat(points, t("points_label"), Modifier.weight(1f))
                         Stat(answered.size, t("answered_label"), Modifier.weight(1f))
                     }

@@ -103,7 +103,7 @@ private fun tourSteps(viewModel: StudyViewModel): List<TourStep> {
     val content by viewModel.subjectContent.collectAsState()
     return remember(tour.subject.id, tour.hasUpNext, content) {
         val questionsOnly = ProductCatalog.familyOf(tour.subject.packageId) in setOf("exit_exam", "coc", "uat")
-        val hasBook = !questionsOnly && OfficialTextbookRegistry.getTextbooksForSubject(tour.subject.name).any { it.downloadUrl != null }
+        val hasBook = !questionsOnly && OfficialTextbookRegistry.booksFor(tour.subject).isNotEmpty()
         listOfNotNull(
             TourStep("welcome", TourPlace.Home, null),
             TourStep("next", TourPlace.Home).takeIf { tour.hasUpNext },
@@ -113,7 +113,7 @@ private fun tourSteps(viewModel: StudyViewModel): List<TourStep> {
             TourStep("cards", TourPlace.Course).takeIf { !questionsOnly && content?.flashcards != 0 },
             TourStep("book", TourPlace.Course).takeIf { hasBook },
             TourStep("timer", TourPlace.Menu), TourStep("calendar", TourPlace.Menu), TourStep("grades", TourPlace.Menu),
-            TourStep("pdf", TourPlace.Menu), TourStep("text", TourPlace.Menu), TourStep("saved", TourPlace.Menu), TourStep("profile", TourPlace.Menu),
+            TourStep("calculator", TourPlace.Menu), TourStep("graph", TourPlace.Menu), TourStep("saved", TourPlace.Menu), TourStep("profile", TourPlace.Menu),
             TourStep("theme", TourPlace.Home), TourStep("menu", TourPlace.Home)
         )
     }

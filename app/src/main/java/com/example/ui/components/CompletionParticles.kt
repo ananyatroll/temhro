@@ -15,8 +15,6 @@ import kotlin.math.sin
 import kotlin.random.Random
 
 private data class Particle(
-    val initialX: Float,
-    val initialY: Float,
     val angle: Double,
     val speed: Float,
     val radius: Float,
@@ -55,7 +53,7 @@ fun CompletionParticleEffect(
             val radius = rnd.nextFloat() * 4.5f + 2.5f
             val color = colors[rnd.nextInt(colors.size)]
             val rotation = rnd.nextFloat() * 360f
-            list.add(Particle(0.5f, 0.5f, angle, speed, radius, color, rotation))
+            list.add(Particle(angle, speed, radius, color, rotation))
         }
         list
     }

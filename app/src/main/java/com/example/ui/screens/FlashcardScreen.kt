@@ -1,5 +1,6 @@
 package com.example.ui.screens
 
+import com.example.ui.components.NoScreenshots
 import com.example.ui.components.UnderlineTabs
 import com.example.ui.components.lineColor
 import androidx.compose.ui.unit.sp
@@ -91,6 +92,7 @@ private fun unitKey(unit: String): String = unitNumberPattern.find(unit)?.groupV
 
 @Composable
 fun FlashcardScreen(viewModel: StudyViewModel) {
+    NoScreenshots()
     val subjects by viewModel.subjects.collectAsState()
     val openId by viewModel.showFlashcardSubjectDetailId.collectAsState()
     val active by viewModel.activeSubject.collectAsState()

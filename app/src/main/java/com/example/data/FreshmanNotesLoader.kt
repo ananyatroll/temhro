@@ -9,6 +9,9 @@ object FreshmanNotesLoader {
 
     private const val TAG = "FreshmanNotesLoader"
 
+    /** Less than this is only the chapter name again. */
+    private const val MIN_INTRO_LETTERS = 60
+
     val FRESHMAN_SUBJECT_IDS = listOf(
         // Natural Science Stream
         "freshman_nat_english_1",
@@ -27,6 +30,7 @@ object FreshmanNotesLoader {
         "freshman_nat_biology",
         "freshman_nat_chemistry",
         "freshman_nat_computer_programming",
+        "freshman_nat_entrepreneurship",
 
         // Social Science Stream
         "freshman_soc_civics",
@@ -61,6 +65,7 @@ object FreshmanNotesLoader {
     )
 
     internal fun assetFileFor(subjectId: String): String {
+        if (subjectId == "freshman_nat_entrepreneurship") return "freshman_notes/freshman_soc_entrepreneurship.md"
         val course = subjectId.removePrefix("freshman_soc_")
         val fileId = if (course != subjectId && course in SHARED_COURSES) "freshman_nat_$course" else subjectId
         return "freshman_notes/$fileId.md"
@@ -237,6 +242,17 @@ object FreshmanNotesLoader {
                             title = "Section $chapterNum.$sIdx"
                         )
                     )
+                }
+            }
+
+            // The text between the heading of a chapter and its first section
+            val intro = chapterLines.subList(1, maxOf(1, sections.first().lineIndex)).joinToString("\n").trim()
+            if (intro.count(Char::isLetter) >= MIN_INTRO_LETTERS) {
+                val previous = notes.lastOrNull()
+                if (previous?.unit == currentChap.unitName) { // a page heading in the middle of a section
+                    notes[notes.lastIndex] = previous.copy(content = previous.content + "\n\n" + intro)
+                } else {
+                    notes.add(SubjectNote("${subjectId}_c${chapterNum}_s0", subjectId, currentChap.unitName, "Introduction", intro, "Freshman"))
                 }
             }
 

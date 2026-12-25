@@ -1,5 +1,6 @@
 package com.example.ui
 
+import android.graphics.BitmapFactory
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.Dispatchers
@@ -30,6 +31,14 @@ class FreeTrialReceiver : BroadcastReceiver() {
             }
 
             val id = intent.getIntExtra("id", 5000)
+            // The words are made now, in the language the student uses today
+            val hours = intent.getIntExtra("trial_hours", 0)
+            if (hours > 0) {
+                val t = NotificationHelper.textsFor(context)
+                val left = t(if (hours == 1) "time_hour" else "time_hours").replace("{n}", "$hours")
+                show(context, id, t("notice_trial_title").replace("{time}", left), t(if (hours > 5) "notice_trial" else "notice_trial_last"))
+                return
+            }
             val time = NoticeTime.entries.firstOrNull { it.name == intent.getStringExtra("time") }
             if (time == null) {
                 show(context, id, intent.getStringExtra("title") ?: "Temhiro", intent.getStringExtra("msg") ?: return)
@@ -40,9 +49,10 @@ class FreeTrialReceiver : BroadcastReceiver() {
             CoroutineScope(Dispatchers.IO).launch {
                 try {
                     val today = LocalDate.now().toEpochDay()
-                    val events = try { AppDatabase.getDatabase(context).studentToolsDao().getAllCalendarEvents().first() } catch (e: Exception) { emptyList() }
-                    val (title, msg) = dailyNotice(time, today, noticeFacts(context, today, events), NotificationHelper.textsFor(context))
-                    show(context, id, title, msg)
+                    val database = AppDatabase.getDatabase(context)
+                    val events = try { database.studentToolsDao().getAllCalendarEvents().first() } catch (e: Exception) { emptyList() }
+                    val facts = noticeFacts(context, today, events, database.educationDao())
+                    dailyNotice(time, today, facts, NotificationHelper.textsFor(context))?.let { show(context, id, it.title, it.text, it.subjectId) }
                 } finally {
                     result?.finish()
                 }
@@ -52,12 +62,13 @@ class FreeTrialReceiver : BroadcastReceiver() {
         }
     }
 
-    private fun show(context: Context, id: Int, title: String, msg: String) {
+    private fun show(context: Context, id: Int, title: String, msg: String, subjectId: String? = null) {
         try {
             NotificationHelper.createNotificationChannel(context)
 
             val mainIntent = Intent(context, MainActivity::class.java).apply {
                 flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP // keeps the page the student was on
+                putExtra("subject", subjectId)
             }
             val pendingIntent = PendingIntent.getActivity(
                 context,
@@ -68,6 +79,7 @@ class FreeTrialReceiver : BroadcastReceiver() {
 
             val builder = NotificationCompat.Builder(context, NotificationHelper.CHANNEL_ID)
                 .setSmallIcon(R.drawable.ic_notice)
+                .setLargeIcon(BitmapFactory.decodeResource(context.resources, R.drawable.img_app_icon))
                 .setColor(0xFF047857.toInt())
                 .setContentTitle(title)
                 .setContentText(msg)

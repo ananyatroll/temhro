@@ -10,14 +10,10 @@ import com.example.ui.theme.LabelShape
 import androidx.compose.foundation.border
 import com.example.ui.components.ChoiceLooks
 import com.example.ui.components.ChoiceButton
-import com.example.ui.components.pressBounce
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.animation.core.spring
 import com.example.ui.components.RowIcon
 import com.example.ui.components.ListRow
-import com.example.ui.components.controlLine
-import com.example.ui.theme.tileFill
-import com.example.ui.theme.wrongFill
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import com.example.ui.components.DangerDialog
@@ -34,11 +30,9 @@ import com.example.ui.components.SwapIcon
 import androidx.compose.foundation.layout.offset
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
-import com.example.ui.theme.ControlShape
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.tween
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -50,7 +44,6 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
@@ -68,7 +61,6 @@ import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -80,18 +72,15 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.example.data.ExamQuestion
 import com.example.data.StudySubject
-import com.example.ui.components.cardColor
 import com.example.ui.components.studyPage
 import com.example.ui.StudyViewModel
 import com.example.ui.TranslationManager
@@ -149,7 +138,6 @@ fun QuestionsArena(
     viewModel: StudyViewModel,
     onTimerToggle: () -> Unit,
     onSelectOption: (String, String) -> Unit,
-    onRevealAnswer: (String) -> Unit,
     onPrevious: () -> Unit,
     onNext: () -> Unit,
     onSubmit: () -> Unit,
@@ -163,7 +151,6 @@ fun QuestionsArena(
     val isExam = mode == "exam"
     val look = packageLook(subject.packageId)
     val chosen = selectedAnswers[question?.id]
-    val isRevealed = !isExam && question != null && question.id in revealedAnswers
 
     // Leaving a running exam throws the answers away, so it asks first
     var asksToLeave by rememberSaveable { mutableStateOf(false) }
@@ -278,16 +265,15 @@ fun QuestionsArena(
                 OutlineButton(t("btn_previous"), null, "question_previous", Modifier.weight(1f), onClick = onPrevious)
             }
             val isLast = index == totalQuestions - 1
-            val mustCheck = !isExam && !isRevealed && chosen != null
             PrimaryButton(
-                t(if (mustCheck) "btn_check_answer" else if (isLast) "btn_see_result" else if (chosen == null) "btn_skip" else "btn_next"),
-                null, if (mustCheck) "reveal_answer_button" else if (isLast) "submit_exam_button" else "question_next", Modifier.weight(1f)
-            ) { if (mustCheck) onRevealAnswer(question.id) else if (isLast) onSubmit() else onNext() }
+                t(if (isLast) "btn_see_result" else if (chosen == null) "btn_skip" else "btn_next"),
+                null, if (isLast) "submit_exam_button" else "question_next", Modifier.weight(1f)
+            ) { if (isLast) onSubmit() else onNext() }
         }
     }
 }
 
-/** [result] is null until the answer is checked, then says if this option is the right one. */
+/** [result] is null until the student has answered, then says if this option is the right one. */
 @Composable
 private fun AnswerRow(letter: String, text: String, selected: Boolean, result: Boolean?, onClick: () -> Unit) {
     val right = result == true
@@ -327,7 +313,7 @@ private fun AnswerRow(letter: String, text: String, selected: Boolean, result: B
     }
 }
 
-/** Slides up over the buttons once the answer is checked: a tick or a cross, and which answer it was. */
+/** Slides up over the buttons once the student has answered: a tick or a cross, and which answer it was. */
 @Composable
 private fun AnswerVerdict(isShown: Boolean, isRight: Boolean, text: String) {
     AnimatedVisibility(isShown, enter = expandVertically(spring(0.75f, 500f)) + fadeIn(tween(120)), exit = shrinkVertically(tween(120))) {

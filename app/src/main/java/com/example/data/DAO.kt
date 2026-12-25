@@ -41,12 +41,6 @@ interface EducationDao {
     @Query("SELECT COUNT(*) FROM subject_notes")
     suspend fun getNotesCount(): Int
 
-    @Query("SELECT * FROM subject_notes WHERE gradeLevel = :gradeLevel")
-    fun getNotesByGrade(gradeLevel: String): Flow<List<SubjectNote>>
-
-    @Query("SELECT * FROM subject_notes WHERE title LIKE '%' || :query || '%' OR content LIKE '%' || :query || '%'")
-    fun searchNotes(query: String): Flow<List<SubjectNote>>
-
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insertNotes(notes: List<SubjectNote>)
 
@@ -80,20 +74,8 @@ interface EducationDao {
     @Query("SELECT COUNT(*) FROM flashcards")
     suspend fun getFlashcardsCount(): Int
 
-    @Query("SELECT * FROM flashcards WHERE isStarred = 1")
-    fun getStarredFlashcards(): Flow<List<Flashcard>>
-
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insertFlashcards(flashcards: List<Flashcard>)
-
-    @Query("UPDATE flashcards SET isKnown = :isKnown, isStarred = :isStarred WHERE id = :id")
-    suspend fun updateFlashcardState(id: String, isKnown: Boolean, isStarred: Boolean)
-
-    @Query("SELECT * FROM analyzed_videos WHERE subjectId = :subjectId")
-    fun getAnalyzedVideos(subjectId: String): Flow<List<AnalyzedVideo>>
-
-    @Insert(onConflict = OnConflictStrategy.REPLACE)
-    suspend fun insertAnalyzedVideo(video: AnalyzedVideo)
 
     // Entitlements
     @Query("SELECT * FROM entitlements")
@@ -105,13 +87,7 @@ interface EducationDao {
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun upsertEntitlements(entitlements: List<Entitlement>)
 
-    @Query("SELECT EXISTS(SELECT 1 FROM entitlements WHERE productId = :productId)")
-    suspend fun hasEntitlement(productId: String): Boolean
-
     // Purchase Requests
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun upsertPurchaseRequest(request: PurchaseRequest)
-
-    @Query("UPDATE purchase_requests SET status = :status WHERE reference = :reference")
-    suspend fun updatePurchaseRequestStatus(reference: String, status: String)
 }

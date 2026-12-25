@@ -61,19 +61,6 @@ class StudentToolsRepository(private val dao: StudentToolsDao) {
         dao.insertStudySession(StudySessionLog(id = "timer_$endedAt", subject = subject, durationMinutes = minutes, timestamp = endedAt))
     }
 
-    // Scanned Documents
-    val allScannedDocuments: Flow<List<ScannedDocument>> = dao.getAllScannedDocuments()
-
-    suspend fun saveScannedDocument(title: String, pageCount: Int, text: String) = withContext(Dispatchers.IO) {
-        dao.insertScannedDocument(ScannedDocument(title = title, pageCount = pageCount, extractedText = text))
-    }
-
-    suspend fun restoreScannedDocument(document: ScannedDocument) = withContext(Dispatchers.IO) { dao.insertScannedDocument(document) }
-
-    suspend fun deleteScannedDocument(id: String) = withContext(Dispatchers.IO) {
-        dao.deleteScannedDocument(id)
-    }
-
     /**
      * Older versions wrote made-up grades, exams, tasks and goals into the student's tools, again on
      * every start. This takes them out and leaves everything the student added.

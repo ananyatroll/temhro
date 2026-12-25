@@ -82,6 +82,24 @@ class WelcomeTest {
   }
 
   @Test
+  fun everyClassHasItsOwnGoals() {
+    val viewModel = StudyViewModel(ApplicationProvider.getApplicationContext<Application>())
+    rule.setContent { MyApplicationTheme { StudentOnboardingScreen(viewModel) } }
+    next()
+    rule.onNodeWithTag("onboarding_name_field").performTextInput("Abebe")
+    next()
+    val all = mutableListOf<String>()
+    for (n in 0..5) {
+      tap("onboarding_class_$n")
+      next()
+      for (g in 0..3) all += rule.onNodeWithTag("onboarding_goal_$g").fetchSemanticsNode().config[androidx.compose.ui.semantics.SemanticsProperties.Text].joinToString { it.text }
+      tap("onboarding_back")
+    }
+    assertEquals("A goal is offered to two classes", 24, all.toSet().size)
+    assertTrue(all.take(4).all { "EUEE" in it })
+  }
+
+  @Test
   fun flashcardsShowTheQuestionWithoutItsLabel() {
     fun question(front: String) = Flashcard(id = "1", subjectId = "biology", front = front, back = "").questionText
     assertEquals("What is a cell?", question("(Grade 9 Biology, Unit 1: Intro (basics) - Card 50) What is a cell?"))

@@ -31,11 +31,6 @@
             </intent-filter>
         </activity>
 
-        <!-- Google Play gets the text reader together with the app -->
-        <meta-data
-            android:name="com.google.mlkit.vision.DEPENDENCIES"
-            android:value="ocr"/>
-
         <!-- Google AdMob Application ID -->
         <meta-data
             android:name="com.google.android.gms.ads.APPLICATION_ID"
@@ -58,16 +53,6 @@
             android:name="google_analytics_adid_collection_enabled"
             android:value="false"/>
     
-        <provider
-            android:name="androidx.core.content.FileProvider"
-            android:authorities="com.aistudio.tinat.studyapp.provider"
-            android:exported="false"
-            android:grantUriPermissions="true">
-            <meta-data
-                android:name="android.support.FILE_PROVIDER_PATHS"
-                android:resource="@xml/file_paths" />
-        </provider>
-
         <receiver
             android:name="com.example.ui.FreeTrialReceiver"
             android:exported="false">

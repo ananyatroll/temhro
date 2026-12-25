@@ -12,8 +12,6 @@ import java.util.Calendar
 
 object NotificationHelper {
     const val CHANNEL_ID = "academic_motivation_channel"
-    private const val CHANNEL_NAME = "Study reminders"
-    private const val CHANNEL_DESC = "Daily reminders, your study timer, your exams and the end of the free trial."
     private const val TIMER_ID = 2001
 
     /** These run while the app is closed, so the language comes from the saved settings. */
@@ -26,8 +24,8 @@ object NotificationHelper {
         try {
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
                 val importance = NotificationManager.IMPORTANCE_HIGH
-                val channel = NotificationChannel(CHANNEL_ID, CHANNEL_NAME, importance).apply {
-                    description = CHANNEL_DESC
+                val channel = NotificationChannel(CHANNEL_ID, textsFor(context)("notice_channel"), importance).apply {
+                    description = textsFor(context)("notice_channel_text")
                     enableLights(true)
                     enableVibration(true)
                     setShowBadge(true)
@@ -129,7 +127,6 @@ object NotificationHelper {
             val trialDurationMillis = 72L * 3600L * 1000L
             val expiresAt = activatedAtMillis + trialDurationMillis
 
-            val t = textsFor(context)
             val hoursLeft = listOf(48, 24, 5, 1)
             // An older version of the app planned eleven of these
             repeat(11) { index ->
@@ -140,11 +137,9 @@ object NotificationHelper {
 
             hoursLeft.forEachIndexed { index, hours ->
                 val triggerTime = expiresAt - hours * 3_600_000L
-                val timeLeft = t(if (hours == 1) "time_hour" else "time_hours").replace("{n}", "$hours")
                 if (triggerTime > now) {
                     val intent = Intent(context, FreeTrialReceiver::class.java).apply {
-                        putExtra("title", t("notice_trial_title").replace("{time}", timeLeft))
-                        putExtra("msg", t(if (hours > 5) "notice_trial" else "notice_trial_last"))
+                        putExtra("trial_hours", hours)
                         putExtra("id", 5000 + index)
                     }
                     val pendingIntent = PendingIntent.getBroadcast(

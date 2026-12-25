@@ -1,12 +1,12 @@
 package com.example.ui.screens
 
+import com.example.data.ProductCatalog
 import com.example.ui.components.ChoiceLooks
 import kotlinx.coroutines.withContext
 import com.example.ui.components.LocalThemeWave
 import com.example.ui.components.pressBounce
 import com.example.ui.components.Crumb
 import com.example.ui.components.hairline
-import com.example.ui.theme.CardBgDark
 import androidx.compose.ui.semantics.Role
 import com.example.ui.components.SwapIcon
 import com.example.ui.components.Reveal
@@ -14,26 +14,17 @@ import com.example.ui.components.focusRing
 import com.example.ui.components.UnderlineTabs
 import com.example.ui.components.lineColor
 import com.example.ui.components.cardColor
-import com.example.ui.components.controlLine
 import com.example.ui.components.UnitNumber
 import com.example.ui.theme.dangerText
-import android.graphics.Bitmap
 import android.graphics.Canvas
-import android.graphics.pdf.PdfRenderer
-import android.os.ParcelFileDescriptor
 import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.gestures.rememberTransformableState
-import androidx.compose.foundation.gestures.transformable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
@@ -44,8 +35,6 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
-import androidx.compose.ui.graphics.asImageBitmap
-import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
@@ -152,7 +141,13 @@ object OfficialBookLinks {
 }
 
 object OfficialTextbookRegistry {
-    fun getTextbooksForSubject(subjectName: String): List<TextbookEdition> {
+    /** The books a student can really download for this course. School books belong to the EUEE courses only. */
+    fun booksFor(subject: StudySubject): List<TextbookEdition> {
+        val isSchool = ProductCatalog.familyOf(subject.packageId) == "euee"
+        return getTextbooksForSubject(subject.name).filter { it.fileName in OfficialBookLinks.urls && (isSchool || it.grade == "Freshman") }
+    }
+
+    private fun getTextbooksForSubject(subjectName: String): List<TextbookEdition> {
         val lower = subjectName.lowercase()
         return when {
             // ===== Higher Education Freshman Modules =====
@@ -377,6 +372,25 @@ object OfficialTextbookRegistry {
                 )
             )
 
+            lower.contains("flen 1012") || lower.contains("english 2") || lower.contains("english ii") || lower.contains("communicative english 2") || (lower.contains("communicative english") && lower.contains(" ii ")) -> listOf(
+                TextbookEdition(
+                    grade = "Freshman",
+                    title = "Communicative English Language Skills II (FLEn 1012) Official Module",
+                    fileName = "Freshman_Communicative_English_II_FLEn1012.pdf",
+                    pageCount = 200,
+                    publisher = "Ministry of Education (FDRE-MoE)",
+                    curriculumVersion = "National Higher Education First Year Module",
+                    downloadUrl = OfficialBookLinks.urls["Freshman_Communicative_English_II_FLEn1012.pdf"],
+                    units = listOf(
+                        TextbookUnit("Unit 1", "Public Speaking and Oral Presentations", 1, "Speech organization, verbal and non-verbal cues, overcoming stage fright, and persuasive speaking.", listOf("Speech Structure & Outlines", "Delivery Techniques & Body Language", "Handling Q&A Sessions")),
+                        TextbookUnit("Unit 2", "Advanced Academic Writing", 40, "Thesis formulation, argumentative essay architecture, counterarguments, and refutations.", listOf("Developing Strong Thesis Statements", "Argumentative Essay Frameworks", "Addressing Counter-Arguments")),
+                        TextbookUnit("Unit 3", "Research, Paraphrasing and Documentation", 80, "Finding academic sources, APA/MLA referencing, paraphrasing, summarizing, and academic integrity.", listOf("Paraphrasing & Summarizing Techniques", "In-text Citations & Reference Lists", "Avoiding Plagiarism")),
+                        TextbookUnit("Unit 4", "Professional Communication & Workplace Readiness", 120, "Curriculum Vitae (CV) and Resume drafting, cover letters, formal business correspondence, and mock interviews.", listOf("CV & Professional Resume Design", "Cover Letters & Formal Inquiries", "Interview Preparation Strategies")),
+                        TextbookUnit("Unit 5", "Critical Discourse & Media Literacy", 160, "Analyzing rhetorical appeals (Ethos, Pathos, Logos), detecting media bias, propaganda, and logical fallacies.", listOf("Rhetorical Analysis (Ethos, Pathos, Logos)", "Identifying Media Bias & Slant", "Fallacies in Public Discourse"))
+                    )
+                )
+            )
+
             lower.contains("flen 1011") || lower.contains("english 1") || lower.contains("english i") || (lower.contains("communicative english") && !lower.contains("2") && !lower.contains("ii")) -> listOf(
                 TextbookEdition(
                     grade = "Freshman",
@@ -396,26 +410,7 @@ object OfficialTextbookRegistry {
                 )
             )
 
-            lower.contains("flen 1012") || lower.contains("english 2") || lower.contains("english ii") || lower.contains("communicative english 2") || lower.contains("communicative english ii") -> listOf(
-                TextbookEdition(
-                    grade = "Freshman",
-                    title = "Communicative English Language Skills II (FLEn 1012) Official Module",
-                    fileName = "Freshman_Communicative_English_II_FLEn1012.pdf",
-                    pageCount = 200,
-                    publisher = "Ministry of Education (FDRE-MoE)",
-                    curriculumVersion = "National Higher Education First Year Module",
-                    downloadUrl = OfficialBookLinks.urls["Freshman_Communicative_English_II_FLEn1012.pdf"],
-                    units = listOf(
-                        TextbookUnit("Unit 1", "Public Speaking and Oral Presentations", 1, "Speech organization, verbal and non-verbal cues, overcoming stage fright, and persuasive speaking.", listOf("Speech Structure & Outlines", "Delivery Techniques & Body Language", "Handling Q&A Sessions")),
-                        TextbookUnit("Unit 2", "Advanced Academic Writing", 40, "Thesis formulation, argumentative essay architecture, counterarguments, and refutations.", listOf("Developing Strong Thesis Statements", "Argumentative Essay Frameworks", "Addressing Counter-Arguments")),
-                        TextbookUnit("Unit 3", "Research, Paraphrasing and Documentation", 80, "Finding academic sources, APA/MLA referencing, paraphrasing, summarizing, and academic integrity.", listOf("Paraphrasing & Summarizing Techniques", "In-text Citations & Reference Lists", "Avoiding Plagiarism")),
-                        TextbookUnit("Unit 4", "Professional Communication & Workplace Readiness", 120, "Curriculum Vitae (CV) and Resume drafting, cover letters, formal business correspondence, and mock interviews.", listOf("CV & Professional Resume Design", "Cover Letters & Formal Inquiries", "Interview Preparation Strategies")),
-                        TextbookUnit("Unit 5", "Critical Discourse & Media Literacy", 160, "Analyzing rhetorical appeals (Ethos, Pathos, Logos), detecting media bias, propaganda, and logical fallacies.", listOf("Rhetorical Analysis (Ethos, Pathos, Logos)", "Identifying Media Bias & Slant", "Fallacies in Public Discourse"))
-                    )
-                )
-            )
-
-            (lower.contains("math") && (lower.contains("natural") || lower.contains("applied") || lower.contains("nat"))) || lower.contains("math 1011") -> listOf(
+            (lower.contains("math") && (lower.contains("natural") || lower.contains("nat"))) || lower.contains("math 1011") -> listOf(
                 TextbookEdition(
                     grade = "Freshman",
                     title = "Mathematics for Natural Sciences (Math 1011) Official Module",
@@ -1123,7 +1118,7 @@ fun OfficialTextbookScreen(subject: StudySubject, onClose: () -> Unit, viewModel
     val scope = rememberCoroutineScope()
     fun t(key: String) = TranslationManager.get(key, lang)
 
-    val editions = remember(subject.name) { OfficialTextbookRegistry.getTextbooksForSubject(subject.name) }
+    val editions = remember(subject.name) { OfficialTextbookRegistry.booksFor(subject) }
     val savedPage = remember { viewModel.textbookPageToOpen.value.also { viewModel.textbookPageToOpen.value = null } }
     val firstEdition = editions.firstOrNull { it.fileName == savedPage?.first }
         ?: editions.firstOrNull { it.grade in viewModel.studentClassLevel.value }

@@ -1,5 +1,11 @@
 package com.example
 
+import androidx.compose.ui.test.performScrollTo
+import com.example.ui.screens.StreakScreen
+import com.example.ui.StreakPage
+import com.example.ui.StudyDays
+import com.example.ui.Notice
+import com.example.ui.LastLesson
 import android.app.Application
 import android.app.NotificationManager
 import android.content.Intent
@@ -104,10 +110,10 @@ class TourAndReaderTest {
       val step = viewModel.tour.value!!.step
       visited += step
       if (step in setOf("notes", "exams", "cards", "book")) assertTrue(step, viewModel.showStudyOptionsModal.value)
-      if (step in setOf("timer", "calendar", "grades", "pdf", "text", "saved", "profile")) assertTrue(step, viewModel.isToolsSidebarOpen.value)
+      if (step in setOf("timer", "calendar", "grades", "calculator", "graph", "saved", "profile")) assertTrue(step, viewModel.isToolsSidebarOpen.value)
       rule.onNodeWithTag("tour_next").performClick()
     }
-    assertEquals(listOf("welcome", "next", "subject", "notes", "exams", "cards", "book", "timer", "calendar", "grades", "pdf", "text", "saved", "profile", "theme", "menu"), visited)
+    assertEquals(listOf("welcome", "next", "subject", "notes", "exams", "cards", "book", "timer", "calendar", "grades", "calculator", "graph", "saved", "profile", "theme", "menu"), visited)
     assertFalse(viewModel.showStudyOptionsModal.value || viewModel.isToolsSidebarOpen.value || viewModel.wantsTour.value)
     assertFalse("The tour comes back after a restart", StudyViewModel(app).wantsTour.value)
 
@@ -143,23 +149,78 @@ class TourAndReaderTest {
   @Test
   fun remindersFitTheStudentInEveryLanguage() {
     val exam = StudentCalendarEvent(title = "Physics final", subject = "Physics", eventType = "Exam", dateEpochDay = 103)
+    fun days(streak: Int, notes: Int = 0, questions: Int = 0) = StudyDays(0, streak, streak, emptySet(), notes, questions)
+    val lesson = LastLesson("biology", "Biology", "The cell", "Tissues")
     for (lang in listOf("en", "am", "om", "ti", "so")) {
       val t = { key: String -> TranslationManager.get(key, lang) }
-      for (name in listOf("Abebe", "")) for (goal in listOf("My goal", "")) for (streak in listOf(0, 1, 5)) for (opened in listOf(true, false))
-        for (left in listOf(null, 0, 1, 4)) for (time in NoticeTime.entries) for (day in 0L..7L) {
-          val (title, text) = dailyNotice(time, day, NoticeFacts(name, goal, streak, opened, left?.let { "Physics final" to it }), t)
-          assertFalse("$lang $title / $text", (title + text).contains(Regex("[{}]|notice_")) || title.isBlank() || text.isBlank())
-        }
+      for (name in listOf("Abebe", "")) for (goal in listOf("My goal", "")) for (streak in listOf(0, 1, 5)) for (away in listOf(0, 1, 3, 12)) for (notes in 0..1)
+        for (last in listOf(null, lesson, LastLesson("biology", "Biology", "The cell", null))) for (score in listOf(null, Triple("biology", "Biology", 40)))
+          for (left in listOf(null, 0, 1, 4)) for (time in NoticeTime.entries) for (day in 0L..3L) {
+            val notice = dailyNotice(time, day, NoticeFacts(name, goal, days(streak, notes), away, last, score, left?.let { "Physics final" to it }), t) ?: continue
+            assertFalse("$lang $notice", (notice.title + notice.text).contains(Regex("[{}]|notice_")) || notice.title.isBlank() || notice.text.isBlank())
+          }
     }
     val en = { key: String -> TranslationManager.get(key, "en") }
-    assertEquals("Abebe, your 5-day streak ends tonight", dailyNotice(NoticeTime.Evening, 0, NoticeFacts("Abebe", "", 5, false), en).first)
-    val week = (0L..3L).map { dailyNotice(NoticeTime.Morning, it, NoticeFacts("Abebe", "Pass", 1, true), en) }
+    fun words(time: NoticeTime, facts: NoticeFacts, day: Long = 0) = dailyNotice(time, day, facts, en)
+    assertEquals(Notice("Abebe, next in Biology", "Tissues. A few minutes are enough for it.", "biology"), words(NoticeTime.Morning, NoticeFacts("Abebe", "", days(1), 1, lesson)))
+    assertEquals("Abebe, your 5-day streak ends tonight", words(NoticeTime.Evening, NoticeFacts("Abebe", "", days(5), 1, lesson))?.title)
+    assertEquals("Abebe, Biology is waiting for you", words(NoticeTime.Evening, NoticeFacts("Abebe", "", days(0), 4, lesson))?.title)
+    assertEquals("Biology: 40% last time", words(NoticeTime.Afternoon, NoticeFacts("Abebe", "", days(1), 0, lesson, Triple("biology", "Biology", 40)))?.title)
+    assertEquals("Notes read: 1. Questions answered: 7. Rest well and go on tomorrow.", words(NoticeTime.Evening, NoticeFacts("Abebe", "", days(1, 1, 7)))?.text)
+    assertNull("Who studied today is left alone in the afternoon", words(NoticeTime.Afternoon, NoticeFacts("Abebe", "", days(1, 1))))
+    assertNull("Who is away gets one reminder a day", words(NoticeTime.Morning, NoticeFacts("Abebe", "", days(0), 4, lesson)))
+    val week = (0L..3L).map { words(NoticeTime.Morning, NoticeFacts("Abebe", "Pass", days(1)), it) }
     assertEquals("The same words every day", 4, week.toSet().size)
 
-    app.getSharedPreferences("offline_study_local_cache", 0).edit().putLong("user_last_active_epoch_day", 90).putInt("user_daily_streak_count", 9).commit()
-    val facts = noticeFacts(app, 100, listOf(exam, exam.copy(id = "past", dateEpochDay = 99), exam.copy(id = "far", dateEpochDay = 200)))
+    val saved = app.getSharedPreferences("offline_study_local_cache", 0)
+    val dao = AppDatabase.getDatabase(app).educationDao()
+    val facts = runBlocking {
+      StudyRepository(dao, app).seedDatabaseIfEmpty()
+      val notes = com.example.data.sortNotesByUnitAndSection(dao.getNotesBySubjectDirect("biology"))
+      saved.edit().putLong("user_last_active_epoch_day", 90).putInt("user_daily_streak_count", 9).putString("user_selected_lang", "am").putString("student_goal", "Pass the COC for medicine")
+        .putString("last_studied_subject_id", "biology").putString("last_studied_note_id", notes[2].id).putStringSet("read_notes_ids", setOf(notes[2].id, notes[3].id))
+        .putInt("last_score_percent", 30).putLong("last_score_day", 98).putString("last_score_subject", "Biology").commit()
+      noticeFacts(app, 100, listOf(exam, exam.copy(id = "past", dateEpochDay = 99), exam.copy(id = "far", dateEpochDay = 200)), dao).also {
+        assertEquals("The first unread note after the last one", notes[4].title.take(59), it.lesson?.next?.removeSuffix("…")?.take(59))
+      }
+    }
     assertEquals("Physics final" to 3, facts.exam)
-    assertEquals("A broken streak is not praised", 0, facts.streak)
+    assertEquals("A broken streak is not praised", 0, facts.days.streak)
+    assertEquals(10, facts.daysAway)
+    assertEquals(30, facts.weakScore?.third)
+    assertEquals("The goal follows the language", TranslationManager.get("goal_coc_medicine", "am"), facts.goal)
+  }
+
+  @Test
+  fun theStreakCountsDaysAndStartsAgainAfterAMissedOne() {
+    val prefs = app.getSharedPreferences("streak_test", 0)
+    StudyDays.open(prefs, 100); StudyDays.open(prefs, 100); StudyDays.open(prefs, 101); StudyDays.open(prefs, 102)
+    StudyDays.read(prefs, 102).let {
+      assertEquals(3, it.streak)
+      assertEquals(setOf(100L, 101L, 102L), it.opened)
+      assertTrue(it.isStep)
+      assertEquals(7, it.nextStep)
+    }
+    assertEquals("Not lost before the day is over", 3, StudyDays.read(prefs, 103).streak)
+    assertEquals(0, StudyDays.read(prefs, 104).streak)
+    StudyDays.open(prefs, 104)
+    StudyDays.read(prefs, 104).let { assertEquals(1, it.streak); assertEquals(3, it.longest) }
+  }
+
+  @Test
+  fun aPhoneThatWasAsleepOverMidnightStillCountsTheNewDay() {
+    val viewModel = viewModel("euee_natural")
+    val prefs = app.getSharedPreferences("offline_study_local_cache", 0)
+    prefs.edit().putLong("user_last_active_epoch_day", StudyDays.today() - 1).putInt("user_daily_streak_count", 6).putLong("last_daily_bonus_epoch_day", StudyDays.today() - 1).commit()
+    viewModel.countToday()
+    assertEquals(7, viewModel.studyDays.value.streak)
+    rule.setContent { MyApplicationTheme { DashboardScreen(viewModel); StreakScreen(viewModel) } }
+    rule.waitUntil(10_000) { viewModel.streakPage.value == StreakPage.NewDay }
+    rule.waitUntil(10_000) { rule.onAllNodesWithText("7").fetchSemanticsNodes().isNotEmpty() }
+    rule.onNodeWithTag("streak_page").assertExists()
+    rule.onNodeWithTag("streak_study").performScrollTo().performClick()
+    rule.waitForIdle()
+    assertNull(viewModel.streakPage.value)
   }
 
   @Test

@@ -8,6 +8,9 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.withContext
 
+/** Raise this when notes, questions or courses are added or corrected. */
+private const val CONTENT_VERSION = 4
+
 class StudyRepository(
     private val dao: EducationDao,
     private val context: Context? = null
@@ -42,8 +45,6 @@ class StudyRepository(
     }
     override fun getNoteKeys(): Flow<List<ItemKey>> = dao.getNoteKeys()
     override fun getNotesByIds(ids: Set<String>): Flow<List<SubjectNote>> = queryByIds(ids, dao::getNotesByIds)
-    override fun getNotesByGrade(gradeLevel: String): Flow<List<SubjectNote>> = dao.getNotesByGrade(gradeLevel)
-    override fun searchNotes(query: String): Flow<List<SubjectNote>> = dao.searchNotes(query)
     override suspend fun insertNotes(notes: List<SubjectNote>) = withContext(Dispatchers.IO) {
         dao.insertNotes(notes)
     }
@@ -66,29 +67,10 @@ class StudyRepository(
     }
     override fun getQuestionKeys(): Flow<List<ItemKey>> = dao.getQuestionKeys()
     override fun getQuestionsByIds(ids: Set<String>): Flow<List<ExamQuestion>> = queryByIds(ids, dao::getQuestionsByIds)
-    override suspend fun getQuestionById(questionId: String): ExamQuestion? = withContext(Dispatchers.IO) {
-        dao.getQuestionById(questionId)
-    }
-    override suspend fun insertQuestions(questions: List<ExamQuestion>) = withContext(Dispatchers.IO) {
-        dao.insertQuestions(questions)
-    }
 
     override fun getFlashcardsBySubject(subjectId: String): Flow<List<Flashcard>> = dao.getFlashcardsBySubject(subjectId)
     override fun getFlashcardTotals(): Flow<List<FlashcardTotals>> = dao.getFlashcardTotals()
     override fun getFlashcardsByIds(ids: Set<String>): Flow<List<Flashcard>> = queryByIds(ids, dao::getFlashcardsByIds)
-    override fun getStarredFlashcards(): Flow<List<Flashcard>> = dao.getStarredFlashcards()
-    override suspend fun insertFlashcards(flashcards: List<Flashcard>) = withContext(Dispatchers.IO) {
-        dao.insertFlashcards(flashcards)
-    }
-    override suspend fun updateFlashcard(id: String, isKnown: Boolean, isStarred: Boolean) = withContext(Dispatchers.IO) {
-        dao.updateFlashcardState(id, isKnown, isStarred)
-    }
-
-    override fun getAnalyzedVideos(subjectId: String): Flow<List<AnalyzedVideo>> = dao.getAnalyzedVideos(subjectId)
-
-    override suspend fun insertAnalyzedVideo(video: AnalyzedVideo) = withContext(Dispatchers.IO) {
-        dao.insertAnalyzedVideo(video)
-    }
 
     override suspend fun updateProgress(progress: UserProgress) = withContext(Dispatchers.IO) {
         dao.insertUserProgress(progress)
@@ -171,7 +153,9 @@ class StudyRepository(
 
     override suspend fun seedDatabaseIfEmpty() = withContext(Dispatchers.IO) {
         val prefs = context?.getSharedPreferences("offline_study_local_cache", Context.MODE_PRIVATE)
-        if (prefs != null && prefs.getBoolean("db_fully_seeded_v3", false)) {
+        // Phones that already have the app get the notes and questions that were added after they installed it
+        val hasNewContent = prefs != null && prefs.getInt("content_version", 0) < CONTENT_VERSION
+        if (prefs != null && !hasNewContent && prefs.getBoolean("db_fully_seeded_v3", false)) {
             val user = dao.getUserProgressDirect()
             if (user == null) {
                 dao.insertUserProgress(UserProgress())
@@ -199,10 +183,10 @@ class StudyRepository(
             dao.getNotesBySubjectDirect("freshman_soc_history").any { it.content.length > 500 }
         } catch (e: Exception) { false }
 
-        if (!hasRichFreshmanNotes && context != null) {
-            dao.clearFreshmanNotes()
+        if ((hasNewContent || !hasRichFreshmanNotes) && context != null) {
             val freshmanNotes = FreshmanNotesLoader.getAllFreshmanNotes(context)
             if (freshmanNotes.isNotEmpty()) {
+                dao.clearFreshmanNotes()
                 dao.insertNotes(freshmanNotes)
                 Log.d(TAG, "seedDatabaseIfEmpty: Seeded ${freshmanNotes.size} full freshman markdown notes from assets.")
             }
@@ -213,7 +197,7 @@ class StudyRepository(
             dao.getQuestionById("aau_uat_quant_1") != null && dao.getQuestionById("aau_uat_verbal_1") != null
         } catch (e: Exception) { false }
 
-        if (!hasUatQuestions && context != null) {
+        if ((hasNewContent || !hasUatQuestions) && context != null) {
             val uatQuestions = UatQuestionsLoader.loadUatQuestions(context)
             if (uatQuestions.isNotEmpty()) {
                 dao.insertQuestions(uatQuestions)
@@ -225,7 +209,7 @@ class StudyRepository(
         val updatedQuestionsCount = dao.getQuestionsCount()
 
         // Fast path: If all data is already populated and verified, return immediately without instantiating large lists
-        if (subjectsCount >= 75 && updatedNotesCount >= 400 && updatedQuestionsCount >= 2000 && flashcardsCount >= 17000 && hasRichFreshmanNotes && hasUatQuestions) {
+        if (!hasNewContent && subjectsCount >= 75 && updatedNotesCount >= 400 && updatedQuestionsCount >= 2000 && flashcardsCount >= 17000 && hasRichFreshmanNotes && hasUatQuestions) {
             val elapsed = System.currentTimeMillis() - startTime
             Log.d(TAG, "seedDatabaseIfEmpty: Database verified in ${elapsed}ms. DB is fully populated with subjects, notes, questions, and flashcards.")
             prefs?.edit()?.putBoolean("db_fully_seeded_v3", true)?.apply()
@@ -233,7 +217,7 @@ class StudyRepository(
         }
 
         // 1. Seed Subjects if needed
-        if (subjectsCount < 75) {
+        if (hasNewContent || subjectsCount < 75) {
             val subjectsList = listOf(
                 // EUEE Natural Science Stream Subjects
                 StudySubject("euee_nat_maths", "Mathematics", "maths", "euee_natural"),
@@ -340,7 +324,7 @@ class StudyRepository(
         }
 
         // 2. Seed Notes if needed
-        if (notesCount < 400) {
+        if (hasNewContent || notesCount < 400) {
             // Freshman notes from assets were already inserted in step 0.5.
             Log.d(TAG, "seedDatabaseIfEmpty: Notes count low ($notesCount), seeding comprehensive notes...")
             val notesList = listOf(
@@ -426,7 +410,7 @@ class StudyRepository(
         }
 
         // 3. Seed Questions if needed
-        if (questionsCount < 796) {
+        if (hasNewContent || questionsCount < 796) {
             Log.d(TAG, "seedDatabaseIfEmpty: Questions count low ($questionsCount), seeding questions...")
             val questionsList = listOf(
                 // Biology
@@ -492,7 +476,7 @@ class StudyRepository(
                     "B",
                     "Australopithecus afarensis is the bipedal hominid ancestor dating back 3.2 million years, with Lucy being its quintessential specimen."
                 )
-            ) + getFreshmanQuestions() + getSemester2Questions() + getUatQuestions() + getEueeQuestions() + getDepartmentQuestions() + getExitExamQuestions() + Grade9MathQuestions.get750Questions()
+            ) + getFreshmanQuestions() + getSemester2Questions() + getUatQuestions() + getEueeQuestions() + getDepartmentQuestions() + getExitExamQuestions() + grade9MathForBothStreams()
             dao.insertQuestions(questionsList)
             Log.d(TAG, "seedDatabaseIfEmpty: Inserted ${questionsList.size} questions.")
         }
@@ -525,10 +509,15 @@ class StudyRepository(
             Log.d(TAG, "seedDatabaseIfEmpty: Inserted ${flashcardsList.size} flashcards.")
         }
 
+        prefs?.edit()?.putInt("content_version", CONTENT_VERSION)?.apply()
         val elapsed = System.currentTimeMillis() - startTime
         Log.d(TAG, "seedDatabaseIfEmpty: Seeding & verification completed in ${elapsed}ms. DB is fully populated and verified.")
         Unit
     }
+
+    /** Both streams use the same Grade 9 maths book. */
+    private fun grade9MathForBothStreams(): List<ExamQuestion> =
+        Grade9MathQuestions.get750Questions().let { all -> all + all.map { it.copy(id = "soc_${it.id}", subjectId = "euee_soc_maths") } }
 
     private fun getFreshmanNotes(): List<SubjectNote> {
         return listOf(
@@ -1412,40 +1401,5 @@ class StudyRepository(
             dao.upsertPurchaseRequest(request)
             Log.d(TAG, "savePurchaseRequest: reference=${request.reference}, product=${request.productId}")
         }
-    }
-
-    override suspend fun updatePurchaseStatus(reference: String, status: String) {
-        withContext(Dispatchers.IO) {
-            dao.updatePurchaseRequestStatus(reference, status)
-            Log.d(TAG, "updatePurchaseStatus: reference=$reference status=$status")
-        }
-    }
-
-    override suspend fun isEntitledTo(productId: String): Boolean = withContext(Dispatchers.IO) {
-        if (dao.hasEntitlement(productId)) {
-            return@withContext true
-        }
-
-        // Fallback to legacy purchasedPackageId string checking
-        val progress = dao.getUserProgressDirect() ?: return@withContext false
-        val purchasedList = progress.purchasedPackageId.split(",")
-            .map { it.trim() }
-            .filter { it.isNotEmpty() }
-            .toSet()
-
-        if (purchasedList.isEmpty() && progress.paymentStatus == "approved" && !progress.activePackageId.isNullOrEmpty()) {
-            val active = progress.activePackageId!!
-            if (active == productId || ProductCatalog.legacyMapsTo(active, productId)) {
-                return@withContext true
-            }
-        }
-
-        for (purchasedPkg in purchasedList) {
-            if (purchasedPkg == productId || ProductCatalog.legacyMapsTo(purchasedPkg, productId)) {
-                return@withContext true
-            }
-        }
-
-        false
     }
 }

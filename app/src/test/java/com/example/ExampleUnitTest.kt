@@ -1,6 +1,5 @@
 package com.example
 
-import com.example.data.Flashcard
 import com.example.data.GradeAssessment
 import com.example.data.GradeCourse
 import com.example.ui.TranslationManager
@@ -20,7 +19,7 @@ class ExampleUnitTest {
 
   @Test
   fun testOfficialTextbookRegistryLoadsCurriculumEditions() {
-    val biologyTextbooks = OfficialTextbookRegistry.getTextbooksForSubject("Biology")
+    val biologyTextbooks = OfficialTextbookRegistry.booksFor(com.example.data.StudySubject("x", "Biology", "", "euee_natural"))
     assertTrue(biologyTextbooks.isNotEmpty())
     val g12Bio = biologyTextbooks.find { it.grade == "Grade 12" }
     assertNotNull(g12Bio)
@@ -28,7 +27,7 @@ class ExampleUnitTest {
     assertEquals(358, g12Bio?.pageCount)
     assertTrue((g12Bio?.units?.size ?: 0) >= 5)
 
-    val chemistryTextbooks = OfficialTextbookRegistry.getTextbooksForSubject("Chemistry")
+    val chemistryTextbooks = OfficialTextbookRegistry.booksFor(com.example.data.StudySubject("x", "Chemistry", "", "euee_natural"))
     assertTrue(chemistryTextbooks.isNotEmpty())
   }
 

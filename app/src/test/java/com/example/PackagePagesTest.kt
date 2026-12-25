@@ -147,13 +147,86 @@ class PackagePagesTest {
     rule.waitForIdle()
     rule.onNodeWithTag("question_finish").assertDoesNotExist()
     tap("answer_" + viewModel.activeQuestions.value.first().correctOption)
-    rule.onNodeWithTag("reveal_answer_button").performClick()
     rule.waitForIdle()
     rule.onNodeWithText("Abebe, that is correct!").assertExists()
     rule.onNodeWithTag("question_finish").performClick()
     rule.waitUntil(5_000) { viewModel.showScoreResultModal.value }
     assertEquals(1, viewModel.questionsCount.value)
     assertEquals(100, viewModel.calculatedScorePercent.value)
+  }
+
+  private fun showDialog(viewModel: StudyViewModel, packageId: String) =
+    rule.setContent { MyApplicationTheme { com.example.ui.screens.EnrollmentConfirmationModal(packageId, viewModel, {}, {}) } }
+
+  @Test
+  fun oneCourseCanBeChosenButIsSoldOnlyWithLessons() {
+    val viewModel = viewModel("department").apply { saveDepartmentSetup("Business Administration and Information Systems (BAIS)", "Year 2") }
+    showDialog(viewModel, "department")
+    tap("order_course")
+    rule.onNodeWithTag("package_hint", useUnmergedTree = true).assertTextContains("Choose a course", substring = true)
+    tap("order_bais_y2_s1_mgmt")
+    rule.onNodeWithTag("package_hint", useUnmergedTree = true).assertTextContains("no lessons yet", substring = true)
+    rule.onNodeWithTag("modal_upgrade_premium_button").assertIsNotEnabled()
+
+    // As soon as the course has a note it can be bought by itself
+    runBlocking { AppDatabase.getDatabase(app).educationDao().insertNotes(listOf(SubjectNote("n1", "bais_y2_s1_mgmt", "Unit 1", "What is management?", "Text", "Year 2"))) }
+    rule.waitUntil(10_000) { "bais_y2_s1_mgmt" in viewModel.subjectIdsWithLessons.value }
+    rule.waitForIdle()
+    rule.onNodeWithTag("package_price", useUnmergedTree = true).assertTextEquals("100 ETB")
+    rule.onNodeWithTag("modal_upgrade_premium_button").performClick()
+    rule.waitForIdle()
+    val order = viewModel.purchaseRequest.value!!
+    assertEquals("university_bais_course_bais_y2_s1_mgmt", order.productId)
+    assertEquals(100, order.amount)
+  }
+
+  @Test
+  fun aBoughtCourseOpensOnlyThatCourse() {
+    val viewModel = viewModel("department").apply { saveDepartmentSetup("Business Administration and Information Systems (BAIS)", "Year 2") }
+    val id = "university_bais_course_bais_y2_s1_mgmt"
+    runBlocking { StudyRepository(AppDatabase.getDatabase(app).educationDao(), app).approvePayment(id) }
+    rule.setContent { MyApplicationTheme { DashboardScreen(viewModel) } }
+    rule.waitUntil(10_000) { viewModel.userProgress.value.purchasedPackageId == id }
+    rule.waitForIdle()
+    val bais = com.example.data.departmentCurriculum("BAIS").flatMap { it.second }.flatMap { it.second }
+    assertEquals(listOf("bais_y2_s1_mgmt"), bais.filter { !viewModel.isSubjectLocked(it) }.map { it.id })
+    assertEquals("department", viewModel.userProgress.value.activePackageId)
+    rule.onNodeWithTag("group_mine").assertExists()
+
+    // The whole semester still opens the department as before
+    runBlocking { StudyRepository(AppDatabase.getDatabase(app).educationDao(), app).approvePayment("university_bais_y2_sem1") }
+    rule.waitUntil(10_000) { org.robolectric.Shadows.shadowOf(android.os.Looper.getMainLooper()).idle(); "sem1" in viewModel.userProgress.value.purchasedPackageId }
+    assertTrue(bais.none(viewModel::isSubjectLocked))
+  }
+
+  @Test
+  fun aLanguageChangesWithOneTap() {
+    val viewModel = viewModel("euee_natural")
+    var isOpen = true
+    rule.setContent { MyApplicationTheme { com.example.ui.screens.LanguageDialog(viewModel) { isOpen = false } } }
+    rule.onNodeWithTag("language_am").performClick()
+    rule.waitForIdle()
+    assertEquals("am", viewModel.currentLanguage.value)
+    assertEquals(false, isOpen)
+  }
+
+  @Test
+  fun lessonsCannotBePhotographedButTheHomePageCan() {
+    val viewModel = viewModel("euee_natural")
+    var window: android.view.Window? = null
+    rule.setContent {
+      window = com.example.ads.AdsManager.findActivity(androidx.compose.ui.platform.LocalContext.current)?.window
+      MyApplicationTheme { ContentPlayView(viewModel) }
+    }
+    fun isSecret(): Boolean { rule.waitForIdle(); return window!!.attributes.flags and android.view.WindowManager.LayoutParams.FLAG_SECURE != 0 }
+    assertEquals(false, isSecret())
+    viewModel.activeSubject.value = StudySubject("biology", "Biology", "biology", "euee_natural")
+    for (page in listOf(viewModel.showNotesView, viewModel.showNotesTableOfContents, viewModel.showContentPlayView)) {
+      page.value = true
+      assertTrue(isSecret())
+      page.value = false
+      assertEquals(false, isSecret())
+    }
   }
 
   @Test
@@ -182,7 +255,7 @@ class PackagePagesTest {
   @Test
   fun aSavedBookPageOpensFromTheHomePage() {
     val viewModel = viewModel("euee_natural")
-    val book = com.example.ui.screens.OfficialTextbookRegistry.getTextbooksForSubject("Biology").first { it.grade == "Grade 11" }
+    val book = com.example.ui.screens.OfficialTextbookRegistry.booksFor(com.example.data.StudySubject("x", "Biology", "", "euee_natural")).first { it.grade == "Grade 11" }
     viewModel.toggleSaveTextbookBookmark(book.fileName, 12)
     viewModel.showSavedMaterialPickerModal.value = true
     rule.setContent { MyApplicationTheme { ContentPlayView(viewModel) } }

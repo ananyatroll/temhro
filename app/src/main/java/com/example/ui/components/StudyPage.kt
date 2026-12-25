@@ -12,7 +12,6 @@ import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.material.icons.filled.ExpandLess
 import androidx.compose.material.icons.filled.ChevronRight
-import com.example.ui.theme.onBrand
 import com.example.ui.theme.LabelShape
 import com.example.ui.theme.CardShape
 import com.example.ui.theme.ControlShape

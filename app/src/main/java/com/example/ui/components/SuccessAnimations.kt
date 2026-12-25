@@ -9,7 +9,6 @@ import androidx.compose.ui.platform.LocalView
 import android.view.HapticFeedbackConstants
 import android.os.Build
 import com.example.ui.Confirmation
-import com.example.ui.theme.CardBgDark
 import com.example.ui.theme.ReaderBgDark
 import com.example.ui.theme.CardShape
 import com.example.ui.theme.ControlShape

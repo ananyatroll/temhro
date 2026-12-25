@@ -59,7 +59,7 @@ private fun ToolMenu(viewModel: StudyViewModel, onClose: () -> Unit) {
     val progress by viewModel.userProgress.collectAsState()
     val name by viewModel.studentName.collectAsState()
     val xp by viewModel.totalXp.collectAsState()
-    val streak by viewModel.dailyStreakCount.collectAsState()
+    val days by viewModel.studyDays.collectAsState()
     val timer by viewModel.focusTimer.collectAsState()
     val trialStartedAt by viewModel.freeTrialActivatedAtMillis.collectAsState()
     val context = LocalContext.current
@@ -84,7 +84,7 @@ private fun ToolMenu(viewModel: StudyViewModel, onClose: () -> Unit) {
             title = name.ifBlank { t("tools_title") },
             onBack = onClose,
             backLabel = t("btn_back"),
-            subtitle = t("tools_streak").replace("{n}", "$streak").replace("{points}", "$xp"),
+            subtitle = t("tools_streak").replace("{n}", "${days.streak}").replace("{points}", "$xp"),
             backTag = "tools_close"
         )
         Column(Modifier.padding(bottom = 24.dp)) {
@@ -98,15 +98,16 @@ private fun ToolMenu(viewModel: StudyViewModel, onClose: () -> Unit) {
             SectionHeading(t("tools_plan"), group)
             MenuRow(Icons.Default.Timer, t("tab_timer_tasks"), if (timer.isRunning) clockText(timer.leftAt(now)) else t("tool_timer_note"), "tool_timer", Modifier.tourSpot("timer")) { open("timer_tasks") }
             MenuRow(Icons.Default.CalendarMonth, t("tab_calendar_plan"), t("tool_calendar_note"), "tool_calendar", Modifier.tourSpot("calendar")) { open("calendar") }
-            MenuRow(Icons.Default.Calculate, t("tab_target_grades"), t("tool_grades_note"), "tool_grades", Modifier.tourSpot("grades")) { open("grades") }
-            SectionHeading(t("tools_papers"), group)
-            MenuRow(Icons.Default.PictureAsPdf, t("tool_photo_pdf"), t("tool_pdf_note"), "tool_photo_pdf", Modifier.tourSpot("pdf")) { open("photo_pdf") }
-            MenuRow(Icons.Default.TextSnippet, t("tool_photo_text"), t("tool_text_note"), "tool_photo_text", Modifier.tourSpot("text")) { open("photo_text") }
+            MenuRow(Icons.Default.Grade, t("tab_target_grades"), t("tool_grades_note"), "tool_grades", Modifier.tourSpot("grades")) { open("grades") }
+            SectionHeading(t("tools_math"), group)
+            MenuRow(Icons.Default.Calculate, t("tool_calculator"), t("tool_calculator_note"), "tool_calculator", Modifier.tourSpot("calculator")) { open("calculator") }
+            MenuRow(Icons.Default.ShowChart, t("tool_graph"), t("tool_graph_note"), "tool_graph", Modifier.tourSpot("graph")) { open("graph") }
+            MenuRow(Icons.Default.Straighten, t("tool_units"), t("tool_units_note"), "tool_units") { open("units") }
+            SectionHeading(t("tools_more"), group)
             MenuRow(Icons.Default.Bookmark, t("tab_saved_materials"), t("tool_saved_note"), "tool_saved", Modifier.tourSpot("saved")) {
                 onClose()
                 viewModel.showSavedMaterialPickerModal.value = true
             }
-            SectionHeading(t("tools_more"), group)
             MenuRow(Icons.Default.Person, t("tool_profile"), t("tool_profile_note"), "tool_profile", Modifier.tourSpot("profile")) {
                 onClose()
                 viewModel.currentTab.value = "profile"

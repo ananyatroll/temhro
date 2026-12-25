@@ -2,12 +2,8 @@ package com.example
 
 import android.app.AlarmManager
 import android.app.Application
-import android.graphics.Bitmap
-import android.graphics.Color
-import android.net.Uri
 import android.os.Looper
 import androidx.compose.ui.test.assertIsNotEnabled
-import androidx.compose.ui.test.assertTextContains
 import androidx.compose.ui.test.assertTextEquals
 import androidx.compose.ui.test.hasScrollToNodeAction
 import androidx.compose.ui.test.hasTestTag
@@ -30,11 +26,8 @@ import com.example.data.UserProgress
 import com.example.ui.StudyViewModel
 import com.example.ui.screens.AcademicCalendarScreen
 import com.example.ui.screens.GradePlannerScreen
-import com.example.ui.screens.PhotoPdfScreen
-import com.example.ui.screens.PhotoTextScreen
 import com.example.ui.screens.StudyTimerScreen
 import com.example.ui.theme.MyApplicationTheme
-import com.example.ui.tools.PhotoTools
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
@@ -220,70 +213,6 @@ class StudentToolsTest {
     assertEquals((0L..6L).map { LocalDate.now().toEpochDay() + it }.toSet(), plan.map { it.dateEpochDay }.toSet())
   }
 
-  private fun photo(width: Int, height: Int): Uri {
-    val file = File(app.cacheDir, "test_${width}x$height.jpg")
-    val bitmap = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888).apply { eraseColor(Color.rgb(190, 190, 190)) }
-    file.outputStream().use { bitmap.compress(Bitmap.CompressFormat.JPEG, 90, it) }
-    return Uri.fromFile(file)
-  }
-
-  @Test
-  fun photosBecomeOnePdf() = runBlocking {
-    val photos = listOf(photo(3000, 2000), photo(800, 1200)).map { checkNotNull(PhotoTools.import(app, it)) }
-    val big = checkNotNull(PhotoTools.load(photos[0]))
-    assertEquals(1800, maxOf(big.width, big.height))
-    val pdf = File(app.cacheDir, "out.pdf")
-    PhotoTools.makePdf(photos, true, pdf.outputStream())
-    pdf.copyTo(File("build/test-photos.pdf"), overwrite = true)
-    val text = pdf.readBytes().toString(Charsets.ISO_8859_1)
-    assertTrue(text.startsWith("%PDF-1.4") && text.endsWith("%%EOF\n") && "/Count 2" in text)
-    // Every entry of the table must point at its object, or readers call the file damaged
-    val table = text.substring(text.lastIndexOf("startxref") + 10).lines().first().toInt()
-    val starts = text.substring(table).lines().drop(3).takeWhile { it.endsWith(" n ") }.map { it.take(10).toInt() }
-    assertEquals(8, starts.size)
-    starts.forEachIndexed { index, start -> assertTrue(text.startsWith("${index + 1} 0 obj", start)) }
-
-    val notAPhoto = File(app.cacheDir, "notes.jpg").apply { writeText("hello") }
-    assertNull(PhotoTools.import(app, Uri.fromFile(notAPhoto)))
-  }
-
-  @Test
-  fun photoPagesExplainThemselvesAndKeepSavedTexts() {
-    val viewModel = viewModel()
-    viewModel.saveText("Old scan", "Photosynthesis happens in the leaf")
-    val shown = androidx.compose.runtime.mutableStateOf(true)
-    rule.setContent { MyApplicationTheme { if (shown.value) PhotoTextScreen(viewModel) {} else PhotoPdfScreen(viewModel) {} } }
-    rule.onNodeWithText("can't read Amharic", substring = true).assertExists()
-    waitFor("page data") { viewModel.savedTexts.value.isNotEmpty() }
-    rule.waitForIdle()
-    rule.onNode(hasScrollToNodeAction()).performScrollToNode(hasTestTag("text_open"))
-    rule.onNodeWithTag("text_open").performClick()
-    rule.waitForIdle()
-    rule.onNodeWithTag("text_result").assertTextContains("Photosynthesis happens in the leaf")
-    shown.value = false
-    rule.waitForIdle()
-    rule.onNodeWithTag("pdf_save").assertDoesNotExist()
-    viewModel.pdfPhotos.value = runBlocking { listOf(PhotoTools.import(app, photo(600, 800))!!, PhotoTools.import(app, photo(800, 600))!!) }
-    rule.waitForIdle()
-    val second = viewModel.pdfPhotos.value[1]
-    rule.onNode(hasScrollToNodeAction()).performScrollToNode(hasTestTag("pdf_more_1"))
-    rule.onNodeWithTag("pdf_more_1").performClick()
-    rule.waitForIdle()
-    rule.onNodeWithTag("pdf_up_1").performClick()
-    rule.waitForIdle()
-    assertEquals(second, viewModel.pdfPhotos.value[0])
-    rule.onNodeWithTag("pdf_save").assertExists()
-
-    rule.onNodeWithTag("pdf_more_0").performClick()
-    rule.waitForIdle()
-    rule.onNodeWithTag("pdf_delete_0").performClick()
-    rule.waitForIdle()
-    assertEquals(1, viewModel.pdfPhotos.value.size)
-    viewModel.undo()
-    assertEquals(second, viewModel.pdfPhotos.value[0])
-    assertTrue(second.exists())
-  }
-
   @Test
   fun somethingDeletedComesBackWithUndo() = runBlocking {
     val viewModel = viewModel()
@@ -294,15 +223,8 @@ class StudentToolsTest {
     viewModel.undo()
     waitFor("task restored") { runBlocking { dao.getAllTasks().first() } == listOf(task) }
 
-    // A second removal ends the first offer, so its photo file may go
-    val photo = PhotoTools.newPhotoFile(app).apply { writeText("x") }
-    viewModel.pdfPhotos.value = listOf(photo)
-    viewModel.removePdfPhoto(photo)
-    assertTrue(photo.exists())
     viewModel.deleteTask(task)
-    assertFalse(photo.exists())
-    val offer = viewModel.undoOffer.value!!
-    viewModel.endUndo(offer)
+    viewModel.endUndo(viewModel.undoOffer.value!!)
     assertNull(viewModel.undoOffer.value)
   }
 }

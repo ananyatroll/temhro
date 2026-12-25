@@ -1,5 +1,9 @@
 package com.example
 
+import kotlinx.coroutines.flow.filterNotNull
+import kotlinx.coroutines.flow.MutableStateFlow
+import androidx.lifecycle.compose.LifecycleResumeEffect
+import android.content.Intent
 import com.example.ui.components.ConfirmBar
 import androidx.core.view.WindowCompat
 import android.os.Bundle
@@ -11,7 +15,6 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.ads.AdManager
@@ -27,9 +30,23 @@ import com.example.ui.theme.MyApplicationTheme
 import com.example.ui.tools.ui.StudentToolsSidebar
 
 class MainActivity : ComponentActivity() {
+    /** The subject of the reminder that was tapped. */
+    private val noticeSubject = MutableStateFlow<String?>(null)
+
+    private fun readNotice(intent: Intent) {
+        noticeSubject.value = intent.getStringExtra("subject") ?: return
+        intent.removeExtra("subject") // turning the phone must not open it again
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        readNotice(intent)
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
+        readNotice(intent)
         if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.TIRAMISU) {
             requestPermissions(arrayOf(android.Manifest.permission.POST_NOTIFICATIONS), 101)
         }
@@ -51,6 +68,14 @@ class MainActivity : ComponentActivity() {
         setContent {
             val viewModel: StudyViewModel = viewModel()
             val isDarkTheme by viewModel.isDarkTheme.collectAsState()
+
+            LifecycleResumeEffect(Unit) {
+                viewModel.countToday()
+                onPauseOrDispose { }
+            }
+            LaunchedEffect(Unit) {
+                noticeSubject.filterNotNull().collect { noticeSubject.value = null; viewModel.openSubject(it) }
+            }
 
             // Safety fallback so splash screen never hangs permanently
             LaunchedEffect(Unit) {
@@ -222,8 +247,9 @@ class MainActivity : ComponentActivity() {
                                             "timer_tasks" -> StudyTimerScreen(viewModel = viewModel, onBack = handleToolBack)
                                             "calendar" -> AcademicCalendarScreen(viewModel = viewModel, onBack = handleToolBack)
                                             "grades" -> GradePlannerScreen(viewModel = viewModel, onBack = handleToolBack)
-                                            "photo_pdf" -> PhotoPdfScreen(viewModel = viewModel, onBack = handleToolBack)
-                                            "photo_text" -> PhotoTextScreen(viewModel = viewModel, onBack = handleToolBack)
+                                            "calculator" -> CalculatorScreen(viewModel, handleToolBack)
+                                            "graph" -> GraphScreen(viewModel, handleToolBack)
+                                            "units" -> UnitsScreen(viewModel, handleToolBack)
                                             else -> StudyTimerScreen(viewModel = viewModel, onBack = handleToolBack)
                                         }
                                     }
@@ -251,6 +277,7 @@ class MainActivity : ComponentActivity() {
                                 }
                             }
 
+                            if (isCourseSelectorScreen) StreakScreen(viewModel)
                             TourGuide(viewModel)
                             if (showCelebration) CompletionParticleEffect()
                             UndoBar(undoOffer, { key -> com.example.ui.TranslationManager.get(key, currentLang) }, viewModel::undo, viewModel::endUndo, Modifier.align(androidx.compose.ui.Alignment.BottomCenter))
