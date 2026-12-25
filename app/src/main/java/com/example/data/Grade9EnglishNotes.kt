@@ -162,7 +162,11 @@ object Grade9EnglishNotes {
                 """
                 • Focuses on reading informational texts and narrative accounts about road accidents, traffic rules, and pedestrian safety (Chapter 3, Section 3.2, Pages 68–74).
                 • Rule/Method: Identifying cause-and-effect relationships within expository texts (Chapter 3, Section 3.2, Pages 70–73).
-                """.trimIndent()
+                
+            • Roads, vehicles and safety: why accidents happen and how we prevent them.
+            • Listen for cause and effect: *because, so, as a result, led to*. Accidents usually have a cause chain.
+            • Note numbers carefully: speed, time, number of people injured. Numbers are common exam answers.
+            """.trimIndent()
             )
 
             addNote(
@@ -171,7 +175,11 @@ object Grade9EnglishNotes {
                 """
                 • Focuses on vocabulary related to transportation, driving, road signs, and emergency terminology (Chapter 3, Section 3.3, Pages 75–78).
                 • Rule/Method: Matching technical terms with contextual definitions and using them in sentences (Chapter 3, Section 3.3, Pages 76–77).
-                """.trimIndent()
+                
+            • Roads, vehicles and safety: why accidents happen and how we prevent them.
+            • Listen for cause and effect: *because, so, as a result, led to*. Accidents usually have a cause chain.
+            • Note numbers carefully: speed, time, number of people injured. Numbers are common exam answers.
+            """.trimIndent()
             )
 
             addNote(
@@ -189,7 +197,11 @@ object Grade9EnglishNotes {
                 """
                 • Focuses on debating road safety measures, reporting accidents, and discussing preventative rules (Chapter 3, Section 3.5, Pages 86–88).
                 • Rule/Method: Expressing concern, warning others, and offering recommendations orally (Chapter 3, Section 3.5, Pages 86–87).
-                """.trimIndent()
+                
+            • Roads, vehicles and safety: why accidents happen and how we prevent them.
+            • Listen for cause and effect: *because, so, as a result, led to*. Accidents usually have a cause chain.
+            • Note numbers carefully: speed, time, number of people injured. Numbers are common exam answers.
+            """.trimIndent()
             )
 
             addNote(
@@ -226,7 +238,11 @@ object Grade9EnglishNotes {
                 """
                 • Focuses on vocabulary associated with wildlife, flora, fauna, geography, and ecotourism (Chapter 4, Section 4.3, Pages 104–107).
                 • Rule/Method: Using contextual clues and semantic word maps to learn environment-related terminology (Chapter 4, Section 4.3, Pages 105–106).
-                """.trimIndent()
+                
+            • Ethiopia's wild treasures: Simien Mountains, Bale Mountains, Awash, Nech Sar and more — animals, plants and protection.
+            • Listen for names of animals, places and numbers (altitude, size, population of a species).
+            • Description words matter: *endemic* (found only here), *endangered* (in danger of disappearing).
+            """.trimIndent()
             )
 
             addNote(
@@ -244,7 +260,11 @@ object Grade9EnglishNotes {
                 """
                 • Focuses on describing places, discussing conservation importance, and role-playing tourist-guide interactions (Chapter 4, Section 4.5, Pages 115–117).
                 • Rule/Method: Using descriptive language and engaging listeners with vivid details (Chapter 4, Section 4.5, Pages 115–116).
-                """.trimIndent()
+                
+            • Ethiopia's wild treasures: Simien Mountains, Bale Mountains, Awash, Nech Sar and more — animals, plants and protection.
+            • Listen for names of animals, places and numbers (altitude, size, population of a species).
+            • Description words matter: *endemic* (found only here), *endangered* (in danger of disappearing).
+            """.trimIndent()
             )
 
             addNote(
@@ -281,7 +301,11 @@ object Grade9EnglishNotes {
                 """
                 • Focuses on agricultural and botanical vocabulary, tools, plant parts, and cultivation methods (Chapter 5, Section 5.3, Pages 132–135).
                 • Rule/Method: Applying word roots and suffixes to build agricultural terminology (Chapter 5, Section 5.3, Pages 133–134).
-                """.trimIndent()
+                
+            • Growing fruits, vegetables and flowers: gardens, nurseries, irrigation and selling produce.
+            • Listen for process order: *first prepare the soil, then sow seeds, after that water daily*.
+            • Measurements matter: spacing in centimetres, days to germinate, kilograms harvested.
+            """.trimIndent()
             )
 
             addNote(
@@ -308,12 +332,16 @@ object Grade9EnglishNotes {
                 """
                 • Focuses on writing procedural texts (recipes, gardening guides) and instructional paragraphs (Chapter 5, Section 5.6, Pages 146–149).
                 • Rule/Method: Organizing instructions in chronological order with clear imperative verbs (Chapter 5, Section 5.6, Pages 147–148).
-                """.trimIndent()
+                
+            • Growing fruits, vegetables and flowers: gardens, nurseries, irrigation and selling produce.
+            • Listen for process order: *first prepare the soil, then sow seeds, after that water daily*.
+            • Measurements matter: spacing in centimetres, days to germinate, kilograms harvested.
+            """.trimIndent()
             )
 
             // Unit 6
             addNote(
-                "Unit 6 - Poverty and Development",
+                "Unit 6 - Poverty in Ethiopia",
                 "Listening Skills (Section 6.1)",
                 """
                 • Focuses on listening to discussions about poverty, economic challenges, community development, and poverty reduction strategies (Chapter 6, Section 6.1, Pages 150–153).
@@ -322,7 +350,7 @@ object Grade9EnglishNotes {
             )
 
             addNote(
-                "Unit 6 - Poverty and Development",
+                "Unit 6 - Poverty in Ethiopia",
                 "Reading Skills (Section 6.2)",
                 """
                 • Focuses on reading expository and analytical texts about the impact of poverty, self-reliance, and development initiatives (Chapter 6, Section 6.2, Pages 154–160).
@@ -331,7 +359,7 @@ object Grade9EnglishNotes {
             )
 
             addNote(
-                "Unit 6 - Poverty and Development",
+                "Unit 6 - Poverty in Ethiopia",
                 "Vocabulary Development (Section 6.3)",
                 """
                 • Focuses on socio-economic vocabulary, financial terms, and abstract nouns related to development and poverty (Chapter 6, Section 6.3, Pages 161–164).
@@ -340,7 +368,7 @@ object Grade9EnglishNotes {
             )
 
             addNote(
-                "Unit 6 - Poverty and Development",
+                "Unit 6 - Poverty in Ethiopia",
                 "Grammar (Section 6.4)",
                 """
                 • Focuses on modal verbs of possibility and probability (might, could, may) and expressing future intentions (Chapter 6, Section 6.4, Pages 165–171).
@@ -349,7 +377,7 @@ object Grade9EnglishNotes {
             )
 
             addNote(
-                "Unit 6 - Poverty and Development",
+                "Unit 6 - Poverty in Ethiopia",
                 "Speaking Skills (Section 6.5)",
                 """
                 • Focuses on discussing community development, brainstorming solutions to local economic problems, and debating poverty eradication (Chapter 6, Section 6.5, Pages 172–174).
@@ -358,12 +386,16 @@ object Grade9EnglishNotes {
             )
 
             addNote(
-                "Unit 6 - Poverty and Development",
+                "Unit 6 - Poverty in Ethiopia",
                 "Writing Skills (Section 6.6)",
                 """
                 • Focuses on writing argumentative and cause-effect paragraphs and essays on development topics (Chapter 6, Section 6.6, Pages 175–178).
                 • Rule/Method: Presenting a clear thesis statement supported by logical arguments and evidence (Chapter 6, Section 6.6, Pages 176–177).
-                """.trimIndent()
+                
+            • Why some communities stay poor, and how education, health, jobs and good planning change lives.
+            • Listen for problems and proposed solutions: *The main problem is... One solution is...*
+            • Statistics support arguments: percentages, income, number of schools or clinics.
+            """.trimIndent()
             )
 
             // Unit 7
@@ -391,7 +423,11 @@ object Grade9EnglishNotes {
                 """
                 • Focuses on vocabulary related to civic duty, volunteering, charity, and social work (Chapter 7, Section 7.3, Pages 190–193).
                 • Rule/Method: Using semantic mapping and contextual clues to master civic vocabulary (Chapter 7, Section 7.3, Pages 191–192).
-                """.trimIndent()
+                
+            • Volunteers, iddirs, youth clubs, health posts and neighbours helping neighbours.
+            • Listen for who helps, whom they help, and why (motivation): *I volunteer because...*
+            • Note services named: cleaning campaigns, tutoring, blood donation, caring for elders.
+            """.trimIndent()
             )
 
             addNote(
@@ -409,7 +445,11 @@ object Grade9EnglishNotes {
                 """
                 • Focuses on interviewing community workers, proposing volunteer projects, and discussing civic contributions (Chapter 7, Section 7.5, Pages 201–203).
                 • Rule/Method: Formulating polite interview questions and reporting oral responses (Chapter 7, Section 7.5, Pages 201–202).
-                """.trimIndent()
+                
+            • Volunteers, iddirs, youth clubs, health posts and neighbours helping neighbours.
+            • Listen for who helps, whom they help, and why (motivation): *I volunteer because...*
+            • Note services named: cleaning campaigns, tutoring, blood donation, caring for elders.
+            """.trimIndent()
             )
 
             addNote(
@@ -446,7 +486,11 @@ object Grade9EnglishNotes {
                 """
                 • Focuses on medical and health-related vocabulary, symptoms, transmission terms, and preventive health concepts (Chapter 8, Section 8.3, Pages 219–222).
                 • Rule/Method: Recognizing prefixes and suffixes in medical terms (e.g., anti-, -itis) (Chapter 8, Section 8.3, Pages 220–221).
-                """.trimIndent()
+                
+            • Diseases that spread from person to person — malaria, TB, HIV/AIDS, cholera, flu — and how to stop them.
+            • Listen for symptoms, causes, transmission (how it spreads) and prevention.
+            • Health talks use imperatives and should: *Wash your hands. You should sleep under a net.*
+            """.trimIndent()
             )
 
             addNote(
@@ -501,7 +545,11 @@ object Grade9EnglishNotes {
                 """
                 • Focuses on vocabulary related to justice, rights, equality, law, and societal fairness (Chapter 9, Section 9.3, Pages 248–251).
                 • Rule/Method: Exploring synonyms, antonyms, and contextual word usages for justice-related terms (Chapter 9, Section 9.3, Pages 249–250).
-                """.trimIndent()
+                
+            • Fair treatment for everyone: girls and boys, people with disabilities, all regions and backgrounds.
+            • Identify speaker attitude: angry, hopeful, determined — tone and word choice reveal it.
+            • Stories show fairness through characters' actions; ask: who was treated unfairly, and why?
+            """.trimIndent()
             )
 
             addNote(
@@ -585,6 +633,69 @@ object Grade9EnglishNotes {
                 • Rule/Method: Synthesizing ideas into cohesive multi-paragraph essays with clear introductory, body, and concluding sections (Chapter 10, Section 10.6, Pages 292–293).
                 """.trimIndent()
             )
+        addNote(
+            "Unit 1 - Living in Urban Areas",
+            "Grammar Focus: Constructing Sentences and Phrasal Verbs (Section 1.4)",
+            """
+            - A complete sentence needs a subject and a verb: The city is growing fast.
+            - Simple present for habits and facts; present continuous for actions now or changing situations.
+            - Phrasal verbs are verb + particle with special meaning: look after = take care of; put up with, come across, set up.
+            """.trimIndent()
+        )
+
+        addNote(
+            "Unit 2 - Study Skills",
+            "Grammar Focus: Connectors, Frequency, Collocations and Sentence Types (Section 2.4)",
+            """
+            - Addition connectors: in addition, moreover, besides, also. Sequence connectors: first, then, next, finally.
+            - Adverbs of frequency: always, usually, often, sometimes, rarely, never.
+            - Collocations are natural word pairs: do homework, make a decision, take notes.
+            - Compound sentences join independent clauses; complex sentences add a dependent clause (Because I planned, I finished).
+            """.trimIndent()
+        )
+
+        addNote(
+            "Unit 3 - Traffic Accident",
+            "Grammar Focus: Expressing Obligations, Past Tenses (Section 3.4)",
+            """
+            - Must / have to = obligation; should = advice; must not = forbidden; do not have to = not necessary.
+            - Simple past for finished actions (The accident happened yesterday); past continuous for actions in progress (People were crossing when the bus stopped).
+            """.trimIndent()
+        )
+
+        addNote(
+            "Unit 4 - National Parks",
+            "Grammar Focus: Conditional Sentences (Section 4.4)",
+            """
+            - First conditional (real future): If we protect the park, wild animals will survive.
+            """.trimIndent()
+        )
+
+        addNote(
+            "Unit 5 - Horticulture",
+            "Grammar Focus: Conditionals and Passive Processes (Section 5.4)",
+            """
+            - Second conditional (imagined): If I had a large garden, I would grow vegetables.
+            - Passive voice for processes: Seeds are planted in rows and watered every morning.
+            """.trimIndent()
+        )
+
+        addNote(
+            "Unit 6 - Poverty in Ethiopia",
+            "Unit Title and Relative Clauses",
+            """
+            - Official unit title is Poverty in Ethiopia. Relative clauses with who, which and that add information: Families who save together can start small businesses.
+            """.trimIndent()
+        )
+
+        addNote(
+            "Unit 9 - Fairness and Equity",
+            "Question Tags",
+            """
+            - A question tag confirms a statement: Everyone deserves fair treatment, don't they?
+            """.trimIndent()
+        )
+
         }
 
         return notesList

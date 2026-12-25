@@ -81,6 +81,10 @@ object Grade9BiologyNotes {
             "General Laboratory Safety Rules (Section 1.6)",
             """
             • Essential laboratory safety rules: Wearing lab coats and protective goggles, never tasting or smelling chemicals directly, handling glassware/sharp instruments with care, washing hands after experiments, knowing fire extinguisher and first aid kit locations (Chapter 1, Section 1.6, Pages 14–17).
+            
+            • Biology is the scientific study of life. The word comes from *bios*, meaning life, and *logos*, meaning study.
+            • Living things are made of cells, grow and develop, reproduce, pass genetic information to offspring, need energy, keep internal conditions stable, respond to stimuli, and adapt over generations.
+            • Biology connects with chemistry through molecules and reactions such as photosynthesis, and with physics through energy, light, and movement. Example: chemistry explains how teff flour ferments for injera; physics explains how light energy reaches a coffee leaf.
             """.trimIndent()
         )
 
@@ -176,6 +180,10 @@ object Grade9BiologyNotes {
             "Levels of Biological Organization (Section 3.8)",
             """
             • Biological hierarchy: Cell → Tissue → Organ → Organ System → Organism → Population → Community → Ecosystem → Biosphere (Chapter 3, Section 3.8, Pages 68–73).
+            
+            • The cell is the smallest unit that can carry out life processes. Cell theory says:
+            • People to know: Robert Hooke saw dead cork cells and coined the word "cell". Anton van Leeuwenhoek first observed living microscopic organisms. Matthias Schleiden said plants are made of cells; Theodor Schwann said the same for animals. Rudolf Virchow added that cells come from other cells.
+            • Cell (plasma) membrane: thin, selectively permeable boundary. It controls what enters and leaves, like a gatekeeper. Made mainly of a phospholipid bilayer with proteins.
             """.trimIndent()
         )
 
@@ -260,6 +268,41 @@ object Grade9BiologyNotes {
             """
             • Symbiosis: Mutualism (+/+), Commensalism (+/0), Parasitism (+/-), Predation and Competition (Chapter 6, Section 6.2, Pages 157–164).
             • Food chains/webs: Illustrating energy flow, trophic levels, and ecological pyramids (Chapter 6, Section 6.2, Pages 165–172).
+            
+            • Ecology is the study of how organisms interact with each other and with their environment. An ecosystem is a community of organisms plus their abiotic environment, interacting as a system, e.g. a pond, a forest, Lake Tana.
+            • Biotic factors are living: producers, consumers, decomposers, predators, disease. Abiotic factors are non-living: sunlight, temperature, rainfall, wind, soil type and pH, oxygen in water. Both decide which species can live in a place. Coffee grows well in shaded, rainy highlands; it fails in hot dry lowlands.
+            • Levels: Organism → Population → Community → Ecosystem → Biome → Biosphere. A biome is a large region with similar climate and life, e.g. tropical rainforest, savanna grassland, desert. The biosphere is all parts of Earth where life exists.
+            """.trimIndent()
+        )
+
+        
+        addNote(
+            "Unit 2 - Characteristics and Classification of Organisms",
+            "Common Ethiopian Animals and Plants and Renowned Taxonomists (Sections 2.5 and 2.7)",
+            """
+            - Ethiopia has high biodiversity and many endemic species, such as the Ethiopian wolf and walia ibex; teff, enset and coffee are important Ethiopian plants.
+            - Classify common Ethiopian animals and plants using taxonomic categories and write their scientific (genus + species) names.
+            - A dichotomous key uses paired contrasting choices, step by step, to identify an unknown organism.
+            - Renowned Ethiopian taxonomists record and classify Ethiopian organisms, supporting science and conservation.
+            """.trimIndent()
+        )
+
+        addNote(
+            "Unit 3 - Cells",
+            "What a Cell Is and Observing Cells under a Microscope (Sections 3.1 and 3.6)",
+            """
+            - A cell is the smallest structural and functional unit of a living organism.
+            - Prepare a wet mount: specimen in a drop of liquid under a cover slip; use a thin specimen and stain (for example iodine) to see parts clearly.
+            - Total magnification = eyepiece power x objective power (10x x 40x = 400x). Start on low power, focus carefully, and never use the coarse focus on high power.
+            """.trimIndent()
+        )
+
+        addNote(
+            "Unit 5 - Human Health, Nutrition, and Disease",
+            "Renowned Nutritionists in Ethiopia (Section 5.9)",
+            """
+            - Ethiopian nutritionists work on balanced diets, child and maternal nutrition, and community nutrition using local foods such as teff, pulses, vegetables, milk and eggs.
+            - Community nutrition improves a whole community through school meals, nutrition education and food security.
             """.trimIndent()
         )
 

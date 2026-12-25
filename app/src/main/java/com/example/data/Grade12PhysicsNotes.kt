@@ -23,7 +23,7 @@ object Grade12PhysicsNotes {
 
         // Unit 1
         addNote(
-            "Unit 1 - Application of Physics in Other Fields",
+            "Unit 1: Application of Physics in Other Fields",
             "Physics and Other Sciences / Engineering / Medical Physics and Defense",
             """
             • Physics provides the fundamental understanding of matter and electricity necessary for chemistry, including atomic structure, chemical bonds, and crystal structure.
@@ -36,12 +36,13 @@ object Grade12PhysicsNotes {
             • X-ray imaging works by detecting the absorption of X-rays in body tissues; denser elements like calcium in bones block X-rays (appearing white), while less dense areas like lungs appear dark.
             • Computed Tomography (CT) scans use rotating X-ray machines to create detailed successive images (tomograms).
             • Night vision technology uses infrared detection to identify objects based on heat emissions, as all objects give off infrared light proportional to their temperature.
+                        • Official subtopics: Physics in communication: electromagnetic waves, fibre optics, satellites, AM/FM modulation.
             """.trimIndent()
         )
 
         // Unit 2
         addNote(
-            "Unit 2 - Two-dimensional Motion",
+            "Unit 2: Two-dimensional Motion",
             "Projectile Motion / Rotational Motion and Dynamics",
             """
             • Projectile motion involves an object in flight with constant horizontal velocity and constant vertical acceleration due to gravity.
@@ -55,12 +56,13 @@ object Grade12PhysicsNotes {
             • Relationship between linear and angular speed: v = ω * r.
             • Rotational Kinematic Equation: ω_f² = ω₀² + 2αΔθ.
             • Torque (τ) and angular acceleration (α): τ = Iα, where I is the moment of inertia.
+                        • Official subtopics: Kepler laws and Newton gravitation F = G m1 m2 / r^2; gravity holds satellites in orbit.
             """.trimIndent()
         )
 
         // Unit 3
         addNote(
-            "Unit 3 - Fluid Mechanics",
+            "Unit 3: Fluid Mechanics",
             "Fluid Statics and Pressure / Archimedes' Principle",
             """
             • Density (ρ) is mass per unit volume (ρ = m/V).
@@ -71,12 +73,13 @@ object Grade12PhysicsNotes {
             • Buoyant Force (F_B): The net upward force exerted by a fluid on an immersed object.
             • Archimedes' Principle: The buoyant force on an object equals the weight of the fluid it displaces (F_B = W_fluid).
             • Floating Condition: An object floats if the buoyant force is greater than or equal to its weight.
+                        • Official subtopics: Fluid flow: continuity A1v1 = A2v2, Bernoulli faster flow lower pressure; high-pressure safety.
             """.trimIndent()
         )
 
         // Unit 4
         addNote(
-            "Unit 4 - Electromagnetism",
+            "Unit 4: Electromagnetism",
             "Magnetic Fields / Electromagnetic Induction and Generators",
             """
             • Magnetic field (B) around a long straight current-carrying wire: B = (μ₀ * I) / (2π * r).
@@ -86,12 +89,13 @@ object Grade12PhysicsNotes {
             • AC Generator: Converts mechanical energy into electrical energy using Faraday's Law of induction.
             • Faraday's Law: A changing magnetic flux through a coil generates an alternating electromotive force (emf).
             • Transformers: Devices used to change voltage; V_s / V_p = N_s / N_p, where N is the number of turns.
+                        • Official subtopics: Electromagnetism applications and safety: transformers, generators, earthing, fuses, insulation.
             """.trimIndent()
         )
 
         // Unit 5
         addNote(
-            "Unit 5 - Basics of Electronics",
+            "Unit 5: Basics of Electronics",
             "Semiconductors / P-N Junctions and Diodes / Transistors",
             """
             • Intrinsic Semiconductors: Pure materials like silicon and germanium with no added impurities.
@@ -106,6 +110,7 @@ object Grade12PhysicsNotes {
             • Types: NPN and PNP transistors.
             • Current Relation: Emitter current is the sum of base and collector currents (I_E = I_B + I_C).
             • Operation: In an NPN transistor, the emitter pushes electrons into the base, where most are collected by the collector.
+                        • Official subtopics: Rectification AC to DC, integrated circuits, logic gates AND OR NOT, electronics applications.
             """.trimIndent()
         )
 

@@ -36,7 +36,7 @@ object Grade9HistoryNotes {
 
         // Unit 2
         addNote(
-            "Unit 2 - Ancient Civilizations",
+            "Unit 2 - Ancient World Civilizations up to c. 500 AD",
             "Ancient Civilizations of the World and Africa (Sections 2.1 - 2.5)",
             """
             • Ancient Egypt: Nile River valley, pharaonic rule, monumental architecture (pyramids, temples), hieroglyphics, mathematics, medicine, engineering (Chapter 2, Section 2.1, Pages 36–42).
@@ -48,7 +48,7 @@ object Grade9HistoryNotes {
 
         // Unit 3
         addNote(
-            "Unit 3 - The Middle Ages and Early Modern World, c. 500 to 1750s",
+            "Unit 4 - The Middle Ages and Early Modern World, c. 500 to 1750s",
             "The Middle Ages in Europe and the Rise of Islam (Sections 3.1 - 3.4)",
             """
             • Feudalism in Medieval Europe: Decentralized system of lords, vassals, serfs, manorialism, dominant political authority of Catholic Church (Chapter 3, Section 3.1, Pages 65–72).
@@ -60,7 +60,7 @@ object Grade9HistoryNotes {
 
         // Unit 4
         addNote(
-            "Unit 4 - Peoples and States of Ethiopia and the Horn, to the End of the 13th Century",
+            "Unit 3 - Peoples and States in Ethiopia and the Horn to the End of the 13th Century",
             "Peoples, Languages, and Early States in the Horn of Africa (Sections 4.1 - 4.5)",
             """
             • Linguistic and Ethnic Diversity: Afro-Asiatic and Nilo-Saharan super-families, comprising Cushitic, Semitic, Omotic, and Nilo-Saharan speaking peoples (Chapter 4, Section 4.1, Pages 103–110).
@@ -71,7 +71,7 @@ object Grade9HistoryNotes {
 
         // Unit 5
         addNote(
-            "Unit 5 - Politics, Economy, and Social Processes in Ethiopia and the Horn, 13th to 16th Centuries",
+            "Unit 7 - States, Principalities and Population Movements in Ethiopia, 13th to Mid-16th Century",
             "The Christian Kingdom and Muslim Sultanates (Sections 5.1 - 5.5)",
             """
             • Restoration of "Solomonic" Dynasty: Political rule in 1270 C.E. under Yekuno Amlak, claiming Aksumite lineage (Chapter 5, Section 5.1, Pages 131–138).
@@ -82,7 +82,7 @@ object Grade9HistoryNotes {
 
         // Unit 6
         addNote(
-            "Unit 6 - Ethiopia and the Horn, Mid-16th to the Mid-19th Centuries",
+            "Unit 8 - Political, Social and Economic Processes in Ethiopia, Mid-16th to Mid-19th Century",
             "Gondarine Period, Zemene Mesafint, and Regional Dynamics (Sections 6.1 - 6.5)",
             """
             • Gondarine Period (1636–1769): Gondar as permanent capital under Emperor Fasilides, golden age of castles, churches, painting, literature (Chapter 6, Section 6.1, Pages 166–177).
@@ -93,7 +93,7 @@ object Grade9HistoryNotes {
 
         // Unit 7
         addNote(
-            "Unit 7 - The Age of Revolutions, 1750s to 1815",
+            "Unit 9 - The Age of Revolutions, 1750s to 1815",
             "The Industrial Revolution, French Revolution, and Global Changes (Sections 7.1 - 7.5)",
             """
             • Industrial Revolution: Mid-18th century Great Britain, transition to machine-driven industrial capitalism, rapid urbanization (Chapter 7, Section 7.1, Pages 188–190).
@@ -101,6 +101,27 @@ object Grade9HistoryNotes {
             • Napoleonic Era: Rise of Napoleon Bonaparte, military expansion, Napoleonic Code, reshaping European power balance (Chapter 7, Section 7.3, Pages 196–200).
             • American War of Independence: Thirteen colonies breaking away from British rule, democratic principles (Chapter 7, Section 7.4, Pages 201–202).
             • Congress of Vienna (1814–1815): Restoring conservative monarchies and power balance post-Napoleonic Wars (Chapter 7, Section 7.5, Pages 203–208).
+            """.trimIndent()
+        )
+
+        
+        addNote(
+            "Unit 5 - Peoples and States of Africa to 1500",
+            "Peoples, States, Trade and Learning in Africa to 1500 (Sections 5.1 to 5.9)",
+            """
+            - Language families include Afro Asiatic, Niger Congo (including Bantu), Nilo Saharan and Khoisan; Bantu speaking farmers spread across central and southern Africa.
+            - North Africa linked the Mediterranean and Nile. Islam spread in West Africa through trade and scholars; Ghana, Mali and Songhay grew rich on gold and salt, and Timbuktu became a centre of learning with griots preserving oral history.
+            - Benin and Yoruba city states, Swahili coast towns, Great Zimbabwe, Great Lakes states and southern African societies traded within Africa and with Arabia, Persia, India and the Mediterranean through trans Saharan and Indian Ocean trade.
+            """.trimIndent()
+        )
+
+        addNote(
+            "Unit 6 - Africa and the Outside World, 1500 to 1880s",
+            "Contact, Slave Trade, Legitimate Trade and Resistance (Sections 6.1 onwards)",
+            """
+            - Portuguese and other Europeans reached African coasts; the trans Atlantic slave trade forcibly carried millions to the Americas through the Middle Passage, causing population loss, warfare and insecurity.
+            - Abolition in the 1800s shifted trade to legitimate goods such as palm oil and groundnuts. Explorers and missionaries mapped interiors and opened schools, preparing later colonisation.
+            - Asante, Dahomey, the Sokoto Caliphate, the Zulu kingdom during the Mfecane, Egypt under Muhammad Ali and Indian Ocean trade show African state building and resistance. Firearms and new crops such as maize and cassava changed warfare and farming.
             """.trimIndent()
         )
 

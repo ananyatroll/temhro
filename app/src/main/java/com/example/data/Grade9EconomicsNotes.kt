@@ -51,11 +51,15 @@ object Grade9EconomicsNotes {
             """
             • Factors of Production: Land (rent), Labor (wages), Capital (interest), Entrepreneurship (profit).
             • Market Structures: Perfect Competition, Monopoly, Monopolistic Competition, Oligopoly.
+            
+            • Factors of production are resources used to produce goods and services. There are four main factors.
+            • 1. Land: All natural resources, such as soil, water, forests, minerals, and climate. Its reward is rent.
+            • 2. Labour: Human physical and mental effort used in production. Teachers, farmers, drivers, and engineers provide labour. Its reward is wages or salary.
             """.trimIndent()
         )
 
         addNote(
-            "Unit 4 - Demand, Supply, and Market Equilibrium",
+            "Unit 4 - Introduction to Demand and Supply",
             "Demand, Supply, and Price Determination (Sections 4.1 - 4.3)",
             """
             • Law of Demand: Price and quantity demanded inversely related (downward-sloping curve), ceteris paribus.
@@ -65,20 +69,28 @@ object Grade9EconomicsNotes {
         )
 
         addNote(
-            "Unit 5 - Production and Costs of Production",
+            "Unit 5 - Introduction to Production and Cost",
             "Production Function and Costs (Sections 5.1 - 5.2)",
             """
             • Short-Run vs Long-Run: Short-run has at least one fixed input (Law of Diminishing Marginal Returns); Long-run all inputs variable.
             • Costs: Fixed Costs (FC), Variable Costs (VC), Total Cost (TC = FC + VC), Average Cost (AC = TC/Q), Marginal Cost (MC = ΔTC/ΔQ).
+            
+            • Production is creating goods or services, or adding value to them. A farmer produces wheat. A mill turns wheat into flour. A bakery turns flour into bread. Each step adds value.
+            • A production function shows the relationship between inputs and output. Inputs are resources such as labour, land, and machines. Output is the quantity produced.
+            • Short run: At least one input is fixed. A bakery may have one oven but can hire more workers.
             """.trimIndent()
         )
 
         addNote(
-            "Unit 6 - Money and Banking",
-            "Functions of Money and Banking Systems (Sections 6.1 - 6.3)",
+            "Unit 6 - Introduction to Money",
+            "Definition, Evolution and Functions of Money (Sections 6.1 - 6.3)",
             """
             • Functions of Money: Medium of exchange, unit of account, store of value, standard of deferred payment.
             • Banking: Commercial banks and Central Bank (National Bank of Ethiopia) managing monetary policy and currency regulation.
+            
+            • Money is anything generally accepted as payment for goods and services and for settling debts. In Ethiopia, the birr is money. Coins, notes, bank deposits, and mobile money can serve as money when people accept them.
+            • Barter is direct exchange of goods for goods, such as exchanging maize for salt. Barter has problems:
+            • Double coincidence of wants: Each person must want what the other offers.
             """.trimIndent()
         )
 
@@ -88,6 +100,10 @@ object Grade9EconomicsNotes {
             """
             • GDP: Total market value of all final goods and services produced within a country's borders in a given year.
             • Macroeconomic Goals & Problems: Growth, price stability (inflation control), full employment, balance of payments.
+            
+            • Macroeconomics studies the whole economy. It looks at total output, total employment, general price level, government budget, money supply, and trade with other countries.
+            • GDP is the total market value of all final goods and services produced within a country's borders in a given period, usually one year.
+            • Final goods: Goods bought by final users. Flour sold to a bakery is intermediate; bread sold to a consumer is final. Counting both would double count.
             """.trimIndent()
         )
 
@@ -97,6 +113,48 @@ object Grade9EconomicsNotes {
             """
             • Entrepreneur: An innovator who organizes resources, takes risks, and creates new commercial enterprises.
             • Key Traits: Risk tolerance, creativity, leadership, persistence, and financial planning.
+            
+            • An entrepreneur is a person who identifies a business opportunity, organises resources, takes risk, and creates or runs a business to make profit and serve customers. Example: A young person starts a phone repair shop, buys tools, rents a small place, and serves customers.
+            • Entrepreneurship is the process of starting and managing a business, bringing new ideas, and taking calculated risk. It is more than owning a shop. It includes seeing problems and creating solutions people will pay for.
+            • Innovation means introducing something new or improving an existing product, service, or method. Examples: A farmer uses drip irrigation to save water. A shop accepts mobile payment. A baker creates a new healthy bread. Innovation helps business compete.
+            """.trimIndent()
+        )
+
+        
+        addNote(
+            "Unit 1 - Introducing Economics",
+            "Methods of Studying Economics and Decision Making Units (Sections 1.3 and 1.4)",
+            """
+            - Methods: deduction (general principle to particular case), induction (observed facts to general conclusion), statistics, models and observation.
+            - Decision making units are households (consume and supply labour/resources), firms (produce and pay factor incomes) and government (taxes, spends, regulates).
+            """.trimIndent()
+        )
+
+        addNote(
+            "Unit 3 - Economic Resources and Markets",
+            "Renewable Resources, Circular Flow and Land in Ethiopia (Sections 3.2, 3.4 and 3.5)",
+            """
+            - Renewable resources (solar, wind, planted trees) can be replaced; non renewable resources (oil, many minerals) cannot once used.
+            - Circular flow: households supply resources to firms, firms pay rent, wages, interest and profit, and households buy goods and services from firms.
+            - Land in Ethiopia supports farming (teff, coffee), grazing, housing, industry and conservation; careful land use protects future production.
+            - Market types include perfect competition, monopolistic competition, oligopoly and monopoly.
+            """.trimIndent()
+        )
+
+        addNote(
+            "Unit 5 - Introduction to Production and Cost",
+            "Periods of Production (Section 5.2)",
+            """
+            - Short run: at least one input (for example a building) is fixed. Long run: all inputs can be changed.
+            """.trimIndent()
+        )
+
+        addNote(
+            "Unit 6 - Introduction to Money",
+            "Evolution of Money and Electronic Money (Sections 6.1 to 6.3)",
+            """
+            - Money evolved from barter to commodity money (salt, cattle), metal coins, paper money and electronic money such as mobile money (for example Telebirr).
+            - Functions of money: medium of exchange, measure of value, store of value and standard of deferred payment. Banking detail beyond this is enrichment, not a separate official unit.
             """.trimIndent()
         )
 

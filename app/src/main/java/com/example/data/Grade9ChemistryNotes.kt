@@ -147,6 +147,36 @@ object Grade9ChemistryNotes {
             """.trimIndent()
         )
 
+        
+        addNote(
+            "Unit 3 - Structure of the Atom",
+            "Atomic Theory (Section 3.3)",
+            """
+            - Dalton: atoms are tiny indivisible particles; atoms of one element are alike and combine in simple whole number ratios.
+            - Thomson: positive sphere with electrons embedded (cathode rays showed the electron).
+            - Rutherford: small dense positive nucleus, electrons around it (gold foil experiment).
+            - Bohr: electrons in fixed energy levels; absorbing energy moves an electron to a higher level.
+            """.trimIndent()
+        )
+
+        addNote(
+            "Unit 4 - Periodic Classification of Elements",
+            "Representative and Transition Elements (Section 4.3)",
+            """
+            - Representative (main group) elements are in groups 1, 2 and 13 to 18, for example sodium, calcium, aluminium and chlorine.
+            - Transition elements are in groups 3 to 12, for example iron, copper and zinc.
+            """.trimIndent()
+        )
+
+        addNote(
+            "Unit 5 - Chemical Bonding",
+            "Lewis Structures and Coordinate Covalent Bond (Sections 5.2 and 5.3)",
+            """
+            - A Lewis structure shows valence electrons as dots or crosses around element symbols; shared pairs are bonds.
+            - In a coordinate (dative) covalent bond, one atom donates both electrons of the shared pair, as nitrogen does in the ammonium ion.
+            """.trimIndent()
+        )
+
         return notesList
     }
 }
