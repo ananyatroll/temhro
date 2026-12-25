@@ -72,7 +72,7 @@ object Grade9PhysicsNotes {
 
         // Unit 2
         addNote(
-            "Unit 2 - Measurement",
+            "Unit 2 - Physical Quantities",
             "Physical Quantities and Units (Section 2.1)",
             """
             • A physical quantity is a property of an object or a phenomenon that can be measured numerically and consists of a numerical magnitude and a unit (Chapter 2, Section 2.1).
@@ -83,7 +83,7 @@ object Grade9PhysicsNotes {
         )
 
         addNote(
-            "Unit 2 - Measurement",
+            "Unit 2 - Physical Quantities",
             "Significant Figures and Scientific Notation (Section 2.2)",
             """
             • Scientific Notation: Expresses very large or very small numbers in the standard form a × 10ⁿ, where 1 ≤ a < 10 and n is an integer (Chapter 2, Section 2.2).
@@ -93,7 +93,7 @@ object Grade9PhysicsNotes {
         )
 
         addNote(
-            "Unit 2 - Measurement",
+            "Unit 2 - Physical Quantities",
             "Measuring Instruments and Error Analysis (Section 2.3)",
             """
             • Common measuring instruments include meter rulers (length), beam balances/electronic scales (mass), stopwatches (time), and graduated cylinders (volume) (Chapter 2, Section 2.3).
@@ -149,7 +149,7 @@ object Grade9PhysicsNotes {
 
         // Unit 4
         addNote(
-            "Unit 4 - Forces and Newton's Laws of Motion",
+            "Unit 4 - Force, Work, Energy and Power",
             "The Concept of Force (Section 4.1)",
             """
             • A force is a push or pull exerted on an object that can cause an object to accelerate, decelerate, change direction, or deform shape (Chapter 4, Section 4.1).
@@ -159,7 +159,7 @@ object Grade9PhysicsNotes {
         )
 
         addNote(
-            "Unit 4 - Forces and Newton's Laws of Motion",
+            "Unit 4 - Force, Work, Energy and Power",
             "Newton's Laws of Motion (Section 4.2)",
             """
             • Newton's First Law of Motion (Law of Inertia): An object continues in a state of rest or of uniform motion in a straight line unless acted upon by a net external force (Chapter 4, Section 4.2).
@@ -170,7 +170,7 @@ object Grade9PhysicsNotes {
         )
 
         addNote(
-            "Unit 4 - Forces and Newton's Laws of Motion",
+            "Unit 4 - Force, Work, Energy and Power",
             "Friction and Gravitation (Section 4.3)",
             """
             • Friction: A contact force that opposes the relative motion or tendency of motion between two surfaces in contact (Chapter 4, Section 4.3).
@@ -181,7 +181,7 @@ object Grade9PhysicsNotes {
 
         // Unit 5
         addNote(
-            "Unit 5 - Work, Energy and Power",
+            "Unit 4 - Force, Work, Energy and Power",
             "Work (Section 5.1)",
             """
             • Work (W) is done when a force acting on an object causes displacement of that object in the direction of the force (Chapter 5, Section 5.1).
@@ -191,7 +191,7 @@ object Grade9PhysicsNotes {
         )
 
         addNote(
-            "Unit 5 - Work, Energy and Power",
+            "Unit 4 - Force, Work, Energy and Power",
             "Energy (Section 5.2)",
             """
             • Energy is the capacity or ability to do work, measured in Joules (J) (Chapter 5, Section 5.2).
@@ -202,7 +202,7 @@ object Grade9PhysicsNotes {
         )
 
         addNote(
-            "Unit 5 - Work, Energy and Power",
+            "Unit 4 - Force, Work, Energy and Power",
             "Power (Section 5.3)",
             """
             • Power (P) is the rate at which work is done or energy is transferred or transformed (Chapter 5, Section 5.3).
@@ -213,7 +213,7 @@ object Grade9PhysicsNotes {
 
         // Unit 6
         addNote(
-            "Unit 6 - Simple Machines",
+            "Unit 5 - Simple Machines",
             "Introduction to Simple Machines (Section 6.1)",
             """
             • A simple machine is a mechanical device that changes the direction or magnitude of a force, making work easier to perform (Chapter 6, Section 6.1).
@@ -224,7 +224,7 @@ object Grade9PhysicsNotes {
         )
 
         addNote(
-            "Unit 6 - Simple Machines",
+            "Unit 5 - Simple Machines",
             "Types of Simple Machines (Section 6.2)",
             """
             • Lever: A rigid bar pivoted on a fixed point called a fulcrum (classified into first-class, second-class, and third-class levers based on fulcrum, effort, and load positions) (Chapter 6, Section 6.2).
@@ -236,7 +236,7 @@ object Grade9PhysicsNotes {
 
         // Unit 7
         addNote(
-            "Unit 7 - Nature of Light and Sound",
+            "Unit 6 - Mechanical Oscillation and Sound Wave",
             "Nature and Properties of Light (Section 7.1)",
             """
             • Light is an electromagnetic wave that travels through a vacuum at a constant speed of approximately c = 3 × 10⁸ m/s (Chapter 7, Section 7.1).
@@ -249,7 +249,7 @@ object Grade9PhysicsNotes {
         )
 
         addNote(
-            "Unit 7 - Nature of Light and Sound",
+            "Unit 6 - Mechanical Oscillation and Sound Wave",
             "Nature and Properties of Sound (Section 7.2)",
             """
             • Sound is a mechanical longitudinal wave produced by vibrating objects, requiring a material medium (solid, liquid, gas); cannot travel in a vacuum (Chapter 7, Section 7.2).
@@ -260,7 +260,7 @@ object Grade9PhysicsNotes {
 
         // Unit 8
         addNote(
-            "Unit 8 - Pressure",
+            "Unit 7 - Temperature and Thermometry",
             "Pressure in Solids, Liquids, and Gases (Section 8.1)",
             """
             • Pressure (P) is defined as the normal force exerted per unit surface area (P = F / A) (Chapter 8, Section 8.1).
@@ -269,6 +269,35 @@ object Grade9PhysicsNotes {
             • Atmospheric Pressure: Pressure exerted by Earth's atmosphere weight, measured using barometers (Chapter 8, Section 8.1).
             • Pascal's Principle: Pressure applied to an enclosed incompressible fluid is transmitted undiminished to every portion of fluid and container walls (hydraulic systems) (Chapter 8, Section 8.1).
             • Archimedes' Principle: An object totally or partially immersed in a fluid experiences an upward buoyant force equal to weight of displaced fluid (Chapter 8, Section 8.1).
+            """.trimIndent()
+        )
+
+        
+        addNote(
+            "Unit 2 - Physical Quantities",
+            "Scales, Standards, Units, Safety, Classification and Conversion (Sections 2.1 to 2.4)",
+            """
+            - Official sections: scales, standards and SI units with prefixes; measurement and safety; classification of physical quantities (base/derived, scalar/vector); unit conversion. Significant figures and error work support these sections.
+            """.trimIndent()
+        )
+
+        addNote(
+            "Unit 6 - Mechanical Oscillation and Sound Wave",
+            "Oscillation, Waves and Sound (Sections 6.1 to 6.6)",
+            """
+            - Mechanical oscillation is repeated back and forth motion about equilibrium: pendulum, vibrating string and spring. Period is time for one oscillation; frequency is oscillations per second (hertz); amplitude is maximum displacement.
+            - Waves transfer energy without transferring matter. Wave speed v = frequency x wavelength. Sound is a longitudinal wave needing a medium; pitch depends on frequency, loudness mainly on amplitude. Superposition adds displacements when waves meet; echo is reflected sound.
+            - Light and pressure are not separate official Grade 9 units in the 2023 textbook; they are removed as units here.
+            """.trimIndent()
+        )
+
+        addNote(
+            "Unit 7 - Temperature and Thermometry",
+            "Temperature, Scales, Thermometers and Thermal Expansion (Sections 7.1 onwards)",
+            """
+            - Temperature measures hotness; heat is energy transferred. Celsius: ice 0, steam 100. Kelvin: absolute scale, K = degrees Celsius + 273. Fahrenheit: F = 9/5 C + 32.
+            - Thermometers use a thermometric property (liquid expansion, electronic sensor) calibrated at fixed points; clinical, liquid in glass and digital types have different ranges and uses.
+            - Thermal expansion changes size with temperature (rail gaps, bimetallic strips in irons). Extreme temperature safety protects against burns, heat stroke and frostbite.
             """.trimIndent()
         )
 

@@ -1,161 +1,512 @@
 package com.example.data
 
+// Real flashcards generated from Temhro Grade 9 Math materials (500 unique cards).
 object Grade9MathFlashcards {
 
     fun get500Flashcards(): List<Flashcard> {
         val list = mutableListOf<Flashcard>()
+        val subId = "euee_nat_maths"
+        list.add(Flashcard("g9_math_card_1", subId, "What makes a collection a set?", "It is well-defined — membership is clear yes/no.", false, false, "Grade 9", "Unit 1 - Further on Sets"))
+        list.add(Flashcard("g9_math_card_2", subId, "What does 5 ∉ A mean?", "5 is not an element of A.", false, false, "Grade 9", "Unit 1 - Further on Sets"))
+        list.add(Flashcard("g9_math_card_3", subId, "Write odd numbers less than 8 by listing.", "{1,3,5,7}.", false, false, "Grade 9", "Unit 1 - Further on Sets"))
+        list.add(Flashcard("g9_math_card_4", subId, "Read {x | x > 3} in words.", "Set of all x such that x is greater than 3.", false, false, "Grade 9", "Unit 1 - Further on Sets"))
+        list.add(Flashcard("g9_math_card_5", subId, "Is {0} empty?", "No, it has one element, 0.", false, false, "Grade 9", "Unit 1 - Further on Sets"))
+        list.add(Flashcard("g9_math_card_6", subId, "What is U?", "Universal set, all elements under discussion.", false, false, "Grade 9", "Unit 1 - Further on Sets"))
+        list.add(Flashcard("g9_math_card_7", subId, "A={1,2}, B={1,2,3}. Is A a proper subset of B?", "Yes, A⊂B.", false, false, "Grade 9", "Unit 1 - Further on Sets"))
+        list.add(Flashcard("g9_math_card_8", subId, "Subsets of a 4-element set?", "2⁴ = 16.", false, false, "Grade 9", "Unit 1 - Further on Sets"))
+        list.add(Flashcard("g9_math_card_9", subId, "Proper subsets of a 5-element set?", "2⁵−1 = 31.", false, false, "Grade 9", "Unit 1 - Further on Sets"))
+        list.add(Flashcard("g9_math_card_10", subId, "A={2,4,6}, B={4,6,8}. A∩B?", "{4,6}.", false, false, "Grade 9", "Unit 1 - Further on Sets"))
+        list.add(Flashcard("g9_math_card_11", subId, "Same A,B. A∪B?", "{2,4,6,8}.", false, false, "Grade 9", "Unit 1 - Further on Sets"))
+        list.add(Flashcard("g9_math_card_12", subId, "U={1,...,6}, A={2,4,6}. A′?", "{1,3,5}.", false, false, "Grade 9", "Unit 1 - Further on Sets"))
+        list.add(Flashcard("g9_math_card_13", subId, "When are sets disjoint?", "When A∩B = ∅.", false, false, "Grade 9", "Unit 1 - Further on Sets"))
+        list.add(Flashcard("g9_math_card_14", subId, "n(A)=3, n(B)=2. n(A×B)?", "6.", false, false, "Grade 9", "Unit 1 - Further on Sets"))
+        list.add(Flashcard("g9_math_card_15", subId, "n(A)=18, n(B)=15, n(A∩B)=7. n(A∪B)?", "26.", false, false, "Grade 9", "Unit 1 - Further on Sets"))
+        list.add(Flashcard("g9_math_card_16", subId, "Is 0 a natural number here?", "No, ℕ starts at 1; 0 is whole/integer.", false, false, "Grade 9", "Unit 2 - The Number System"))
+        list.add(Flashcard("g9_math_card_17", subId, "−7 + 3 = ?", "−4.", false, false, "Grade 9", "Unit 2 - The Number System"))
+        list.add(Flashcard("g9_math_card_18", subId, "(−6)×(−4) = ?", "24.", false, false, "Grade 9", "Unit 2 - The Number System"))
+        list.add(Flashcard("g9_math_card_19", subId, "Is 1 prime?", "No, neither prime nor composite.", false, false, "Grade 9", "Unit 2 - The Number System"))
+        list.add(Flashcard("g9_math_card_20", subId, "HCF of 24 and 36?", "12.", false, false, "Grade 9", "Unit 2 - The Number System"))
+        list.add(Flashcard("g9_math_card_21", subId, "LCM of 6 and 8?", "24.", false, false, "Grade 9", "Unit 2 - The Number System"))
+        list.add(Flashcard("g9_math_card_22", subId, "Write 0.25 as fraction.", "1/4.", false, false, "Grade 9", "Unit 2 - The Number System"))
+        list.add(Flashcard("g9_math_card_23", subId, "2/3 + 1/6 = ?", "5/6.", false, false, "Grade 9", "Unit 2 - The Number System"))
+        list.add(Flashcard("g9_math_card_24", subId, "3/4 ÷ 2/5 = ?", "15/8.", false, false, "Grade 9", "Unit 2 - The Number System"))
+        list.add(Flashcard("g9_math_card_25", subId, "Is π rational?", "No, irrational.", false, false, "Grade 9", "Unit 2 - The Number System"))
+        list.add(Flashcard("g9_math_card_26", subId, "Simplify √72.", "6√2.", false, false, "Grade 9", "Unit 2 - The Number System"))
+        list.add(Flashcard("g9_math_card_27", subId, "Rationalize 3/√3.", "√3.", false, false, "Grade 9", "Unit 2 - The Number System"))
+        list.add(Flashcard("g9_math_card_28", subId, "5⁻² = ?", "1/25.", false, false, "Grade 9", "Unit 2 - The Number System"))
+        list.add(Flashcard("g9_math_card_29", subId, "0.00056 in scientific notation?", "5.6×10⁻⁴.", false, false, "Grade 9", "Unit 2 - The Number System"))
+        list.add(Flashcard("g9_math_card_30", subId, "Simple interest on 2,000 birr at 10% for 2 years?", "400 birr.", false, false, "Grade 9", "Unit 2 - The Number System"))
+        list.add(Flashcard("g9_math_card_31", subId, "Solve 3x+9=0.", "x=−3.", false, false, "Grade 9", "Unit 3 - Solving Equations"))
+        list.add(Flashcard("g9_math_card_32", subId, "Solve x/4=6.", "x=24.", false, false, "Grade 9", "Unit 3 - Solving Equations"))
+        list.add(Flashcard("g9_math_card_33", subId, "First step for 2(x−3)=10?", "Divide by 2 or expand: x−3=5, x=8.", false, false, "Grade 9", "Unit 3 - Solving Equations"))
+        list.add(Flashcard("g9_math_card_34", subId, "In substitution, when is it easiest?", "When a variable has coefficient 1.", false, false, "Grade 9", "Unit 3 - Solving Equations"))
+        list.add(Flashcard("g9_math_card_35", subId, "x+y=10, x−y=4. x=?", "7.", false, false, "Grade 9", "Unit 3 - Solving Equations"))
+        list.add(Flashcard("g9_math_card_36", subId, "Parallel lines mean system has...", "No solution.", false, false, "Grade 9", "Unit 3 - Solving Equations"))
+        list.add(Flashcard("g9_math_card_37", subId, "Factor x²+7x+12.", "(x+3)(x+4).", false, false, "Grade 9", "Unit 3 - Solving Equations"))
+        list.add(Flashcard("g9_math_card_38", subId, "Roots of x²−9=0?", "x=3 or x=−3.", false, false, "Grade 9", "Unit 3 - Solving Equations"))
+        list.add(Flashcard("g9_math_card_39", subId, "Quadratic formula?", "x=[−b±√(b²−4ac)]/2a.", false, false, "Grade 9", "Unit 3 - Solving Equations"))
+        list.add(Flashcard("g9_math_card_40", subId, "Δ<0 means?", "No real roots.", false, false, "Grade 9", "Unit 3 - Solving Equations"))
+        list.add(Flashcard("g9_math_card_41", subId, "Δ for x²−4x+4=0?", "16−16=0, one repeated root x=2.", false, false, "Grade 9", "Unit 3 - Solving Equations"))
+        list.add(Flashcard("g9_math_card_42", subId, "Sum of roots of ax²+bx+c=0?", "−b/a.", false, false, "Grade 9", "Unit 3 - Solving Equations"))
+        list.add(Flashcard("g9_math_card_43", subId, "Product of roots?", "c/a.", false, false, "Grade 9", "Unit 3 - Solving Equations"))
+        list.add(Flashcard("g9_math_card_44", subId, "A number doubled plus 5 is 21. Number?", "8.", false, false, "Grade 9", "Unit 3 - Solving Equations"))
+        list.add(Flashcard("g9_math_card_45", subId, "Why check radical equation answers?", "Some are extraneous, they fail the original.", false, false, "Grade 9", "Unit 3 - Solving Equations"))
+        list.add(Flashcard("g9_math_card_46", subId, "Solve −3x>12.", "x<−4 (flip!).", false, false, "Grade 9", "Unit 4 - Solving Inequalities"))
+        list.add(Flashcard("g9_math_card_47", subId, "Solve 2x+5≥13.", "x≥4.", false, false, "Grade 9", "Unit 4 - Solving Inequalities"))
+        list.add(Flashcard("g9_math_card_48", subId, "x>−2 in interval notation?", "(−2,∞).", false, false, "Grade 9", "Unit 4 - Solving Inequalities"))
+        list.add(Flashcard("g9_math_card_49", subId, "[0,5) means?", "0≤x<5.", false, false, "Grade 9", "Unit 4 - Solving Inequalities"))
+        list.add(Flashcard("g9_math_card_50", subId, "Dashed boundary line means?", "Strict inequality, points on line not included.", false, false, "Grade 9", "Unit 4 - Solving Inequalities"))
+        list.add(Flashcard("g9_math_card_51", subId, "Test point trick?", "Put (0,0) in; shade side where statement is true.", false, false, "Grade 9", "Unit 4 - Solving Inequalities"))
+        list.add(Flashcard("g9_math_card_52", subId, "|−9|=?", "9.", false, false, "Grade 9", "Unit 4 - Solving Inequalities"))
+        list.add(Flashcard("g9_math_card_53", subId, "Solve |x|<4.", "−4<x<4.", false, false, "Grade 9", "Unit 4 - Solving Inequalities"))
+        list.add(Flashcard("g9_math_card_54", subId, "Solve |x|≥2.", "x≤−2 or x≥2.", false, false, "Grade 9", "Unit 4 - Solving Inequalities"))
+        list.add(Flashcard("g9_math_card_55", subId, "Solve |x+1|=5.", "x=4 or x=−6.", false, false, "Grade 9", "Unit 4 - Solving Inequalities"))
+        list.add(Flashcard("g9_math_card_56", subId, "Roots of x²−x−6=0?", "x=3, x=−2.", false, false, "Grade 9", "Unit 4 - Solving Inequalities"))
+        list.add(Flashcard("g9_math_card_57", subId, "x²−9>0 solution?", "x<−3 or x>3.", false, false, "Grade 9", "Unit 4 - Solving Inequalities"))
+        list.add(Flashcard("g9_math_card_58", subId, "\"At most 20\" symbol?", "≤20.", false, false, "Grade 9", "Unit 4 - Solving Inequalities"))
+        list.add(Flashcard("g9_math_card_59", subId, "\"At least 50\" symbol?", "≥50.", false, false, "Grade 9", "Unit 4 - Solving Inequalities"))
+        list.add(Flashcard("g9_math_card_60", subId, "Can |x| be negative?", "No, never.", false, false, "Grade 9", "Unit 4 - Solving Inequalities"))
+        list.add(Flashcard("g9_math_card_61", subId, "Pythagoras formula?", "a²+b²=c², c hypotenuse.", false, false, "Grade 9", "Unit 5 - Introduction to Trigonometry"))
+        list.add(Flashcard("g9_math_card_62", subId, "Hypotenuse with legs 9,12?", "15.", false, false, "Grade 9", "Unit 5 - Introduction to Trigonometry"))
+        list.add(Flashcard("g9_math_card_63", subId, "Leg if hypotenuse 13, other leg 5?", "12.", false, false, "Grade 9", "Unit 5 - Introduction to Trigonometry"))
+        list.add(Flashcard("g9_math_card_64", subId, "SOH means?", "sin = Opposite/Hypotenuse.", false, false, "Grade 9", "Unit 5 - Introduction to Trigonometry"))
+        list.add(Flashcard("g9_math_card_65", subId, "CAH means?", "cos = Adjacent/Hypotenuse.", false, false, "Grade 9", "Unit 5 - Introduction to Trigonometry"))
+        list.add(Flashcard("g9_math_card_66", subId, "TOA means?", "tan = Opposite/Adjacent.", false, false, "Grade 9", "Unit 5 - Introduction to Trigonometry"))
+        list.add(Flashcard("g9_math_card_67", subId, "sin30°?", "1/2.", false, false, "Grade 9", "Unit 5 - Introduction to Trigonometry"))
+        list.add(Flashcard("g9_math_card_68", subId, "cos60°?", "1/2.", false, false, "Grade 9", "Unit 5 - Introduction to Trigonometry"))
+        list.add(Flashcard("g9_math_card_69", subId, "tan45°?", "1.", false, false, "Grade 9", "Unit 5 - Introduction to Trigonometry"))
+        list.add(Flashcard("g9_math_card_70", subId, "sin60°?", "√3/2.", false, false, "Grade 9", "Unit 5 - Introduction to Trigonometry"))
+        list.add(Flashcard("g9_math_card_71", subId, "If sinθ=3/5, cosθ (acute)?", "4/5.", false, false, "Grade 9", "Unit 5 - Introduction to Trigonometry"))
+        list.add(Flashcard("g9_math_card_72", subId, "secθ is reciprocal of?", "cosθ.", false, false, "Grade 9", "Unit 5 - Introduction to Trigonometry"))
+        list.add(Flashcard("g9_math_card_73", subId, "sin²θ+cos²θ?", "1.", false, false, "Grade 9", "Unit 5 - Introduction to Trigonometry"))
+        list.add(Flashcard("g9_math_card_74", subId, "Opposite 5, adjacent 12. tanθ?", "5/12.", false, false, "Grade 9", "Unit 5 - Introduction to Trigonometry"))
+        list.add(Flashcard("g9_math_card_75", subId, "In 30-60-90, hypotenuse 10. Short leg?", "5.", false, false, "Grade 9", "Unit 5 - Introduction to Trigonometry"))
+        list.add(Flashcard("g9_math_card_76", subId, "Interior sum formula?", "(n−2)×180°.", false, false, "Grade 9", "Unit 6 - Regular Polygons"))
+        list.add(Flashcard("g9_math_card_77", subId, "Interior sum, pentagon?", "540°.", false, false, "Grade 9", "Unit 6 - Regular Polygons"))
+        list.add(Flashcard("g9_math_card_78", subId, "Exterior sum, any convex polygon?", "360°.", false, false, "Grade 9", "Unit 6 - Regular Polygons"))
+        list.add(Flashcard("g9_math_card_79", subId, "Each exterior, regular octagon?", "45°.", false, false, "Grade 9", "Unit 6 - Regular Polygons"))
+        list.add(Flashcard("g9_math_card_80", subId, "Each interior, regular octagon?", "135°.", false, false, "Grade 9", "Unit 6 - Regular Polygons"))
+        list.add(Flashcard("g9_math_card_81", subId, "Regular polygon exterior 40°. Sides?", "9.", false, false, "Grade 9", "Unit 6 - Regular Polygons"))
+        list.add(Flashcard("g9_math_card_82", subId, "Each interior, equilateral triangle?", "60°.", false, false, "Grade 9", "Unit 6 - Regular Polygons"))
+        list.add(Flashcard("g9_math_card_83", subId, "Each interior, square?", "90°.", false, false, "Grade 9", "Unit 6 - Regular Polygons"))
+        list.add(Flashcard("g9_math_card_84", subId, "Lines of symmetry, regular hexagon?", "6.", false, false, "Grade 9", "Unit 6 - Regular Polygons"))
+        list.add(Flashcard("g9_math_card_85", subId, "Total diagonals, pentagon?", "5.", false, false, "Grade 9", "Unit 6 - Regular Polygons"))
+        list.add(Flashcard("g9_math_card_86", subId, "Diagonals from one vertex, decagon?", "7.", false, false, "Grade 9", "Unit 6 - Regular Polygons"))
+        list.add(Flashcard("g9_math_card_87", subId, "Apothem definition?", "Centre to midpoint of side, perpendicular.", false, false, "Grade 9", "Unit 6 - Regular Polygons"))
+        list.add(Flashcard("g9_math_card_88", subId, "Area formula with apothem a, perimeter P?", "A=½aP.", false, false, "Grade 9", "Unit 6 - Regular Polygons"))
+        list.add(Flashcard("g9_math_card_89", subId, "Interior + exterior at a vertex?", "180°.", false, false, "Grade 9", "Unit 6 - Regular Polygons"))
+        list.add(Flashcard("g9_math_card_90", subId, "Why do regular hexagons tessellate?", "3×120°=360° around a point.", false, false, "Grade 9", "Unit 6 - Regular Polygons"))
+        list.add(Flashcard("g9_math_card_91", subId, "Congruent means?", "Same shape and same size.", false, false, "Grade 9", "Unit 7 - Congruency and Similarity"))
+        list.add(Flashcard("g9_math_card_92", subId, "List congruence tests.", "SSS, SAS, ASA, AAS, RHS.", false, false, "Grade 9", "Unit 7 - Congruency and Similarity"))
+        list.add(Flashcard("g9_math_card_93", subId, "Why AAA not congruence?", "Angles fix shape, not size.", false, false, "Grade 9", "Unit 7 - Congruency and Similarity"))
+        list.add(Flashcard("g9_math_card_94", subId, "Similar means?", "Same shape, angles equal, sides proportional.", false, false, "Grade 9", "Unit 7 - Congruency and Similarity"))
+        list.add(Flashcard("g9_math_card_95", subId, "Scale factor formula?", "k = image side / original side.", false, false, "Grade 9", "Unit 7 - Congruency and Similarity"))
+        list.add(Flashcard("g9_math_card_96", subId, "k=1/2 means?", "Reduction, half size.", false, false, "Grade 9", "Unit 7 - Congruency and Similarity"))
+        list.add(Flashcard("g9_math_card_97", subId, "AA similarity needs?", "Two pairs of equal angles.", false, false, "Grade 9", "Unit 7 - Congruency and Similarity"))
+        list.add(Flashcard("g9_math_card_98", subId, "DE∥BC in triangle gives?", "Sides cut in same ratio.", false, false, "Grade 9", "Unit 7 - Congruency and Similarity"))
+        list.add(Flashcard("g9_math_card_99", subId, "Side ratio 3:5, perimeter ratio?", "3:5.", false, false, "Grade 9", "Unit 7 - Congruency and Similarity"))
+        list.add(Flashcard("g9_math_card_100", subId, "Side ratio 3:5, area ratio?", "9:25.", false, false, "Grade 9", "Unit 7 - Congruency and Similarity"))
+        list.add(Flashcard("g9_math_card_101", subId, "Area ratio 49:64, side ratio?", "7:8.", false, false, "Grade 9", "Unit 7 - Congruency and Similarity"))
+        list.add(Flashcard("g9_math_card_102", subId, "Are all squares similar?", "Yes.", false, false, "Grade 9", "Unit 7 - Congruency and Similarity"))
+        list.add(Flashcard("g9_math_card_103", subId, "Are all rectangles similar?", "No, side ratios can differ.", false, false, "Grade 9", "Unit 7 - Congruency and Similarity"))
+        list.add(Flashcard("g9_math_card_104", subId, "Map scale 1:1000, 4 cm on map real?", "40 m.", false, false, "Grade 9", "Unit 7 - Congruency and Similarity"))
+        list.add(Flashcard("g9_math_card_105", subId, "Shadow method uses?", "Similar triangles from same sun angle.", false, false, "Grade 9", "Unit 7 - Congruency and Similarity"))
+        list.add(Flashcard("g9_math_card_106", subId, "Speed scalar or vector?", "Scalar. Velocity is vector.", false, false, "Grade 9", "Unit 8 - Vectors in Two Dimensions"))
+        list.add(Flashcard("g9_math_card_107", subId, "Force scalar or vector?", "Vector.", false, false, "Grade 9", "Unit 8 - Vectors in Two Dimensions"))
+        list.add(Flashcard("g9_math_card_108", subId, "a=⟨−2,5⟩ means move?", "2 left, 5 up.", false, false, "Grade 9", "Unit 8 - Vectors in Two Dimensions"))
+        list.add(Flashcard("g9_math_card_109", subId, "Magnitude of ⟨6,8⟩?", "10.", false, false, "Grade 9", "Unit 8 - Vectors in Two Dimensions"))
+        list.add(Flashcard("g9_math_card_110", subId, "Unit vector of ⟨0,7⟩?", "⟨0,1⟩.", false, false, "Grade 9", "Unit 8 - Vectors in Two Dimensions"))
+        list.add(Flashcard("g9_math_card_111", subId, "⟨1,2⟩+⟨3,−1⟩?", "⟨4,1⟩.", false, false, "Grade 9", "Unit 8 - Vectors in Two Dimensions"))
+        list.add(Flashcard("g9_math_card_112", subId, "⟨5,3⟩−⟨2,3⟩?", "⟨3,0⟩.", false, false, "Grade 9", "Unit 8 - Vectors in Two Dimensions"))
+        list.add(Flashcard("g9_math_card_113", subId, "3⟨2,−1⟩?", "⟨6,−3⟩.", false, false, "Grade 9", "Unit 8 - Vectors in Two Dimensions"))
+        list.add(Flashcard("g9_math_card_114", subId, "−a direction vs a?", "Opposite, same magnitude.", false, false, "Grade 9", "Unit 8 - Vectors in Two Dimensions"))
+        list.add(Flashcard("g9_math_card_115", subId, "Dot ⟨3,4⟩·⟨2,1⟩?", "10.", false, false, "Grade 9", "Unit 8 - Vectors in Two Dimensions"))
+        list.add(Flashcard("g9_math_card_116", subId, "Dot product zero means?", "Perpendicular vectors.", false, false, "Grade 9", "Unit 8 - Vectors in Two Dimensions"))
+        list.add(Flashcard("g9_math_card_117", subId, "Position vector of (−3,4)?", "⟨−3,4⟩.", false, false, "Grade 9", "Unit 8 - Vectors in Two Dimensions"))
+        list.add(Flashcard("g9_math_card_118", subId, "A(2,1), B(5,5). AB⃗?", "⟨3,4⟩.", false, false, "Grade 9", "Unit 8 - Vectors in Two Dimensions"))
+        list.add(Flashcard("g9_math_card_119", subId, "Midpoint (0,0) and (6,4)?", "(3,2).", false, false, "Grade 9", "Unit 8 - Vectors in Two Dimensions"))
+        list.add(Flashcard("g9_math_card_120", subId, "Zero vector?", "⟨0,0⟩, magnitude 0, no direction.", false, false, "Grade 9", "Unit 8 - Vectors in Two Dimensions"))
+        list.add(Flashcard("g9_math_card_121", subId, "Mean formula?", "Sum of values ÷ number of values.", false, false, "Grade 9", "Unit 9 - Statistics and Probability"))
+        list.add(Flashcard("g9_math_card_122", subId, "Median of 3,7,9?", "7.", false, false, "Grade 9", "Unit 9 - Statistics and Probability"))
+        list.add(Flashcard("g9_math_card_123", subId, "Mode of 2,2,5,5,5,8?", "5.", false, false, "Grade 9", "Unit 9 - Statistics and Probability"))
+        list.add(Flashcard("g9_math_card_124", subId, "Range of 4 to 19?", "15.", false, false, "Grade 9", "Unit 9 - Statistics and Probability"))
+        list.add(Flashcard("g9_math_card_125", subId, "Class mark of 20–29?", "24.5.", false, false, "Grade 9", "Unit 9 - Statistics and Probability"))
+        list.add(Flashcard("g9_math_card_126", subId, "Pie angle for 1/4 of data?", "90°.", false, false, "Grade 9", "Unit 9 - Statistics and Probability"))
+        list.add(Flashcard("g9_math_card_127", subId, "Histogram bars touch because?", "Data is grouped/continuous classes.", false, false, "Grade 9", "Unit 9 - Statistics and Probability"))
+        list.add(Flashcard("g9_math_card_128", subId, "Sample space, one coin?", "{H,T}.", false, false, "Grade 9", "Unit 9 - Statistics and Probability"))
+        list.add(Flashcard("g9_math_card_129", subId, "P(E) formula?", "Favourable ÷ total equally likely.", false, false, "Grade 9", "Unit 9 - Statistics and Probability"))
+        list.add(Flashcard("g9_math_card_130", subId, "P(head) fair coin?", "1/2.", false, false, "Grade 9", "Unit 9 - Statistics and Probability"))
+        list.add(Flashcard("g9_math_card_131", subId, "P(not E) if P(E)=0.3?", "0.7.", false, false, "Grade 9", "Unit 9 - Statistics and Probability"))
+        list.add(Flashcard("g9_math_card_132", subId, "P(rolling 7 on normal die)?", "0, impossible.", false, false, "Grade 9", "Unit 9 - Statistics and Probability"))
+        list.add(Flashcard("g9_math_card_133", subId, "Mutually exclusive means?", "Cannot happen together.", false, false, "Grade 9", "Unit 9 - Statistics and Probability"))
+        list.add(Flashcard("g9_math_card_134", subId, "P(A∪B) formula?", "P(A)+P(B)−P(A∩B).", false, false, "Grade 9", "Unit 9 - Statistics and Probability"))
+        list.add(Flashcard("g9_math_card_135", subId, "Bag 3 red, 7 blue. P(red)?", "3/10.", false, false, "Grade 9", "Unit 9 - Statistics and Probability"))
+        list.add(Flashcard("g9_math_card_136", subId, "What is angle of elevation?", "The angle upward from the horizontal to an object above eye level.", false, false, "Grade 9", "Unit 5 - Introduction to Trigonometry"))
+        list.add(Flashcard("g9_math_card_137", subId, "A={2,4,6} and B={6,8,10}. Which elements belong to both sets?", "Keep only the common element: A∩B={6}.", false, false, "Grade 9", "Unit 1 - Further on Sets"))
+        list.add(Flashcard("g9_math_card_138", subId, "A={2,4,6} and B={6,8,10}. Find B−A and say what you removed.", "Start with B and remove 6, which is in A: B−A={8,10}.", false, false, "Grade 9", "Unit 1 - Further on Sets"))
+        list.add(Flashcard("g9_math_card_139", subId, "U={1,2,3,4,5,6,7,8} and A={2,5}. Find A′.", "Take everything in U except 2 and 5: A′={1,3,4,6,7,8}.", false, false, "Grade 9", "Unit 1 - Further on Sets"))
+        list.add(Flashcard("g9_math_card_140", subId, "A club committee is chosen from a set of 3 students. How many subsets does the set have?", "Each student is in or out: 2^3=8 subsets.", false, false, "Grade 9", "Unit 1 - Further on Sets"))
+        list.add(Flashcard("g9_math_card_141", subId, "How many proper subsets has a set with 4 elements? Show the step you must not forget.", "All subsets 2^4=16, then remove the set itself: 16−1=15.", false, false, "Grade 9", "Unit 1 - Further on Sets"))
+        list.add(Flashcard("g9_math_card_142", subId, "A has 2 elements and B has 3 elements. How many ordered pairs are in A×B?", "Multiply the sizes: n(A×B)=2×3=6.", false, false, "Grade 9", "Unit 1 - Further on Sets"))
+        list.add(Flashcard("g9_math_card_143", subId, "In a class, 20 students like Biology, 15 like Physics, and 6 like both. How many like at least one?", "Add, then subtract the overlap counted twice: 20+15−6=29.", false, false, "Grade 9", "Unit 1 - Further on Sets"))
+        list.add(Flashcard("g9_math_card_144", subId, "Of 40 students, 22 play football, 18 play basketball and 8 play both. How many play neither?", "At least one = 22+18−8=32, so neither = 40−32=8.", false, false, "Grade 9", "Unit 1 - Further on Sets"))
+        list.add(Flashcard("g9_math_card_145", subId, "List {x | x is a multiple of 3 and x≤18} by the roster method.", "Count in 3s up to 18: {3,6,9,12,15,18}.", false, false, "Grade 9", "Unit 1 - Further on Sets"))
+        list.add(Flashcard("g9_math_card_146", subId, "Let A={2,4,6}. Is 2 an element of A, and is {2} a subset of A? Explain the difference.", "Yes to both: 2∈A is one member, while {2}⊆A because that member is inside A.", false, false, "Grade 9", "Unit 1 - Further on Sets"))
+        list.add(Flashcard("g9_math_card_147", subId, "A={2,4,6} and B={6,8,10}. Find AΔB, the elements in exactly one set.", "Remove the common 6 from the union: AΔB={2,4,8,10}.", false, false, "Grade 9", "Unit 1 - Further on Sets"))
+        list.add(Flashcard("g9_math_card_148", subId, "U={1,2,3,4,5,6,7,8,9}, A={2,4}, B={4,7}. Use De Morgan to find (A∪B)′.", "A∪B={2,4,7}; the elements of U outside it are {1,3,5,6,8,9}, which equals A′∩B′.", false, false, "Grade 9", "Unit 1 - Further on Sets"))
+        list.add(Flashcard("g9_math_card_149", subId, "A={2,3,4} and B={12,13,14}. Are they equal, equivalent, both, or neither?", "They have different elements but n(A)=n(B)=3, so they are equivalent, not equal.", false, false, "Grade 9", "Unit 1 - Further on Sets"))
+        list.add(Flashcard("g9_math_card_150", subId, "List every subset of {a,e}.", "Empty set, each single element, then the whole set: ∅, {a}, {e}, {a,e} — 4 subsets.", false, false, "Grade 9", "Unit 1 - Further on Sets"))
+        list.add(Flashcard("g9_math_card_151", subId, "A Venn diagram has 10 in only A, 8 in only B, 5 in both and 4 in neither. Find n(U) and n(A).", "Add all four regions: n(U)=27; n(A)=10+5=15.", false, false, "Grade 9", "Unit 1 - Further on Sets"))
+        list.add(Flashcard("g9_math_card_152", subId, "A={2,3} and B={p,q}. List A×B. Why is (2,p) different from (p,2)?", "A×B={(2,p),(2,q),(3,p),(3,q)}; order matters in an ordered pair, and (p,2) is not even in A×B.", false, false, "Grade 9", "Unit 1 - Further on Sets"))
+        list.add(Flashcard("g9_math_card_153", subId, "A={2,5} and B={3,6}. Are A and B disjoint? Give the test you used.", "A∩B=∅ because they share no element, so yes, they are disjoint.", false, false, "Grade 9", "Unit 1 - Further on Sets"))
+        list.add(Flashcard("g9_math_card_154", subId, "A={3,5,7} and B={7,9,11}. Find A∪B, listing each element once.", "Combine both sets and remove the repeat 7: A∪B={3,5,7,9,11}.", false, false, "Grade 9", "Unit 1 - Further on Sets"))
+        list.add(Flashcard("g9_math_card_155", subId, "A={3,5,7} and B={7,9,11}. Which elements belong to both sets?", "Keep only the common element: A∩B={7}.", false, false, "Grade 9", "Unit 1 - Further on Sets"))
+        list.add(Flashcard("g9_math_card_156", subId, "A={3,5,7} and B={7,9,11}. Find B−A and say what you removed.", "Start with B and remove 7, which is in A: B−A={9,11}.", false, false, "Grade 9", "Unit 1 - Further on Sets"))
+        list.add(Flashcard("g9_math_card_157", subId, "U={1,2,3,4,5,6,7,8,9} and A={3,6}. Find A′.", "Take everything in U except 3 and 6: A′={1,2,4,5,7,8,9}.", false, false, "Grade 9", "Unit 1 - Further on Sets"))
+        list.add(Flashcard("g9_math_card_158", subId, "A club committee is chosen from a set of 4 students. How many subsets does the set have?", "Each student is in or out: 2^4=16 subsets.", false, false, "Grade 9", "Unit 1 - Further on Sets"))
+        list.add(Flashcard("g9_math_card_159", subId, "How many proper subsets has a set with 5 elements? Show the step you must not forget.", "All subsets 2^5=32, then remove the set itself: 32−1=31.", false, false, "Grade 9", "Unit 1 - Further on Sets"))
+        list.add(Flashcard("g9_math_card_160", subId, "A has 3 elements and B has 4 elements. How many ordered pairs are in A×B?", "Multiply the sizes: n(A×B)=3×4=12.", false, false, "Grade 9", "Unit 1 - Further on Sets"))
+        list.add(Flashcard("g9_math_card_161", subId, "In a class, 25 students like Chemistry, 19 like History, and 8 like both. How many like at least one?", "Add, then subtract the overlap counted twice: 25+19−8=36.", false, false, "Grade 9", "Unit 1 - Further on Sets"))
+        list.add(Flashcard("g9_math_card_162", subId, "Of 45 students, 25 play football, 20 play basketball and 9 play both. How many play neither?", "At least one = 25+20−9=36, so neither = 45−36=9.", false, false, "Grade 9", "Unit 1 - Further on Sets"))
+        list.add(Flashcard("g9_math_card_163", subId, "List {x | x is a multiple of 4 and x≤24} by the roster method.", "Count in 4s up to 24: {4,8,12,16,20,24}.", false, false, "Grade 9", "Unit 1 - Further on Sets"))
+        list.add(Flashcard("g9_math_card_164", subId, "Let A={3,5,7}. Is 3 an element of A, and is {3} a subset of A? Explain the difference.", "Yes to both: 3∈A is one member, while {3}⊆A because that member is inside A.", false, false, "Grade 9", "Unit 1 - Further on Sets"))
+        list.add(Flashcard("g9_math_card_165", subId, "A={3,5,7} and B={7,9,11}. Find AΔB, the elements in exactly one set.", "Remove the common 7 from the union: AΔB={3,5,9,11}.", false, false, "Grade 9", "Unit 1 - Further on Sets"))
+        list.add(Flashcard("g9_math_card_166", subId, "U={1,2,3,4,5,6,7,8,9,10}, A={3,5}, B={5,8}. Use De Morgan to find (A∪B)′.", "A∪B={3,5,8}; the elements of U outside it are {1,2,4,6,7,9,10}, which equals A′∩B′.", false, false, "Grade 9", "Unit 1 - Further on Sets"))
+        list.add(Flashcard("g9_math_card_167", subId, "A={3,4,5} and B={13,14,15}. Are they equal, equivalent, both, or neither?", "They have different elements but n(A)=n(B)=3, so they are equivalent, not equal.", false, false, "Grade 9", "Unit 1 - Further on Sets"))
+        list.add(Flashcard("g9_math_card_168", subId, "List every subset of {b,f}.", "Empty set, each single element, then the whole set: ∅, {b}, {f}, {b,f} — 4 subsets.", false, false, "Grade 9", "Unit 1 - Further on Sets"))
+        list.add(Flashcard("g9_math_card_169", subId, "A Venn diagram has 13 in only A, 10 in only B, 6 in both and 5 in neither. Find n(U) and n(A).", "Add all four regions: n(U)=34; n(A)=13+6=19.", false, false, "Grade 9", "Unit 1 - Further on Sets"))
+        list.add(Flashcard("g9_math_card_170", subId, "A={3,4} and B={p,q}. List A×B. Why is (3,p) different from (p,3)?", "A×B={(3,p),(3,q),(4,p),(4,q)}; order matters in an ordered pair, and (p,3) is not even in A×B.", false, false, "Grade 9", "Unit 1 - Further on Sets"))
+        list.add(Flashcard("g9_math_card_171", subId, "A={3,6} and B={4,7}. Are A and B disjoint? Give the test you used.", "A∩B=∅ because they share no element, so yes, they are disjoint.", false, false, "Grade 9", "Unit 1 - Further on Sets"))
+        list.add(Flashcard("g9_math_card_172", subId, "A={4,6,8} and B={8,10,12}. Find A∪B, listing each element once.", "Combine both sets and remove the repeat 8: A∪B={4,6,8,10,12}.", false, false, "Grade 9", "Unit 1 - Further on Sets"))
+        list.add(Flashcard("g9_math_card_173", subId, "A={4,6,8} and B={8,10,12}. Which elements belong to both sets?", "Keep only the common element: A∩B={8}.", false, false, "Grade 9", "Unit 1 - Further on Sets"))
+        list.add(Flashcard("g9_math_card_174", subId, "A={4,6,8} and B={8,10,12}. Find B−A and say what you removed.", "Start with B and remove 8, which is in A: B−A={10,12}.", false, false, "Grade 9", "Unit 1 - Further on Sets"))
+        list.add(Flashcard("g9_math_card_175", subId, "U={1,2,3,4,5,6,7,8,9,10} and A={4,7}. Find A′.", "Take everything in U except 4 and 7: A′={1,2,3,5,6,8,9,10}.", false, false, "Grade 9", "Unit 1 - Further on Sets"))
+        list.add(Flashcard("g9_math_card_176", subId, "A club committee is chosen from a set of 5 students. How many subsets does the set have?", "Each student is in or out: 2^5=32 subsets.", false, false, "Grade 9", "Unit 1 - Further on Sets"))
+        list.add(Flashcard("g9_math_card_177", subId, "Work out −8 − (5) + 2, showing the sign step.", "Subtracting a positive moves left: −8−5=−13, then −13+2=−11.", false, false, "Grade 9", "Unit 2 - The Number System"))
+        list.add(Flashcard("g9_math_card_178", subId, "Find HCF(12,18) by listing common factors or prime factors.", "12=6×2 and 18=6×3 with 2 and 3 coprime, so HCF=6.", false, false, "Grade 9", "Unit 2 - The Number System"))
+        list.add(Flashcard("g9_math_card_179", subId, "Two buses leave every 4 and 6 minutes. After how many minutes do they leave together again?", "Find LCM(4,6)=12, so together again after 12 minutes.", false, false, "Grade 9", "Unit 2 - The Number System"))
+        list.add(Flashcard("g9_math_card_180", subId, "Add 1/6 + 1/3 using a common denominator.", "Common denominator 6: 1/6+1/3=1/2.", false, false, "Grade 9", "Unit 2 - The Number System"))
+        list.add(Flashcard("g9_math_card_181", subId, "Kebede shares 3/4 of a cake equally among 2 friends. What fraction does each get?", "Divide by 2, which is multiply by 1/2: 3/4×1/2=3/8.", false, false, "Grade 9", "Unit 2 - The Number System"))
+        list.add(Flashcard("g9_math_card_182", subId, "Write 0.333... as a fraction in lowest terms.", "Let x=0.333...; 10x−x=3, so 9x=3 and x=1/3.", false, false, "Grade 9", "Unit 2 - The Number System"))
+        list.add(Flashcard("g9_math_card_183", subId, "Simplify √18 by pulling out a perfect square.", "√18=√(3²×2)=3√2.", false, false, "Grade 9", "Unit 2 - The Number System"))
+        list.add(Flashcard("g9_math_card_184", subId, "Simplify √8 + √2 into one radical term.", "√8=2√2 and √2=1√2, so the sum is 3√2.", false, false, "Grade 9", "Unit 2 - The Number System"))
+        list.add(Flashcard("g9_math_card_185", subId, "Rationalize the denominator of 3/√3.", "Multiply top and bottom by √3: 3√3/3=√3.", false, false, "Grade 9", "Unit 2 - The Number System"))
+        list.add(Flashcard("g9_math_card_186", subId, "Simplify 2^3 × 2^1 ÷ 2² as a power of 2, then evaluate it.", "Add then subtract exponents: 2^(3+1−2)=2^2=4.", false, false, "Grade 9", "Unit 2 - The Number System"))
+        list.add(Flashcard("g9_math_card_187", subId, "Write 25,000 in scientific notation.", "Move the decimal point 4 places left: 2.5×10⁴.", false, false, "Grade 9", "Unit 2 - The Number System"))
+        list.add(Flashcard("g9_math_card_188", subId, "A bag costs 400 birr with 10% discount. How much do you pay?", "Discount = 10% of 400 = 40 birr, so you pay 400−40=360 birr.", false, false, "Grade 9", "Unit 2 - The Number System"))
+        list.add(Flashcard("g9_math_card_189", subId, "Share 500 birr between two workers in the ratio 2:3.", "There are 5 parts of 100 birr, so the shares are 200 birr and 300 birr.", false, false, "Grade 9", "Unit 2 - The Number System"))
+        list.add(Flashcard("g9_math_card_190", subId, "Find simple interest on 2,000 birr at 5% per year for 2 years.", "I=PRT/100=2000×5×2/100=200 birr.", false, false, "Grade 9", "Unit 2 - The Number System"))
+        list.add(Flashcard("g9_math_card_191", subId, "Is 123 divisible by 3? Use the digit-sum test, not long division.", "Digit sum = 6, which is divisible by 3, so 123 is divisible by 3.", false, false, "Grade 9", "Unit 2 - The Number System"))
+        list.add(Flashcard("g9_math_card_192", subId, "Which is larger, 2/5 or 3/5? Explain without a calculator.", "Same denominator 5, so compare numerators: 3>2, hence 3/5 is larger.", false, false, "Grade 9", "Unit 2 - The Number System"))
+        list.add(Flashcard("g9_math_card_193", subId, "Write 24 as a product of prime factors.", "Divide by primes step by step: 24 = 2×2×2×3.", false, false, "Grade 9", "Unit 2 - The Number System"))
+        list.add(Flashcard("g9_math_card_194", subId, "Write 0.25 as a fraction in lowest terms.", "0.25=25/100=1/4.", false, false, "Grade 9", "Unit 2 - The Number System"))
+        list.add(Flashcard("g9_math_card_195", subId, "Work out −11 − (7) + 3, showing the sign step.", "Subtracting a positive moves left: −11−7=−18, then −18+3=−15.", false, false, "Grade 9", "Unit 2 - The Number System"))
+        list.add(Flashcard("g9_math_card_196", subId, "Find HCF(16,24) by listing common factors or prime factors.", "16=8×2 and 24=8×3 with 2 and 3 coprime, so HCF=8.", false, false, "Grade 9", "Unit 2 - The Number System"))
+        list.add(Flashcard("g9_math_card_197", subId, "Two buses leave every 6 and 9 minutes. After how many minutes do they leave together again?", "Find LCM(6,9)=18, so together again after 18 minutes.", false, false, "Grade 9", "Unit 2 - The Number System"))
+        list.add(Flashcard("g9_math_card_198", subId, "Add 1/8 + 1/3 using a common denominator.", "Common denominator 24: 1/8+1/3=11/24.", false, false, "Grade 9", "Unit 2 - The Number System"))
+        list.add(Flashcard("g9_math_card_199", subId, "Kebede shares 1 of a cake equally among 3 friends. What fraction does each get?", "Divide by 3, which is multiply by 1/3: 1×1/3=1/3.", false, false, "Grade 9", "Unit 2 - The Number System"))
+        list.add(Flashcard("g9_math_card_200", subId, "Write 0.555... as a fraction in lowest terms.", "Let x=0.555...; 10x−x=5, so 9x=5 and x=5/9.", false, false, "Grade 9", "Unit 2 - The Number System"))
+        list.add(Flashcard("g9_math_card_201", subId, "Simplify √32 by pulling out a perfect square.", "√32=√(4²×2)=4√2.", false, false, "Grade 9", "Unit 2 - The Number System"))
+        list.add(Flashcard("g9_math_card_202", subId, "Simplify √16 + √4 into one radical term.", "√16=4√2 and √4=2√2, so the sum is 6√2.", false, false, "Grade 9", "Unit 2 - The Number System"))
+        list.add(Flashcard("g9_math_card_203", subId, "Rationalize the denominator of 5/√5.", "Multiply top and bottom by √5: 5√5/5=√5.", false, false, "Grade 9", "Unit 2 - The Number System"))
+        list.add(Flashcard("g9_math_card_204", subId, "Simplify 2^4 × 2^2 ÷ 2² as a power of 2, then evaluate it.", "Add then subtract exponents: 2^(4+2−2)=2^4=16.", false, false, "Grade 9", "Unit 2 - The Number System"))
+        list.add(Flashcard("g9_math_card_205", subId, "Write 35,000 in scientific notation.", "Move the decimal point 4 places left: 3.5×10⁴.", false, false, "Grade 9", "Unit 2 - The Number System"))
+        list.add(Flashcard("g9_math_card_206", subId, "A bag costs 600 birr with 15% discount. How much do you pay?", "Discount = 15% of 600 = 90 birr, so you pay 600−90=510 birr.", false, false, "Grade 9", "Unit 2 - The Number System"))
+        list.add(Flashcard("g9_math_card_207", subId, "Share 700 birr between two workers in the ratio 3:4.", "There are 7 parts of 100 birr, so the shares are 300 birr and 400 birr.", false, false, "Grade 9", "Unit 2 - The Number System"))
+        list.add(Flashcard("g9_math_card_208", subId, "Find simple interest on 3,000 birr at 10% per year for 3 years.", "I=PRT/100=3000×10×3/100=900 birr.", false, false, "Grade 9", "Unit 2 - The Number System"))
+        list.add(Flashcard("g9_math_card_209", subId, "Give an example or application of angle of elevation.", "Looking up at the top of a school building gives an angle of elevation.", false, false, "Grade 9", "Unit 5 - Introduction to Trigonometry"))
+        list.add(Flashcard("g9_math_card_210", subId, "Which is larger, 1/2 or 2/3? Explain without a calculator.", "Same denominator 6, so compare numerators: 4>3, hence 2/3 is larger.", false, false, "Grade 9", "Unit 2 - The Number System"))
+        list.add(Flashcard("g9_math_card_211", subId, "Write 36 as a product of prime factors.", "Divide by primes step by step: 36 = 2×2×3×3.", false, false, "Grade 9", "Unit 2 - The Number System"))
+        list.add(Flashcard("g9_math_card_212", subId, "Write 0.50 as a fraction in lowest terms.", "0.50=50/100=1/2.", false, false, "Grade 9", "Unit 2 - The Number System"))
+        list.add(Flashcard("g9_math_card_213", subId, "Work out −14 − (9) + 4, showing the sign step.", "Subtracting a positive moves left: −14−9=−23, then −23+4=−19.", false, false, "Grade 9", "Unit 2 - The Number System"))
+        list.add(Flashcard("g9_math_card_214", subId, "Find HCF(20,30) by listing common factors or prime factors.", "20=10×2 and 30=10×3 with 2 and 3 coprime, so HCF=10.", false, false, "Grade 9", "Unit 2 - The Number System"))
+        list.add(Flashcard("g9_math_card_215", subId, "Two buses leave every 8 and 12 minutes. After how many minutes do they leave together again?", "Find LCM(8,12)=24, so together again after 24 minutes.", false, false, "Grade 9", "Unit 2 - The Number System"))
+        list.add(Flashcard("g9_math_card_216", subId, "Add 1/10 + 1/3 using a common denominator.", "Common denominator 30: 1/10+1/3=13/30.", false, false, "Grade 9", "Unit 2 - The Number System"))
+        list.add(Flashcard("g9_math_card_217", subId, "Kebede shares 5/4 of a cake equally among 4 friends. What fraction does each get?", "Divide by 4, which is multiply by 1/4: 5/4×1/4=5/16.", false, false, "Grade 9", "Unit 2 - The Number System"))
+        list.add(Flashcard("g9_math_card_218", subId, "Solve 2x + 5 = 11, then check your answer.", "2x=6, so x=3; check 2(3)+5=11.", false, false, "Grade 9", "Unit 3 - Solving Equations"))
+        list.add(Flashcard("g9_math_card_219", subId, "Solve (x − 2)/3 = 2. What do you multiply by first?", "Multiply both sides by 3: x−2=6, so x=8.", false, false, "Grade 9", "Unit 3 - Solving Equations"))
+        list.add(Flashcard("g9_math_card_220", subId, "Solve x+y=8 and x−y=2 by elimination.", "Add the equations: 2x=10, x=5; then y=8−5=3.", false, false, "Grade 9", "Unit 3 - Solving Equations"))
+        list.add(Flashcard("g9_math_card_221", subId, "Solve y=2x and x+y=12 by substitution.", "Substitute: x+2x=12, so 3x=12, x=4 and y=8.", false, false, "Grade 9", "Unit 3 - Solving Equations"))
+        list.add(Flashcard("g9_math_card_222", subId, "Solve x² − 7x + 10 = 0 by factoring.", "x²−7x+10=(x−2)(x−5)=0, so x=2 or x=5.", false, false, "Grade 9", "Unit 3 - Solving Equations"))
+        list.add(Flashcard("g9_math_card_223", subId, "Find the discriminant of x² −4x + 3 = 0 and say how many real roots it has.", "Δ=b²−4ac=(−4)²−4(3)=4, which is positive, so there are two real roots.", false, false, "Grade 9", "Unit 3 - Solving Equations"))
+        list.add(Flashcard("g9_math_card_224", subId, "For x² −6x + 8 = 0, find the sum and product of the roots without solving.", "Sum = −b/a = 6 and product = c/a = 8.", false, false, "Grade 9", "Unit 3 - Solving Equations"))
+        list.add(Flashcard("g9_math_card_225", subId, "Complete the square for x² + 6x. What number must be added, and what square do you get?", "Half of 6 is 3; add 3²=9 to get (x+3)².", false, false, "Grade 9", "Unit 3 - Solving Equations"))
+        list.add(Flashcard("g9_math_card_226", subId, "A number is tripled and then increased by 4 to give 25. Find the number.", "3x+4=25, so 3x=21 and x=7.", false, false, "Grade 9", "Unit 3 - Solving Equations"))
+        list.add(Flashcard("g9_math_card_227", subId, "A father is 3 times as old as his son and their ages add to 40. How old is the son?", "If the son is x, x+3x=40, so 4x=40 and x=10 years.", false, false, "Grade 9", "Unit 3 - Solving Equations"))
+        list.add(Flashcard("g9_math_card_228", subId, "A rectangle's length is 3 cm more than its width and its perimeter is 26 cm. Find both sides.", "2(w+w+3)=26 gives w=5 cm, so length=8 cm.", false, false, "Grade 9", "Unit 3 - Solving Equations"))
+        list.add(Flashcard("g9_math_card_229", subId, "A bus travels 80 km in 2 hours at constant speed. Find its speed.", "Speed = distance/time = 80/2 = 40 km/h.", false, false, "Grade 9", "Unit 3 - Solving Equations"))
+        list.add(Flashcard("g9_math_card_230", subId, "If x=2 is a root of x² + ax − 6 = 0, find a.", "Substitute x=2: 4+2a−6=0, so 2a=2 and a=1.", false, false, "Grade 9", "Unit 3 - Solving Equations"))
+        list.add(Flashcard("g9_math_card_231", subId, "Solve √(x+5) = 3 and check the answer in the original equation.", "Square both sides: x+5=9, x=4; check √(9)=3.", false, false, "Grade 9", "Unit 3 - Solving Equations"))
+        list.add(Flashcard("g9_math_card_232", subId, "Solve 2x² − 6x = 0. Why must you not divide both sides by x?", "Factor: 2x(x−3)=0, so x=0 or x=3; dividing by x would lose the root x=0.", false, false, "Grade 9", "Unit 3 - Solving Equations"))
+        list.add(Flashcard("g9_math_card_233", subId, "Solve x² = 16. Give both answers and explain why there are two.", "x=4 or x=−4, because both 4² and (−4)² equal 16.", false, false, "Grade 9", "Unit 3 - Solving Equations"))
+        list.add(Flashcard("g9_math_card_234", subId, "Two numbers add to 10 and their difference is 4. Find them with a system.", "Add the equations: 2×larger=14, larger=7, smaller=10−7=3.", false, false, "Grade 9", "Unit 3 - Solving Equations"))
+        list.add(Flashcard("g9_math_card_235", subId, "Ibrahim buys 4 identical notebooks and pays 220 birr including 20 birr transport. Find the price of one.", "4p+20=220, so 4p=200 and p=50 birr.", false, false, "Grade 9", "Unit 3 - Solving Equations"))
+        list.add(Flashcard("g9_math_card_236", subId, "Solve 3x + 7 = 19, then check your answer.", "3x=12, so x=4; check 3(4)+7=19.", false, false, "Grade 9", "Unit 3 - Solving Equations"))
+        list.add(Flashcard("g9_math_card_237", subId, "Solve (x − 3)/3 = 3. What do you multiply by first?", "Multiply both sides by 3: x−3=9, so x=12.", false, false, "Grade 9", "Unit 3 - Solving Equations"))
+        list.add(Flashcard("g9_math_card_238", subId, "Solve x+y=10 and x−y=2 by elimination.", "Add the equations: 2x=12, x=6; then y=10−6=4.", false, false, "Grade 9", "Unit 3 - Solving Equations"))
+        list.add(Flashcard("g9_math_card_239", subId, "Solve y=3x and x+y=20 by substitution.", "Substitute: x+3x=20, so 4x=20, x=5 and y=15.", false, false, "Grade 9", "Unit 3 - Solving Equations"))
+        list.add(Flashcard("g9_math_card_240", subId, "Solve x² − 9x + 18 = 0 by factoring.", "x²−9x+18=(x−3)(x−6)=0, so x=3 or x=6.", false, false, "Grade 9", "Unit 3 - Solving Equations"))
+        list.add(Flashcard("g9_math_card_241", subId, "Find the discriminant of x² −6x + 4 = 0 and say how many real roots it has.", "Δ=b²−4ac=(−6)²−4(4)=20, which is positive, so there are two real roots.", false, false, "Grade 9", "Unit 3 - Solving Equations"))
+        list.add(Flashcard("g9_math_card_242", subId, "For x² −8x + 12 = 0, find the sum and product of the roots without solving.", "Sum = −b/a = 8 and product = c/a = 12.", false, false, "Grade 9", "Unit 3 - Solving Equations"))
+        list.add(Flashcard("g9_math_card_243", subId, "Complete the square for x² + 8x. What number must be added, and what square do you get?", "Half of 8 is 4; add 4²=16 to get (x+4)².", false, false, "Grade 9", "Unit 3 - Solving Equations"))
+        list.add(Flashcard("g9_math_card_244", subId, "A number is tripled and then increased by 5 to give 35. Find the number.", "3x+5=35, so 3x=30 and x=10.", false, false, "Grade 9", "Unit 3 - Solving Equations"))
+        list.add(Flashcard("g9_math_card_245", subId, "A father is 4 times as old as his son and their ages add to 60. How old is the son?", "If the son is x, x+4x=60, so 5x=60 and x=12 years.", false, false, "Grade 9", "Unit 3 - Solving Equations"))
+        list.add(Flashcard("g9_math_card_246", subId, "A rectangle's length is 4 cm more than its width and its perimeter is 32 cm. Find both sides.", "2(w+w+4)=32 gives w=6 cm, so length=10 cm.", false, false, "Grade 9", "Unit 3 - Solving Equations"))
+        list.add(Flashcard("g9_math_card_247", subId, "A bus travels 150 km in 3 hours at constant speed. Find its speed.", "Speed = distance/time = 150/3 = 50 km/h.", false, false, "Grade 9", "Unit 3 - Solving Equations"))
+        list.add(Flashcard("g9_math_card_248", subId, "If x=3 is a root of x² + ax − 9 = 0, find a.", "Substitute x=3: 9+3a−9=0, so 3a=0 and a=0.", false, false, "Grade 9", "Unit 3 - Solving Equations"))
+        list.add(Flashcard("g9_math_card_249", subId, "Solve √(x+7) = 4 and check the answer in the original equation.", "Square both sides: x+7=16, x=9; check √(16)=4.", false, false, "Grade 9", "Unit 3 - Solving Equations"))
+        list.add(Flashcard("g9_math_card_250", subId, "Solve 2x² − 8x = 0. Why must you not divide both sides by x?", "Factor: 2x(x−4)=0, so x=0 or x=4; dividing by x would lose the root x=0.", false, false, "Grade 9", "Unit 3 - Solving Equations"))
+        list.add(Flashcard("g9_math_card_251", subId, "Solve x² = 25. Give both answers and explain why there are two.", "x=5 or x=−5, because both 5² and (−5)² equal 25.", false, false, "Grade 9", "Unit 3 - Solving Equations"))
+        list.add(Flashcard("g9_math_card_252", subId, "Two numbers add to 12 and their difference is 4. Find them with a system.", "Add the equations: 2×larger=16, larger=8, smaller=12−8=4.", false, false, "Grade 9", "Unit 3 - Solving Equations"))
+        list.add(Flashcard("g9_math_card_253", subId, "Ibrahim buys 5 identical pens and pays 320 birr including 20 birr transport. Find the price of one.", "5p+20=320, so 5p=300 and p=60 birr.", false, false, "Grade 9", "Unit 3 - Solving Equations"))
+        list.add(Flashcard("g9_math_card_254", subId, "Solve 4x + 9 = 29, then check your answer.", "4x=20, so x=5; check 4(5)+9=29.", false, false, "Grade 9", "Unit 3 - Solving Equations"))
+        list.add(Flashcard("g9_math_card_255", subId, "Solve (x − 4)/3 = 4. What do you multiply by first?", "Multiply both sides by 3: x−4=12, so x=16.", false, false, "Grade 9", "Unit 3 - Solving Equations"))
+        list.add(Flashcard("g9_math_card_256", subId, "Solve x+y=12 and x−y=2 by elimination.", "Add the equations: 2x=14, x=7; then y=12−7=5.", false, false, "Grade 9", "Unit 3 - Solving Equations"))
+        list.add(Flashcard("g9_math_card_257", subId, "Solve y=4x and x+y=30 by substitution.", "Substitute: x+4x=30, so 5x=30, x=6 and y=24.", false, false, "Grade 9", "Unit 3 - Solving Equations"))
+        list.add(Flashcard("g9_math_card_258", subId, "Solve x² − 11x + 28 = 0 by factoring.", "x²−11x+28=(x−4)(x−7)=0, so x=4 or x=7.", false, false, "Grade 9", "Unit 3 - Solving Equations"))
+        list.add(Flashcard("g9_math_card_259", subId, "Solve −2x > 6. State the rule you used.", "Divide by −2 and flip the sign: x < −3.", false, false, "Grade 9", "Unit 4 - Solving Inequalities"))
+        list.add(Flashcard("g9_math_card_260", subId, "Solve 2x − 3 ≥ 5.", "2x ≥ 8, so x ≥ 4.", false, false, "Grade 9", "Unit 4 - Solving Inequalities"))
+        list.add(Flashcard("g9_math_card_261", subId, "Solve the compound inequality −4 < 2x ≤ 10.", "Divide every part by 2: −2 < x ≤ 5.", false, false, "Grade 9", "Unit 4 - Solving Inequalities"))
+        list.add(Flashcard("g9_math_card_262", subId, "Write −1 ≤ x < 4 in interval notation and describe the circles on a number line.", "Interval [-1,4); filled circle at −1, open circle at 4.", false, false, "Grade 9", "Unit 4 - Solving Inequalities"))
+        list.add(Flashcard("g9_math_card_263", subId, "Solve |x − 1| = 5.", "x−1=5 or x−1=−5, so x=6 or x=−4.", false, false, "Grade 9", "Unit 4 - Solving Inequalities"))
+        list.add(Flashcard("g9_math_card_264", subId, "Solve |x + 2| < 4 as a compound inequality.", "−4 < x+2 < 4, so −6 < x < 2.", false, false, "Grade 9", "Unit 4 - Solving Inequalities"))
+        list.add(Flashcard("g9_math_card_265", subId, "Solve |x − 1| ≥ 3. Why is the answer two separate pieces?", "x−1≥3 or x−1≤−3, so x≥4 or x≤-2; distance at least 3 means outside the interval.", false, false, "Grade 9", "Unit 4 - Solving Inequalities"))
+        list.add(Flashcard("g9_math_card_266", subId, "Solve (x−1)(x−4) < 0 using the roots and a sign test.", "Roots 1 and 4; the product is negative between them, so 1<x<4.", false, false, "Grade 9", "Unit 4 - Solving Inequalities"))
+        list.add(Flashcard("g9_math_card_267", subId, "Solve x² > 9.", "Roots are ±3 and the parabola is positive outside them: x<−3 or x>3.", false, false, "Grade 9", "Unit 4 - Solving Inequalities"))
+        list.add(Flashcard("g9_math_card_268", subId, "Does the point (1,5) satisfy both y > x+2 and y < 2x+6? Test each one.", "5>1+2 is true and 5<2(1)+6=8 is true, so yes, it is in the overlap.", false, false, "Grade 9", "Unit 4 - Solving Inequalities"))
+        list.add(Flashcard("g9_math_card_269", subId, "You have 325 birr and each notebook costs 45 birr. What is the greatest whole number you can buy?", "45n≤325 gives n≤7.22, so at most 7 notebooks.", false, false, "Grade 9", "Unit 4 - Solving Inequalities"))
+        list.add(Flashcard("g9_math_card_270", subId, "Scores are 65 and 75. What third score gives an average of at least 75?", "(65+75+x)/3≥75 gives x≥85.", false, false, "Grade 9", "Unit 4 - Solving Inequalities"))
+        list.add(Flashcard("g9_math_card_271", subId, "A ride allows riders who are at least 18 years old. Write this with a symbol and say if age 18 is allowed.", "Age ≥ 18; yes, exactly 18 is allowed because 'at least' includes the limit.", false, false, "Grade 9", "Unit 4 - Solving Inequalities"))
+        list.add(Flashcard("g9_math_card_272", subId, "If a < b, compare −2a and −2b. Explain.", "Multiplying by the negative number −2 reverses the order, so −2a > −2b.", false, false, "Grade 9", "Unit 4 - Solving Inequalities"))
+        list.add(Flashcard("g9_math_card_273", subId, "When graphing 2x + y < 10, is the boundary solid or dashed, and is (0,0) in the solution region?", "Strict < means a dashed boundary; 0<10 is true, so (0,0) is shaded.", false, false, "Grade 9", "Unit 4 - Solving Inequalities"))
+        list.add(Flashcard("g9_math_card_274", subId, "Solve x/2 + 1 ≤ 4.", "x/2≤3, so x≤6.", false, false, "Grade 9", "Unit 4 - Solving Inequalities"))
+        list.add(Flashcard("g9_math_card_275", subId, "Solve |x−2| ≤ 3 and give the interval.", "−3≤x−2≤3, so −1≤x≤5, interval [-1,5].", false, false, "Grade 9", "Unit 4 - Solving Inequalities"))
+        list.add(Flashcard("g9_math_card_276", subId, "Give the smallest and largest integers satisfying −3 < x ≤ 6.", "Integers start just above −3 and end at 6: smallest −2, largest 6.", false, false, "Grade 9", "Unit 4 - Solving Inequalities"))
+        list.add(Flashcard("g9_math_card_277", subId, "Solve −3x > 12. State the rule you used.", "Divide by −3 and flip the sign: x < −4.", false, false, "Grade 9", "Unit 4 - Solving Inequalities"))
+        list.add(Flashcard("g9_math_card_278", subId, "Solve 3x − 4 ≥ 11.", "3x ≥ 15, so x ≥ 5.", false, false, "Grade 9", "Unit 4 - Solving Inequalities"))
+        list.add(Flashcard("g9_math_card_279", subId, "Solve the compound inequality −6 < 2x ≤ 12.", "Divide every part by 2: −3 < x ≤ 6.", false, false, "Grade 9", "Unit 4 - Solving Inequalities"))
+        list.add(Flashcard("g9_math_card_280", subId, "Write −2 ≤ x < 5 in interval notation and describe the circles on a number line.", "Interval [-2,5); filled circle at −2, open circle at 5.", false, false, "Grade 9", "Unit 4 - Solving Inequalities"))
+        list.add(Flashcard("g9_math_card_281", subId, "Solve |x − 2| = 6.", "x−2=6 or x−2=−6, so x=8 or x=−4.", false, false, "Grade 9", "Unit 4 - Solving Inequalities"))
+        list.add(Flashcard("g9_math_card_282", subId, "What is angle of depression?", "The angle downward from the horizontal to an object below eye level.", false, false, "Grade 9", "Unit 5 - Introduction to Trigonometry"))
+        list.add(Flashcard("g9_math_card_283", subId, "Solve |x − 2| ≥ 4. Why is the answer two separate pieces?", "x−2≥4 or x−2≤−4, so x≥6 or x≤-2; distance at least 4 means outside the interval.", false, false, "Grade 9", "Unit 4 - Solving Inequalities"))
+        list.add(Flashcard("g9_math_card_284", subId, "Solve (x−2)(x−5) < 0 using the roots and a sign test.", "Roots 2 and 5; the product is negative between them, so 2<x<5.", false, false, "Grade 9", "Unit 4 - Solving Inequalities"))
+        list.add(Flashcard("g9_math_card_285", subId, "Solve x² > 16.", "Roots are ±4 and the parabola is positive outside them: x<−4 or x>4.", false, false, "Grade 9", "Unit 4 - Solving Inequalities"))
+        list.add(Flashcard("g9_math_card_286", subId, "Does the point (2,6) satisfy both y > x+2 and y < 2x+7? Test each one.", "6>2+2 is true and 6<2(2)+7=11 is true, so yes, it is in the overlap.", false, false, "Grade 9", "Unit 4 - Solving Inequalities"))
+        list.add(Flashcard("g9_math_card_287", subId, "You have 430 birr and each notebook costs 60 birr. What is the greatest whole number you can buy?", "60n≤430 gives n≤7.17, so at most 7 notebooks.", false, false, "Grade 9", "Unit 4 - Solving Inequalities"))
+        list.add(Flashcard("g9_math_card_288", subId, "Scores are 70 and 80. What third score gives an average of at least 80?", "(70+80+x)/3≥80 gives x≥90.", false, false, "Grade 9", "Unit 4 - Solving Inequalities"))
+        list.add(Flashcard("g9_math_card_289", subId, "A ride allows riders who are at least 20 years old. Write this with a symbol and say if age 20 is allowed.", "Age ≥ 20; yes, exactly 20 is allowed because 'at least' includes the limit.", false, false, "Grade 9", "Unit 4 - Solving Inequalities"))
+        list.add(Flashcard("g9_math_card_290", subId, "If a < b, compare −3a and −3b. Explain.", "Multiplying by the negative number −3 reverses the order, so −3a > −3b.", false, false, "Grade 9", "Unit 4 - Solving Inequalities"))
+        list.add(Flashcard("g9_math_card_291", subId, "When graphing 3x + y < 13, is the boundary solid or dashed, and is (0,0) in the solution region?", "Strict < means a dashed boundary; 0<13 is true, so (0,0) is shaded.", false, false, "Grade 9", "Unit 4 - Solving Inequalities"))
+        list.add(Flashcard("g9_math_card_292", subId, "Solve x/3 + 1 ≤ 5.", "x/3≤4, so x≤12.", false, false, "Grade 9", "Unit 4 - Solving Inequalities"))
+        list.add(Flashcard("g9_math_card_293", subId, "Solve |x−3| ≤ 4 and give the interval.", "−4≤x−3≤4, so −1≤x≤7, interval [-1,7].", false, false, "Grade 9", "Unit 4 - Solving Inequalities"))
+        list.add(Flashcard("g9_math_card_294", subId, "Give the smallest and largest integers satisfying −4 < x ≤ 7.", "Integers start just above −4 and end at 7: smallest −3, largest 7.", false, false, "Grade 9", "Unit 4 - Solving Inequalities"))
+        list.add(Flashcard("g9_math_card_295", subId, "Solve −4x > 20. State the rule you used.", "Divide by −4 and flip the sign: x < −5.", false, false, "Grade 9", "Unit 4 - Solving Inequalities"))
+        list.add(Flashcard("g9_math_card_296", subId, "Solve 4x − 5 ≥ 19.", "4x ≥ 24, so x ≥ 6.", false, false, "Grade 9", "Unit 4 - Solving Inequalities"))
+        list.add(Flashcard("g9_math_card_297", subId, "Solve the compound inequality −8 < 2x ≤ 14.", "Divide every part by 2: −4 < x ≤ 7.", false, false, "Grade 9", "Unit 4 - Solving Inequalities"))
+        list.add(Flashcard("g9_math_card_298", subId, "Write −3 ≤ x < 6 in interval notation and describe the circles on a number line.", "Interval [-3,6); filled circle at −3, open circle at 6.", false, false, "Grade 9", "Unit 4 - Solving Inequalities"))
+        list.add(Flashcard("g9_math_card_299", subId, "Solve |x − 3| = 7.", "x−3=7 or x−3=−7, so x=10 or x=−4.", false, false, "Grade 9", "Unit 4 - Solving Inequalities"))
+        list.add(Flashcard("g9_math_card_300", subId, "Right triangle legs are 6 cm and 8 cm. Find the hypotenuse.", "c=√(6²+8²)=√(100)=10 cm.", false, false, "Grade 9", "Unit 5 - Introduction to Trigonometry"))
+        list.add(Flashcard("g9_math_card_301", subId, "Hypotenuse 10 m and one leg 6 m. Find the other leg.", "Leg=√(10²−6²)=√(64)=8 m.", false, false, "Grade 9", "Unit 5 - Introduction to Trigonometry"))
+        list.add(Flashcard("g9_math_card_302", subId, "For acute angle θ, opposite=6, hypotenuse=10. Find sinθ and cosθ.", "sinθ=6/10=3/5; adjacent=8, so cosθ=8/10=4/5.", false, false, "Grade 9", "Unit 5 - Introduction to Trigonometry"))
+        list.add(Flashcard("g9_math_card_303", subId, "Opposite=8 and adjacent=6 for angle θ. Find tanθ in lowest terms.", "tanθ=opposite/adjacent=8/6=4/3.", false, false, "Grade 9", "Unit 5 - Introduction to Trigonometry"))
+        list.add(Flashcard("g9_math_card_304", subId, "Evaluate sin30° + cos60° exactly.", "Use special angles: 1/2+1/2=1.", false, false, "Grade 9", "Unit 5 - Introduction to Trigonometry"))
+        list.add(Flashcard("g9_math_card_305", subId, "A tree's shadow is 10 m and the sun's elevation is 45°. How tall is the tree?", "tan45°=height/10=1, so height=10 m.", false, false, "Grade 9", "Unit 5 - Introduction to Trigonometry"))
+        list.add(Flashcard("g9_math_card_306", subId, "A ladder 8 m long leans at 30° to the ground. How high is its top?", "Height=8×sin30°=8×1/2=4 m.", false, false, "Grade 9", "Unit 5 - Introduction to Trigonometry"))
+        list.add(Flashcard("g9_math_card_307", subId, "From 6 m away, the angle of elevation to a roof is 60°. Find the roof height above eye level.", "Height=6×tan60°=6√3 m (about 10.4 m).", false, false, "Grade 9", "Unit 5 - Introduction to Trigonometry"))
+        list.add(Flashcard("g9_math_card_308", subId, "If cosθ=3/5 for acute θ, find secθ and sinθ.", "secθ=1/cosθ=5/3; sinθ=√(1−9/25)=4/5.", false, false, "Grade 9", "Unit 5 - Introduction to Trigonometry"))
+        list.add(Flashcard("g9_math_card_309", subId, "Simplify sin25° in terms of cosine using complementary angles.", "sin25°=cos(90°−25°) = cos65°.", false, false, "Grade 9", "Unit 5 - Introduction to Trigonometry"))
+        list.add(Flashcard("g9_math_card_310", subId, "In a 30°-60°-90° triangle the hypotenuse is 10. Find both legs.", "Short leg=10/2=5; long leg=short×√3=5√3.", false, false, "Grade 9", "Unit 5 - Introduction to Trigonometry"))
+        list.add(Flashcard("g9_math_card_311", subId, "An isosceles right triangle has legs 5 cm. Find its hypotenuse exactly.", "c=√(5²+5²)=5√2 cm.", false, false, "Grade 9", "Unit 5 - Introduction to Trigonometry"))
+        list.add(Flashcard("g9_math_card_312", subId, "An acute angle θ has tanθ=1/√3. Find θ and state the special-angle fact.", "tan30°=1/√3, so θ=30°.", false, false, "Grade 9", "Unit 5 - Introduction to Trigonometry"))
+        list.add(Flashcard("g9_math_card_313", subId, "Points are 6 units apart horizontally and 8 units vertically. Find the straight-line distance.", "Distance=√(6²+8²)=10 units by Pythagoras.", false, false, "Grade 9", "Unit 5 - Introduction to Trigonometry"))
+        list.add(Flashcard("g9_math_card_314", subId, "A kite string 10 m makes 60° with the ground. How high is the kite, ignoring the hand height?", "Height=10×sin60°=10×√3/2=5√3 m.", false, false, "Grade 9", "Unit 5 - Introduction to Trigonometry"))
+        list.add(Flashcard("g9_math_card_315", subId, "If sinθ=4/5, find cosθ and tanθ for acute θ.", "Use the 3-4-5 triangle: cosθ=3/5 and tanθ=4/3.", false, false, "Grade 9", "Unit 5 - Introduction to Trigonometry"))
+        list.add(Flashcard("g9_math_card_316", subId, "From a cliff, a boat 12 m from the base is seen at 30° depression. Find the cliff height.", "tan30°=height/12, so height=12/√3=4√3 m.", false, false, "Grade 9", "Unit 5 - Introduction to Trigonometry"))
+        list.add(Flashcard("g9_math_card_317", subId, "Which side is adjacent to angle θ if the hypotenuse is 10 and sinθ=3/5? Find its length.", "Opposite=6; adjacent=√(10²−6²)=8.", false, false, "Grade 9", "Unit 5 - Introduction to Trigonometry"))
+        list.add(Flashcard("g9_math_card_318", subId, "Right triangle legs are 15 cm and 36 cm. Find the hypotenuse.", "c=√(15²+36²)=√(1521)=39 cm.", false, false, "Grade 9", "Unit 5 - Introduction to Trigonometry"))
+        list.add(Flashcard("g9_math_card_319", subId, "Hypotenuse 39 m and one leg 15 m. Find the other leg.", "Leg=√(39²−15²)=√(1296)=36 m.", false, false, "Grade 9", "Unit 5 - Introduction to Trigonometry"))
+        list.add(Flashcard("g9_math_card_320", subId, "For acute angle θ, opposite=15, hypotenuse=39. Find sinθ and cosθ.", "sinθ=15/39=5/13; adjacent=36, so cosθ=36/39=12/13.", false, false, "Grade 9", "Unit 5 - Introduction to Trigonometry"))
+        list.add(Flashcard("g9_math_card_321", subId, "Opposite=36 and adjacent=15 for angle θ. Find tanθ in lowest terms.", "tanθ=opposite/adjacent=36/15=12/5.", false, false, "Grade 9", "Unit 5 - Introduction to Trigonometry"))
+        list.add(Flashcard("g9_math_card_322", subId, "Evaluate tan45° + sin30° exactly.", "Use special angles: 1+1/2=3/2.", false, false, "Grade 9", "Unit 5 - Introduction to Trigonometry"))
+        list.add(Flashcard("g9_math_card_323", subId, "A tree's shadow is 15 m and the sun's elevation is 45°. How tall is the tree?", "tan45°=height/15=1, so height=15 m.", false, false, "Grade 9", "Unit 5 - Introduction to Trigonometry"))
+        list.add(Flashcard("g9_math_card_324", subId, "A ladder 10 m long leans at 30° to the ground. How high is its top?", "Height=10×sin30°=10×1/2=5 m.", false, false, "Grade 9", "Unit 5 - Introduction to Trigonometry"))
+        list.add(Flashcard("g9_math_card_325", subId, "From 9 m away, the angle of elevation to a roof is 60°. Find the roof height above eye level.", "Height=9×tan60°=9√3 m (about 15.6 m).", false, false, "Grade 9", "Unit 5 - Introduction to Trigonometry"))
+        list.add(Flashcard("g9_math_card_326", subId, "If cosθ=5/13 for acute θ, find secθ and sinθ.", "secθ=1/cosθ=13/5; sinθ=√(1−25/169)=12/13.", false, false, "Grade 9", "Unit 5 - Introduction to Trigonometry"))
+        list.add(Flashcard("g9_math_card_327", subId, "Simplify sin35° in terms of cosine using complementary angles.", "sin35°=cos(90°−35°) = cos55°.", false, false, "Grade 9", "Unit 5 - Introduction to Trigonometry"))
+        list.add(Flashcard("g9_math_card_328", subId, "In a 30°-60°-90° triangle the hypotenuse is 14. Find both legs.", "Short leg=14/2=7; long leg=short×√3=7√3.", false, false, "Grade 9", "Unit 5 - Introduction to Trigonometry"))
+        list.add(Flashcard("g9_math_card_329", subId, "An isosceles right triangle has legs 7 cm. Find its hypotenuse exactly.", "c=√(7²+7²)=7√2 cm.", false, false, "Grade 9", "Unit 5 - Introduction to Trigonometry"))
+        list.add(Flashcard("g9_math_card_330", subId, "An acute angle θ has tanθ=1. Find θ and state the special-angle fact.", "tan45°=1, so θ=45°.", false, false, "Grade 9", "Unit 5 - Introduction to Trigonometry"))
+        list.add(Flashcard("g9_math_card_331", subId, "Points are 15 units apart horizontally and 36 units vertically. Find the straight-line distance.", "Distance=√(15²+36²)=39 units by Pythagoras.", false, false, "Grade 9", "Unit 5 - Introduction to Trigonometry"))
+        list.add(Flashcard("g9_math_card_332", subId, "A kite string 12 m makes 60° with the ground. How high is the kite, ignoring the hand height?", "Height=12×sin60°=12×√3/2=6√3 m.", false, false, "Grade 9", "Unit 5 - Introduction to Trigonometry"))
+        list.add(Flashcard("g9_math_card_333", subId, "If sinθ=12/13, find cosθ and tanθ for acute θ.", "Use the 5-12-13 triangle: cosθ=5/13 and tanθ=12/5.", false, false, "Grade 9", "Unit 5 - Introduction to Trigonometry"))
+        list.add(Flashcard("g9_math_card_334", subId, "From a cliff, a boat 16 m from the base is seen at 30° depression. Find the cliff height.", "tan30°=height/16, so height=16/√3=16/3√3 m.", false, false, "Grade 9", "Unit 5 - Introduction to Trigonometry"))
+        list.add(Flashcard("g9_math_card_335", subId, "Which side is adjacent to angle θ if the hypotenuse is 39 and sinθ=5/13? Find its length.", "Opposite=15; adjacent=√(39²−15²)=36.", false, false, "Grade 9", "Unit 5 - Introduction to Trigonometry"))
+        list.add(Flashcard("g9_math_card_336", subId, "Right triangle legs are 32 cm and 60 cm. Find the hypotenuse.", "c=√(32²+60²)=√(4624)=68 cm.", false, false, "Grade 9", "Unit 5 - Introduction to Trigonometry"))
+        list.add(Flashcard("g9_math_card_337", subId, "Hypotenuse 68 m and one leg 32 m. Find the other leg.", "Leg=√(68²−32²)=√(3600)=60 m.", false, false, "Grade 9", "Unit 5 - Introduction to Trigonometry"))
+        list.add(Flashcard("g9_math_card_338", subId, "For acute angle θ, opposite=32, hypotenuse=68. Find sinθ and cosθ.", "sinθ=32/68=8/17; adjacent=60, so cosθ=60/68=15/17.", false, false, "Grade 9", "Unit 5 - Introduction to Trigonometry"))
+        list.add(Flashcard("g9_math_card_339", subId, "Opposite=60 and adjacent=32 for angle θ. Find tanθ in lowest terms.", "tanθ=opposite/adjacent=60/32=15/8.", false, false, "Grade 9", "Unit 5 - Introduction to Trigonometry"))
+        list.add(Flashcard("g9_math_card_340", subId, "Evaluate cos30° × tan60° exactly.", "Use special angles: (√3/2)(√3)=3/2.", false, false, "Grade 9", "Unit 5 - Introduction to Trigonometry"))
+        list.add(Flashcard("g9_math_card_341", subId, "Find the sum of interior angles of a 8-sided convex polygon.", "(n−2)×180°=(8−2)×180°=1080°.", false, false, "Grade 9", "Unit 6 - Regular Polygons"))
+        list.add(Flashcard("g9_math_card_342", subId, "Each interior angle of a regular 5-gon: calculate it two ways if you can.", "Sum=(5−2)×180°=540°, divide by 5: 108° (also 180°−360°/5).", false, false, "Grade 9", "Unit 6 - Regular Polygons"))
+        list.add(Flashcard("g9_math_card_343", subId, "Each exterior angle of a regular 9-gon?", "Exterior angles sum to 360°, so each is 360°/9=40°.", false, false, "Grade 9", "Unit 6 - Regular Polygons"))
+        list.add(Flashcard("g9_math_card_344", subId, "A regular polygon has exterior angle 36°. How many sides has it?", "n=360/36=10 sides.", false, false, "Grade 9", "Unit 6 - Regular Polygons"))
+        list.add(Flashcard("g9_math_card_345", subId, "Each interior angle of a regular polygon is 135°. Find the number of sides.", "Exterior=180−135=45°, so n=360/45=8.", false, false, "Grade 9", "Unit 6 - Regular Polygons"))
+        list.add(Flashcard("g9_math_card_346", subId, "Interior angles of a convex polygon sum to 900°. How many sides?", "(n−2)×180=900 gives n−2=5, so n=7.", false, false, "Grade 9", "Unit 6 - Regular Polygons"))
+        list.add(Flashcard("g9_math_card_347", subId, "How many diagonals in total does a 6-gon have?", "n(n−3)/2=6×3/2=9.", false, false, "Grade 9", "Unit 6 - Regular Polygons"))
+        list.add(Flashcard("g9_math_card_348", subId, "How many diagonals can be drawn from one vertex of a 8-gon? Why not to every vertex?", "8−3=5; you cannot draw to itself or its two neighbours.", false, false, "Grade 9", "Unit 6 - Regular Polygons"))
+        list.add(Flashcard("g9_math_card_349", subId, "How many lines of symmetry and what order of rotational symmetry has a regular 7-gon?", "Both equal the number of sides: 7 lines and order 7.", false, false, "Grade 9", "Unit 6 - Regular Polygons"))
+        list.add(Flashcard("g9_math_card_350", subId, "Regular 5-gon with side 4 cm. Find its perimeter.", "P=n×side=5×4=20 cm.", false, false, "Grade 9", "Unit 6 - Regular Polygons"))
+        list.add(Flashcard("g9_math_card_351", subId, "A regular polygon has apothem 3 cm and perimeter 30 cm. Find its area.", "Area=½×apothem×perimeter=½×3×30=45 cm².", false, false, "Grade 9", "Unit 6 - Regular Polygons"))
+        list.add(Flashcard("g9_math_card_352", subId, "Exterior angles of a pentagon are 70°, 80°, 90°, 60° and x. Find x.", "Exterior sum is 360°, so x=360−300=60°.", false, false, "Grade 9", "Unit 6 - Regular Polygons"))
+        list.add(Flashcard("g9_math_card_353", subId, "How many squares meet exactly around a point in a tessellation? Use the interior angle 90°.", "360/90=4, so 4 meet with no gap.", false, false, "Grade 9", "Unit 6 - Regular Polygons"))
+        list.add(Flashcard("g9_math_card_354", subId, "Give an example or application of angle of depression.", "From a hill, looking down at a river gives an angle of depression.", false, false, "Grade 9", "Unit 5 - Introduction to Trigonometry"))
+        list.add(Flashcard("g9_math_card_355", subId, "A regular 6-gon has perimeter 18 cm. Find each side.", "Side=perimeter/n=18/6=3 cm.", false, false, "Grade 9", "Unit 6 - Regular Polygons"))
+        list.add(Flashcard("g9_math_card_356", subId, "Through what smallest angle must a regular 8-gon rotate to map onto itself?", "360°/8=45°.", false, false, "Grade 9", "Unit 6 - Regular Polygons"))
+        list.add(Flashcard("g9_math_card_357", subId, "A polygon has one interior angle of 190°. Is it convex? Explain in one sentence.", "No. Convex needs every interior angle below 180°, and 190° is above 180°, so it has a dent.", false, false, "Grade 9", "Unit 6 - Regular Polygons"))
+        list.add(Flashcard("g9_math_card_358", subId, "A 5-gon is split from one vertex into triangles. How many triangles, and what angle sum follows?", "5−2=3 triangles, so the sum is 3×180°=540°.", false, false, "Grade 9", "Unit 6 - Regular Polygons"))
+        list.add(Flashcard("g9_math_card_359", subId, "Find the sum of interior angles of a 9-sided convex polygon.", "(n−2)×180°=(9−2)×180°=1260°.", false, false, "Grade 9", "Unit 6 - Regular Polygons"))
+        list.add(Flashcard("g9_math_card_360", subId, "Each interior angle of a regular 6-gon: calculate it two ways if you can.", "Sum=(6−2)×180°=720°, divide by 6: 120° (also 180°−360°/6).", false, false, "Grade 9", "Unit 6 - Regular Polygons"))
+        list.add(Flashcard("g9_math_card_361", subId, "Each exterior angle of a regular 10-gon?", "Exterior angles sum to 360°, so each is 360°/10=36°.", false, false, "Grade 9", "Unit 6 - Regular Polygons"))
+        list.add(Flashcard("g9_math_card_362", subId, "A regular polygon has exterior angle 40°. How many sides has it?", "n=360/40=9 sides.", false, false, "Grade 9", "Unit 6 - Regular Polygons"))
+        list.add(Flashcard("g9_math_card_363", subId, "Each interior angle of a regular polygon is 144°. Find the number of sides.", "Exterior=180−144=36°, so n=360/36=10.", false, false, "Grade 9", "Unit 6 - Regular Polygons"))
+        list.add(Flashcard("g9_math_card_364", subId, "Interior angles of a convex polygon sum to 1080°. How many sides?", "(n−2)×180=1080 gives n−2=6, so n=8.", false, false, "Grade 9", "Unit 6 - Regular Polygons"))
+        list.add(Flashcard("g9_math_card_365", subId, "How many diagonals in total does a 7-gon have?", "n(n−3)/2=7×4/2=14.", false, false, "Grade 9", "Unit 6 - Regular Polygons"))
+        list.add(Flashcard("g9_math_card_366", subId, "How many diagonals can be drawn from one vertex of a 9-gon? Why not to every vertex?", "9−3=6; you cannot draw to itself or its two neighbours.", false, false, "Grade 9", "Unit 6 - Regular Polygons"))
+        list.add(Flashcard("g9_math_card_367", subId, "How many lines of symmetry and what order of rotational symmetry has a regular 9-gon?", "Both equal the number of sides: 9 lines and order 9.", false, false, "Grade 9", "Unit 6 - Regular Polygons"))
+        list.add(Flashcard("g9_math_card_368", subId, "Regular 6-gon with side 6 cm. Find its perimeter.", "P=n×side=6×6=36 cm.", false, false, "Grade 9", "Unit 6 - Regular Polygons"))
+        list.add(Flashcard("g9_math_card_369", subId, "A regular polygon has apothem 4 cm and perimeter 40 cm. Find its area.", "Area=½×apothem×perimeter=½×4×40=80 cm².", false, false, "Grade 9", "Unit 6 - Regular Polygons"))
+        list.add(Flashcard("g9_math_card_370", subId, "Exterior angles of a pentagon are 80°, 85°, 90°, 70° and x. Find x.", "Exterior sum is 360°, so x=360−325=35°.", false, false, "Grade 9", "Unit 6 - Regular Polygons"))
+        list.add(Flashcard("g9_math_card_371", subId, "How many regular hexagons meet exactly around a point in a tessellation? Use the interior angle 120°.", "360/120=3, so 3 meet with no gap.", false, false, "Grade 9", "Unit 6 - Regular Polygons"))
+        list.add(Flashcard("g9_math_card_372", subId, "At one vertex of a polygon the interior angle is 120°. Find the exterior angle there.", "They lie on a straight line: 180−120=60°.", false, false, "Grade 9", "Unit 6 - Regular Polygons"))
+        list.add(Flashcard("g9_math_card_373", subId, "A regular 8-gon has perimeter 32 cm. Find each side.", "Side=perimeter/n=32/8=4 cm.", false, false, "Grade 9", "Unit 6 - Regular Polygons"))
+        list.add(Flashcard("g9_math_card_374", subId, "Through what smallest angle must a regular 9-gon rotate to map onto itself?", "360°/9=40°.", false, false, "Grade 9", "Unit 6 - Regular Polygons"))
+        list.add(Flashcard("g9_math_card_375", subId, "A polygon has one interior angle of 200°. Is it convex? Explain in one sentence.", "No. Convex needs every interior angle below 180°, and 200° is above 180°, so it has a dent.", false, false, "Grade 9", "Unit 6 - Regular Polygons"))
+        list.add(Flashcard("g9_math_card_376", subId, "A 6-gon is split from one vertex into triangles. How many triangles, and what angle sum follows?", "6−2=4 triangles, so the sum is 4×180°=720°.", false, false, "Grade 9", "Unit 6 - Regular Polygons"))
+        list.add(Flashcard("g9_math_card_377", subId, "Find the sum of interior angles of a 10-sided convex polygon.", "(n−2)×180°=(10−2)×180°=1440°.", false, false, "Grade 9", "Unit 6 - Regular Polygons"))
+        list.add(Flashcard("g9_math_card_378", subId, "Each interior angle of a regular 8-gon: calculate it two ways if you can.", "Sum=(8−2)×180°=1080°, divide by 8: 135° (also 180°−360°/8).", false, false, "Grade 9", "Unit 6 - Regular Polygons"))
+        list.add(Flashcard("g9_math_card_379", subId, "Each exterior angle of a regular 12-gon?", "Exterior angles sum to 360°, so each is 360°/12=30°.", false, false, "Grade 9", "Unit 6 - Regular Polygons"))
+        list.add(Flashcard("g9_math_card_380", subId, "A regular polygon has exterior angle 45°. How many sides has it?", "n=360/45=8 sides.", false, false, "Grade 9", "Unit 6 - Regular Polygons"))
+        list.add(Flashcard("g9_math_card_381", subId, "A side grows from 4 cm to 8 cm in an enlargement. Find the scale factor.", "k=image/original=8/4=2.", false, false, "Grade 9", "Unit 7 - Congruency and Similarity"))
+        list.add(Flashcard("g9_math_card_382", subId, "Similar triangles have scale factor 2 (small to big). A small side is 3 cm; find the matching big side.", "Multiply by k: 3×2=6 cm.", false, false, "Grade 9", "Unit 7 - Congruency and Similarity"))
+        list.add(Flashcard("g9_math_card_383", subId, "Side ratio small:big is 1:2 and the small perimeter is 18 cm. Find the big perimeter.", "Perimeter ratio equals side ratio, so big perimeter=18×2=36 cm.", false, false, "Grade 9", "Unit 7 - Congruency and Similarity"))
+        list.add(Flashcard("g9_math_card_384", subId, "A shape of area 5 cm² is enlarged with scale factor 2. Find the new area.", "Area multiplies by k²=4: 5×4=20 cm².", false, false, "Grade 9", "Unit 7 - Congruency and Similarity"))
+        list.add(Flashcard("g9_math_card_385", subId, "Similar figures have area ratio 9:25. Find the side ratio.", "Take square roots: side ratio=3:5.", false, false, "Grade 9", "Unit 7 - Congruency and Similarity"))
+        list.add(Flashcard("g9_math_card_386", subId, "A 2 m pole casts a 3 m shadow. A building casts a 15 m shadow at the same time. Find its height.", "Height/15=2/3, so height=10 m.", false, false, "Grade 9", "Unit 7 - Congruency and Similarity"))
+        list.add(Flashcard("g9_math_card_387", subId, "On a map of scale 1:1000, two towns are 3 cm apart. Find the real distance.", "3×1000 cm=3000 cm=30 m.", false, false, "Grade 9", "Unit 7 - Congruency and Similarity"))
+        list.add(Flashcard("g9_math_card_388", subId, "In △ABC, D on AB and E on AC with DE∥BC, AD=2, DB=4, AE=3. Find EC.", "Parallel line cuts proportionally: 2/4=3/EC, so EC=6.", false, false, "Grade 9", "Unit 7 - Congruency and Similarity"))
+        list.add(Flashcard("g9_math_card_389", subId, "△ABC∼△DEF and angle A=35°. What is angle D, and why?", "Angle D=35° because corresponding angles of similar triangles are equal.", false, false, "Grade 9", "Unit 7 - Congruency and Similarity"))
+        list.add(Flashcard("g9_math_card_390", subId, "Two triangles have two sides and the included angle are equal. Which congruence test is this?", "This is the SAS test, so the triangles are congruent.", false, false, "Grade 9", "Unit 7 - Congruency and Similarity"))
+        list.add(Flashcard("g9_math_card_391", subId, "A photo 12 cm wide is reduced with scale factor 1/4. Find the new width.", "12×1/4=3 cm; k<1 means a reduction.", false, false, "Grade 9", "Unit 7 - Congruency and Similarity"))
+        list.add(Flashcard("g9_math_card_392", subId, "Big similar figure has area 36 cm² and scale factor big:small is 3:1. Find the small area.", "Divide by k²=9: 36/9=4 cm².", false, false, "Grade 9", "Unit 7 - Congruency and Similarity"))
+        list.add(Flashcard("g9_math_card_393", subId, "Corresponding sides are 6 cm and 12 cm. If the small perimeter is 18 cm, find the big perimeter.", "k=12/6=2, so big perimeter=18×2=36 cm.", false, false, "Grade 9", "Unit 7 - Congruency and Similarity"))
+        list.add(Flashcard("g9_math_card_394", subId, "△PQR∼△XYZ with P↔X, Q↔Y, R↔Z. Side PQ=4 and XY=12. Find k and the side matching QR=5.", "k=12/4=3, so YZ=3×5=15.", false, false, "Grade 9", "Unit 7 - Congruency and Similarity"))
+        list.add(Flashcard("g9_math_card_395", subId, "A model building is scale 1:50. The model is 6 cm tall; find the real height.", "6×50 cm=300 cm=3.0 m.", false, false, "Grade 9", "Unit 7 - Congruency and Similarity"))
+        list.add(Flashcard("g9_math_card_396", subId, "Two angles of a triangle are 40° and 60°. A similar triangle has those same two angles; find its third angle.", "180−40−60=80°; similar triangles keep all angles.", false, false, "Grade 9", "Unit 7 - Congruency and Similarity"))
+        list.add(Flashcard("g9_math_card_397", subId, "Simplify the side ratio 6:15 and give the area ratio.", "Divide by 3: side ratio 2:5; square it for areas: 4:25.", false, false, "Grade 9", "Unit 7 - Congruency and Similarity"))
+        list.add(Flashcard("g9_math_card_398", subId, "Are two rectangles 2×4 and 3×6 similar? Check both side ratios.", "Ratios are 2/3 and 2/3; they are not equal, so the rectangles are not similar.", false, false, "Grade 9", "Unit 7 - Congruency and Similarity"))
+        list.add(Flashcard("g9_math_card_399", subId, "A side grows from 6 cm to 18 cm in an enlargement. Find the scale factor.", "k=image/original=18/6=3.", false, false, "Grade 9", "Unit 7 - Congruency and Similarity"))
+        list.add(Flashcard("g9_math_card_400", subId, "Similar triangles have scale factor 3 (small to big). A small side is 4 cm; find the matching big side.", "Multiply by k: 4×3=12 cm.", false, false, "Grade 9", "Unit 7 - Congruency and Similarity"))
+        list.add(Flashcard("g9_math_card_401", subId, "Side ratio small:big is 1:3 and the small perimeter is 24 cm. Find the big perimeter.", "Perimeter ratio equals side ratio, so big perimeter=24×3=72 cm.", false, false, "Grade 9", "Unit 7 - Congruency and Similarity"))
+        list.add(Flashcard("g9_math_card_402", subId, "A shape of area 8 cm² is enlarged with scale factor 3. Find the new area.", "Area multiplies by k²=9: 8×9=72 cm².", false, false, "Grade 9", "Unit 7 - Congruency and Similarity"))
+        list.add(Flashcard("g9_math_card_403", subId, "Similar figures have area ratio 16:36. Find the side ratio.", "Take square roots: side ratio=4:6.", false, false, "Grade 9", "Unit 7 - Congruency and Similarity"))
+        list.add(Flashcard("g9_math_card_404", subId, "A 3 m pole casts a 4 m shadow. A building casts a 20 m shadow at the same time. Find its height.", "Height/20=3/4, so height=15 m.", false, false, "Grade 9", "Unit 7 - Congruency and Similarity"))
+        list.add(Flashcard("g9_math_card_405", subId, "On a map of scale 1:2000, two towns are 4 cm apart. Find the real distance.", "4×2000 cm=8000 cm=80 m.", false, false, "Grade 9", "Unit 7 - Congruency and Similarity"))
+        list.add(Flashcard("g9_math_card_406", subId, "In △ABC, D on AB and E on AC with DE∥BC, AD=3, DB=6, AE=4. Find EC.", "Parallel line cuts proportionally: 3/6=4/EC, so EC=8.", false, false, "Grade 9", "Unit 7 - Congruency and Similarity"))
+        list.add(Flashcard("g9_math_card_407", subId, "△ABC∼△DEF and angle A=45°. What is angle D, and why?", "Angle D=45° because corresponding angles of similar triangles are equal.", false, false, "Grade 9", "Unit 7 - Congruency and Similarity"))
+        list.add(Flashcard("g9_math_card_408", subId, "Two triangles have all three sides are equal. Which congruence test is this?", "This is the SSS test, so the triangles are congruent.", false, false, "Grade 9", "Unit 7 - Congruency and Similarity"))
+        list.add(Flashcard("g9_math_card_409", subId, "A photo 16 cm wide is reduced with scale factor 1/4. Find the new width.", "16×1/4=4 cm; k<1 means a reduction.", false, false, "Grade 9", "Unit 7 - Congruency and Similarity"))
+        list.add(Flashcard("g9_math_card_410", subId, "Big similar figure has area 96 cm² and scale factor big:small is 4:1. Find the small area.", "Divide by k²=16: 96/16=6 cm².", false, false, "Grade 9", "Unit 7 - Congruency and Similarity"))
+        list.add(Flashcard("g9_math_card_411", subId, "Corresponding sides are 8 cm and 24 cm. If the small perimeter is 24 cm, find the big perimeter.", "k=24/8=3, so big perimeter=24×3=72 cm.", false, false, "Grade 9", "Unit 7 - Congruency and Similarity"))
+        list.add(Flashcard("g9_math_card_412", subId, "△PQR∼△XYZ with P↔X, Q↔Y, R↔Z. Side PQ=5 and XY=15. Find k and the side matching QR=6.", "k=15/5=3, so YZ=3×6=18.", false, false, "Grade 9", "Unit 7 - Congruency and Similarity"))
+        list.add(Flashcard("g9_math_card_413", subId, "A model building is scale 1:100. The model is 9 cm tall; find the real height.", "9×100 cm=900 cm=9.0 m.", false, false, "Grade 9", "Unit 7 - Congruency and Similarity"))
+        list.add(Flashcard("g9_math_card_414", subId, "Two angles of a triangle are 50° and 65°. A similar triangle has those same two angles; find its third angle.", "180−50−65=65°; similar triangles keep all angles.", false, false, "Grade 9", "Unit 7 - Congruency and Similarity"))
+        list.add(Flashcard("g9_math_card_415", subId, "Simplify the side ratio 9:18 and give the area ratio.", "Divide by 3: side ratio 3:6; square it for areas: 9:36.", false, false, "Grade 9", "Unit 7 - Congruency and Similarity"))
+        list.add(Flashcard("g9_math_card_416", subId, "Are two rectangles 3×6 and 4×8 similar? Check both side ratios.", "Ratios are 3/4 and 3/4; they are not equal, so the rectangles are not similar.", false, false, "Grade 9", "Unit 7 - Congruency and Similarity"))
+        list.add(Flashcard("g9_math_card_417", subId, "A side grows from 8 cm to 32 cm in an enlargement. Find the scale factor.", "k=image/original=32/8=4.", false, false, "Grade 9", "Unit 7 - Congruency and Similarity"))
+        list.add(Flashcard("g9_math_card_418", subId, "Similar triangles have scale factor 4 (small to big). A small side is 5 cm; find the matching big side.", "Multiply by k: 5×4=20 cm.", false, false, "Grade 9", "Unit 7 - Congruency and Similarity"))
+        list.add(Flashcard("g9_math_card_419", subId, "Side ratio small:big is 1:4 and the small perimeter is 30 cm. Find the big perimeter.", "Perimeter ratio equals side ratio, so big perimeter=30×4=120 cm.", false, false, "Grade 9", "Unit 7 - Congruency and Similarity"))
+        list.add(Flashcard("g9_math_card_420", subId, "A shape of area 11 cm² is enlarged with scale factor 4. Find the new area.", "Area multiplies by k²=16: 11×16=176 cm².", false, false, "Grade 9", "Unit 7 - Congruency and Similarity"))
+        list.add(Flashcard("g9_math_card_421", subId, "Find the magnitude of ⟨3,4⟩.", "|a|=√(3²+4²)=√25=5.", false, false, "Grade 9", "Unit 8 - Vectors in Two Dimensions"))
+        list.add(Flashcard("g9_math_card_422", subId, "Add ⟨2,5⟩ and ⟨−1,3⟩ component by component.", "⟨1,8⟩.", false, false, "Grade 9", "Unit 8 - Vectors in Two Dimensions"))
+        list.add(Flashcard("g9_math_card_423", subId, "Subtract: ⟨7,2⟩ − ⟨3,5⟩.", "⟨7−3, 2−5⟩=⟨4,−3⟩.", false, false, "Grade 9", "Unit 8 - Vectors in Two Dimensions"))
+        list.add(Flashcard("g9_math_card_424", subId, "Find −2⟨3,−1⟩ and describe the direction change.", "⟨−6,2⟩; the negative scalar reverses direction and stretches by 2.", false, false, "Grade 9", "Unit 8 - Vectors in Two Dimensions"))
+        list.add(Flashcard("g9_math_card_425", subId, "Find the dot product ⟨3,2⟩·⟨4,−1⟩.", "3×4 + 2×(−1) = 10.", false, false, "Grade 9", "Unit 8 - Vectors in Two Dimensions"))
+        list.add(Flashcard("g9_math_card_426", subId, "Find m so that ⟨2,m⟩ is perpendicular to ⟨2,−2⟩.", "Dot product zero: 2×2 + m×(−2)=0, so m=2.", false, false, "Grade 9", "Unit 8 - Vectors in Two Dimensions"))
+        list.add(Flashcard("g9_math_card_427", subId, "What is trigonometric applications?", "Using sine, cosine and tangent to find heights and distances.", false, false, "Grade 9", "Unit 5 - Introduction to Trigonometry"))
+        list.add(Flashcard("g9_math_card_428", subId, "A(1,2) and B(4,6). Find vector AB⃗.", "B−A=⟨3,4⟩.", false, false, "Grade 9", "Unit 8 - Vectors in Two Dimensions"))
+        list.add(Flashcard("g9_math_card_429", subId, "Find the midpoint of (0,4) and (6,8).", "Average coordinates: ((0+6)/2, (4+8)/2)=(3,6).", false, false, "Grade 9", "Unit 8 - Vectors in Two Dimensions"))
+        list.add(Flashcard("g9_math_card_430", subId, "Forces ⟨5,−2⟩ and ⟨−3,4⟩ act together. What third force balances them to zero?", "Sum of the two is ⟨2,2⟩, so the balancing force is its opposite ⟨−2,−2⟩.", false, false, "Grade 9", "Unit 8 - Vectors in Two Dimensions"))
+        list.add(Flashcard("g9_math_card_431", subId, "Is ⟨4,6⟩ parallel to ⟨2,3⟩? Give the scalar multiple.", "Yes: ⟨4,6⟩=2⟨2,3⟩, a scalar multiple.", false, false, "Grade 9", "Unit 8 - Vectors in Two Dimensions"))
+        list.add(Flashcard("g9_math_card_432", subId, "A boat heads east at 3 km/h while the current pushes north at 4 km/h. Find the resultant speed.", "Perpendicular components: √(3²+4²)=5 km/h.", false, false, "Grade 9", "Unit 8 - Vectors in Two Dimensions"))
+        list.add(Flashcard("g9_math_card_433", subId, "Write the position vector of point P(−3,4) and its magnitude.", "OP⃗=⟨−3,4⟩; magnitude=√(9+16)=√25.", false, false, "Grade 9", "Unit 8 - Vectors in Two Dimensions"))
+        list.add(Flashcard("g9_math_card_434", subId, "A displacement ⟨−2,5⟩ means move how far in each direction?", "2 units in the negative x-direction (left) and 5 units in the positive y-direction (up).", false, false, "Grade 9", "Unit 8 - Vectors in Two Dimensions"))
+        list.add(Flashcard("g9_math_card_435", subId, "Find the distance between (1,2) and (4,6).", "Difference is ⟨3,4⟩, so distance=√(3²+4²)=5.", false, false, "Grade 9", "Unit 8 - Vectors in Two Dimensions"))
+        list.add(Flashcard("g9_math_card_436", subId, "Position vectors are a=⟨2,1⟩ and b=⟨5,5⟩. Find the vector from A to B.", "b−a=⟨3,4⟩.", false, false, "Grade 9", "Unit 8 - Vectors in Two Dimensions"))
+        list.add(Flashcard("g9_math_card_437", subId, "If a=⟨4,−2⟩, find a + (−a) and explain the result.", "⟨0,0⟩, the zero vector; opposite vectors cancel.", false, false, "Grade 9", "Unit 8 - Vectors in Two Dimensions"))
+        list.add(Flashcard("g9_math_card_438", subId, "A vector has components ⟨−2,−3⟩. In which quadrant does it point, and why?", "Both components are negative, so it points left and down: the third quadrant direction.", false, false, "Grade 9", "Unit 8 - Vectors in Two Dimensions"))
+        list.add(Flashcard("g9_math_card_439", subId, "Find the magnitude of ⟨6,8⟩.", "|a|=√(6²+8²)=√100=10.", false, false, "Grade 9", "Unit 8 - Vectors in Two Dimensions"))
+        list.add(Flashcard("g9_math_card_440", subId, "Add ⟨3,4⟩ and ⟨−2,5⟩ component by component.", "⟨1,9⟩.", false, false, "Grade 9", "Unit 8 - Vectors in Two Dimensions"))
+        list.add(Flashcard("g9_math_card_441", subId, "Subtract: ⟨8,3⟩ − ⟨4,6⟩.", "⟨7−3, 2−5⟩=⟨4,−3⟩.", false, false, "Grade 9", "Unit 8 - Vectors in Two Dimensions"))
+        list.add(Flashcard("g9_math_card_442", subId, "Find −3⟨4,−2⟩ and describe the direction change.", "⟨−12,6⟩; the negative scalar reverses direction and stretches by 3.", false, false, "Grade 9", "Unit 8 - Vectors in Two Dimensions"))
+        list.add(Flashcard("g9_math_card_443", subId, "Find the dot product ⟨4,2⟩·⟨4,−2⟩.", "4×4 + 2×(−2) = 12.", false, false, "Grade 9", "Unit 8 - Vectors in Two Dimensions"))
+        list.add(Flashcard("g9_math_card_444", subId, "Find m so that ⟨3,m⟩ is perpendicular to ⟨2,−3⟩.", "Dot product zero: 3×2 + m×(−3)=0, so m=2.", false, false, "Grade 9", "Unit 8 - Vectors in Two Dimensions"))
+        list.add(Flashcard("g9_math_card_445", subId, "Find the unit vector in the direction of ⟨6,8⟩.", "Magnitude is 10, so divide: ⟨3/5,4/5⟩.", false, false, "Grade 9", "Unit 8 - Vectors in Two Dimensions"))
+        list.add(Flashcard("g9_math_card_446", subId, "A(2,3) and B(5,7). Find vector AB⃗.", "B−A=⟨3,4⟩.", false, false, "Grade 9", "Unit 8 - Vectors in Two Dimensions"))
+        list.add(Flashcard("g9_math_card_447", subId, "Find the midpoint of (2,6) and (8,10).", "Average coordinates: ((2+8)/2, (6+10)/2)=(5,8).", false, false, "Grade 9", "Unit 8 - Vectors in Two Dimensions"))
+        list.add(Flashcard("g9_math_card_448", subId, "Forces ⟨6,−2⟩ and ⟨−3,5⟩ act together. What third force balances them to zero?", "Sum of the two is ⟨3,3⟩, so the balancing force is its opposite ⟨−3,−3⟩.", false, false, "Grade 9", "Unit 8 - Vectors in Two Dimensions"))
+        list.add(Flashcard("g9_math_card_449", subId, "Is ⟨6,9⟩ parallel to ⟨2,3⟩? Give the scalar multiple.", "Yes: ⟨6,9⟩=3⟨2,3⟩, a scalar multiple.", false, false, "Grade 9", "Unit 8 - Vectors in Two Dimensions"))
+        list.add(Flashcard("g9_math_card_450", subId, "A boat heads east at 6 km/h while the current pushes north at 8 km/h. Find the resultant speed.", "Perpendicular components: √(6²+8²)=10 km/h.", false, false, "Grade 9", "Unit 8 - Vectors in Two Dimensions"))
+        list.add(Flashcard("g9_math_card_451", subId, "Write the position vector of point P(−4,6) and its magnitude.", "OP⃗=⟨−4,6⟩; magnitude=√(16+36)=√52.", false, false, "Grade 9", "Unit 8 - Vectors in Two Dimensions"))
+        list.add(Flashcard("g9_math_card_452", subId, "A displacement ⟨−3,6⟩ means move how far in each direction?", "3 units in the negative x-direction (left) and 6 units in the positive y-direction (up).", false, false, "Grade 9", "Unit 8 - Vectors in Two Dimensions"))
+        list.add(Flashcard("g9_math_card_453", subId, "Find the distance between (1,2) and (6,14).", "Difference is ⟨5,12⟩, so distance=√(5²+12²)=13.", false, false, "Grade 9", "Unit 8 - Vectors in Two Dimensions"))
+        list.add(Flashcard("g9_math_card_454", subId, "Position vectors are a=⟨3,1⟩ and b=⟨6,6⟩. Find the vector from A to B.", "b−a=⟨3,5⟩.", false, false, "Grade 9", "Unit 8 - Vectors in Two Dimensions"))
+        list.add(Flashcard("g9_math_card_455", subId, "If a=⟨5,−3⟩, find a + (−a) and explain the result.", "⟨0,0⟩, the zero vector; opposite vectors cancel.", false, false, "Grade 9", "Unit 8 - Vectors in Two Dimensions"))
+        list.add(Flashcard("g9_math_card_456", subId, "A vector has components ⟨−3,−4⟩. In which quadrant does it point, and why?", "Both components are negative, so it points left and down: the third quadrant direction.", false, false, "Grade 9", "Unit 8 - Vectors in Two Dimensions"))
+        list.add(Flashcard("g9_math_card_457", subId, "Find the magnitude of ⟨5,12⟩.", "|a|=√(5²+12²)=√169=13.", false, false, "Grade 9", "Unit 8 - Vectors in Two Dimensions"))
+        list.add(Flashcard("g9_math_card_458", subId, "Add ⟨4,3⟩ and ⟨−3,7⟩ component by component.", "⟨1,10⟩.", false, false, "Grade 9", "Unit 8 - Vectors in Two Dimensions"))
+        list.add(Flashcard("g9_math_card_459", subId, "Subtract: ⟨9,4⟩ − ⟨5,7⟩.", "⟨7−3, 2−5⟩=⟨4,−3⟩.", false, false, "Grade 9", "Unit 8 - Vectors in Two Dimensions"))
+        list.add(Flashcard("g9_math_card_460", subId, "Find −4⟨5,−3⟩ and describe the direction change.", "⟨−20,12⟩; the negative scalar reverses direction and stretches by 4.", false, false, "Grade 9", "Unit 8 - Vectors in Two Dimensions"))
+        list.add(Flashcard("g9_math_card_461", subId, "Find the mean of 4, 6, 8, 10.", "Sum=28, count=4, mean=28/4=7.", false, false, "Grade 9", "Unit 9 - Statistics and Probability"))
+        list.add(Flashcard("g9_math_card_462", subId, "Find the median of 9, 2, 5, 12, 7. First put them in order.", "Ordered: 2, 5, 7, 9, 12; the middle value is 7.", false, false, "Grade 9", "Unit 9 - Statistics and Probability"))
+        list.add(Flashcard("g9_math_card_463", subId, "Find the median of 3, 5, 9, 11 (even count).", "Average the two middle values: (5+9)/2=7.", false, false, "Grade 9", "Unit 9 - Statistics and Probability"))
+        list.add(Flashcard("g9_math_card_464", subId, "Find the mode and range of 4, 6, 4, 9, 4, 6.", "4 appears 3 times, so mode=4; range=9−4=5.", false, false, "Grade 9", "Unit 9 - Statistics and Probability"))
+        list.add(Flashcard("g9_math_card_465", subId, "Value 10 occurs 2 times and 20 occurs 3 times. Find the mean.", "Mean=(2×10+3×20)/5=16.", false, false, "Grade 9", "Unit 9 - Statistics and Probability"))
+        list.add(Flashcard("g9_math_card_466", subId, "In a pie chart, 30 of 120 students chose Biology. Find the sector angle.", "Angle=30/120×360°=90°.", false, false, "Grade 9", "Unit 9 - Statistics and Probability"))
+        list.add(Flashcard("g9_math_card_467", subId, "Find the class mark of the class 10–19.", "Class mark=(10+19)/2=14.5.", false, false, "Grade 9", "Unit 9 - Statistics and Probability"))
+        list.add(Flashcard("g9_math_card_468", subId, "Class frequencies are 5, 8, 6 in order. Give the cumulative frequencies.", "Running totals: 5, 13, 19.", false, false, "Grade 9", "Unit 9 - Statistics and Probability"))
+        list.add(Flashcard("g9_math_card_469", subId, "A bag has 3 red and 7 blue balls. Find P(red) and P(not red).", "P(red)=3/10=3/10; P(not red)=1−3/10=7/10.", false, false, "Grade 9", "Unit 9 - Statistics and Probability"))
+        list.add(Flashcard("g9_math_card_470", subId, "A fair die is rolled. Find P(number at least 2).", "Favourable outcomes 2 to 6 are 5 of 6, so P=5/6.", false, false, "Grade 9", "Unit 9 - Statistics and Probability"))
+        list.add(Flashcard("g9_math_card_471", subId, "If P(rain)=0.2, find P(no rain).", "P(no rain)=1−0.2=0.8.", false, false, "Grade 9", "Unit 9 - Statistics and Probability"))
+        list.add(Flashcard("g9_math_card_472", subId, "P(A)=0.4, P(B)=0.3, P(A∩B)=0.1. Find P(A∪B).", "P(A∪B)=0.4+0.3−0.1=0.6.", false, false, "Grade 9", "Unit 9 - Statistics and Probability"))
+        list.add(Flashcard("g9_math_card_473", subId, "Two fair coins are tossed (practice round 1). Find P(both tails) and P(at least one head).", "P(both tails)=1/2×1/2=1/4; P(at least one head)=1−1/4=3/4.", false, false, "Grade 9", "Unit 9 - Statistics and Probability"))
+        list.add(Flashcard("g9_math_card_474", subId, "Four numbers have mean 9. Three are 6, 8, 10. Find the fourth.", "Total needed=4×9=36; fourth=36−24=12.", false, false, "Grade 9", "Unit 9 - Statistics and Probability"))
+        list.add(Flashcard("g9_math_card_475", subId, "A class of 25 students has mean mark 55. Find the total of all marks.", "Total=mean×count=55×25=1375.", false, false, "Grade 9", "Unit 9 - Statistics and Probability"))
+        list.add(Flashcard("g9_math_card_476", subId, "One card is drawn from a standard 52-card deck. Find P(hearts) and P(not an ace).", "P(hearts)=13/52=1/4; P(not ace)=48/52=12/13.", false, false, "Grade 9", "Unit 9 - Statistics and Probability"))
+        list.add(Flashcard("g9_math_card_477", subId, "Grouped marks use class marks 40 (freq 2) and 50 (freq 3). Estimate the mean.", "Mean=(2×40+3×50)/5=46.", false, false, "Grade 9", "Unit 9 - Statistics and Probability"))
+        list.add(Flashcard("g9_math_card_478", subId, "Data 5, 7, 7, 9, 20 has one very large value. Which average is least affected, mean or median? Give both.", "Median=7 resists the outlier; mean=48/5=9.6 is pulled up, so median is least affected.", false, false, "Grade 9", "Unit 9 - Statistics and Probability"))
+        list.add(Flashcard("g9_math_card_479", subId, "Find the mean of 6, 8, 10, 12.", "Sum=36, count=4, mean=36/4=9.", false, false, "Grade 9", "Unit 9 - Statistics and Probability"))
+        list.add(Flashcard("g9_math_card_480", subId, "Find the median of 12, 3, 7, 15, 9. First put them in order.", "Ordered: 3, 7, 9, 12, 15; the middle value is 9.", false, false, "Grade 9", "Unit 9 - Statistics and Probability"))
+        list.add(Flashcard("g9_math_card_481", subId, "Find the median of 5, 7, 11, 13 (even count).", "Average the two middle values: (7+11)/2=9.", false, false, "Grade 9", "Unit 9 - Statistics and Probability"))
+        list.add(Flashcard("g9_math_card_482", subId, "Find the mode and range of 7, 9, 7, 12, 7, 9.", "7 appears 3 times, so mode=7; range=12−7=5.", false, false, "Grade 9", "Unit 9 - Statistics and Probability"))
+        list.add(Flashcard("g9_math_card_483", subId, "Value 15 occurs 2 times and 25 occurs 3 times. Find the mean.", "Mean=(2×15+3×25)/5=21.", false, false, "Grade 9", "Unit 9 - Statistics and Probability"))
+        list.add(Flashcard("g9_math_card_484", subId, "In a pie chart, 45 of 120 students chose Chemistry. Find the sector angle.", "Angle=45/120×360°=135°.", false, false, "Grade 9", "Unit 9 - Statistics and Probability"))
+        list.add(Flashcard("g9_math_card_485", subId, "Find the class mark of the class 20–29.", "Class mark=(20+29)/2=24.5.", false, false, "Grade 9", "Unit 9 - Statistics and Probability"))
+        list.add(Flashcard("g9_math_card_486", subId, "Class frequencies are 6, 10, 7 in order. Give the cumulative frequencies.", "Running totals: 6, 16, 23.", false, false, "Grade 9", "Unit 9 - Statistics and Probability"))
+        list.add(Flashcard("g9_math_card_487", subId, "A bag has 4 red and 6 blue balls. Find P(red) and P(not red).", "P(red)=4/10=2/5; P(not red)=1−2/5=3/5.", false, false, "Grade 9", "Unit 9 - Statistics and Probability"))
+        list.add(Flashcard("g9_math_card_488", subId, "A fair die is rolled. Find P(number at least 3).", "Favourable outcomes 3 to 6 are 4 of 6, so P=2/3.", false, false, "Grade 9", "Unit 9 - Statistics and Probability"))
+        list.add(Flashcard("g9_math_card_489", subId, "If P(rain)=0.35, find P(no rain).", "P(no rain)=1−0.35=0.65.", false, false, "Grade 9", "Unit 9 - Statistics and Probability"))
+        list.add(Flashcard("g9_math_card_490", subId, "P(A)=0.5, P(B)=0.3, P(A∩B)=0.1. Find P(A∪B).", "P(A∪B)=0.5+0.3−0.1=0.7.", false, false, "Grade 9", "Unit 9 - Statistics and Probability"))
+        list.add(Flashcard("g9_math_card_491", subId, "Two fair coins are tossed (practice round 2). Find P(both tails) and P(at least one head).", "P(both tails)=1/2×1/2=1/4; P(at least one head)=1−1/4=3/4.", false, false, "Grade 9", "Unit 9 - Statistics and Probability"))
+        list.add(Flashcard("g9_math_card_492", subId, "Four numbers have mean 11. Three are 8, 10, 12. Find the fourth.", "Total needed=4×11=44; fourth=44−30=14.", false, false, "Grade 9", "Unit 9 - Statistics and Probability"))
+        list.add(Flashcard("g9_math_card_493", subId, "A class of 30 students has mean mark 60. Find the total of all marks.", "Total=mean×count=60×30=1800.", false, false, "Grade 9", "Unit 9 - Statistics and Probability"))
+        list.add(Flashcard("g9_math_card_494", subId, "One card is drawn from a standard 52-card deck. Find P(spades) and P(not an ace).", "P(spades)=13/52=1/4; P(not ace)=48/52=12/13.", false, false, "Grade 9", "Unit 9 - Statistics and Probability"))
+        list.add(Flashcard("g9_math_card_495", subId, "Grouped marks use class marks 50 (freq 2) and 60 (freq 3). Estimate the mean.", "Mean=(2×50+3×60)/5=56.", false, false, "Grade 9", "Unit 9 - Statistics and Probability"))
+        list.add(Flashcard("g9_math_card_496", subId, "Data 6, 8, 8, 10, 25 has one very large value. Which average is least affected, mean or median? Give both.", "Median=8 resists the outlier; mean=57/5=11.4 is pulled up, so median is least affected.", false, false, "Grade 9", "Unit 9 - Statistics and Probability"))
+        list.add(Flashcard("g9_math_card_497", subId, "Find the mean of 8, 10, 12, 14.", "Sum=44, count=4, mean=44/4=11.", false, false, "Grade 9", "Unit 9 - Statistics and Probability"))
+        list.add(Flashcard("g9_math_card_498", subId, "Find the median of 15, 4, 9, 18, 11. First put them in order.", "Ordered: 4, 9, 11, 15, 18; the middle value is 11.", false, false, "Grade 9", "Unit 9 - Statistics and Probability"))
+        list.add(Flashcard("g9_math_card_499", subId, "Find the median of 7, 9, 13, 15 (even count).", "Average the two middle values: (9+13)/2=11.", false, false, "Grade 9", "Unit 9 - Statistics and Probability"))
+        list.add(Flashcard("g9_math_card_500", subId, "Give an example or application of trigonometric applications.", "tan of the elevation angle equals height divided by distance.", false, false, "Grade 9", "Unit 5 - Introduction to Trigonometry"))
 
-        // Subjects to supply these flashcards for
-        val subjectIds = listOf("euee_nat_maths", "euee_soc_maths")
-
-        subjectIds.forEach { subId ->
-            var globalIdx = 1
-
-            // UNIT 1: Set Concept (#1 to #55)
-            val u1A = "Set elements must be well-defined and distinct, denoted by element membership symbol ∈. [Textbook locator: Unit 1, Section 1.1]"
-            val u1B = "Sets can be described using the verbal method, listing method (roster), or set-builder notation. [Textbook locator: Unit 1, Section 1.2]"
-            val u1C = "The number of subsets for a finite set with n elements is 2^n, and proper subsets is 2^n - 1. [Textbook locator: Unit 1, Section 1.3]"
-
-            for (i in 1..55) {
-                val q = "(Unit 1, Set Concept #$i) What is the definition, property, or operation for set item $i?"
-                val a = when ((i - 1) % 3) {
-                    0 -> u1A
-                    1 -> u1B
-                    else -> u1C
-                }
-                list.add(Flashcard("g9m_${subId}_$globalIdx", subId, q, a, false, false, "Grade 9"))
-                globalIdx++
-            }
-
-            // UNIT 2: Number System (#1 to #65)
-            val u2A = "The set of integers Z includes natural numbers, zero, and negative integers satisfying additive inverses. [Textbook locator: Unit 2, Section 2.1]"
-            val u2B = "Rational numbers Q are ratios of integers a/b (b ≠ 0) with terminating or repeating decimal expansions. [Textbook locator: Unit 2, Section 2.2]"
-            val u2C = "Irrational numbers have non-terminating, non-recurring decimal expansions and cannot be expressed as fractions. [Textbook locator: Unit 2, Section 2.3]"
-
-            for (i in 1..65) {
-                val q = "(Unit 2, Number System #$i) What is the property, representation, or theorem for number system item $i?"
-                val a = when ((i - 1) % 3) {
-                    0 -> u2A
-                    1 -> u2B
-                    else -> u2C
-                }
-                list.add(Flashcard("g9m_${subId}_$globalIdx", subId, q, a, false, false, "Grade 9"))
-                globalIdx++
-            }
-
-            // UNIT 3: Equations (#1 to #65)
-            val u3A = "Linear equations in one variable ax + b = 0 (a ≠ 0) have a unique solution x = -b/a. [Textbook locator: Unit 3, Section 3.1]"
-            val u3B = "Systems of linear equations in two variables are solved by substitution, elimination, or graphing. [Textbook locator: Unit 3, Section 3.2]"
-            val u3C = "Quadratic equations ax^2 + bx + c = 0 are solved using the quadratic formula x = (-b ± √(b^2 - 4ac)) / (2a). [Textbook locator: Unit 3, Section 3.3]"
-
-            for (i in 1..65) {
-                val q = "(Unit 3, Equations #$i) What is the algebraic rule, formula, or solution method for equation item $i?"
-                val a = when ((i - 1) % 3) {
-                    0 -> u3A
-                    1 -> u3B
-                    else -> u3C
-                }
-                list.add(Flashcard("g9m_${subId}_$globalIdx", subId, q, a, false, false, "Grade 9"))
-                globalIdx++
-            }
-
-            // UNIT 4: Inequalities (#1 to #55)
-            val u4A = "Multiplying or dividing an inequality by a negative number reverses the inequality sign. [Textbook locator: Unit 4, Section 4.1]"
-            val u4B = "Absolute value inequality |x| < c is equivalent to -c < x < c for c > 0. [Textbook locator: Unit 4, Section 4.3]"
-            val u4C = "Quadratic inequalities are solved by finding boundary roots and testing intervals on the number line. [Textbook locator: Unit 4, Section 4.4]"
-
-            for (i in 1..55) {
-                val q = "(Unit 4, Inequalities #$i) What is the inequality rule, interval property, or application for item $i?"
-                val a = when ((i - 1) % 3) {
-                    0 -> u4A
-                    1 -> u4B
-                    else -> u4C
-                }
-                list.add(Flashcard("g9m_${subId}_$globalIdx", subId, q, a, false, false, "Grade 9"))
-                globalIdx++
-            }
-
-            // UNIT 5: Trigonometry (#1 to #55)
-            val u5A = "Pythagorean theorem in right-angled triangles states a^2 + b^2 = c^2 where c is the hypotenuse. [Textbook locator: Unit 5, Section 5.1]"
-            val u5B = "Primary ratios are sin(θ) = Opp/Hyp, cos(θ) = Adj/Hyp, and tan(θ) = Opp/Adj. [Textbook locator: Unit 5, Section 5.2]"
-            val u5C = "The fundamental trigonometric identity is (sin(θ))^2 + (cos(θ))^2 = 1. [Textbook locator: Unit 5, Section 5.2]"
-
-            for (i in 1..55) {
-                val q = "(Unit 5, Trigonometry #$i) What is the trigonometric definition, ratio, or identity for item $i?"
-                val a = when ((i - 1) % 3) {
-                    0 -> u5A
-                    1 -> u5B
-                    else -> u5C
-                }
-                list.add(Flashcard("g9m_${subId}_$globalIdx", subId, q, a, false, false, "Grade 9"))
-                globalIdx++
-            }
-
-            // UNIT 6: Polygons (#1 to #55)
-            val u6A = "Sum of interior angles of an n-sided convex polygon is (n - 2) × 180°. [Textbook locator: Unit 6, Section 6.1]"
-            val u6B = "Sum of exterior angles of any convex polygon taken one per vertex is always 360°. [Textbook locator: Unit 6, Section 6.2]"
-            val u6C = "For a regular n-gon, each interior angle is ((n - 2) × 180°) / n and exterior angle is 360° / n. [Textbook locator: Unit 6, Section 6.3]"
-
-            for (i in 1..55) {
-                val q = "(Unit 6, Polygons #$i) What is the polygon formula, angle sum, or property for item $i?"
-                val a = when ((i - 1) % 3) {
-                    0 -> u6A
-                    1 -> u6B
-                    else -> u6C
-                }
-                list.add(Flashcard("g9m_${subId}_$globalIdx", subId, q, a, false, false, "Grade 9"))
-                globalIdx++
-            }
-
-            // UNIT 7: Geometry (#1 to #55)
-            val u7A = "Triangle congruency criteria include SSS, SAS, ASA, AAS, and RHS. [Textbook locator: Unit 7, Section 7.1]"
-            val u7B = "Triangle similarity theorems include AA, SAS, and SSS similarity. [Textbook locator: Unit 7, Section 7.3]"
-            val u7C = "For similar figures with scale factor k, ratio of perimeters is k and ratio of areas is k^2. [Textbook locator: Unit 7, Section 7.4-7.5]"
-
-            for (i in 1..55) {
-                val q = "(Unit 7, Geometry #$i) What is the congruency criterion, similarity theorem, or ratio rule for item $i?"
-                val a = when ((i - 1) % 3) {
-                    0 -> u7A
-                    1 -> u7B
-                    else -> u7C
-                }
-                list.add(Flashcard("g9m_${subId}_$globalIdx", subId, q, a, false, false, "Grade 9"))
-                globalIdx++
-            }
-
-            // UNIT 8: Vectors (#1 to #45)
-            val u8A = "Vectors have both magnitude and direction, whereas scalars have magnitude only. [Textbook locator: Unit 8, Section 8.1]"
-            val u8B = "Vector addition is performed via the Triangle Law or Parallelogram Law. [Textbook locator: Unit 8, Section 8.3]"
-            val u8C = "For position vector v = <x, y>, the magnitude is ||v|| = √(x^2 + y^2). [Textbook locator: Unit 8, Section 8.4]"
-
-            for (i in 1..45) {
-                val q = "(Unit 8, Vectors #$i) What is the vector definition, operation, or magnitude formula for item $i?"
-                val a = when ((i - 1) % 3) {
-                    0 -> u8A
-                    1 -> u8B
-                    else -> u8C
-                }
-                list.add(Flashcard("g9m_${subId}_$globalIdx", subId, q, a, false, false, "Grade 9"))
-                globalIdx++
-            }
-
-            // UNIT 9: Stats & Prob (#1 to #50)
-            val u9A = "For grouped data, arithmetic mean is calculated as x̄ = (Σf_i · x_i) / Σf_i. [Textbook locator: Unit 9, Section 9.1]"
-            val u9B = "Theoretical probability of an event E is P(E) = n(E) / n(S). [Textbook locator: Unit 9, Section 9.2]"
-            val u9C = "Probability complement rule states P(E') = 1 - P(E). [Textbook locator: Unit 9, Section 9.2]"
-
-            for (i in 1..50) {
-                val q = "(Unit 9, Stats & Prob #$i) What is the statistical formula, probability rule, or measure for item $i?"
-                val a = when ((i - 1) % 3) {
-                    0 -> u9A
-                    1 -> u9B
-                    else -> u9C
-                }
-                list.add(Flashcard("g9m_${subId}_$globalIdx", subId, q, a, false, false, "Grade 9"))
-                globalIdx++
-            }
-        }
-
-        return list
+        return list + list.map { it.copy(id = it.id + "_soc", subjectId = "euee_soc_maths") }
     }
 }

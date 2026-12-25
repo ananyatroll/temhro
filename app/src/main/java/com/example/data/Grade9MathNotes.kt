@@ -453,6 +453,15 @@ object Grade9MathNotes {
                 • Worked Example: Calculating the probability of drawing specific cards or rolling dice combinations (Chapter 9, Section 9.2, Pages 352–356).
                 """.trimIndent()
             )
+        addNote(
+            "Unit 5 - Introduction to Trigonometry",
+            "Angles of Elevation and Depression",
+            """
+            - Angle of elevation is measured upward from the horizontal; angle of depression downward from the horizontal.
+            - Use tangent, sine and cosine to find heights and distances: tan(elevation) = height / horizontal distance.
+            """.trimIndent()
+        )
+
         }
 
         return notesList
