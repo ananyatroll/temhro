@@ -23,7 +23,7 @@ object Grade11EconomicsNotes {
 
         // Unit 1
         addNote(
-            "Unit 1 - Theory of Consumer Behavior and Demand",
+            "Unit 1: Theory of Consumer Behavior and Demand — Cardinal and Ordinal Utility Approaches",
             "Cardinal and Ordinal Utility Approaches (Sections 1.1 - 1.4)",
             """
             • Utility: The satisfaction or pleasure derived from the consumption of a good or service. The cardinal approach assumes utility is measurable in units called 'utils', while the ordinal approach assumes consumers can only rank preferences.
@@ -37,7 +37,7 @@ object Grade11EconomicsNotes {
 
         // Unit 2
         addNote(
-            "Unit 2 - Market Structure and the Decision of Firms",
+            "Unit 2: Market Structure and Decision of Firms — Perfect Competition, Monopoly, Monopolistic Competition, Oligopoly",
             "Perfect Competition, Monopoly, Monopolistic Competition, and Oligopoly (Sections 2.1 - 2.5)",
             """
             • Perfect Competition: Characterized by many small firms, homogeneous products, free entry/exit, and perfect information. Firms are 'price takers'.
@@ -51,7 +51,7 @@ object Grade11EconomicsNotes {
 
         // Unit 3
         addNote(
-            "Unit 3 - National Income Accounting",
+            "Unit 3: National Income Accounting — GDP, GNP, Measurement Approaches",
             "GDP, GNP, and Measurement Approaches (Sections 3.1 - 3.7)",
             """
             • Gross Domestic Product (GDP): The total market value of all final goods and services produced within a country's borders in a given year.
@@ -64,7 +64,7 @@ object Grade11EconomicsNotes {
 
         // Unit 4
         addNote(
-            "Unit 4 - Consumption, Saving and Investment",
+            "Unit 4: Consumption, Saving and Investment — Propensities, Determinants, Economic Growth",
             "Propensities, Determinants, and Economic Growth (Sections 4.1 - 4.4)",
             """
             • Consumption Function: The relationship between consumption and disposable income (C = a + bYd). 'a' is autonomous consumption, and 'b' is the Marginal Propensity to Consume (MPC).
@@ -76,19 +76,22 @@ object Grade11EconomicsNotes {
 
         // Unit 5
         addNote(
-            "Unit 5 - Trade and Finance",
+            "Unit 5: Trade and Finance — International Trade Theories, Balance of Payments, Exchange Rates",
             "International Trade Theories, Balance of Payments, and Exchange Rates (Sections 5.1 - 5.7)",
             """
             • Absolute Advantage: Adam Smith's theory that a country should specialize in producing goods it can make more efficiently than others.
             • Comparative Advantage: David Ricardo's theory that trade is beneficial if countries specialize in goods for which they have a lower opportunity cost.
             • Balance of Payments (BOP): A record of all economic transactions between a country's residents and the rest of the world. Includes the Current Account and Capital Account.
             • Exchange Rate Systems: Fixed (pegged by government) and Floating (determined by market supply and demand).
+            
+            More detail:
+            • Finance link: Trade and finance connect through foreign exchange reserves, exchange rate policy and the balance of payments; a current account deficit must be financed by capital inflows or reserves.
             """.trimIndent()
         )
 
         // Unit 6
         addNote(
-            "Unit 6 - Economic Development",
+            "Unit 6: Economic Development — Growth vs Development, HDI, Sustainable Development",
             "Growth vs. Development, HDI, and Sustainable Development (Sections 6.1 - 6.7)",
             """
             • Economic Growth vs. Development: Growth is a quantitative increase in output (GDP), while Development is a qualitative improvement in the standard of living and structural changes.
@@ -100,13 +103,16 @@ object Grade11EconomicsNotes {
 
         // Unit 7
         addNote(
-            "Unit 7 - Main Sectors, Sectorial Policies and Strategies of Ethiopia",
+            "Unit 7: Main Sectors, Sectorial Policies and Strategies of Ethiopia — Agricultural, Industrial, Service Sector Policies",
             "Agricultural, Industrial, and Service Sector Policies (Sections 7.1 - 7.5)",
             """
             • Agricultural Strategies: Uni-modal (focus on smallholders) and Bi-modal (smallholders plus large-scale commercial farms).
             • Problems of Agriculture in Ethiopia: Dependence on rainfall, land fragmentation, traditional technology, and limited access to credit.
             • Industrial Sector Regimes: Imperial (import substitution), Derg (state ownership), and Post-1991 (market-oriented, privatization).
             • Service Sector: Includes education, health, transport, and tourism, playing an increasing role in Ethiopia's GDP.
+            
+            More detail:
+            • Sector strategies: Ethiopia's strategies link agriculture (ADLI), industry (manufacturing and agro-processing) and services (trade, transport, tourism, finance); sectorial policies aim to raise productivity and create jobs in each sector.
             """.trimIndent()
         )
 

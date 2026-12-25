@@ -23,7 +23,7 @@ object Grade11MathNotes {
 
         // Unit 1
         addNote(
-            "Unit 1 - Relations and Functions",
+            "Unit 1: Relations and Functions",
             "Relations, Inverse Relations, and Types of Functions (Sections 1.1 - 1.3)",
             """
             • Relations and Cartesian Products: Given sets A and B, the Cartesian product A × B is the set of all ordered pairs (a, b) where a ∈ A and b ∈ B. A relation R from A to B is a subset of A × B.
@@ -34,11 +34,14 @@ object Grade11MathNotes {
               - Onto (Surjective) Function: Every element in the codomain is mapped to by at least one element in the domain (Range = Codomain).
               - One-to-One and Onto (Bijective) Function: Both injective and surjective.
               - Constant, Linear, Quadratic, Polynomial, Rational, Exponential, and Logarithmic Functions.
+            
+            More detail:
+            • Special functions: Power functions f(x) = x^n; absolute value |x| is distance from zero; signum gives the sign of x; greatest integer [x] is the largest integer not greater than x. Composition (f o g)(x) = f(g(x)) applies g first, then f. Real-life applications model cost, distance and growth.
             """.trimIndent()
         )
 
         addNote(
-            "Unit 1 - Relations and Functions",
+            "Unit 1: Relations and Functions",
             "Composition of Functions and Applications (Sections 1.4 - 1.6)",
             """
             • Composition of Functions: Given functions f: A → B and g: B → C, the composite function g ∘ f is defined by (g ∘ f)(x) = g(f(x)), provided the range of f is a subset of the domain of g.
@@ -50,7 +53,7 @@ object Grade11MathNotes {
 
         // Unit 2
         addNote(
-            "Unit 2 - Rational Expressions and Rational Functions",
+            "Unit 2: Rational Expressions and Functions",
             "Rational Expressions, Equations, Inequalities, and Functions (Sections 2.1 - 2.4)",
             """
             • Rational Expressions: An algebraic expression of the form P(x)/Q(x), where P(x) and Q(x) are polynomials and Q(x) ≠ 0. Simplification, multiplication, division, addition, and subtraction of rational expressions.
@@ -62,7 +65,7 @@ object Grade11MathNotes {
 
         // Unit 3
         addNote(
-            "Unit 3 - Matrices",
+            "Unit 3: Matrices",
             "Matrices, Operations, Special Types, and Elementary Row Operations (Sections 3.1 - 3.4)",
             """
             • Matrix Definition: A rectangular array of numbers arranged in rows (m) and columns (n), denoted as an m × n matrix.
@@ -76,11 +79,14 @@ object Grade11MathNotes {
               2. Multiply a row by a non-zero scalar (kR_i).
               3. Add a scalar multiple of one row to another row (R_i + kR_j).
             - Row Echelon Form and Reduced Row Echelon Form (RREF) using Gaussian elimination.
+            
+            More detail:
+            • Inverse and systems: A square matrix with non-zero determinant has an inverse; A inverse times A gives the identity. Matrices solve systems of linear equations in two or three variables.
             """.trimIndent()
         )
 
         addNote(
-            "Unit 3 - Matrices",
+            "Unit 3: Matrices",
             "Systems of Linear Equations and Matrix Inverse (Sections 3.5 - 3.7)",
             """
             • Systems of Linear Equations: Representing linear systems in matrix form AX = B.
@@ -91,7 +97,7 @@ object Grade11MathNotes {
 
         // Unit 4
         addNote(
-            "Unit 4 - Determinants and Their Properties",
+            "Unit 4: Determinants",
             "Determinants, Minors, Cofactors, Properties, and Applications (Sections 4.1 - 4.7)",
             """
             • Determinants of Order 2 and 3: The determinant of a 2×2 matrix |a b; c d| = ad - bc. Determinant of a 3×3 matrix evaluated using expansion by minors and cofactors or Sarrus' rule.
@@ -109,7 +115,7 @@ object Grade11MathNotes {
 
         // Unit 5
         addNote(
-            "Unit 5 - Vectors",
+            "Unit 5: Vectors",
             "Revision on Vectors, Representation, and Vector Product (Sections 5.1 - 5.3)",
             """
             • Revision on Vectors and Scalars: Scalars have magnitude only; vectors have both magnitude and direction. Geometric and algebraic representation of vectors in 2D and 3D coordinate systems (v = ⟨x, y, z⟩ = xî + yĵ + zk̂).
@@ -118,24 +124,30 @@ object Grade11MathNotes {
             • Vector Product (Cross Product): Defined for 3D vectors yielding a vector orthogonal to both factors:
               - u × v = |î ĵ k̂; u₁ u₂ u₃; v₁ v₂ v₃|
               - Magnitude |u × v| = |u| |v| sin θ represents the area of the parallelogram spanned by u and v.
+            
+            More detail:
+            • Applications: Scalar (dot) product gives work and angles between vectors; vector (cross) product gives area of a parallelogram and a perpendicular vector.
             """.trimIndent()
         )
 
         // Unit 6
         addNote(
-            "Unit 6 - Transformations of the Plane",
+            "Unit 6: Transformations of the Plane",
             "Translation, Reflection, and Rotation (Sections 6.1 - 6.4)",
             """
             • Introduction to Transformations: A transformation is a mapping of a geometric figure onto a new position in the plane (isometries / rigid motions preserve distance and angles).
             • Translation: Sliding a figure horizontally and/or vertically by a translation vector v = ⟨h, k⟩, mapping point (x, y) to (x + h, y + k).
             • Reflection: Flipping a figure across a line of reflection (e.g., x-axis, y-axis, line y = x), mapping points to their symmetric counterparts.
             • Rotation: Turning a figure around a fixed center point (e.g., origin) by a given angle θ (e.g., 90°, 180°, 270°) using rotation matrices.
+            
+            More detail:
+            • Dilation: A dilation enlarges or reduces a figure from a centre by a scale factor k; lengths multiply by |k| and areas by k squared. Translation, reflection and rotation are isometries; dilation is not.
             """.trimIndent()
         )
 
         // Unit 7
         addNote(
-            "Unit 7 - Statistics",
+            "Unit 7: Statistics",
             "Grouped Data, Graphical Representation, and Measures of Central Tendency (Sections 7.1 - 7.5)",
             """
             • Types of Data: Quantitative (discrete and continuous) versus qualitative data; primary and secondary data sources.
@@ -146,12 +158,15 @@ object Grade11MathNotes {
               - Median (L + ((n/2 - CF)/f)w)
               - Mode (L + (Δ₁/(Δ₁ + Δ₂))w)
             • Real-life Application of Statistics: Interpreting statistical data in economic, social, and scientific contexts.
+            
+            More detail:
+            • Types of data and dispersion: Data may be qualitative or quantitative, discrete or continuous. Variance is the mean of squared deviations from the mean; standard deviation is its square root and measures spread in the original units.
             """.trimIndent()
         )
 
         // Unit 8
         addNote(
-            "Unit 8 - Probability",
+            "Unit 8: Probability",
             "Counting Principles, Permutations, Combinations, Binomial Theorem, and Probability (Sections 8.1 - 8.6)",
             """
             • Fundamental Principle of Counting (Multiplication Rule): If an event can occur in m ways and a second event in n ways, the sequence can occur in m × n ways.
@@ -160,6 +175,9 @@ object Grade11MathNotes {
               - Combination: Selection of items where order does not matter (C(n, r) = C(n,r) = n!/(r!(n-r)!)).
             • Binomial Theorem: Expansion of (x + y)^n = Σ_{k=0}^{n} C(n,k) x^{n-k} y^k, with general term T_{k+1} = C(n,k) x^{n-k} y^k.
             • Random Experiments and Events: Sample space (S), events, probability of an event P(A) = n(A)/n(S), axioms of probability, addition rule, and conditional probability.
+            
+            More detail:
+            • Counting and binomial: Fundamental counting principle, permutations (order matters), combinations (order does not matter) and the binomial theorem expand (a + b)^n.
             """.trimIndent()
         )
 

@@ -23,7 +23,7 @@ object Grade11EnglishNotes {
 
         // Unit 1
         addNote(
-            "Unit 1 - Environmental Hazards",
+            "Unit 1: Environmental Hazards",
             "Listening, Speaking, Reading, Vocabulary, Grammar, and Writing (Sections 1A - 1F)",
             """
             • Listening Skills (Section 1A): Focuses on listening to lecture notes and audio texts about environmental hazards, conceptualizing environmental conservation, acid deposition, greenhouse gas emissions, and poor waste management.
@@ -37,34 +37,21 @@ object Grade11EnglishNotes {
 
         // Unit 2
         addNote(
-            "Unit 2 - Tourism",
+            "Unit 2: Civilization",
             "Listening, Speaking, Reading, Vocabulary, Grammar, and Writing (Sections 2A - 2F)",
             """
-            • Listening & Speaking (Sections 2A - 2B): Listening to audio accounts of tourist destinations, ecotourism, historical heritages, and practicing conversational expressions for making travel arrangements and recommending attractions.
-            • Reading Skills (Section 2C): Reading descriptive and expository texts about tourist attractions, economic benefits of tourism, and sustainable tourism practices in Ethiopia and globally.
-            • Vocabulary Development (Section 2D): Expanding travel, geographical, and cultural vocabulary through contextual exercises.
-            • Grammar Skills (Section 2E): Reviewing and applying narrative tenses, modal verbs, and complex grammatical structures related to travel descriptions.
-            • Writing Skills (Section 2F): Writing descriptive essays, travel itineraries, and reviews of tourist sites.
+            • Listening: Listen for main ideas about how societies developed; note dates, places and inventions in order.
+            • Speaking: Express preferences and give reasons: *I prefer ... because ...* Discuss what makes a society civilized.
+            • Reading: Summarize texts on civilization and cultural development; separate main points from examples.
+            • Vocabulary: civilization, culture, heritage, ancient, empire, dynasty, archaeology, artifact, monument, writing system, settlement, urbanization, trade route, philosophy, literature, architecture, invention, custom, tradition.
+            • Grammar — Relative clauses, reported speech, perfect tenses: *who/which/that* describe nouns. Reported speech shifts tense back: *"I am busy" → She said she was busy.* Present perfect: *have/has + past participle*. Past perfect: *had + past participle* for the earlier of two past actions. Watch punctuation in lists and clauses.
+            • Writing: Write a narrative about an ancient society or a summary of a civilization text: main points first, examples after.
             """.trimIndent()
         )
-
         // Unit 3
         addNote(
-            "Unit 3 - Good Citizenship",
+            "Unit 3: Causes of Road Traffic Accidents",
             "Listening, Speaking, Reading, Vocabulary, Grammar, and Writing (Sections 3A - 3F)",
-            """
-            • Listening & Speaking (Sections 3A - 3B): Listening to speeches and discussions on civic duties, community service, rights and responsibilities, and practicing oral presentations and debates on citizenship.
-            • Reading Skills (Section 3C): Reading informative essays and biographical accounts of prominent figures exemplifying good citizenship.
-            • Vocabulary Development (Section 3D): Mastering sociopolitical and civic vocabulary, antonyms, synonyms, and word formation.
-            • Grammar Skills (Section 3E): Advanced syntactic structures, relative clauses, and conditional sentences expressing civic obligations.
-            • Writing Skills (Section 3F): Composing persuasive essays, argumentative paragraphs, and community project proposals.
-            """.trimIndent()
-        )
-
-        // Unit 4
-        addNote(
-            "Unit 4 - Traffic Accidents",
-            "Listening, Speaking, Reading, Vocabulary, Grammar, and Writing (Sections 4A - 4F)",
             """
             • Listening & Speaking (Sections 4A - 4B): Listening to safety campaigns, traffic police reports, and discussions on road safety, causes of traffic accidents, and preventive measures.
             • Reading Skills (Section 4C): Comprehending statistical reports, news articles, and safety manuals regarding traffic accident analysis.
@@ -74,22 +61,35 @@ object Grade11EnglishNotes {
             """.trimIndent()
         )
 
-        // Unit 5
+        // Unit 4
         addNote(
-            "Unit 5 - Indigenous Technical Knowledge (ITK)",
-            "Listening, Speaking, Reading, Vocabulary, Grammar, and Writing (Sections 5A - 5F)",
+            "Unit 4: People and Natural Resources",
+            "Listening, Speaking, Reading, Vocabulary, Grammar, and Writing (Sections 4A - 4F)",
             """
-            • Listening & Speaking (Sections 5A - 5B): Listening to cultural presentations on traditional architecture, agriculture, medicine, and indigenous problem-solving techniques.
-            • Reading Skills (Section 5C): Analyzing anthropological and historical texts detailing indigenous technical knowledge systems across diverse Ethiopian communities.
-            • Vocabulary Development (Section 5D): Exploring traditional, ethnobotanical, and artisan terminology.
-            • Grammar Skills (Section 5E): Passive voice constructions in technical and descriptive writing.
-            • Writing Skills (Section 5F): Documenting local indigenous practices, writing descriptive reports, and comparing traditional and modern technologies.
+            • Listening: Identify main points in talks on resources and conservation; note problems and proposed solutions.
+            • Speaking: Give a short presentation on protecting a local resource; discuss conservation in groups.
+            • Reading: Summarize expository texts on people and natural resources; find cause and effect links.
+            • Vocabulary: natural resource, renewable, non-renewable, conservation, deforestation, overgrazing, soil erosion, water scarcity, biodiversity, habitat, ecosystem, sustainable, consumption, population pressure, fuelwood, charcoal, watershed, wetland, mineral, fossil fuel.
+            • Grammar — Purpose clauses, phrasal verbs, prefixes and suffixes: *so that / in order to* show purpose: *We plant trees so that soil is protected.* Phrasal verbs: *run out* (finish), *cut down* (fell), *use up* (consume all). Prefixes: *re-* again (reuse), *over-* too much (overgraze). Suffixes: *-tion* makes nouns (conservation).
+            • Writing: Write an expository paragraph: topic sentence, explanation, example, concluding advice.
             """.trimIndent()
         )
-
+        // Unit 5
+        addNote(
+            "Unit 5: Irrigation",
+            "Listening, Speaking, Reading, Vocabulary, Grammar, and Writing (Sections 5A - 5F)",
+            """
+            • Listening: Listen for detail in texts on irrigation systems, benefits and problems; note numbers and places.
+            • Speaking: Retell a text on an irrigation scheme and predict what will happen next in a story.
+            • Reading: Synthesize information from two short texts on irrigation; compare methods and results.
+            • Vocabulary: irrigation, canal, dam, reservoir, drip irrigation, sprinkler, furrow, drainage, salinity, waterlogging, crop yield, groundwater, pump, channel, embankment, diversion, scheme, arid, semi-arid.
+            • Grammar — Cause and purpose, gerunds, infinitives, participles, articles: *because / since* show cause; *so that* shows purpose. Gerund as subject: *Irrigating crops takes time.* Infinitive after verbs: *want to irrigate*. Participle as adjective: *flowing water*. Articles: *a canal* (first mention), *the canal* (known one).
+            • Writing: Write a paragraph explaining an irrigation method: how it works, benefits, problems, conclusion.
+            """.trimIndent()
+        )
         // Unit 6
         addNote(
-            "Unit 6 - Global Warming",
+            "Unit 6: Global Warming",
             "Listening, Speaking, Reading, Vocabulary, Grammar, and Writing (Sections 6A - 6F)",
             """
             • Listening & Speaking (Sections 6A - 6B): Listening to scientific lectures on climate change, carbon footprints, melting ice caps, and discussing mitigation strategies.
@@ -102,7 +102,7 @@ object Grade11EnglishNotes {
 
         // Unit 7
         addNote(
-            "Unit 7 - Patriotism",
+            "Unit 7: Patriotism",
             "Listening, Speaking, Reading, Vocabulary, Grammar, and Writing (Sections 7A - 7F)",
             """
             • Listening & Speaking (Sections 7A - 7B): Listening to historical accounts of national heroes, patriotic poems, and discussions on national unity and loyalty.
@@ -115,7 +115,7 @@ object Grade11EnglishNotes {
 
         // Unit 8
         addNote(
-            "Unit 8 - Efficiency of Health Services",
+            "Unit 8: Efficiency of Health Services",
             "Listening, Speaking, Reading, Vocabulary, Grammar, and Writing (Sections 8A - 8F)",
             """
             • Listening & Speaking (Sections 8A - 8B): Listening to health sector reports, patient-doctor consultations, and discussions on healthcare accessibility and quality.
@@ -128,7 +128,7 @@ object Grade11EnglishNotes {
 
         // Unit 9
         addNote(
-            "Unit 9 - Indigenous Conflict Resolution",
+            "Unit 9: Indigenous Conflict Resolution",
             "Listening, Speaking, Reading, Vocabulary, Grammar, and Writing (Sections 9A - 9F)",
             """
             • Listening & Speaking (Sections 9A - 9B): Listening to discussions on traditional customary legal systems (e.g., Gadaa, Shimgilina, customary arbitration) and peace-building mechanisms.
@@ -141,7 +141,7 @@ object Grade11EnglishNotes {
 
         // Unit 10
         addNote(
-            "Unit 10 - Artificial Intelligence",
+            "Unit 10: Artificial Intelligence",
             "Listening, Speaking, Reading, Vocabulary, Grammar, and Writing (Sections 10A - 10F)",
             """
             • Listening & Speaking (Sections 10A - 10B): Listening to technological podcasts, AI applications in education and industry, and discussing ethical implications of automation.
