@@ -1,5 +1,8 @@
 package com.example.ui.screens
 
+import com.example.data.shortUnitName
+import com.example.ui.components.PickerOption
+import com.example.ui.components.Picker
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.animation.fadeIn
@@ -10,7 +13,6 @@ import com.example.ui.theme.LabelShape
 import androidx.compose.foundation.border
 import com.example.ui.components.ChoiceLooks
 import com.example.ui.components.ChoiceButton
-import com.example.ui.components.ChoiceChip
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.animation.core.spring
 import com.example.ui.components.RowIcon
@@ -38,7 +40,6 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -97,7 +98,6 @@ import com.example.ui.theme.accentText
 import com.example.ui.theme.mutedText
 
 /** Practice without a clock, or a timed exam. */
-@OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
 @Composable
 fun PracticeExamModeSelectionModal(
     subject: StudySubject,
@@ -105,6 +105,9 @@ fun PracticeExamModeSelectionModal(
     grades: List<String>,
     grade: String,
     onGrade: (String) -> Unit,
+    units: List<String>,
+    unit: String,
+    onUnit: (String) -> Unit,
     onDismiss: () -> Unit,
     onPracticeSelect: () -> Unit,
     onExamSelect: () -> Unit
@@ -118,8 +121,9 @@ fun PracticeExamModeSelectionModal(
             }
             IconAction(Icons.Default.Close, t("btn_cancel_back"), modifier = Modifier.offset(x = 12.dp, y = (-12).dp), tint = mutedText, onClick = onDismiss)
         }
-        if (grades.isNotEmpty()) FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            (grades + "All").forEach { option -> ChoiceChip(if (option == "All") t("filter_all_grades") else option, option == grade, "questions_$option") { onGrade(option) } }
+        if (grades.isNotEmpty() || units.isNotEmpty()) Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            if (grades.isNotEmpty()) Picker(t("pick_grade"), (grades + "All").map { if (it == "All") PickerOption(it, t("filter_all_grades"), t("filter_grades_short")) else PickerOption(it, it) }, if (grade in grades) grade else "All", "questions_grade", Modifier.weight(1f), onGrade)
+            if (units.isNotEmpty()) Picker(t("pick_unit"), listOf(PickerOption("All", t("filter_all_units"), t("filter_units_short"))) + units.map { PickerOption(it, it, shortUnitName(it)) }, unit, "questions_unit", Modifier.weight(1f), onUnit)
         }
         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
             ModeCard(t("mode_practice"), t("mode_practice_desc"), Icons.Default.MenuBook, "practice_mode_select_button", onPracticeSelect)
@@ -155,6 +159,7 @@ fun QuestionsArena(
     val lang by viewModel.currentLanguage.collectAsState()
     val name by viewModel.studentName.collectAsState()
     val savedQuestions by viewModel.savedQuestionsSet.collectAsState()
+    val grades by viewModel.questionGrades.collectAsState()
     fun t(key: String) = TranslationManager.get(key, lang)
 
     val isExam = mode == "exam"
@@ -173,7 +178,7 @@ fun QuestionsArena(
             subtitle = when {
                 question == null -> null
                 !isExam && correctSoFar > 0 -> personal(t("questions_correct"), name).replace("{done}", "$correctSoFar")
-                else -> t(if (isExam) "mode_exam" else "mode_practice")
+                else -> listOfNotNull(t(if (isExam) "mode_exam" else "mode_practice"), question.grade.takeIf { grades.isNotEmpty() }).joinToString(", ")
             },
             progress = if (totalQuestions > 0) (index + 1f) / totalQuestions else null,
             onBack = ::leave,

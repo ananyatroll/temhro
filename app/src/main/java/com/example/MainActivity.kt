@@ -18,9 +18,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.ads.AdManager
-import com.example.ads.AdsManager
-import com.example.ads.InterstitialAdManager
-import com.example.ads.TinatBannerAd
+import com.example.ads.BannerAd
 import com.example.ui.NotificationHelper
 import com.example.ui.StudyViewModel
 import com.example.ui.components.*
@@ -43,6 +41,7 @@ class MainActivity : ComponentActivity() {
         readNotice(intent)
     }
 
+    @OptIn(ExperimentalLayoutApi::class)
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
@@ -58,19 +57,13 @@ class MainActivity : ComponentActivity() {
             android.util.Log.e("MainActivity", "Failed to initialize notifications", t)
         }
 
-        // Initialize Google AdMob SDK & UMP Privacy Consent flow via AdManager
-        try {
-            AdManager.initialize(this)
-        } catch (t: Throwable) {
-            android.util.Log.e("MainActivity", "Failed to initialize AdManager", t)
-        }
-
         setContent {
             val viewModel: StudyViewModel = viewModel()
             val isDarkTheme by viewModel.isDarkTheme.collectAsState()
 
             LifecycleResumeEffect(Unit) {
                 viewModel.countToday()
+                AdManager.start(this@MainActivity)
                 onPauseOrDispose { }
             }
             LaunchedEffect(Unit) {
@@ -139,9 +132,9 @@ class MainActivity : ComponentActivity() {
                         currentTab == "home" &&
                         !isStudyingOrTakingExam
 
-                val shouldShowBottomBanner = AdManager.ADS_ENABLED &&
-                        AdManager.BANNER_ADS_ENABLED &&
-                        !isSplashChecking &&
+                // Not on the welcome questions and not on top of the keyboard, where it would take the little room that is left
+                val shouldShowBottomBanner = onboardingCompleted &&
+                        !WindowInsets.isImeVisible &&
                         !isPaymentOrVerification &&
                         activationState == null &&
                         !showScoreResultModal &&
@@ -229,19 +222,10 @@ class MainActivity : ComponentActivity() {
                                         onClose = { viewModel.closeToolsSidebar() }
                                     )
 
-                                    // Dedicated Full-Screen Student Tools Pages with Interstitial Ads & Persistent Bottom Banner
+                                    // Student tools
                                     if (activeToolScreen != null) {
                                         val context = androidx.compose.ui.platform.LocalContext.current
-                                        val handleToolBack: () -> Unit = {
-                                            val activity = AdsManager.findActivity(context)
-                                            if (activity != null) {
-                                                InterstitialAdManager.showIfAllowed(activity) {
-                                                    viewModel.closeToolScreen()
-                                                }
-                                            } else {
-                                                viewModel.closeToolScreen()
-                                            }
-                                        }
+                                        val handleToolBack: () -> Unit = { AdManager.showAdThen(context) { viewModel.closeToolScreen() } }
                                         androidx.activity.compose.BackHandler(onBack = handleToolBack)
                                         when (activeToolScreen) {
                                             "timer_tasks" -> StudyTimerScreen(viewModel = viewModel, onBack = handleToolBack)
@@ -271,10 +255,7 @@ class MainActivity : ComponentActivity() {
                                     }
                                 }
 
-                                // Persistent Anchored Adaptive Bottom Banner
-                                if (shouldShowBottomBanner) {
-                                    TinatBannerAd()
-                                }
+                                                                BannerAd(isVisible = shouldShowBottomBanner)
                             }
 
                             if (isCourseSelectorScreen) StreakScreen(viewModel)

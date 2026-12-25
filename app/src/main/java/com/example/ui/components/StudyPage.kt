@@ -1,5 +1,14 @@
 package com.example.ui.components
 
+import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.filled.ArrowDropDown
+import androidx.compose.ui.layout.boundsInWindow
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.foundation.border
+import androidx.compose.ui.geometry.Rect
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.animation.core.Spring
 import com.example.ui.theme.accentText
 import androidx.compose.animation.core.spring
@@ -228,6 +237,48 @@ fun ChoiceChip(label: String, selected: Boolean, tag: String = "", takenReason: 
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text(label, style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold), maxLines = 1, modifier = Modifier.struck(takenReason != null))
                 if (takenReason != null) Text(takenReason, style = MaterialTheme.typography.titleSmall, maxLines = 1)
+            }
+        }
+    }
+}
+
+class PickerOption(val id: String, val label: String, val shortLabel: String = label)
+
+/** A small button that shows the choice; the whole list opens only when it is tapped. */
+@Composable
+fun Picker(title: String, options: List<PickerOption>, chosen: String, tag: String, modifier: Modifier = Modifier, onChoose: (String) -> Unit) {
+    var isOpen by rememberSaveable { mutableStateOf(false) }
+    var place by remember { mutableStateOf<Rect?>(null) }
+    val current = options.firstOrNull { it.id == chosen } ?: options.first()
+    Row(
+        modifier.focusRing(LabelShape).clip(LabelShape).clickable(role = Role.DropdownList, onClickLabel = title) { isOpen = true }
+            .onGloballyPositioned { place = it.boundsInWindow() }
+            .heightIn(min = 48.dp).padding(vertical = 4.dp)
+            .border(1.dp, lineColor, LabelShape).padding(start = 12.dp, end = 4.dp).testTag(tag),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Text(
+            current.shortLabel, style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold), color = MaterialTheme.colorScheme.onSurface,
+            maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f)
+        )
+        Icon(Icons.Default.ArrowDropDown, contentDescription = null, tint = mutedText)
+    }
+    if (isOpen) PopupCard(onDismiss = { isOpen = false }, growsFrom = place) {
+        Text(title, style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold), modifier = Modifier.semantics { heading() })
+        Column(Modifier.selectableGroup()) {
+            options.forEach { option ->
+                val isChosen = option.id == current.id
+                Row(
+                    Modifier.fillMaxWidth().focusRing(LabelShape).clip(LabelShape).selectable(isChosen, role = Role.RadioButton) { isOpen = false; onChoose(option.id) }
+                        .heightIn(min = 48.dp).padding(horizontal = 8.dp, vertical = 8.dp).testTag("${tag}_${option.id}"),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Text(
+                        option.label, style = MaterialTheme.typography.bodyLarge.copy(fontWeight = if (isChosen) FontWeight.Bold else FontWeight.Normal),
+                        color = if (isChosen) accentText else MaterialTheme.colorScheme.onSurface, modifier = Modifier.weight(1f)
+                    )
+                    if (isChosen) Icon(Icons.Default.Check, contentDescription = null, tint = accentText)
+                }
             }
         }
     }

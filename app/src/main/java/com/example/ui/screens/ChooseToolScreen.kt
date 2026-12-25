@@ -1,5 +1,6 @@
 package com.example.ui.screens
 
+import com.example.ads.AdManager
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.heading
 import com.example.ui.components.LocalThemeWave
@@ -25,8 +26,6 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import com.example.ads.AdsManager
-import com.example.ads.InterstitialAdManager
 import com.example.data.ProductCatalog
 import com.example.ui.StudyViewModel
 import com.example.ui.TranslationManager
@@ -62,10 +61,7 @@ fun ChooseToolScreen(viewModel: StudyViewModel) {
     var choosesLanguage by remember { mutableStateOf(false) }
     fun t(key: String) = TranslationManager.get(key, lang)
 
-    fun withAd(action: () -> Unit) {
-        val activity = AdsManager.findActivity(context)
-        if (activity != null) InterstitialAdManager.showIfAllowed(activity) { action() } else action()
-    }
+    fun withAd(action: () -> Unit) = AdManager.showAdThen(context, action)
 
     val bought = progress.purchasedPackageId.ifEmpty { if (progress.paymentStatus == "approved") progress.activePackageId ?: "euee_natural" else "" }
     fun isBought(id: String) = viewModel.isPackagePurchased(bought, id) || (id == "department" && viewModel.boughtCourses(progress).isNotEmpty())

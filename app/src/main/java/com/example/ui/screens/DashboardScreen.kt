@@ -1,5 +1,6 @@
 package com.example.ui.screens
 
+import com.example.ads.AdManager
 import com.example.ui.StreakPage
 import kotlinx.coroutines.flow.first
 import com.example.ui.components.LocalThemeWave
@@ -51,8 +52,6 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.R
-import com.example.ads.AdsManager
-import com.example.ads.InterstitialAdManager
 import com.example.data.ProductCatalog
 import com.example.data.StudySubject
 import com.example.data.departmentCurriculum
@@ -150,8 +149,7 @@ fun DashboardScreen(viewModel: StudyViewModel) {
 
     fun open(course: StudySubject, isLocked: Boolean) {
         if (isLocked && !viewModel.checkFreeTrialAccess(course)) return
-        val activity = AdsManager.findActivity(context)
-        if (activity != null) InterstitialAdManager.showIfAllowed(activity) { viewModel.selectSubject(course) } else viewModel.selectSubject(course)
+        AdManager.showAdThen(context) { viewModel.selectSubject(course) }
     }
 
     fun isLocked(group: CourseGroup, course: StudySubject) = if (isDepartment) group.isLocked else viewModel.isSubjectLocked(course)

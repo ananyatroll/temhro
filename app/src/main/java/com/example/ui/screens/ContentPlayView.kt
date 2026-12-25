@@ -1,5 +1,6 @@
 package com.example.ui.screens
 
+import com.example.ads.AdManager
 import com.example.ui.components.NoScreenshots
 import com.example.ui.components.tourSpot
 import com.example.ui.components.TourOverlay
@@ -20,8 +21,6 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import com.example.data.*
 import androidx.compose.ui.platform.LocalContext
-import com.example.ads.AdsManager
-import com.example.ads.AdsManager.findActivity
 import com.example.ui.StudyViewModel
 import com.example.ui.SubjectContent
 import com.example.ui.TranslationManager
@@ -161,8 +160,11 @@ fun ContentPlayView(viewModel: StudyViewModel) {
                 subject = subject,
                 currentLang = currentLang,
                 grades = viewModel.questionGrades.collectAsState().value,
-                grade = viewModel.selectedExamGrade.collectAsState().value,
-                onGrade = { viewModel.selectedExamGrade.value = it },
+                grade = viewModel.studyGrade.collectAsState().value,
+                onGrade = viewModel::chooseStudyGrade,
+                units = viewModel.questionUnits.collectAsState().value,
+                unit = viewModel.questionUnit.collectAsState().value,
+                onUnit = { viewModel.questionUnit.value = it },
                 onDismiss = { viewModel.showModeSelectionModal.value = false },
                 onPracticeSelect = { viewModel.startSubjectMode("practice") },
                 onExamSelect = { viewModel.startSubjectMode("exam") }
@@ -206,23 +208,14 @@ fun ContentPlayView(viewModel: StudyViewModel) {
                     }
                 },
                 onClose = {
-                    val activity = AdsManager.findActivity(context)
-                    if (activity != null) {
-                        AdsManager.showInterstitialIfAllowed(activity) {
-                            viewModel.resetPlayState()
-                        }
-                    } else {
-                        viewModel.resetPlayState()
-                    }
+                    AdManager.showAdThen(context) { viewModel.resetPlayState() }
                 },
                 onMarkCompleted = {
                     viewModel.toggleCompleteSubject(subject.id)
-                    val finish = {
+                    AdManager.showAdThen(context) {
                         viewModel.resetPlayState()
                         viewModel.successMessage.value = "success_subject_completed"
                     }
-                    val activity = AdsManager.findActivity(context)
-                    if (activity != null) AdsManager.showInterstitialIfAllowed(activity) { finish() } else finish()
                 }
             )
         }
@@ -257,7 +250,10 @@ fun ContentPlayView(viewModel: StudyViewModel) {
                     }
                 },
                 onSubmit = { viewModel.finishExam() },
-                onExit = { viewModel.resetPlayState() }
+                onExit = {
+                    viewModel.stopTimer()
+                    AdManager.showAdThen(context) { viewModel.resetPlayState() }
+                }
             )
         }
 
@@ -275,7 +271,7 @@ fun ContentPlayView(viewModel: StudyViewModel) {
                 currentLang = currentLang,
                 onDismiss = {
                     viewModel.showScoreResultModal.value = false
-                    viewModel.resetPlayState()
+                    AdManager.showAdThen(context) { viewModel.resetPlayState() }
                 }
             )
         }

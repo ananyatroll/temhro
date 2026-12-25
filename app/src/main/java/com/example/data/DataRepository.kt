@@ -35,6 +35,7 @@ interface DataRepository {
     suspend fun enrollPackage(packageId: String)
     suspend fun resetEnrollment()
     suspend fun approvePayment(packageId: String? = null)
+    suspend fun unlockEverything()
     suspend fun updateUsername(newName: String)
     suspend fun completeSubject(subjectId: String)
     suspend fun incrementExamScore(score: Int)

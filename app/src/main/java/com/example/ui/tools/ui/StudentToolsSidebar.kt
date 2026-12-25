@@ -1,5 +1,6 @@
 package com.example.ui.tools.ui
 
+import com.example.ads.AdManager
 import com.example.ui.components.tourSpot
 import com.example.ui.components.RowIcon
 import com.example.ui.components.ListRow
@@ -26,8 +27,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
-import com.example.ads.AdsManager
-import com.example.ads.InterstitialAdManager
 import com.example.ui.StudyViewModel
 import com.example.ui.TranslationManager
 import com.example.ui.components.*
@@ -75,8 +74,7 @@ private fun ToolMenu(viewModel: StudyViewModel, onClose: () -> Unit) {
 
     fun open(tool: String) {
         onClose()
-        val activity = AdsManager.findActivity(context)
-        if (activity != null) InterstitialAdManager.showIfAllowed(activity) { viewModel.openToolScreen(tool) } else viewModel.openToolScreen(tool)
+        AdManager.showAdThen(context) { viewModel.openToolScreen(tool) }
     }
 
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {

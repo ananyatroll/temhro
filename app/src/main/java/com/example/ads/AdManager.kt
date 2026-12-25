@@ -2,8 +2,10 @@ package com.example.ads
 
 import android.app.Activity
 import android.content.Context
+import android.content.ContextWrapper
 import android.os.Handler
 import android.os.Looper
+import android.os.SystemClock
 import android.util.Log
 import com.example.BuildConfig
 import com.google.android.gms.ads.AdError
@@ -14,282 +16,155 @@ import com.google.android.gms.ads.MobileAds
 import com.google.android.gms.ads.RequestConfiguration
 import com.google.android.gms.ads.interstitial.InterstitialAd
 import com.google.android.gms.ads.interstitial.InterstitialAdLoadCallback
-import com.google.android.ump.ConsentInformation
 import com.google.android.ump.ConsentRequestParameters
 import com.google.android.ump.UserMessagingPlatform
-import java.util.concurrent.atomic.AtomicBoolean
-import kotlin.random.Random
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlin.concurrent.thread
 
-/**
- * Centralized AdManager Singleton for the Tinat Android application.
- *
- * Provides:
- * 1. AdMob ad unit IDs: live ones in release builds, Google's samples in debug builds.
- * 2. Non-blocking Google UMP Consent initialization.
- * 3. Robust Interstitial preloading with automatic retry on transition points.
- * 4. Frequency capping (3 minutes = 180,000 ms) and probability throttling (25%).
- * 5. Safe main-thread callback guarantees so UI operations are never blocked.
- */
+/** When a full-screen ad may be shown. Times are in milliseconds since the phone started. */
+class InterstitialRules(startedAt: Long) {
+    // As if one was just shown, so the first ad does not meet a student who only opened the app
+    private var lastShownAt = startedAt - GAP + FIRST_WAIT
+
+    fun mayShow(now: Long): Boolean = now - lastShownAt >= GAP
+
+    fun shown(now: Long) { lastShownAt = now }
+
+    companion object {
+        const val GAP = 3 * 60_000L
+        const val FIRST_WAIT = 60_000L
+
+        /** Google refuses a full-screen ad that was loaded an hour ago. */
+        const val FRESH_FOR = 55 * 60_000L
+    }
+}
+
+/** 15 s, 30 s, 1 min, 2 min, then every 4 minutes. */
+fun retryDelay(failures: Int): Long = 15_000L shl (failures - 1).coerceIn(0, 4)
+
+/** The bottom banner and the full-screen ads. All of it runs on the main thread. */
 object AdManager {
     private const val TAG = "AdManager"
-
-    // Master feature flags
-    var ADS_ENABLED: Boolean = true
-    var BANNER_ADS_ENABLED: Boolean = true
-    var INTERSTITIAL_ADS_ENABLED: Boolean = true
 
     // Debug builds use Google's sample ads, because loading live ads while
     // developing can get the AdMob account suspended.
     val BANNER_AD_UNIT_ID: String =
         if (BuildConfig.DEBUG) "ca-app-pub-3940256099942544/6300978111" else "ca-app-pub-3415839336282886/4115800948"
-    val INTERSTITIAL_AD_UNIT_ID: String =
+    private val INTERSTITIAL_AD_UNIT_ID: String =
         if (BuildConfig.DEBUG) "ca-app-pub-3940256099942544/1033173712" else "ca-app-pub-3415839336282886/1988331053"
 
-    // Interstitial display probability (25% chance at natural transition points)
-    const val INTERSTITIAL_DISPLAY_PROBABILITY: Float = 0.25f
+    private val _isReady = MutableStateFlow(false)
 
-    // Minimum interval between interstitials (3 minutes = 180,000 ms)
-    const val MIN_INTERSTITIAL_INTERVAL_MS: Long = 180000L
+    /** True once the student's privacy choice is known and Google's ads have started. No ad may be asked for before. */
+    val isReady: StateFlow<Boolean> = _isReady
 
-    // Internal state management
-    private val isMobileAdsInitialized = AtomicBoolean(false)
-    private val isInitializing = AtomicBoolean(false)
-    private val isInterstitialLoading = AtomicBoolean(false)
-
-    private var interstitialAd: InterstitialAd? = null
-    private var lastInterstitialShownTime: Long = 0L
     private val mainHandler = Handler(Looper.getMainLooper())
+    private val rules = InterstitialRules(SystemClock.elapsedRealtime())
+    private var isAskingConsent = false
+    private var hasStarted = false
+    private var interstitial: InterstitialAd? = null
+    private var loadedAt = 0L
+    private var isLoading = false
+    private var failures = 0
 
-    /**
-     * Initializes Google Mobile Ads SDK and Google User Messaging Platform (UMP) consent.
-     */
-    fun initialize(activity: Activity, onComplete: (() -> Unit)? = null) {
-        if (!ADS_ENABLED) {
-            Log.d(TAG, "Ads are disabled in configuration.")
-            safeCallback(onComplete)
-            return
-        }
-
-        if (isMobileAdsInitialized.get()) {
-            safeCallback(onComplete)
-            return
-        }
-
-        if (!isInitializing.compareAndSet(false, true)) {
-            safeCallback(onComplete)
-            return
-        }
-
-        try {
-            val params = ConsentRequestParameters.Builder()
-                .setTagForUnderAgeOfConsent(false)
-                .build()
-
-            val consentInformation: ConsentInformation = UserMessagingPlatform.getConsentInformation(activity)
-
-            consentInformation.requestConsentInfoUpdate(
-                activity,
-                params,
-                {
-                    UserMessagingPlatform.loadAndShowConsentFormIfRequired(activity) { formError ->
-                        if (formError != null) {
-                            Log.w(TAG, "UMP Consent form note: ${formError.message} (code: ${formError.errorCode})")
-                        }
-                        startMobileAdsInitialization(activity, onComplete)
-                    }
-                },
-                { requestConsentError ->
-                    Log.w(TAG, "UMP Consent update failed (${requestConsentError.message}). Initializing Mobile Ads directly.")
-                    startMobileAdsInitialization(activity, onComplete)
+    /** Called whenever the app comes to the front: without internet the first try fails, and the next one makes up for it. */
+    fun start(activity: Activity) {
+        if (hasStarted || isAskingConsent) return
+        isAskingConsent = true
+        val consent = UserMessagingPlatform.getConsentInformation(activity)
+        consent.requestConsentInfoUpdate(
+            activity,
+            ConsentRequestParameters.Builder().setTagForUnderAgeOfConsent(false).build(),
+            {
+                UserMessagingPlatform.loadAndShowConsentFormIfRequired(activity) { error ->
+                    if (error != null) Log.w(TAG, "Consent form: ${error.message}")
+                    isAskingConsent = false
+                    if (consent.canRequestAds()) startAds(activity.applicationContext)
                 }
-            )
-
-            // If consent was previously gathered or available, proceed immediately
-            if (consentInformation.canRequestAds()) {
-                startMobileAdsInitialization(activity, onComplete)
+            },
+            { error ->
+                Log.w(TAG, "Consent update: ${error.message}")
+                isAskingConsent = false
+                if (consent.canRequestAds()) startAds(activity.applicationContext)
             }
-        } catch (e: Exception) {
-            Log.e(TAG, "Exception during consent flow: ${e.message}", e)
-            startMobileAdsInitialization(activity, onComplete)
-        }
+        )
+        // The answer of an earlier day still counts
+        if (consent.canRequestAds()) startAds(activity.applicationContext)
     }
 
-    /**
-     * Initializes the MobileAds SDK and configures global settings.
-     */
-    private fun startMobileAdsInitialization(context: Context, onComplete: (() -> Unit)?) {
-        if (isMobileAdsInitialized.get()) {
-            safeCallback(onComplete)
-            return
-        }
-
-        val appContext = context.applicationContext
-        try {
-            // Configure general family-safe ad settings and register emulator test device
-            val requestConfig = RequestConfiguration.Builder()
-                .setMaxAdContentRating(RequestConfiguration.MAX_AD_CONTENT_RATING_G)
-                .setTestDeviceIds(listOf(AdRequest.DEVICE_ID_EMULATOR))
-                .build()
-            MobileAds.setRequestConfiguration(requestConfig)
-
-            MobileAds.initialize(appContext) { initStatus ->
-                isMobileAdsInitialized.set(true)
-                isInitializing.set(false)
-                Log.d(TAG, "Google Mobile Ads SDK successfully initialized: ${initStatus.adapterStatusMap}")
-
-                if (INTERSTITIAL_ADS_ENABLED) {
-                    preloadInterstitial(appContext)
+    private fun startAds(context: Context) {
+        if (hasStarted) return
+        hasStarted = true
+        // Google's start-up reads files, which would hold up the first screen
+        thread(name = "ads-start") {
+            try {
+                MobileAds.setRequestConfiguration(
+                    RequestConfiguration.Builder().setMaxAdContentRating(RequestConfiguration.MAX_AD_CONTENT_RATING_G).build()
+                )
+                MobileAds.initialize(context) {
+                    mainHandler.post {
+                        _isReady.value = true
+                        loadInterstitial(context)
+                    }
                 }
-                safeCallback(onComplete)
+            } catch (e: Exception) { // a phone without Google's services still has to work, just without ads
+                Log.e(TAG, "Ads did not start", e)
             }
-        } catch (e: Exception) {
-            Log.e(TAG, "MobileAds initialization error: ${e.message}", e)
-            isInitializing.set(false)
-            safeCallback(onComplete)
         }
     }
 
-    /**
-     * Preloads an interstitial. A failed load is tried again at the next transition.
-     */
-    fun preloadInterstitial(context: Context) {
-        if (!ADS_ENABLED || !INTERSTITIAL_ADS_ENABLED) {
-            return
-        }
+    private fun loadInterstitial(context: Context) {
+        if (!_isReady.value || isLoading || interstitial != null) return
+        isLoading = true
+        InterstitialAd.load(context, INTERSTITIAL_AD_UNIT_ID, AdRequest.Builder().build(), object : InterstitialAdLoadCallback() {
+            override fun onAdLoaded(ad: InterstitialAd) {
+                interstitial = ad
+                loadedAt = SystemClock.elapsedRealtime()
+                isLoading = false
+                failures = 0
+            }
 
-        if (interstitialAd != null) {
-            return
-        }
-
-        if (!isInterstitialLoading.compareAndSet(false, true)) {
-            return
-        }
-
-        val adRequest = AdRequest.Builder().build()
-
-        mainHandler.post {
-            InterstitialAd.load(
-                context.applicationContext,
-                INTERSTITIAL_AD_UNIT_ID,
-                adRequest,
-                object : InterstitialAdLoadCallback() {
-                    override fun onAdLoaded(ad: InterstitialAd) {
-                        Log.d(TAG, "Interstitial ad successfully preloaded (unit: $INTERSTITIAL_AD_UNIT_ID).")
-                        interstitialAd = ad
-                        isInterstitialLoading.set(false)
-                    }
-
-                    override fun onAdFailedToLoad(loadAdError: LoadAdError) {
-                        Log.w(TAG, "Interstitial failed to load on $INTERSTITIAL_AD_UNIT_ID: ${loadAdError.message} (code: ${loadAdError.code})")
-                        interstitialAd = null
-                        isInterstitialLoading.set(false)
-                    }
-                }
-            )
-        }
+            override fun onAdFailedToLoad(error: LoadAdError) {
+                Log.w(TAG, "Full-screen ad not loaded: ${error.message} (${error.code})")
+                isLoading = false
+                failures += 1
+                mainHandler.postDelayed({ loadInterstitial(context) }, retryDelay(failures))
+            }
+        })
     }
 
-    /**
-     * Shows an interstitial advertisement at an eligible transition if throttles pass.
-     * Guaranteed to execute [onAdDismissedOrSkipped] safely without blocking the user.
-     */
-    fun showInterstitialIfAllowed(activity: Activity, onAdDismissedOrSkipped: () -> Unit) {
-        val safeDone = {
-            mainHandler.post { onAdDismissedOrSkipped() }
-        }
+    /** Shows a full-screen ad if one is due, then goes on with [next]. Without an ad [next] runs at once. */
+    fun showAdThen(context: Context, next: () -> Unit) {
+        val activity = findActivity(context)
+        val now = SystemClock.elapsedRealtime()
+        if (interstitial != null && now - loadedAt > InterstitialRules.FRESH_FOR) interstitial = null
+        val ad = interstitial
+        if (ad == null) loadInterstitial(context.applicationContext)
+        if (ad == null || activity == null || activity.isFinishing || activity.isDestroyed || !rules.mayShow(now)) return next()
 
-        if (!ADS_ENABLED || !INTERSTITIAL_ADS_ENABLED) {
-            safeDone()
-            return
+        interstitial = null // an ad can be shown once, and a second tap must not show it again
+        var isDone = false
+        fun goOn() {
+            if (isDone) return
+            isDone = true
+            loadInterstitial(activity.applicationContext)
+            next()
         }
-
-        if (activity.isFinishing || activity.isDestroyed) {
-            safeDone()
-            return
-        }
-
-        // Condition 1: Minimum 3-minute interval throttle
-        val currentTime = System.currentTimeMillis()
-        val elapsedTime = currentTime - lastInterstitialShownTime
-        if (elapsedTime < MIN_INTERSTITIAL_INTERVAL_MS) {
-            Log.d(TAG, "Interstitial throttled by interval (${elapsedTime / 1000}s elapsed). Skipping.")
-            safeDone()
-            return
-        }
-
-        // Condition 2: 25% probability roll
-        val roll = Random.nextFloat()
-        if (roll >= INTERSTITIAL_DISPLAY_PROBABILITY) {
-            Log.d(TAG, "Interstitial skipped by probability roll ($roll >= $INTERSTITIAL_DISPLAY_PROBABILITY).")
-            safeDone()
-            return
-        }
-
-        // Condition 3: Check ready ad
-        val currentAd = interstitialAd
-        if (currentAd == null) {
-            Log.d(TAG, "No interstitial in memory. Requesting preload for next transition.")
-            preloadInterstitial(activity.applicationContext)
-            safeDone()
-            return
-        }
-
-        currentAd.fullScreenContentCallback = object : FullScreenContentCallback() {
+        ad.fullScreenContentCallback = object : FullScreenContentCallback() {
             override fun onAdDismissedFullScreenContent() {
-                Log.d(TAG, "Interstitial ad dismissed by user.")
-                lastInterstitialShownTime = System.currentTimeMillis()
-                interstitialAd = null
-                preloadInterstitial(activity.applicationContext)
-                safeDone()
+                rules.shown(SystemClock.elapsedRealtime())
+                goOn()
             }
 
-            override fun onAdFailedToShowFullScreenContent(adError: AdError) {
-                Log.w(TAG, "Failed to show interstitial: ${adError.message}")
-                interstitialAd = null
-                preloadInterstitial(activity.applicationContext)
-                safeDone()
-            }
-
-            override fun onAdShowedFullScreenContent() {
-                Log.d(TAG, "Interstitial ad presented.")
-                interstitialAd = null
+            override fun onAdFailedToShowFullScreenContent(error: AdError) {
+                Log.w(TAG, "Full-screen ad not shown: ${error.message}")
+                goOn()
             }
         }
-
-        try {
-            currentAd.show(activity)
-        } catch (e: Exception) {
-            Log.e(TAG, "Error displaying interstitial: ${e.message}", e)
-            interstitialAd = null
-            safeDone()
-        }
+        ad.show(activity)
     }
 
-    fun findActivity(context: Context): Activity? {
-        var currentContext = context
-        while (currentContext is android.content.ContextWrapper) {
-            if (currentContext is Activity) {
-                return currentContext
-            }
-            currentContext = currentContext.baseContext
-        }
-        return null
-    }
-
-    private fun safeCallback(action: (() -> Unit)?) {
-        if (action != null) {
-            mainHandler.post { action() }
-        }
-    }
-}
-
-object AdsManager {
-    fun findActivity(context: Context): Activity? = AdManager.findActivity(context)
-    fun showInterstitialIfAllowed(activity: Activity, onAdDismissedOrSkipped: () -> Unit) =
-        AdManager.showInterstitialIfAllowed(activity, onAdDismissedOrSkipped)
-}
-
-object InterstitialAdManager {
-    fun showIfAllowed(activity: Activity, onComplete: () -> Unit) =
-        AdManager.showInterstitialIfAllowed(activity, onComplete)
+    fun findActivity(context: Context): Activity? =
+        generateSequence(context) { (it as? ContextWrapper)?.baseContext }.filterIsInstance<Activity>().firstOrNull()
 }

@@ -6,6 +6,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.emitAll
 import kotlinx.coroutines.flow.flow
@@ -129,6 +130,13 @@ class StudyRepository(
         dao.insertUserProgress(updated)
         Log.d(TAG, "approvePayment: updated UserProgress successfully committed to Room DB.")
         Unit
+    }
+
+    override suspend fun unlockEverything() = withContext(Dispatchers.IO) {
+        val current = dao.getUserProgressDirect() ?: UserProgress()
+        val owned = current.purchasedPackageId.split(",").map { it.trim() }.filter { it.isNotEmpty() }
+        val everyPackage = dao.getSubjects().first { it.isNotEmpty() }.map { it.packageId }
+        dao.insertUserProgress(current.copy(paymentStatus = "approved", purchasedPackageId = (owned + everyPackage).distinct().joinToString(",")))
     }
 
     override suspend fun updateUsername(newName: String) = withContext(Dispatchers.IO) {

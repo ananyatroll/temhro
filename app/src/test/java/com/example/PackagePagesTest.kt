@@ -193,15 +193,98 @@ class PackagePagesTest {
   fun practiceIsForTheGradeTheStudentChose() {
     val viewModel = viewModel("euee_natural")
     rule.waitFor(10_000) { viewModel.subjects.value.isNotEmpty() }
-    viewModel.studentClassLevel.value = "Grade 11"
     viewModel.activeSubject.value = viewModel.subjects.value.first { it.id == "biology" }
     viewModel.initiateModeSelection()
     rule.setContent { MyApplicationTheme { ContentPlayView(viewModel) } }
     rule.waitFor(10_000) { viewModel.questionGrades.value.isNotEmpty() }
     assertEquals(listOf("EUEE", "Grade 9", "Grade 10", "Grade 11", "Grade 12"), viewModel.questionGrades.value)
-    rule.waitFor(10_000) { viewModel.activeQuestions.value.isNotEmpty() && viewModel.activeQuestions.value.all { it.id.startsWith("g11_") } }
-    rule.onNodeWithTag("questions_Grade 9").performClick()
+    rule.waitFor(10_000) { viewModel.activeQuestions.value.isNotEmpty() && viewModel.activeQuestions.value.all { it.grade == "EUEE" } }
+    rule.onNodeWithTag("questions_grade").performClick()
+    rule.onNodeWithTag("questions_grade_Grade 9").performClick()
     rule.waitFor(10_000) { viewModel.activeQuestions.value.isNotEmpty() && viewModel.activeQuestions.value.all { it.id.startsWith("g9_") } }
+    rule.waitFor(10_000) { viewModel.questionUnits.value.size == 6 }
+    val cells = viewModel.questionUnits.value[2]
+    rule.onNodeWithTag("questions_unit").performClick()
+    rule.onNodeWithTag("questions_unit_$cells").performClick()
+    rule.waitFor(10_000) { viewModel.activeQuestions.value.let { it.isNotEmpty() && it.size < 750 && it.all { question -> question.unit == cells } } }
+    // The chapters of another grade are different ones
+    viewModel.chooseStudyGrade("Grade 11")
+    rule.waitFor(10_000) { viewModel.activeQuestions.value.size == 750 && viewModel.questionUnits.value.isNotEmpty() && cells !in viewModel.questionUnits.value }
+  }
+
+  /** The code itself is not in the project, so these run with it only when it is given: OWNER_CODE="..." gradlew test */
+  private val ownerCode: String? = System.getenv("OWNER_CODE")
+
+  private fun allSubjects() = runBlocking { AppDatabase.getDatabase(app).educationDao().getSubjects().first() }
+
+  @Test
+  fun anOrdinaryNameOpensNothing() {
+    val viewModel = viewModel("euee_natural")
+    rule.waitFor(10_000) { viewModel.subjects.value.isNotEmpty() }
+    for (name in listOf("Ananya", "Abebe Kebede", "")) {
+      viewModel.saveStudentProfile(name = name)
+      rule.waitForIdle()
+      rule.waitFor(10_000) { viewModel.confirmation.value?.messageKey == "done_answers" }
+      assertTrue(allSubjects().count(viewModel::isSubjectLocked) > 50)
+    }
+  }
+
+  @Test
+  fun theOwnersCodeOpensEverythingOnTheWelcomePage() {
+    org.junit.Assume.assumeNotNull(ownerCode)
+    val viewModel = viewModel("euee_natural")
+    rule.waitFor(10_000) { viewModel.subjects.value.any(viewModel::isSubjectLocked) }
+    viewModel.saveStudentProfile(name = " ${ownerCode!!.lowercase()} ")
+    rule.waitFor(10_000) { allSubjects().none(viewModel::isSubjectLocked) }
+    assertEquals(ownerCode.substringBefore(' ').lowercase().replaceFirstChar(Char::uppercase), viewModel.studentName.value)
+  }
+
+  @Test
+  fun theOwnersCodeOpensEverythingOnTheProfilePageAndStaysAfterARestart() {
+    org.junit.Assume.assumeNotNull(ownerCode)
+    val viewModel = viewModel("department")
+    rule.waitFor(10_000) { viewModel.subjects.value.any(viewModel::isSubjectLocked) }
+    viewModel.profileUsernameEditInput.value = ownerCode!!
+    viewModel.submitUsername()
+    rule.waitFor(10_000) { allSubjects().none(viewModel::isSubjectLocked) }
+    assertEquals("department", viewModel.userProgress.value.activePackageId)
+    val later = studyViewModel(app).apply { freeTrialActivatedAtMillis.value = 1L }
+    rule.waitFor(10_000) { later.subjects.value.isNotEmpty() && allSubjects().none(later::isSubjectLocked) }
+  }
+
+  @Test
+  fun aChosenGradeShowsOnlyThatGradeInCardsAndQuestionsOfEverySubject() {
+    val viewModel = viewModel("euee_natural")
+    rule.waitFor(10_000) { viewModel.subjects.value.isNotEmpty() }
+    runBlocking { StudyRepository(AppDatabase.getDatabase(app).educationDao(), app).approvePayment("euee_natural") }
+    fun subject(id: String) = viewModel.subjects.value.first { it.id == id }
+    viewModel.activeSubject.value = subject("biology")
+    viewModel.showFlashcardSubjectDetailId.value = "biology"
+    rule.setContent { MyApplicationTheme { com.example.ui.screens.FlashcardScreen(viewModel) } }
+    rule.waitFor(10_000) { viewModel.subjectFlashcards.value.orEmpty().size > 2000 }
+    rule.onNodeWithTag("cards_grade").performClick()
+    rule.onNodeWithTag("cards_grade_Grade 9").performClick()
+    rule.waitForIdle()
+
+    val byText = viewModel.subjectFlashcards.value!!.groupBy({ it.questionText }, { it.gradeLevel })
+    val seen = (0 until 60).mapNotNull { position ->
+      viewModel.currentFlashcardIndex.value = position
+      rule.waitForIdle()
+      rule.onAllNodes(androidx.compose.ui.test.SemanticsMatcher("a card") { node -> androidx.compose.ui.semantics.SemanticsProperties.Text in node.config && node.config[androidx.compose.ui.semantics.SemanticsProperties.Text].any { it.text in byText } }, useUnmergedTree = true)
+        .fetchSemanticsNodes().firstOrNull()?.config?.get(androidx.compose.ui.semantics.SemanticsProperties.Text)?.first { it.text in byText }?.text
+    }
+    assertTrue("${seen.size}", seen.size > 50)
+    assertEquals(emptyList<String>(), seen.filter { "Grade 9" !in byText.getValue(it) })
+
+    // The same grade waits in the questions of another subject, and after a restart
+    for (model in listOf(viewModel, studyViewModel(app))) {
+      rule.waitFor(10_000) { model.subjects.value.any { it.id == "chemistry" } && model.userProgress.value.paymentStatus == "approved" }
+      model.activeSubject.value = subject("chemistry")
+      model.initiateModeSelection()
+      val questions = runBlocking { StudyRepository(AppDatabase.getDatabase(app).educationDao(), app).getQuestionsBySubject("chemistry").first { it.size > 2000 } }
+      assertTrue(questions.any { it.grade == "Grade 9" })
+      assertEquals("Grade 9", model.studyGrade.value)
+    }
   }
 
   private fun showDialog(viewModel: StudyViewModel, packageId: String) =
@@ -264,7 +347,7 @@ class PackagePagesTest {
     val viewModel = viewModel("euee_natural")
     var window: android.view.Window? = null
     rule.setContent {
-      window = com.example.ads.AdsManager.findActivity(androidx.compose.ui.platform.LocalContext.current)?.window
+      window = com.example.ads.AdManager.findActivity(androidx.compose.ui.platform.LocalContext.current)?.window
       MyApplicationTheme { ContentPlayView(viewModel) }
     }
     fun isSecret(): Boolean { rule.waitForIdle(); return window!!.attributes.flags and android.view.WindowManager.LayoutParams.FLAG_SECURE != 0 }

@@ -1,7 +1,12 @@
 package com.example.ui.screens
 
+import com.example.ads.AdManager
+import com.example.data.unitsInOrder
+import com.example.data.unitKey
+import com.example.data.shortUnitName
+import com.example.ui.components.PickerOption
+import com.example.ui.components.Picker
 import com.example.ui.components.NoScreenshots
-import com.example.ui.components.UnderlineTabs
 import com.example.ui.components.lineColor
 import androidx.compose.ui.unit.sp
 import com.example.ui.components.ListRow
@@ -60,25 +65,21 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import com.example.ads.AdsManager
 import com.example.data.Flashcard
 import com.example.data.StudySubject
 import com.example.ui.components.cardColor
 import com.example.ui.components.studyPage
 import com.example.ui.StudyViewModel
 import com.example.ui.TranslationManager
-import com.example.ui.components.ChipRow
 import com.example.ui.components.CourseIcon
 import com.example.ui.components.EmptyStudyPage
 import com.example.ui.components.ListSkeleton
-import com.example.ui.components.ChoiceChip
 import com.example.ui.components.TopBar
 import com.example.ui.components.personal
 import com.example.ui.components.withoutCourseCode
 import com.example.ui.theme.mutedText
 
 private val unitPattern = Regex("""(?:Unit|Chapter)\s+\d+(?:\s*:\s*[^,)\]]+)?""", RegexOption.IGNORE_CASE)
-private val unitNumberPattern = Regex("""(?:Unit|Chapter)\s+(\d+)""", RegexOption.IGNORE_CASE)
 
 /** The card's unit, e.g. "Unit 3: Cells", or null when the card names none. */
 internal fun unitOf(card: Flashcard): String? {
@@ -87,8 +88,6 @@ internal fun unitOf(card: Flashcard): String? {
     // Some units end in " - Card 12", which would give every card its own unit
     return raw?.replace(Regex("""\s*[-,]?\s*Card \d+.*$"""), "")
 }
-
-private fun unitKey(unit: String): String = unitNumberPattern.find(unit)?.groupValues?.get(1) ?: unit.lowercase()
 
 @Composable
 fun FlashcardScreen(viewModel: StudyViewModel) {
@@ -110,11 +109,7 @@ private fun FlashcardSubjects(subjects: List<StudySubject>, viewModel: StudyView
     val packageId = viewModel.userProgress.collectAsState().value.activePackageId ?: "euee"
     val context = LocalContext.current
     fun t(key: String) = TranslationManager.get(key, lang)
-    fun goHome() {
-        val activity = AdsManager.findActivity(context)
-        if (activity != null) AdsManager.showInterstitialIfAllowed(activity) { viewModel.currentTab.value = "home" }
-        else viewModel.currentTab.value = "home"
-    }
+    fun goHome() = AdManager.showAdThen(context) { viewModel.currentTab.value = "home" }
     BackHandler { goHome() }
 
     Column(Modifier.fillMaxSize().studyPage()) {
@@ -139,7 +134,6 @@ private fun FlashcardSubjects(subjects: List<StudySubject>, viewModel: StudyView
                             if (viewModel.checkFreeTrialAccess(subject)) {
                                 viewModel.activeSubject.value = subject
                                 viewModel.showFlashcardSubjectDetailId.value = subject.id
-                                viewModel.selectedGradeFilter.value = "All"
                                 viewModel.selectedFlashcardUnit.value = "All"
                                 viewModel.currentFlashcardIndex.value = 0
                                 viewModel.isFlashcardFlipped.value = false
@@ -158,7 +152,7 @@ private fun FlashcardDeck(subject: StudySubject, viewModel: StudyViewModel) {
     val lang by viewModel.currentLanguage.collectAsState()
     val name by viewModel.studentName.collectAsState()
     val allCards by viewModel.subjectFlashcards.collectAsState()
-    val grade by viewModel.selectedGradeFilter.collectAsState()
+    val grade by viewModel.studyGrade.collectAsState()
     val unit by viewModel.selectedFlashcardUnit.collectAsState()
     val index by viewModel.currentFlashcardIndex.collectAsState()
     val isFlipped by viewModel.isFlashcardFlipped.collectAsState()
@@ -182,8 +176,8 @@ private fun FlashcardDeck(subject: StudySubject, viewModel: StudyViewModel) {
 
     val cards = remember(allCards, subject.id) { allCards.orEmpty().filter { it.subjectId == subject.id } }
     val grades = remember(cards) { cards.map { it.gradeLevel }.filter { it.startsWith("Grade") || it == "EUEE" }.distinct().sortedBy { it.filter(Char::isDigit).toIntOrNull() ?: 0 } }
-    val gradeCards = remember(cards, grade) { if (grade in grades) cards.filter { it.gradeLevel == grade || it.gradeLevel == "General" } else cards }
-    val units = remember(gradeCards) { gradeCards.mapNotNull(::unitOf).distinctBy(::unitKey).sortedBy { unitKey(it).toIntOrNull() ?: 999 } }
+    val gradeCards = remember(cards, grade) { if (grade in grades) cards.filter { it.gradeLevel == grade } else cards }
+    val units = remember(gradeCards) { unitsInOrder(gradeCards.mapNotNullTo(HashSet(), ::unitOf)) }
     // Unit 1 means something else in every grade, so units wait until a grade is chosen
     val offersUnits = units.size > 1 && (grades.size < 2 || grade in grades)
     val inUnit = remember(gradeCards, unit, offersUnits, shuffle) {
@@ -224,28 +218,17 @@ private fun FlashcardDeck(subject: StudySubject, viewModel: StudyViewModel) {
             return@Column
         }
 
-        Column(Modifier.padding(top = 8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            if (grades.size > 1) {
-                val options = listOf("All") + grades
-                UnderlineTabs(options.map { (if (it == "All") t("filter_all_grades") else it) to "cards_grade_$it" }, options.indexOf(grade).coerceAtLeast(0)) {
-                    viewModel.selectedGradeFilter.value = options[it]
-                    viewModel.selectedFlashcardUnit.value = "All"
-                    goTo(0)
-                }
+        Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            if (grades.size > 1) Picker(t("pick_grade"), (grades + "All").map { if (it == "All") PickerOption(it, t("filter_all_grades"), t("filter_grades_short")) else PickerOption(it, it) }, if (grade in grades) grade else "All", "cards_grade", Modifier.weight(1f)) {
+                viewModel.chooseStudyGrade(it)
+                goTo(0)
             }
-            if (offersUnits) {
-                ChipRow {
-                    ChoiceChip(t("filter_all_units"), unit == "All") { viewModel.selectedFlashcardUnit.value = "All"; goTo(0) }
-                    units.forEach { option ->
-                        ChoiceChip(option, unit != "All" && unitKey(option) == unitKey(unit)) { viewModel.selectedFlashcardUnit.value = option; goTo(0) }
-                    }
-                }
+            if (offersUnits) Picker(t("pick_unit"), listOf(PickerOption("All", t("filter_all_units"), t("filter_units_short"))) + units.map { PickerOption(it, it, shortUnitName(it)) }, unit, "cards_unit", Modifier.weight(1f)) {
+                viewModel.selectedFlashcardUnit.value = it
+                goTo(0)
             }
-            ChipRow {
-                listOf("all" to "cards_all", "learn" to "cards_to_learn", "hard" to "cards_hard", "known" to "cards_i_know").forEach { (id, label) ->
-                    ChoiceChip(t(label), show == id, "cards_$id") { show = id; goTo(0) }
-                }
-            }
+            val piles = listOf("all" to "cards_all", "learn" to "cards_to_learn", "hard" to "cards_hard", "known" to "cards_i_know")
+            Picker(t("pick_cards"), piles.map { (id, label) -> PickerOption(id, t(label), if (id == "all") t("filter_cards_short") else t(label)) }, show, "cards_pile", Modifier.weight(1f)) { show = it; goTo(0) }
         }
 
         val position = index.coerceIn(0, (deck.size - 1).coerceAtLeast(0))

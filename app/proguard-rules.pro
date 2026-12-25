@@ -24,3 +24,9 @@
 -dontwarn org.bouncycastle.jsse.**
 -dontwarn org.conscrypt.**
 -dontwarn org.openjsse.**
+
+# The released app writes no working notes to the phone's log
+-assumenosideeffects class android.util.Log {
+    public static int d(...);
+    public static int v(...);
+}

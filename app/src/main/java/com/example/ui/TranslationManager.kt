@@ -3,6 +3,13 @@ package com.example.ui
 object TranslationManager {
     private val translations = mapOf(
         "en" to mapOf(
+            "success_all_unlocked" to "Everything is unlocked",
+            "pick_grade" to "Choose a grade",
+            "pick_unit" to "Choose a chapter",
+            "pick_cards" to "Choose cards",
+            "filter_units_short" to "Chapters",
+            "filter_cards_short" to "Cards",
+            "filter_grades_short" to "Grades",
             "notes_full" to "Full notes",
             "notes_short" to "Short notes",
             "tour_skip" to "Skip",
@@ -476,7 +483,7 @@ object TranslationManager {
             "cards_still_learning" to "Still learning",
             "cards_i_know_it" to "I know it",
             "filter_all_grades" to "All grades",
-            "filter_all_units" to "All units",
+            "filter_all_units" to "All chapters",
             "books_title" to "Government books",
             "books_on_phone" to "{name}, {done} of {total} books are on your phone",
             "books_none" to "There is no government book for this subject yet.",
@@ -600,6 +607,13 @@ object TranslationManager {
             // 11. COC & Semester Overhaul
         ),
         "am" to mapOf(
+            "success_all_unlocked" to "ሁሉም ተከፍቷል",
+            "pick_grade" to "ክፍል ይምረጡ",
+            "pick_unit" to "ምዕራፍ ይምረጡ",
+            "pick_cards" to "ካርዶች ይምረጡ",
+            "filter_units_short" to "ምዕራፎች",
+            "filter_cards_short" to "ካርዶች",
+            "filter_grades_short" to "ክፍሎች",
             "notes_full" to "ሙሉ ማስታወሻ",
             "notes_short" to "አጭር ማስታወሻ",
             "tour_skip" to "ይዝለሉ",
@@ -1195,6 +1209,13 @@ object TranslationManager {
             // 10. Department Selection
         ),
         "om" to mapOf(
+            "success_all_unlocked" to "Hundi banameera",
+            "pick_grade" to "Kutaa filadhaa",
+            "pick_unit" to "Boqonnaa filadhaa",
+            "pick_cards" to "Kaardii filadhaa",
+            "filter_units_short" to "Boqonnaa",
+            "filter_cards_short" to "Kaardii",
+            "filter_grades_short" to "Kutaa",
             "notes_full" to "Yaadannoo guutuu",
             "notes_short" to "Yaadannoo gabaabaa",
             "tour_skip" to "Irra darbaa",
@@ -1790,6 +1811,13 @@ object TranslationManager {
             // 10. Department Selection
         ),
         "ti" to mapOf(
+            "success_all_unlocked" to "ኩሉ ተኸፊቱ",
+            "pick_grade" to "ክፍሊ ምረጹ",
+            "pick_unit" to "ምዕራፍ ምረጹ",
+            "pick_cards" to "ካርድታት ምረጹ",
+            "filter_units_short" to "ምዕራፋት",
+            "filter_cards_short" to "ካርድታት",
+            "filter_grades_short" to "ክፍልታት",
             "notes_full" to "ምሉእ መዘኻኸሪ",
             "notes_short" to "ሓጺር መዘኻኸሪ",
             "tour_skip" to "ሕለፉ",
@@ -2385,6 +2413,13 @@ object TranslationManager {
             // 10. Department Selection
         ),
         "so" to mapOf(
+            "success_all_unlocked" to "Wax walba waa furan yihiin",
+            "pick_grade" to "Dooro fasal",
+            "pick_unit" to "Dooro cutub",
+            "pick_cards" to "Dooro kaararka",
+            "filter_units_short" to "Cutubyo",
+            "filter_cards_short" to "Kaararka",
+            "filter_grades_short" to "Fasallo",
             "notes_full" to "Qoraal buuxa",
             "notes_short" to "Qoraal gaaban",
             "tour_skip" to "Ka bood",

@@ -1,5 +1,6 @@
 package com.example.ui.screens
 
+import com.example.ads.AdManager
 import com.example.data.ProductCatalog
 import com.example.ui.components.ChoiceLooks
 import kotlinx.coroutines.withContext
@@ -42,7 +43,6 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.example.ads.AdsManager
 import com.example.data.StudySubject
 import com.example.ui.StudyViewModel
 import com.example.ui.TranslationManager
@@ -1147,12 +1147,10 @@ fun OfficialTextbookScreen(subject: StudySubject, onClose: () -> Unit, viewModel
     }
 
     fun close() {
-        val activity = AdsManager.findActivity(context)
-        if (activity != null) AdsManager.showInterstitialIfAllowed(activity) { onClose() } else onClose()
+        AdManager.showAdThen(context, onClose)
     }
     fun read(page: Int) {
-        val activity = AdsManager.findActivity(context)
-        if (activity != null) AdsManager.showInterstitialIfAllowed(activity) { readerPage = page } else readerPage = page
+        AdManager.showAdThen(context) { readerPage = page }
     }
     fun download(books: List<TextbookEdition>) {
         if (downloading != null) return
@@ -1389,8 +1387,7 @@ fun InAppPdfTextbookReader(
     val barBorderColor = lineColor
 
     fun leave() {
-        val activity = AdsManager.findActivity(context)
-        if (activity != null) AdsManager.showInterstitialIfAllowed(activity) { onClose() } else onClose()
+        AdManager.showAdThen(context, onClose)
     }
 
     Scaffold(

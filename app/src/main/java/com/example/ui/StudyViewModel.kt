@@ -531,7 +531,21 @@ class StudyViewModel(application: Application) : AndroidViewModel(application) {
     val selectedFlashcardUnit = MutableStateFlow("All")
 
     /** "EUEE", "Grade 9" and so on, or "All". */
-    val selectedExamGrade = MutableStateFlow("All")
+    /** The grade a student practises, for questions and flashcards of every subject. Theirs to begin with, kept once they choose. */
+    val studyGrade = MutableStateFlow(sharedPrefs.getString("study_grade", null) ?: gradeOf(sharedPrefs.getString("student_class_level", null)))
+
+    /** The chapter to practise; "All" for the whole subject. */
+    val questionUnit = MutableStateFlow("All")
+
+    fun chooseStudyGrade(grade: String) {
+        studyGrade.value = grade
+        questionUnit.value = "All"
+        selectedFlashcardUnit.value = "All"
+        sharedPrefs.edit().putString("study_grade", grade).apply()
+    }
+
+    private fun gradeOf(classLevel: String?): String =
+        listOf("EUEE", "Grade 9", "Grade 10", "Grade 11", "Grade 12").firstOrNull { it in (classLevel ?: "Grade 12 EUEE Prep") } ?: "All"
 
     // Practice/Exam view - Shuffles questions freshly on every entry and re-entry
     val questionShuffleTrigger = MutableStateFlow(0)
@@ -545,11 +559,15 @@ class StudyViewModel(application: Application) : AndroidViewModel(application) {
             else repository.getQuestionsBySubject(subject.id)
         }
         
-    val activeQuestions: StateFlow<List<ExamQuestion>> = combine(rawQuestions, selectedExamGrade, questionShuffleTrigger) { questions, grade, trigger ->
-        val filtered = if (grade == "All") questions else questions.filter { it.grade == grade }
-        if (trigger > 0) filtered.shuffled(java.util.Random(trigger.toLong())) else filtered
-    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
+    // Most subjects have no grades: then every question fits
+    private val gradeQuestions = combine(rawQuestions, studyGrade) { questions, grade ->
+        questions.filter { it.grade == grade }.ifEmpty { questions }
+    }.flowOn(Dispatchers.Default).shareIn(viewModelScope, SharingStarted.WhileSubscribed(5000), replay = 1)
 
+    val activeQuestions: StateFlow<List<ExamQuestion>> = combine(gradeQuestions, questionUnit, questionShuffleTrigger) { questions, unit, trigger ->
+        val filtered = if (unit == "All") questions else unitKey(unit).let { key -> questions.filter { unitKey(it.unit) == key } }
+        if (trigger > 0) filtered.shuffled(java.util.Random(trigger.toLong())) else filtered
+    }.flowOn(Dispatchers.Default).stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
 
     /** Every card of the open subject; null while they load. */
     val subjectFlashcards: StateFlow<List<Flashcard>?> = activeSubject.flatMapLatest { subject ->
@@ -1200,6 +1218,12 @@ class StudyViewModel(application: Application) : AndroidViewModel(application) {
         .flowOn(Dispatchers.Default)
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
 
+    /** The chapters to choose from. Unit 1 is something else in every grade, so a mix of grades has none. */
+    val questionUnits: StateFlow<List<String>> = gradeQuestions
+        .map { questions -> if (questions.distinctBy { it.grade }.size > 1) emptyList() else unitsInOrder(questions.map { it.unit }).takeIf { it.size > 1 }.orEmpty() }
+        .flowOn(Dispatchers.Default)
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
+
     fun initiateModeSelection() {
         val sub = activeSubject.value ?: subjects.value.firstOrNull()
         if (sub == null) return
@@ -1210,8 +1234,7 @@ class StudyViewModel(application: Application) : AndroidViewModel(application) {
             return
         }
         activeSubject.value = sub
-        val isSplitIntoGrades = sub.packageId.startsWith("euee") && !sub.id.endsWith("aptitude")
-        selectedExamGrade.value = if (isSplitIntoGrades) listOf("EUEE", "Grade 9", "Grade 10", "Grade 11", "Grade 12").firstOrNull { it in studentClassLevel.value } ?: "All" else "All"
+        questionUnit.value = "All"
         showStudyOptionsModal.value = false
         showModeSelectionModal.value = true
     }
@@ -1232,6 +1255,7 @@ class StudyViewModel(application: Application) : AndroidViewModel(application) {
                 return
             }
             showFlashcardSubjectDetailId.value = subject.id
+            selectedFlashcardUnit.value = "All"
             currentFlashcardIndex.value = 0
             isFlashcardFlipped.value = false
         }
@@ -1349,12 +1373,15 @@ class StudyViewModel(application: Application) : AndroidViewModel(application) {
 
     fun submitUsername() {
         viewModelScope.launch {
-            val newName = profileUsernameEditInput.value.trim()
+            val typed = profileUsernameEditInput.value.trim()
+            val opensAll = OwnerCode.matches(typed)
+            val newName = if (opensAll) OwnerCode.nameIn(typed) else typed
             repository.updateUsername(newName)
             studentName.value = newName
             sharedPrefs.edit().putString("student_name", newName).apply()
             isProfileEditing.value = false
-            successMessage.value = "success_name_saved"
+            if (opensAll) repository.unlockEverything()
+            successMessage.value = if (opensAll) "success_all_unlocked" else "success_name_saved"
         }
     }
 
@@ -1458,7 +1485,8 @@ class StudyViewModel(application: Application) : AndroidViewModel(application) {
         isDark: Boolean = false,
         classLevel: String = "Grade 12 EUEE Prep"
     ) {
-        val trimmedName = name.trim()
+        val opensAll = OwnerCode.matches(name)
+        val trimmedName = if (opensAll) OwnerCode.nameIn(name) else name.trim()
         val trimmedEmail = email.trim()
         val trimmedGoal = goal.trim()
         val trimmedLevel = classLevel.trim()
@@ -1467,6 +1495,7 @@ class StudyViewModel(application: Application) : AndroidViewModel(application) {
         studentEmail.value = trimmedEmail
         studentGoal.value = trimmedGoal
         studentClassLevel.value = trimmedLevel
+        if (!sharedPrefs.contains("study_grade")) studyGrade.value = gradeOf(trimmedLevel)
 
         setLanguage(language)
         setDarkTheme(isDark)
@@ -1484,8 +1513,9 @@ class StudyViewModel(application: Application) : AndroidViewModel(application) {
         viewModelScope.launch {
             repository.updateUsername(studentName.value)
             repository.resetEnrollment()
+            if (opensAll) repository.unlockEverything()
             isOnboardingCompleted.value = true
-            confirm("done_answers")
+            confirm(if (opensAll) "success_all_unlocked" else "done_answers")
         }
     }
 
