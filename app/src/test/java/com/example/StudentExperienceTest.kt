@@ -14,7 +14,6 @@ import com.example.data.AppDatabase
 import com.example.data.StudyRepository
 import com.example.data.StudySubject
 import com.example.data.UserProgress
-import com.example.ui.StudyViewModel
 import com.example.ui.SubjectContent
 import com.example.ui.screens.FlashcardScreen
 import com.example.ui.screens.SubjectDetailModal
@@ -38,6 +37,7 @@ import org.robolectric.annotation.Config
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [36], qualifiers = "w360dp-h740dp-xhdpi")
 class StudentExperienceTest {
+  @get:Rule(order = -1) val viewModels = CloseViewModels()
 
   @get:Rule val rule = createComposeRule()
 
@@ -54,7 +54,7 @@ class StudentExperienceTest {
 
   @Test
   fun dailyBonusIsReallyAddedAndNotCelebratedOnTheFirstDay() {
-    val viewModel = StudyViewModel(app)
+    val viewModel = studyViewModel(app)
     val scope = CoroutineScope(Dispatchers.Main)
     scope.launch { viewModel.totalXp.collect {} }
 
@@ -93,9 +93,9 @@ class StudentExperienceTest {
       repository.seedDatabaseIfEmpty()
       repository.updateProgress(UserProgress(username = "Student", activePackageId = "euee_natural"))
     }
-    val viewModel = StudyViewModel(app)
+    val viewModel = studyViewModel(app)
     rule.setContent { MyApplicationTheme { FlashcardScreen(viewModel) } }
-    rule.waitUntil(10_000) { viewModel.subjects.value.isNotEmpty() }
+    rule.waitFor(10_000) { viewModel.subjects.value.isNotEmpty() }
     rule.waitForIdle()
     assertNull(viewModel.activeSubject.value)
 

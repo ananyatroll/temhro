@@ -5,7 +5,10 @@ data class ItemKey(val id: String, val subjectId: String)
 
 data class FlashcardTotals(val subjectId: String, val total: Int, val known: Int)
 
-/** Fraction (0..1) of each subject's notes, questions and flashcards the student has used. */
+/**
+ * How far (0..1) a student is in each subject: the notes, the questions and the cards count the same. A subject has
+ * thousands of questions and few notes, so counted one by one, reading all notes would not show.
+ */
 fun computeSubjectProgress(
     notes: List<ItemKey>,
     questions: List<ItemKey>,
@@ -14,26 +17,13 @@ fun computeSubjectProgress(
     readNotes: Set<String>,
     answeredQuestions: Set<String>
 ): Map<String, Float> {
-    val total = HashMap<String, Int>()
-    val used = HashMap<String, Int>()
-
+    val parts = HashMap<String, MutableList<Float>>()
     fun count(items: List<ItemKey>, done: Set<String>) {
-        for (item in items) {
-            total.merge(item.subjectId, 1, Int::plus)
-            if (item.id in done) used.merge(item.subjectId, 1, Int::plus)
-        }
+        for ((subjectId, own) in items.groupBy { it.subjectId }) parts.getOrPut(subjectId, ::ArrayList) += own.count { it.id in done }.toFloat() / own.size
     }
     count(notes, readNotes)
     count(questions, answeredQuestions)
-    for (cards in flashcards) {
-        total.merge(cards.subjectId, cards.total, Int::plus)
-        used.merge(cards.subjectId, cards.known, Int::plus)
-    }
+    for (cards in flashcards) if (cards.total > 0) parts.getOrPut(cards.subjectId, ::ArrayList) += cards.known.toFloat() / cards.total
 
-    val progress = HashMap<String, Float>()
-    for ((subjectId, count) in total) {
-        progress[subjectId] = ((used[subjectId] ?: 0).toFloat() / count).coerceIn(0f, 1f)
-    }
-    for (subjectId in completedSubjects) progress[subjectId] = 1f
-    return progress
+    return parts.mapValues { (_, shares) -> shares.average().toFloat().coerceIn(0f, 1f) } + completedSubjects.associateWith { 1f }
 }

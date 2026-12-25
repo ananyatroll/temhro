@@ -495,27 +495,15 @@ class StudyViewModel(application: Application) : AndroidViewModel(application) {
         else repository.getNotesBySubject(subject.id)
     }
 
-    val activeNotes = combine(rawNotes, selectedGradeFilter, activeSubject) { dbNotes, grade, subject ->
-        // Bundled markdown notes win when a materials file exists for this
-        // subject (and grade); database notes remain the fallback.
-        val bundled = subject?.let {
-            MaterialsLoader.loadNotes(getApplication<Application>(), it.id, grade)
-        } ?: emptyList()
-        val notesList = if (bundled.isNotEmpty()) bundled else dbNotes
-        val hasGrades = notesList.any { it.gradeLevel.startsWith("Grade", ignoreCase = true) }
-        val filtered = if (!hasGrades || grade == "All") notesList
-        else notesList.filter { 
-            it.gradeLevel.equals(grade, ignoreCase = true) || 
-            it.gradeLevel == "General" || 
-            it.gradeLevel == "Freshman" || 
-            it.gradeLevel.isBlank() 
-        }
-        // Bundled notes keep file (curriculum) order: sorting by unit number
-        // would interleave e.g. Grade 11 and Grade 12 units in EUEE files.
-        // Only database fallback notes, which have no query order, are sorted.
-        if (bundled.isNotEmpty()) filtered else sortNotesByUnitAndSection(filtered)
-    }.flowOn(Dispatchers.Default)
+    val activeNotes = combine(rawNotes, selectedGradeFilter, ::notesInReadingOrder)
+        .flowOn(Dispatchers.Default)
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
+
+    /** What the contents page and the reader show, so a place in the one is the same place in the other. */
+    private fun notesInReadingOrder(notes: List<SubjectNote>, grade: String): List<SubjectNote> {
+        val hasGrades = notes.any { it.gradeLevel.startsWith("Grade") }
+        return sortNotesByUnitAndSection(if (!hasGrades || grade == "All") notes else notes.filter { it.gradeLevel == grade || it.gradeLevel == "General" })
+    }
 
     val activeNoteIndex = MutableStateFlow(0)
 
@@ -541,7 +529,9 @@ class StudyViewModel(application: Application) : AndroidViewModel(application) {
 
     // Smart Flashcards: Unit filtering and spaced review status
     val selectedFlashcardUnit = MutableStateFlow("All")
-    val selectedExamUnit = MutableStateFlow("All")
+
+    /** "EUEE", "Grade 9" and so on, or "All". */
+    val selectedExamGrade = MutableStateFlow("All")
 
     // Practice/Exam view - Shuffles questions freshly on every entry and re-entry
     val questionShuffleTrigger = MutableStateFlow(0)
@@ -555,15 +545,11 @@ class StudyViewModel(application: Application) : AndroidViewModel(application) {
             else repository.getQuestionsBySubject(subject.id)
         }
         
-    val activeQuestions: StateFlow<List<ExamQuestion>> = combine(rawQuestions, selectedExamUnit, questionShuffleTrigger) { questions, unit, trigger ->
-        val filtered = if (unit == "All") questions else questions.filter { it.unit.equals(unit, ignoreCase = true) || it.unit.equals("All", ignoreCase = true) }
+    val activeQuestions: StateFlow<List<ExamQuestion>> = combine(rawQuestions, selectedExamGrade, questionShuffleTrigger) { questions, grade, trigger ->
+        val filtered = if (grade == "All") questions else questions.filter { it.grade == grade }
         if (trigger > 0) filtered.shuffled(java.util.Random(trigger.toLong())) else filtered
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
 
-    private val rawFlashcards = activeSubject.flatMapLatest { subject ->
-        if (subject == null) flowOf(emptyList())
-        else repository.getFlashcardsBySubject(subject.id)
-    }
 
     /** Every card of the open subject; null while they load. */
     val subjectFlashcards: StateFlow<List<Flashcard>?> = activeSubject.flatMapLatest { subject ->
@@ -573,7 +559,10 @@ class StudyViewModel(application: Application) : AndroidViewModel(application) {
 
     /** Number of cards per subject; null while they are counted. */
     val flashcardTotals: StateFlow<Map<String, Int>?> = repository.getFlashcardTotals()
-        .map<List<FlashcardTotals>, Map<String, Int>?> { rows -> rows.associate { it.subjectId to it.total } }
+        .map<List<FlashcardTotals>, Map<String, Int>?> { rows ->
+            // The cards of a subject come into the database when it is first opened
+            repository.subjectsWithLessonFiles.associateWith { 1 } + rows.associate { it.subjectId to it.total }
+        }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), null)
 
     /** True until the lessons are in the database, so screens show placeholders and not "nothing here". */
@@ -828,7 +817,7 @@ class StudyViewModel(application: Application) : AndroidViewModel(application) {
     /** Subjects that have notes or questions. A single course is sold only when it is one of them. */
     val subjectIdsWithLessons: StateFlow<Set<String>> =
         combine(repository.getNoteKeys(), repository.getQuestionKeys()) { notes, questions ->
-            notes.mapTo(HashSet<String>()) { it.subjectId }.apply { questions.mapTo(this) { it.subjectId } }
+            notes.mapTo(HashSet(repository.subjectsWithLessonFiles)) { it.subjectId }.apply { questions.mapTo(this) { it.subjectId } }
         }.flowOn(Dispatchers.Default).stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptySet())
 
     /** The subjects [product] opens, leaving out those that have no notes or questions yet. */
@@ -840,7 +829,8 @@ class StudyViewModel(application: Application) : AndroidViewModel(application) {
             subjects.filter { subject ->
                 val opened = when (product.category) {
                     "freshman" -> ProductCatalog.requiredProductForSubject(subject.id, subject.packageId) in product.entitlementIds()
-                    "university" -> false // its courses are not separate subjects in the database
+                    // The lessons are for the department as a whole, not for a single course
+                    "university" -> product.course == null && subject.id.startsWith("dept_") && subject.name == ProductCatalog.departmentNames[product.department]
                     else -> subject.packageId in packages
                 }
                 opened && subject.id in filled
@@ -1183,56 +1173,34 @@ class StudyViewModel(application: Application) : AndroidViewModel(application) {
             val sub = subjects.value.find { it.id == subjectId } ?: activeSubject.value ?: return@launch
             val unitNumber = Regex("""(?:Unit|Chapter)\s*(\d+)""", RegexOption.IGNORE_CASE).find(unit)?.groupValues?.get(1)
                 ?: unit.filter(Char::isDigit)
-            openNote(sub, grade) { note ->
-                // The list is already the grade file/filter openNote selected;
-                // bundled notes may carry no Grade level, so only reject a
-                // note that is explicitly for another grade.
-                val gradeMatches = !grade.startsWith("Grade") ||
-                    !note.gradeLevel.startsWith("Grade") || note.gradeLevel == grade
-                val unitMatches = if (unitNumber.isEmpty()) {
-                    note.unit.contains(unit, ignoreCase = true) ||
-                        note.title.contains(unit, ignoreCase = true)
-                } else {
-                    Regex("""(?:Unit|Chapter)\s*(\d+)""", RegexOption.IGNORE_CASE)
-                        .find("${note.unit} ${note.title}")?.groupValues?.get(1) == unitNumber
-                }
-                gradeMatches && unitMatches
-            }
+            // EUEE cards name their topic, other cards the unit of their grade
+            val topic = unit.replace(Regex("""^(?:Unit|Chapter)\s*\d+\s*[-:–—]?\s*""", RegexOption.IGNORE_CASE), "")
+            openNote(
+                sub, grade,
+                { topic.length > 3 && (it.unit.contains(topic, ignoreCase = true) || it.title.contains(topic, ignoreCase = true)) },
+                { unitNumber.isNotEmpty() && Regex("""(?:Unit|Chapter)\s*(\d+)""", RegexOption.IGNORE_CASE).find("${it.unit} ${it.title}")?.groupValues?.get(1) == unitNumber }
+            )
         }
     }
 
-    /**
-     * Opens the first note that matches, counted in the same order as the
-     * reader shows them. Bundled notes are searched first because
-     * activeNotes displays them instead of the database notes whenever a
-     * materials file exists for the subject and grade; the filtering and
-     * ordering below mirror activeNotes so the index lands in that list.
-     */
-    private suspend fun openNote(subject: StudySubject, grade: String = "All", matches: (SubjectNote) -> Boolean) {
+    /** Opens the first note that fits; the next test counts only when no note passes the one before it. */
+    private suspend fun openNote(subject: StudySubject, grade: String = "All", vararg fits: (SubjectNote) -> Boolean) {
         activeSubject.value = subject
-        val filter = grade.ifBlank { "All" }
-        selectedGradeFilter.value = filter
-        val bundled = MaterialsLoader.loadNotes(getApplication<Application>(), subject.id, filter)
-        val notesList = if (bundled.isNotEmpty()) bundled
-            else repository.getNotesBySubject(subject.id).firstOrNull() ?: emptyList()
-        val hasGrades = notesList.any { it.gradeLevel.startsWith("Grade", ignoreCase = true) }
-        val filtered = if (!hasGrades || filter == "All") notesList
-        else notesList.filter {
-            it.gradeLevel.equals(filter, ignoreCase = true) ||
-                it.gradeLevel == "General" ||
-                it.gradeLevel == "Freshman" ||
-                it.gradeLevel.isBlank()
-        }
-        // Bundled notes keep curriculum order; database notes are sorted.
-        val notes = if (bundled.isNotEmpty()) filtered else sortNotesByUnitAndSection(filtered)
-        activeNoteIndex.value = notes.indexOfFirst(matches).coerceAtLeast(0)
+        selectedGradeFilter.value = grade.ifBlank { "All" }
+        val notes = notesInReadingOrder(repository.getNotesBySubject(subject.id).firstOrNull().orEmpty(), selectedGradeFilter.value)
+        activeNoteIndex.value = fits.firstNotNullOfOrNull { fit -> notes.indexOfFirst(fit).takeIf { it >= 0 } } ?: 0
         showNotesTableOfContents.value = false
         showStudyOptionsModal.value = false
         showNotesView.value = true
     }
 
-    fun initiateModeSelection(unitName: String = "All") {
-        selectedExamUnit.value = unitName
+    /** The grades a student can practise in this subject; empty when it is not split into grades. */
+    val questionGrades: StateFlow<List<String>> = rawQuestions
+        .map { questions -> questions.mapTo(HashSet()) { it.grade }.sortedBy { it.filter(Char::isDigit).toIntOrNull() ?: 0 }.takeIf { it.size > 1 }.orEmpty() }
+        .flowOn(Dispatchers.Default)
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
+
+    fun initiateModeSelection() {
         val sub = activeSubject.value ?: subjects.value.firstOrNull()
         if (sub == null) return
         if (isSubjectLocked(sub)) {
@@ -1242,6 +1210,8 @@ class StudyViewModel(application: Application) : AndroidViewModel(application) {
             return
         }
         activeSubject.value = sub
+        val isSplitIntoGrades = sub.packageId.startsWith("euee") && !sub.id.endsWith("aptitude")
+        selectedExamGrade.value = if (isSplitIntoGrades) listOf("EUEE", "Grade 9", "Grade 10", "Grade 11", "Grade 12").firstOrNull { it in studentClassLevel.value } ?: "All" else "All"
         showStudyOptionsModal.value = false
         showModeSelectionModal.value = true
     }
@@ -1288,7 +1258,7 @@ class StudyViewModel(application: Application) : AndroidViewModel(application) {
         viewModelScope.launch {
             contentLoading.value = true
             // Show the loader only until the questions are ready, never longer than before
-            withTimeoutOrNull(60_000L) { combine(activeQuestions, isLibraryLoading) { questions, isLoading -> questions.isNotEmpty() || !isLoading }.first { it } }
+            withTimeoutOrNull(60_000L) { combine(activeQuestions, subjectContent) { questions, content -> questions.isNotEmpty() || content != null }.first { it } }
             withTimeoutOrNull(1200L) { activeQuestions.first { it.isNotEmpty() } }
             contentLoading.value = false
             showContentPlayView.value = true
@@ -1319,7 +1289,7 @@ class StudyViewModel(application: Application) : AndroidViewModel(application) {
         val sub = subjects.value.find { it.id == note.subjectId } ?: activeSubject.value ?: return
         showSavedNotesModal.value = false
         showSavedMaterialPickerModal.value = false
-        viewModelScope.launch { openNote(sub) { it.id == note.id } }
+        viewModelScope.launch { openNote(sub, "All", { it.id == note.id }) }
     }
 
     /** A saved book page to open first, as file name and page. */
@@ -1523,6 +1493,17 @@ class StudyViewModel(application: Application) : AndroidViewModel(application) {
         isOnboardingCompleted.value = false
         viewModelScope.launch {
             repository.resetEnrollment()
+        }
+    }
+
+    // Last in the class, because it uses values from all over it
+    init {
+        viewModelScope.launch(Dispatchers.Default) {
+            isLibraryLoading.first { !it }
+            // Has the lessons a student can open ready before they are asked for
+            combine(subjects, entitlements, userProgress, academicDepartment) { all, _, _, department ->
+                all.filter { !isSubjectLocked(it) && (it.packageId != "department" || it.name == department) }.map { it.id }
+            }.distinctUntilChanged().collectLatest { ids -> ids.forEach { repository.prepareLessons(it) } }
         }
     }
 }

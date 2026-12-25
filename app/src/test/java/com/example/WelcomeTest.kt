@@ -11,7 +11,6 @@ import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextInput
 import androidx.test.core.app.ApplicationProvider
 import com.example.data.Flashcard
-import com.example.ui.StudyViewModel
 import com.example.ui.screens.StudentOnboardingScreen
 import com.example.ui.screens.recommendedPackageFor
 import com.example.ui.theme.MyApplicationTheme
@@ -27,6 +26,7 @@ import org.robolectric.annotation.Config
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [36], qualifiers = "w360dp-h740dp-xhdpi")
 class WelcomeTest {
+  @get:Rule(order = -1) val viewModels = CloseViewModels()
 
   @get:Rule val rule = createComposeRule()
 
@@ -39,7 +39,7 @@ class WelcomeTest {
 
   @Test
   fun oneQuestionAtATimeAndEveryAnswerIsSaved() {
-    val viewModel = StudyViewModel(ApplicationProvider.getApplicationContext<Application>())
+    val viewModel = studyViewModel(ApplicationProvider.getApplicationContext<Application>())
     rule.setContent { MyApplicationTheme { StudentOnboardingScreen(viewModel) } }
     val next = rule.onNodeWithTag("onboarding_continue")
 
@@ -83,7 +83,7 @@ class WelcomeTest {
 
   @Test
   fun everyClassHasItsOwnGoals() {
-    val viewModel = StudyViewModel(ApplicationProvider.getApplicationContext<Application>())
+    val viewModel = studyViewModel(ApplicationProvider.getApplicationContext<Application>())
     rule.setContent { MyApplicationTheme { StudentOnboardingScreen(viewModel) } }
     next()
     rule.onNodeWithTag("onboarding_name_field").performTextInput("Abebe")

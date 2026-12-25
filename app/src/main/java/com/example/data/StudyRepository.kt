@@ -3,17 +3,22 @@ package com.example.data
 import android.content.Context
 import android.util.Log
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.emitAll
+import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.withContext
 
-/** Raise this when notes, questions or courses are added or corrected. */
-private const val CONTENT_VERSION = 4
+/** Raise this when the notes, questions or courses in this package are added to or corrected; the lesson files have LESSONS_VERSION. */
+private const val CONTENT_VERSION = 5
 
 class StudyRepository(
     private val dao: EducationDao,
-    private val context: Context? = null
+    private val context: Context
 ) : DataRepository {
 
     private val TAG = "TinatRoomFlow"
@@ -27,48 +32,48 @@ class StudyRepository(
         return combine(ids.chunked(900).map(query)) { chunks -> chunks.toList().flatten() }
     }
 
-    private val seededFreshmanSet = java.util.concurrent.ConcurrentHashMap.newKeySet<String>()
-    private val seededUatSet = java.util.concurrent.ConcurrentHashMap.newKeySet<String>()
+    private val prefs = context.getSharedPreferences("offline_study_local_cache", Context.MODE_PRIVATE)
+    private val lessonsLock = Mutex()
+    private val readySubjects = java.util.concurrent.ConcurrentHashMap.newKeySet<String>()
 
-    override fun getNotesBySubject(subjectId: String): Flow<List<SubjectNote>> = kotlinx.coroutines.flow.channelFlow {
-        dao.getNotesBySubject(subjectId).collect { list ->
-            if (subjectId.startsWith("freshman_") && context != null && list.isEmpty() && seededFreshmanSet.add(subjectId)) {
-                val assetNotes = FreshmanNotesLoader.loadNotesForSubject(context, subjectId)
-                if (assetNotes.isNotEmpty()) {
-                    dao.insertNotes(assetNotes)
-                    send(assetNotes)
-                    return@collect
+    override val subjectsWithLessonFiles: Set<String> by lazy { LessonFiles.setsBySubject(context).keys }
+
+    /**
+     * Puts the lessons of one subject in the database the first time they are needed. All 79 subjects at once
+     * would keep a slow phone busy for minutes and fill its memory.
+     */
+    override suspend fun prepareLessons(subjectId: String) {
+        if (subjectId in readySubjects || subjectId !in subjectsWithLessonFiles) return
+        withContext(Dispatchers.IO) {
+            lessonsLock.withLock {
+                if (subjectId in readySubjects) return@withLock
+                val key = "lessons_$subjectId"
+                // Remembers one question too: the settings can outlive the database
+                val (version, question) = prefs.getString(key, null)?.split(":", limit = 2)?.takeIf { it.size == 2 } ?: listOf("", "")
+                if (version != "$LESSONS_VERSION" || dao.getQuestionById(question) == null) {
+                    val lessons = LessonFiles.read(context, subjectId)
+                    dao.replaceLessons(subjectId, lessons)
+                    prefs.edit().putString(key, "$LESSONS_VERSION:${lessons.questions.first().id}").apply()
                 }
+                readySubjects += subjectId
             }
-            send(list)
         }
     }
+
+    private fun <T> withLessons(subjectId: String, rows: Flow<List<T>>): Flow<List<T>> = flow {
+        prepareLessons(subjectId)
+        emitAll(rows)
+    }.flowOn(Dispatchers.IO)
+
+    override fun getNotesBySubject(subjectId: String): Flow<List<SubjectNote>> = withLessons(subjectId, dao.getNotesBySubject(subjectId))
     override fun getNoteKeys(): Flow<List<ItemKey>> = dao.getNoteKeys()
     override fun getNotesByIds(ids: Set<String>): Flow<List<SubjectNote>> = queryByIds(ids, dao::getNotesByIds)
-    override suspend fun insertNotes(notes: List<SubjectNote>) = withContext(Dispatchers.IO) {
-        dao.insertNotes(notes)
-    }
 
-    override fun getQuestionsBySubject(subjectId: String): Flow<List<ExamQuestion>> = kotlinx.coroutines.flow.channelFlow {
-        dao.getQuestionsBySubject(subjectId).collect { list ->
-            if ((subjectId == "uat_verbal" || subjectId == "uat_quantitative") && list.isEmpty() && seededUatSet.add(subjectId)) {
-                val uatQuestions = if (subjectId == "uat_verbal") AauUatVerbalQuestions.get750Questions() else AauUatQuantitativeQuestions.get750Questions()
-                if (uatQuestions.isNotEmpty()) {
-                    dao.insertQuestions(uatQuestions)
-                    val matching = uatQuestions.filter { it.subjectId == subjectId }
-                    if (matching.isNotEmpty()) {
-                        send(matching)
-                        return@collect
-                    }
-                }
-            }
-            send(list)
-        }
-    }
+    override fun getQuestionsBySubject(subjectId: String): Flow<List<ExamQuestion>> = withLessons(subjectId, dao.getQuestionsBySubject(subjectId))
     override fun getQuestionKeys(): Flow<List<ItemKey>> = dao.getQuestionKeys()
     override fun getQuestionsByIds(ids: Set<String>): Flow<List<ExamQuestion>> = queryByIds(ids, dao::getQuestionsByIds)
 
-    override fun getFlashcardsBySubject(subjectId: String): Flow<List<Flashcard>> = dao.getFlashcardsBySubject(subjectId)
+    override fun getFlashcardsBySubject(subjectId: String): Flow<List<Flashcard>> = withLessons(subjectId, dao.getFlashcardsBySubject(subjectId))
     override fun getFlashcardTotals(): Flow<List<FlashcardTotals>> = dao.getFlashcardTotals()
     override fun getFlashcardsByIds(ids: Set<String>): Flow<List<Flashcard>> = queryByIds(ids, dao::getFlashcardsByIds)
 
@@ -152,108 +157,13 @@ class StudyRepository(
     }
 
     override suspend fun seedDatabaseIfEmpty() = withContext(Dispatchers.IO) {
-        val prefs = context?.getSharedPreferences("offline_study_local_cache", Context.MODE_PRIVATE)
+        if (dao.getUserProgressDirect() == null) dao.insertUserProgress(UserProgress())
+
         // Phones that already have the app get the notes and questions that were added after they installed it
-        val hasNewContent = prefs != null && prefs.getInt("content_version", 0) < CONTENT_VERSION
-        // v9: exit items were regenerated from updated materials (and
-        // department items replace placeholders); an install without the
-        // v9 flag must replace exit/department items once.
-        val needsReseed = prefs != null && !prefs.getBoolean("db_fully_seeded_v9", false)
-        if (prefs != null && !hasNewContent && prefs.getBoolean("db_fully_seeded_v9", false)) {
-            val user = dao.getUserProgressDirect()
-            if (user == null) {
-                dao.insertUserProgress(UserProgress())
-            }
-            // The flag lives in prefs, which survive a destructive DB
-            // migration; only trust it when the seeded rows are still there.
-            if (dao.getSubjectsCount() >= 79 && dao.getNotesCount() >= 400 &&
-                dao.getQuestionsCount() >= 82000 && dao.getFlashcardsCount() >= 54000
-            ) {
-                return@withContext
-            }
-            Log.d(TAG, "seedDatabaseIfEmpty: seeded flag set but rows missing, reseeding.")
-        }
+        val hasNewContent = prefs.getInt("content_version", 0) < CONTENT_VERSION
 
-        val startTime = System.currentTimeMillis()
-
-        // 0. Ensure default user progress exists using fast direct single query
-        val currentUser = dao.getUserProgressDirect()
-        if (currentUser == null) {
-            Log.d(TAG, "seedDatabaseIfEmpty: Creating initial default UserProgress")
-            dao.insertUserProgress(UserProgress())
-        }
-
-        val subjectsCount = dao.getSubjectsCount()
-        val notesCount = dao.getNotesCount()
-        val questionsCount = dao.getQuestionsCount()
-        val flashcardsCount = dao.getFlashcardsCount()
-
-        // 0.5 Ensure Freshman Markdown Notes are properly seeded from assets
-        val hasRichFreshmanNotes = try {
-            dao.getNotesBySubjectDirect("freshman_nat_english_1").any { it.content.length > 500 } &&
-            dao.getNotesBySubjectDirect("freshman_soc_history").any { it.content.length > 500 }
-        } catch (e: Exception) { false }
-
-        if ((hasNewContent || !hasRichFreshmanNotes) && context != null) {
-            val freshmanNotes = FreshmanNotesLoader.getAllFreshmanNotes(context)
-            if (freshmanNotes.isNotEmpty()) {
-                dao.clearFreshmanNotes()
-                dao.insertNotes(freshmanNotes)
-                Log.d(TAG, "seedDatabaseIfEmpty: Seeded ${freshmanNotes.size} full freshman markdown notes from assets.")
-            }
-        }
-
-        // 0.6 AAU UAT questions come from the 750-question sets seeded below
-        val hasUatQuestions = try {
-            dao.getQuestionById("uat_quantitative_q_1") != null && dao.getQuestionById("uat_verbal_q_1") != null
-        } catch (e: Exception) { false }
-
-        val updatedNotesCount = dao.getNotesCount()
-        val updatedQuestionsCount = dao.getQuestionsCount()
-
-        // Fast path: If all data is already populated and verified, return immediately without instantiating large lists
-        // Seeded totals: 79 subjects, 84008 questions (111 x 750 + 750 Grade 9
-        // maths copies for the social stream + base), 55512 flashcards
-        // (111 x 500 + base); thresholds stay below those.
-        if (!hasNewContent && !needsReseed && subjectsCount >= 79 && updatedNotesCount >= 400 && updatedQuestionsCount >= 82000 && flashcardsCount >= 54000 && hasRichFreshmanNotes && hasUatQuestions) {
-            val elapsed = System.currentTimeMillis() - startTime
-            Log.d(TAG, "seedDatabaseIfEmpty: Database verified in ${elapsed}ms. DB is fully populated with subjects, notes, questions, and flashcards.")
-            prefs?.edit()?.putBoolean("db_fully_seeded_v9", true)?.apply()
-            return@withContext
-        }
-
-        // 0.7 Replace exit/department items on installs seeded before v9.
-        // Clear dept rows first (drops legacy orphan ids); other courses untouched.
-        if (needsReseed && updatedQuestionsCount >= 71000 && flashcardsCount >= 47000) {
-            dao.clearDeptQuestions()
-            dao.clearDeptFlashcards()
-            dao.insertQuestions(
-                ExitAccountingFinanceQuestions.get750Questions() + ExitEconomicsQuestions.get750Questions() +
-                ExitManagementQuestions.get750Questions() + ExitLSCMQuestions.get750Questions() +
-                ExitBAISQuestions.get750Questions() + ExitPSIRQuestions.get750Questions() +
-                ExitMarketingManagementQuestions.get750Questions() + ExitPADMQuestions.get750Questions() +
-                ExitComputerScienceQuestions.get750Questions() + ExitInformationSciencesQuestions.get750Questions() +
-                ExitPsychologyQuestions.get750Questions() + ExitSoftwareEngineeringQuestions.get750Questions() +
-                ExitMechanicalEngineeringQuestions.get750Questions() + ExitElectricalEngineeringQuestions.get750Questions() +
-                ExitLawQuestions.get750Questions() +
-                DeptAccountingFinanceQuestions.get750Questions() + DeptEconomicsQuestions.get750Questions() + DeptManagementQuestions.get750Questions() + DeptLSCMQuestions.get750Questions() + DeptBAISQuestions.get750Questions() + DeptPSIRQuestions.get750Questions() + DeptMarketingManagementQuestions.get750Questions() + DeptPADMQuestions.get750Questions() + DeptComputerScienceQuestions.get750Questions() + DeptInformationSciencesQuestions.get750Questions() + DeptPsychologyQuestions.get750Questions() + DeptSoftwareEngineeringQuestions.get750Questions() + DeptMechanicalEngineeringQuestions.get750Questions() + DeptElectricalEngineeringQuestions.get750Questions() + DeptLawQuestions.get750Questions()
-            )
-            dao.insertFlashcards(
-                ExitAccountingFinanceFlashcards.get500Flashcards() + ExitEconomicsFlashcards.get500Flashcards() +
-                ExitManagementFlashcards.get500Flashcards() + ExitLSCMFlashcards.get500Flashcards() +
-                ExitBAISFlashcards.get500Flashcards() + ExitPSIRFlashcards.get500Flashcards() +
-                ExitMarketingManagementFlashcards.get500Flashcards() + ExitPADMFlashcards.get500Flashcards() +
-                ExitComputerScienceFlashcards.get500Flashcards() + ExitInformationSciencesFlashcards.get500Flashcards() +
-                ExitPsychologyFlashcards.get500Flashcards() + ExitSoftwareEngineeringFlashcards.get500Flashcards() +
-                ExitMechanicalEngineeringFlashcards.get500Flashcards() + ExitElectricalEngineeringFlashcards.get500Flashcards() +
-                ExitLawFlashcards.get500Flashcards() +
-                DeptAccountingFinanceFlashcards.get500Flashcards() + DeptEconomicsFlashcards.get500Flashcards() + DeptManagementFlashcards.get500Flashcards() + DeptLSCMFlashcards.get500Flashcards() + DeptBAISFlashcards.get500Flashcards() + DeptPSIRFlashcards.get500Flashcards() + DeptMarketingManagementFlashcards.get500Flashcards() + DeptPADMFlashcards.get500Flashcards() + DeptComputerScienceFlashcards.get500Flashcards() + DeptInformationSciencesFlashcards.get500Flashcards() + DeptPsychologyFlashcards.get500Flashcards() + DeptSoftwareEngineeringFlashcards.get500Flashcards() + DeptMechanicalEngineeringFlashcards.get500Flashcards() + DeptElectricalEngineeringFlashcards.get500Flashcards() + DeptLawFlashcards.get500Flashcards()
-            )
-            Log.d(TAG, "seedDatabaseIfEmpty: Replaced exit/department questions and flashcards for v9.")
-        }
-
-        // 1. Seed Subjects if needed
-        if (hasNewContent || subjectsCount < 79) {
+        // The settings can outlive the database, so the rows are counted as well
+        if (hasNewContent || dao.getSubjectsCount() < 79 || dao.getNotesCount() < 400 || dao.getQuestionsCount() < 1200 || dao.getFlashcardsCount() < 170) {
             val subjectsList = listOf(
                 // EUEE Natural Science Stream Subjects
                 StudySubject("euee_nat_maths", "Mathematics", "maths", "euee_natural"),
@@ -355,14 +265,7 @@ class StudyRepository(
                 StudySubject("exit_electrical", "Electrical Engineering Exit Exam", "electrical", "exit_exam"),
                 StudySubject("exit_law", "Law Exit Exam", "civics", "exit_exam")
             )
-            dao.insertSubjects(subjectsList)
-            Log.d(TAG, "seedDatabaseIfEmpty: Seeded ${subjectsList.size} subjects.")
-        }
 
-        // 2. Seed Notes if needed
-        if (hasNewContent || notesCount < 400) {
-            // Freshman notes from assets were already inserted in step 0.5.
-            Log.d(TAG, "seedDatabaseIfEmpty: Notes count low ($notesCount), seeding comprehensive notes...")
             val notesList = listOf(
                 // Biology
                 SubjectNote(
@@ -440,14 +343,8 @@ class StudyRepository(
                     "• Classification: Australopithecus afarensis. She represents a highly complete skeletal link demonstrating evolutionary upright bipedalism, combined with small chimpanzee-sized brain cavities.\n" +
                     "• Paleontological Context: Discoveries like Ardi (Ardipithecus ramidus) further cement the Great Rift Valley as a global goldmine for human origin research."
                 )
-            ) + (if (context != null) emptyList() else getFreshmanNotes() + getSemester2Notes()) + getUatNotes() + getEueeNotes() + getDepartmentNotes() + Grade9MathNotes.getGrade9MathNotes() + Grade9EnglishNotes.getGrade9EnglishNotes() + Grade9PhysicsNotes.getGrade9PhysicsNotes() + Grade9BiologyNotes.getGrade9BiologyNotes() + Grade9ChemistryNotes.getGrade9ChemistryNotes() + Grade9HistoryNotes.getGrade9HistoryNotes() + Grade9GeographyNotes.getGrade9GeographyNotes() + Grade9EconomicsNotes.getGrade9EconomicsNotes() + Grade10MathNotes.getGrade10MathNotes() + Grade10EnglishNotes.getGrade10EnglishNotes() + Grade10ChemistryNotes.getGrade10ChemistryNotes() + Grade10PhysicsNotes.getGrade10PhysicsNotes() + Grade10BiologyNotes.getGrade10BiologyNotes() + Grade10HistoryNotes.getGrade10HistoryNotes() + Grade10GeographyNotes.getGrade10GeographyNotes() + Grade10EconomicsNotes.getGrade10EconomicsNotes() + Grade11BiologyNotes.getGrade11BiologyNotes() + Grade11ChemistryNotes.getGrade11ChemistryNotes() + Grade11EconomicsNotes.getGrade11EconomicsNotes() + Grade11EnglishNotes.getGrade11EnglishNotes() + Grade11GeographyNotes.getGrade11GeographyNotes() + Grade11HistoryNotes.getGrade11HistoryNotes() + Grade11MathNotes.getGrade11MathNotes() + Grade11PhysicsNotes.getGrade11PhysicsNotes() + Grade12BiologyNotes.getGrade12BiologyNotes() + Grade12ChemistryNotes.getGrade12ChemistryNotes() + Grade12EconomicsNotes.getGrade12EconomicsNotes() + Grade12EnglishNotes.getGrade12EnglishNotes() + Grade12GeographyNotes.getGrade12GeographyNotes() + Grade12HistoryNotes.getGrade12HistoryNotes() + Grade12MathNotes.getGrade12MathNotes() + Grade12PhysicsNotes.getGrade12PhysicsNotes()
-            dao.insertNotes(notesList)
-            Log.d(TAG, "seedDatabaseIfEmpty: Inserted ${notesList.size} notes.")
-        }
+            ) + FreshmanNotesLoader.getAllFreshmanNotes(context) + getUatNotes() + getEueeNotes() + getDepartmentNotes() + Grade9MathNotes.getGrade9MathNotes() + Grade9EnglishNotes.getGrade9EnglishNotes() + Grade9PhysicsNotes.getGrade9PhysicsNotes() + Grade9BiologyNotes.getGrade9BiologyNotes() + Grade9ChemistryNotes.getGrade9ChemistryNotes() + Grade9HistoryNotes.getGrade9HistoryNotes() + Grade9GeographyNotes.getGrade9GeographyNotes() + Grade9EconomicsNotes.getGrade9EconomicsNotes() + Grade10MathNotes.getGrade10MathNotes() + Grade10EnglishNotes.getGrade10EnglishNotes() + Grade10ChemistryNotes.getGrade10ChemistryNotes() + Grade10PhysicsNotes.getGrade10PhysicsNotes() + Grade10BiologyNotes.getGrade10BiologyNotes() + Grade10HistoryNotes.getGrade10HistoryNotes() + Grade10GeographyNotes.getGrade10GeographyNotes() + Grade10EconomicsNotes.getGrade10EconomicsNotes() + Grade11BiologyNotes.getGrade11BiologyNotes() + Grade11ChemistryNotes.getGrade11ChemistryNotes() + Grade11EconomicsNotes.getGrade11EconomicsNotes() + Grade11EnglishNotes.getGrade11EnglishNotes() + Grade11GeographyNotes.getGrade11GeographyNotes() + Grade11HistoryNotes.getGrade11HistoryNotes() + Grade11MathNotes.getGrade11MathNotes() + Grade11PhysicsNotes.getGrade11PhysicsNotes() + Grade12BiologyNotes.getGrade12BiologyNotes() + Grade12ChemistryNotes.getGrade12ChemistryNotes() + Grade12EconomicsNotes.getGrade12EconomicsNotes() + Grade12EnglishNotes.getGrade12EnglishNotes() + Grade12GeographyNotes.getGrade12GeographyNotes() + Grade12HistoryNotes.getGrade12HistoryNotes() + Grade12MathNotes.getGrade12MathNotes() + Grade12PhysicsNotes.getGrade12PhysicsNotes()
 
-        // 3. Seed Questions if needed
-        if (hasNewContent || questionsCount < 71000 || !hasUatQuestions) {
-            Log.d(TAG, "seedDatabaseIfEmpty: Questions count low ($questionsCount), seeding questions...")
             val questionsList = listOf(
                 // Biology
                 ExamQuestion(
@@ -512,18 +409,8 @@ class StudyRepository(
                     "B",
                     "Australopithecus afarensis is the bipedal hominid ancestor dating back 3.2 million years, with Lucy being its quintessential specimen."
                 )
-            ) + DeptAccountingFinanceQuestions.get750Questions() + DeptEconomicsQuestions.get750Questions() + DeptManagementQuestions.get750Questions() + DeptLSCMQuestions.get750Questions() + DeptBAISQuestions.get750Questions() + DeptPSIRQuestions.get750Questions() + DeptMarketingManagementQuestions.get750Questions() + DeptPADMQuestions.get750Questions() + DeptComputerScienceQuestions.get750Questions() + DeptInformationSciencesQuestions.get750Questions() + DeptPsychologyQuestions.get750Questions() + DeptSoftwareEngineeringQuestions.get750Questions() + DeptMechanicalEngineeringQuestions.get750Questions() + DeptElectricalEngineeringQuestions.get750Questions() + DeptLawQuestions.get750Questions() + ExitAccountingFinanceQuestions.get750Questions() + ExitEconomicsQuestions.get750Questions() + ExitManagementQuestions.get750Questions() + ExitLSCMQuestions.get750Questions() + ExitBAISQuestions.get750Questions() + ExitPSIRQuestions.get750Questions() + ExitMarketingManagementQuestions.get750Questions() + ExitPADMQuestions.get750Questions() + ExitComputerScienceQuestions.get750Questions() + ExitInformationSciencesQuestions.get750Questions() + ExitPsychologyQuestions.get750Questions() + ExitSoftwareEngineeringQuestions.get750Questions() + ExitMechanicalEngineeringQuestions.get750Questions() + ExitElectricalEngineeringQuestions.get750Questions() + ExitLawQuestions.get750Questions() + EueeNaturalMathematicsQuestions.get750Questions() + EueeNaturalEnglishQuestions.get750Questions() + EueeNaturalAptitudeQuestions.get750Questions() + EueeNaturalPhysicsQuestions.get750Questions() + EueeNaturalBiologyQuestions.get750Questions() + EueeNaturalChemistryQuestions.get750Questions() + EueeSocialHistoryQuestions.get750Questions() + EueeSocialGeographyQuestions.get750Questions() + EueeSocialMathematicsQuestions.get750Questions() + EueeSocialEnglishQuestions.get750Questions() + EueeSocialEconomicsQuestions.get750Questions() + EueeSocialAptitudeQuestions.get750Questions() + FreshmanNaturalEnglish1Questions.get750Questions() + FreshmanNaturalPsychologyQuestions.get750Questions() + FreshmanNaturalGeographyQuestions.get750Questions() + FreshmanNaturalCriticalThinkingQuestions.get750Questions() + FreshmanNaturalPhysicalFitnessQuestions.get750Questions() + FreshmanNaturalMathematicsQuestions.get750Questions() + FreshmanNaturalPhysicsQuestions.get750Questions() + FreshmanNaturalHistoryQuestions.get750Questions() + FreshmanNaturalAppliedMathematicsQuestions.get750Questions() + FreshmanNaturalEnglish2Questions.get750Questions() + FreshmanNaturalComputerProgrammingQuestions.get750Questions() + FreshmanNaturalEntrepreneurshipQuestions.get750Questions() + FreshmanNaturalEmergingTechQuestions.get750Questions() + FreshmanNaturalAnthropologyQuestions.get750Questions() + FreshmanNaturalCivicsQuestions.get750Questions() + FreshmanNaturalBiologyQuestions.get750Questions() + FreshmanNaturalChemistryQuestions.get750Questions() + FreshmanSocialCivicsQuestions.get750Questions() + FreshmanSocialAnthropologyQuestions.get750Questions() + FreshmanSocialEnglish1Questions.get750Questions() + FreshmanSocialGlobalTrendsQuestions.get750Questions() + FreshmanSocialEconomicsQuestions.get750Questions() + FreshmanSocialEmergingTechQuestions.get750Questions() + FreshmanSocialEntrepreneurshipQuestions.get750Questions() + FreshmanSocialGeographyQuestions.get750Questions() + FreshmanSocialHistoryQuestions.get750Questions() + FreshmanSocialInclusivenessQuestions.get750Questions() + FreshmanSocialPhysicalFitnessQuestions.get750Questions() + FreshmanSocialEnglish2Questions.get750Questions() + FreshmanSocialPsychologyQuestions.get750Questions() + FreshmanSocialMathematicsQuestions.get750Questions() + FreshmanSocialCriticalThinkingQuestions.get750Questions() + AauUatVerbalQuestions.get750Questions() + AauUatQuantitativeQuestions.get750Questions() + AastuUatStemMathematicsQuestions.get750Questions() + AastuUatEngineeringPhysicsQuestions.get750Questions() + AastuUatTechnicalEnglishQuestions.get750Questions() + Grade9BiologyQuestions.get750Questions() + Grade9ChemistryQuestions.get750Questions() + Grade9EconomicsQuestions.get750Questions() + Grade9EnglishQuestions.get750Questions() + Grade9GeographyQuestions.get750Questions() + Grade9HistoryQuestions.get750Questions() + grade9MathForBothStreams() + Grade9PhysicsQuestions.get750Questions() + Grade10BiologyQuestions.get750Questions() + Grade10ChemistryQuestions.get750Questions() + Grade10EconomicsQuestions.get750Questions() + Grade10EnglishQuestions.get750Questions() + Grade10GeographyQuestions.get750Questions() + Grade10HistoryQuestions.get750Questions() + Grade10MathQuestions.get750Questions() + Grade10PhysicsQuestions.get750Questions() + Grade11BiologyQuestions.get750Questions() + Grade11ChemistryQuestions.get750Questions() + Grade11EconomicsQuestions.get750Questions() + Grade11EnglishQuestions.get750Questions() + Grade11GeographyQuestions.get750Questions() + Grade11HistoryQuestions.get750Questions() + Grade11MathQuestions.get750Questions() + Grade11PhysicsQuestions.get750Questions() + Grade12BiologyQuestions.get750Questions() + Grade12ChemistryQuestions.get750Questions() + Grade12EconomicsQuestions.get750Questions() + Grade12EnglishQuestions.get750Questions() + Grade12GeographyQuestions.get750Questions() + Grade12HistoryQuestions.get750Questions() + Grade12MathQuestions.get750Questions() + Grade12PhysicsQuestions.get750Questions()
-            dao.clearGradeQuestions()
-            dao.clearCourseQuestions()
-            dao.clearExitQuestions()
-            dao.clearDeptQuestions()
-            dao.insertQuestions(questionsList)
-            Log.d(TAG, "seedDatabaseIfEmpty: Inserted ${questionsList.size} questions.")
-        }
+            ) + UatQuestionsLoader.loadUatQuestions(context) + getFreshmanQuestions() + getSemester2Questions() + getUatQuestions() + getEueeQuestions() + getDepartmentQuestions()
 
-        // 4. Seed Flashcards if needed
-        if (flashcardsCount < 47000) {
-            Log.d(TAG, "seedDatabaseIfEmpty: Flashcards count low ($flashcardsCount), seeding flashcards...")
             val flashcardsList = listOf(
                 // Biology
                 Flashcard("bio_fc_1", "biology", "Mitochondria", "Cell 'powerhouse' responsible for structural ATP generation via cellular respiration.", false, false),
@@ -544,359 +431,37 @@ class StudyRepository(
                 Flashcard("anth_fc_1", "anthropology", "Lucy (Dinkinesh)", "Famous bipedal Australopithecus afarensis skeleton discovered in Afar in 1974.", false, false),
                 Flashcard("anth_fc_2", "anthropology", "Four-Field Approach", "Traditional fields: Archaeology, Cultural, Biological, and Linguistic Anthropology.", false, false),
                 Flashcard("anth_fc_3", "anthropology", "Bipedalism", "The evolutionary anatomical capacity to stand and walk upright on two legs.", false, false)
-            ) + DeptAccountingFinanceFlashcards.get500Flashcards() + DeptEconomicsFlashcards.get500Flashcards() + DeptManagementFlashcards.get500Flashcards() + DeptLSCMFlashcards.get500Flashcards() + DeptBAISFlashcards.get500Flashcards() + DeptPSIRFlashcards.get500Flashcards() + DeptMarketingManagementFlashcards.get500Flashcards() + DeptPADMFlashcards.get500Flashcards() + DeptComputerScienceFlashcards.get500Flashcards() + DeptInformationSciencesFlashcards.get500Flashcards() + DeptPsychologyFlashcards.get500Flashcards() + DeptSoftwareEngineeringFlashcards.get500Flashcards() + DeptMechanicalEngineeringFlashcards.get500Flashcards() + DeptElectricalEngineeringFlashcards.get500Flashcards() + DeptLawFlashcards.get500Flashcards() + ExitAccountingFinanceFlashcards.get500Flashcards() + ExitEconomicsFlashcards.get500Flashcards() + ExitManagementFlashcards.get500Flashcards() + ExitLSCMFlashcards.get500Flashcards() + ExitBAISFlashcards.get500Flashcards() + ExitPSIRFlashcards.get500Flashcards() + ExitMarketingManagementFlashcards.get500Flashcards() + ExitPADMFlashcards.get500Flashcards() + ExitComputerScienceFlashcards.get500Flashcards() + ExitInformationSciencesFlashcards.get500Flashcards() + ExitPsychologyFlashcards.get500Flashcards() + ExitSoftwareEngineeringFlashcards.get500Flashcards() + ExitMechanicalEngineeringFlashcards.get500Flashcards() + ExitElectricalEngineeringFlashcards.get500Flashcards() + ExitLawFlashcards.get500Flashcards() + EueeNaturalMathematicsFlashcards.get500Flashcards() + EueeNaturalEnglishFlashcards.get500Flashcards() + EueeNaturalAptitudeFlashcards.get500Flashcards() + EueeNaturalPhysicsFlashcards.get500Flashcards() + EueeNaturalBiologyFlashcards.get500Flashcards() + EueeNaturalChemistryFlashcards.get500Flashcards() + EueeSocialHistoryFlashcards.get500Flashcards() + EueeSocialGeographyFlashcards.get500Flashcards() + EueeSocialMathematicsFlashcards.get500Flashcards() + EueeSocialEnglishFlashcards.get500Flashcards() + EueeSocialEconomicsFlashcards.get500Flashcards() + EueeSocialAptitudeFlashcards.get500Flashcards() + FreshmanNaturalEnglish1Flashcards.get500Flashcards() + FreshmanNaturalPsychologyFlashcards.get500Flashcards() + FreshmanNaturalGeographyFlashcards.get500Flashcards() + FreshmanNaturalCriticalThinkingFlashcards.get500Flashcards() + FreshmanNaturalPhysicalFitnessFlashcards.get500Flashcards() + FreshmanNaturalMathematicsFlashcards.get500Flashcards() + FreshmanNaturalPhysicsFlashcards.get500Flashcards() + FreshmanNaturalHistoryFlashcards.get500Flashcards() + FreshmanNaturalAppliedMathematicsFlashcards.get500Flashcards() + FreshmanNaturalEnglish2Flashcards.get500Flashcards() + FreshmanNaturalComputerProgrammingFlashcards.get500Flashcards() + FreshmanNaturalEntrepreneurshipFlashcards.get500Flashcards() + FreshmanNaturalEmergingTechFlashcards.get500Flashcards() + FreshmanNaturalAnthropologyFlashcards.get500Flashcards() + FreshmanNaturalCivicsFlashcards.get500Flashcards() + FreshmanNaturalBiologyFlashcards.get500Flashcards() + FreshmanNaturalChemistryFlashcards.get500Flashcards() + FreshmanSocialCivicsFlashcards.get500Flashcards() + FreshmanSocialAnthropologyFlashcards.get500Flashcards() + FreshmanSocialEnglish1Flashcards.get500Flashcards() + FreshmanSocialGlobalTrendsFlashcards.get500Flashcards() + FreshmanSocialEconomicsFlashcards.get500Flashcards() + FreshmanSocialEmergingTechFlashcards.get500Flashcards() + FreshmanSocialEntrepreneurshipFlashcards.get500Flashcards() + FreshmanSocialGeographyFlashcards.get500Flashcards() + FreshmanSocialHistoryFlashcards.get500Flashcards() + FreshmanSocialInclusivenessFlashcards.get500Flashcards() + FreshmanSocialPhysicalFitnessFlashcards.get500Flashcards() + FreshmanSocialEnglish2Flashcards.get500Flashcards() + FreshmanSocialPsychologyFlashcards.get500Flashcards() + FreshmanSocialMathematicsFlashcards.get500Flashcards() + FreshmanSocialCriticalThinkingFlashcards.get500Flashcards() + AauUatVerbalFlashcards.get500Flashcards() + AauUatQuantitativeFlashcards.get500Flashcards() + AastuUatStemMathematicsFlashcards.get500Flashcards() + AastuUatEngineeringPhysicsFlashcards.get500Flashcards() + AastuUatTechnicalEnglishFlashcards.get500Flashcards() + Grade9MathFlashcards.get500Flashcards() + Grade9EnglishFlashcards.get500Flashcards() + Grade9PhysicsFlashcards.get500Flashcards() + Grade9BiologyFlashcards.get500Flashcards() + Grade9ChemistryFlashcards.get500Flashcards() + Grade9HistoryFlashcards.get500Flashcards() + Grade9GeographyFlashcards.get500Flashcards() + Grade9EconomicsFlashcards.get500Flashcards() + Grade10MathFlashcards.get500Flashcards() + Grade10EnglishFlashcards.get500Flashcards() + Grade10ChemistryFlashcards.get500Flashcards() + Grade10PhysicsFlashcards.get500Flashcards() + Grade10BiologyFlashcards.get500Flashcards() + Grade10HistoryFlashcards.get500Flashcards() + Grade10GeographyFlashcards.get500Flashcards() + Grade10EconomicsFlashcards.get500Flashcards() + Grade11BiologyFlashcards.get500Flashcards() + Grade11ChemistryFlashcards.get500Flashcards() + Grade11EconomicsFlashcards.get500Flashcards() + Grade11EnglishFlashcards.get500Flashcards() + Grade11GeographyFlashcards.get500Flashcards() + Grade11HistoryFlashcards.get500Flashcards() + Grade11MathFlashcards.get500Flashcards() + Grade11PhysicsFlashcards.get500Flashcards() + Grade12BiologyFlashcards.get500Flashcards() + Grade12ChemistryFlashcards.get500Flashcards() + Grade12EconomicsFlashcards.get500Flashcards() + Grade12EnglishFlashcards.get500Flashcards() + Grade12GeographyFlashcards.get500Flashcards() + Grade12HistoryFlashcards.get500Flashcards() + Grade12MathFlashcards.get500Flashcards() + Grade12PhysicsFlashcards.get500Flashcards()
-            dao.clearGradeFlashcards()
-            dao.clearCourseFlashcards()
-            dao.clearExitFlashcards()
-            dao.clearDeptFlashcards()
-            dao.insertFlashcards(flashcardsList)
-            Log.d(TAG, "seedDatabaseIfEmpty: Inserted ${flashcardsList.size} flashcards.")
+            ) + getEueeFlashcards() + getFreshmanFlashcards() + getDepartmentFlashcards()
+
+            dao.replaceBaseContent(subjectsList, notesList, questionsList, flashcardsList)
+            prefs.edit().putInt("content_version", CONTENT_VERSION).apply()
+            Log.d(TAG, "Put ${subjectsList.size} subjects, ${notesList.size} notes, ${questionsList.size} questions and ${flashcardsList.size} cards in the database")
         }
-
-        prefs?.edit()?.putInt("content_version", CONTENT_VERSION)?.apply()
-        val elapsed = System.currentTimeMillis() - startTime
-        Log.d(TAG, "seedDatabaseIfEmpty: Seeding & verification completed in ${elapsed}ms. DB is fully populated and verified.")
-        prefs?.edit()?.putBoolean("db_fully_seeded_v9", true)?.apply()
-        Unit
-    }
-
-    /** Both streams use the same Grade 9 maths book. */
-    private fun grade9MathForBothStreams(): List<ExamQuestion> =
-        Grade9MathQuestions.get750Questions().let { all -> all + all.map { it.copy(id = "soc_${it.id}", subjectId = "euee_soc_maths") } }
-
-    private fun getFreshmanNotes(): List<SubjectNote> {
-        return listOf(
-            // ===== NATURAL SCIENCE – Semester I =====
-            // General Physics (Phys 1011) – Natural only
-            SubjectNote("fn_nat_phy_c1", "freshman_nat_physics", "Chapter 1", "Vectors & Kinematics in 1D/2D", 
-                "General Physics Phys 1011 Chapter 1 covers physical vector quantities, cross and dot products, 2D projectile motion equations, and velocity vectors.", "Chapter 1"),
-            SubjectNote("fn_nat_phy_c2", "freshman_nat_physics", "Chapter 2", "Newton's Laws of Motion & Work-Energy", 
-                "Chapter 2 studies Newton's three laws of motion, friction forces, work done by constant and variable forces, and the Work-Kinetic Energy Theorem (W = ΔKE).", "Chapter 2"),
-            SubjectNote("fn_nat_phy_c3", "freshman_nat_physics", "Chapter 3", "Fluid Mechanics & Thermodynamics", 
-                "Chapter 3 introduces fluid pressure, Pascal's principle, Archimedes' buoyant force principle, ideal gas laws, and laws of thermodynamics.", "Chapter 3"),
-            SubjectNote("fn_nat_phy_c4", "freshman_nat_physics", "Chapter 4", "Electromagnetism & Modern Physics", 
-                "Chapter 4 covers Coulomb's law, electric potential, Ohm's law, magnetic induction, photons, and quantum energy quantization (E = hf).", "Chapter 4"),
-
-            // Communicative English I (FLEn 1111) – Both tracks
-            SubjectNote("fn_eng1_nat_c1", "freshman_nat_english_1", "Chapter 1", "Grammar & Word Classes", 
-                "Communicative English I Chapter 1 focuses on lexical categories, noun phrases, auxiliary verbs, tenses, and active voice sentence structures.", "Chapter 1"),
-            SubjectNote("fn_eng1_nat_c2", "freshman_nat_english_1", "Chapter 2", "Active vs Passive Transformations", 
-                "Chapter 2 guides active to passive voice conversions across simple, continuous, and perfect verb tenses.", "Chapter 2"),
-            SubjectNote("fn_eng1_nat_c3", "freshman_nat_english_1", "Chapter 3", "Academic Reading Strategies", 
-                "Chapter 3 covers skimming, scanning, contextual vocabulary, and identifying main ideas and thesis statements.", "Chapter 3"),
-            SubjectNote("fn_eng1_nat_c4", "freshman_nat_english_1", "Chapter 4", "Paragraph Cohesion & Discourse Markers", 
-                "Chapter 4 covers paragraph organization, supporting claims, and discourse transition markers (e.g., Furthermore, However, Consequently).", "Chapter 4"),
-            SubjectNote("fn_eng1_soc_c1", "freshman_soc_english_1", "Chapter 1", "Grammar & Word Classes", 
-                "Communicative English I Chapter 1 focuses on lexical categories, noun phrases, auxiliary verbs, tenses, and active voice sentence structures.", "Chapter 1"),
-            SubjectNote("fn_eng1_soc_c2", "freshman_soc_english_1", "Chapter 2", "Active vs Passive Transformations", 
-                "Chapter 2 guides active to passive voice conversions across simple, continuous, and perfect verb tenses.", "Chapter 2"),
-            SubjectNote("fn_eng1_soc_c3", "freshman_soc_english_1", "Chapter 3", "Academic Reading Strategies", 
-                "Chapter 3 covers skimming, scanning, contextual vocabulary, and identifying main ideas and thesis statements.", "Chapter 3"),
-            SubjectNote("fn_eng1_soc_c4", "freshman_soc_english_1", "Chapter 4", "Paragraph Cohesion & Discourse Markers", 
-                "Chapter 4 covers paragraph organization, supporting claims, and discourse transition markers (e.g., Furthermore, However, Consequently).", "Chapter 4"),
-
-            // General Psychology (Psyc1011) – Both tracks
-            SubjectNote("fn_psych_nat_c1", "freshman_nat_psychology", "Chapter 1", "Foundations of General Psychology", 
-                "Psychology Chapter 1 covers research methods, major psychological perspectives, and neurobiology.", "Chapter 1"),
-            SubjectNote("fn_psych_nat_c2", "freshman_nat_psychology", "Chapter 2", "Sensation, Perception & Learning", 
-                "Chapter 2 details sensory processing, perceptual organization, and Pavlovian Classical & Operant Conditioning.", "Chapter 2"),
-            SubjectNote("fn_psych_nat_c3", "freshman_nat_psychology", "Chapter 3", "Memory Systems & Cognitive Intelligence", 
-                "Chapter 3 covers encoding, short-term/long-term memory consolidation, retrieval, and intelligence metrics.", "Chapter 3"),
-            SubjectNote("fn_psych_nat_c4", "freshman_nat_psychology", "Chapter 4", "Personality, Stress & Mental Health", 
-                "Chapter 4 explores personality theories, stress coping mechanisms, and mental health awareness.", "Chapter 4"),
-            SubjectNote("fn_psych_soc_c1", "freshman_soc_psychology", "Chapter 1", "Foundations of General Psychology", 
-                "Psychology Chapter 1 covers research methods, major psychological perspectives, and neurobiology.", "Chapter 1"),
-            SubjectNote("fn_psych_soc_c2", "freshman_soc_psychology", "Chapter 2", "Sensation, Perception & Learning", 
-                "Chapter 2 details sensory processing, perceptual organization, and Pavlovian Classical & Operant Conditioning.", "Chapter 2"),
-            SubjectNote("fn_psych_soc_c3", "freshman_soc_psychology", "Chapter 3", "Memory Systems & Cognitive Intelligence", 
-                "Chapter 3 covers encoding, short-term/long-term memory consolidation, retrieval, and intelligence metrics.", "Chapter 3"),
-            SubjectNote("fn_psych_soc_c4", "freshman_soc_psychology", "Chapter 4", "Personality, Stress & Mental Health", 
-                "Chapter 4 explores personality theories, stress coping mechanisms, and mental health awareness.", "Chapter 4"),
-
-            // Geography of Ethiopia (GeES 1011) – Both tracks
-            SubjectNote("fn_geo_nat_c1", "freshman_nat_geography", "Chapter 1", "Geological Structure & Topography of Ethiopia", 
-                "Geography Chapter 1 covers Rift Valley formation, highland plateaus, and topographic landforms.", "Chapter 1"),
-            SubjectNote("fn_geo_nat_c2", "freshman_nat_geography", "Chapter 2", "Climate Systems & Drainage Basins", 
-                "Chapter 2 details climate zones (Dega, Weyna Dega, Kolla) and major river basins (Abay, Awash, Omo).", "Chapter 2"),
-            SubjectNote("fn_geo_nat_c3", "freshman_nat_geography", "Chapter 3", "Natural Resources & Conservation", 
-                "Chapter 3 covers soil types, natural vegetation, wildlife parks, and soil erosion control strategies.", "Chapter 3"),
-            SubjectNote("fn_geo_nat_c4", "freshman_nat_geography", "Chapter 4", "Demographics & Economic Sectors", 
-                "Chapter 4 examines population distribution, urbanization, agricultural systems, and manufacturing industries.", "Chapter 4"),
-            SubjectNote("fn_geo_soc_c1", "freshman_soc_geography", "Chapter 1", "Geological Structure & Topography of Ethiopia", 
-                "Geography Chapter 1 covers Rift Valley formation, highland plateaus, and topographic landforms.", "Chapter 1"),
-            SubjectNote("fn_geo_soc_c2", "freshman_soc_geography", "Chapter 2", "Climate Systems & Drainage Basins", 
-                "Chapter 2 details climate zones (Dega, Weyna Dega, Kolla) and major river basins (Abay, Awash, Omo).", "Chapter 2"),
-            SubjectNote("fn_geo_soc_c3", "freshman_soc_geography", "Chapter 3", "Natural Resources & Conservation", 
-                "Chapter 3 covers soil types, natural vegetation, wildlife parks, and soil erosion control strategies.", "Chapter 3"),
-            SubjectNote("fn_geo_soc_c4", "freshman_soc_geography", "Chapter 4", "Demographics & Economic Sectors", 
-                "Chapter 4 examines population distribution, urbanization, agricultural systems, and manufacturing industries.", "Chapter 4"),
-
-            // Critical Thinking (LoCT 1011) – Both tracks
-            SubjectNote("fn_loct_nat_c1", "freshman_nat_critical_thinking", "Chapter 1", "Logic Fundamentals & Argument Structure", 
-                "Logic & Critical Thinking Chapter 1 defines premises, conclusions, and identifying logical arguments.", "Chapter 1"),
-            SubjectNote("fn_loct_nat_c2", "freshman_nat_critical_thinking", "Chapter 2", "Deductive vs Inductive Reasoning", 
-                "Chapter 2 contrasts validity and soundness in deduction with strength and cogency in induction.", "Chapter 2"),
-            SubjectNote("fn_loct_nat_c3", "freshman_nat_critical_thinking", "Chapter 3", "Informal Fallacies & Cognitive Biases", 
-                "Chapter 3 analyzes informal logical fallacies like Ad Hominem, Straw Man, Slippery Slope, and False Dilemma.", "Chapter 3"),
-            SubjectNote("fn_loct_nat_c4", "freshman_nat_critical_thinking", "Chapter 4", "Categorical Syllogisms & Venn Logic", 
-                "Chapter 4 covers categorical propositions, standard syllogisms, and evaluating validity using Venn diagrams.", "Chapter 4"),
-            SubjectNote("fn_loct_soc_c1", "freshman_soc_critical_thinking", "Chapter 1", "Logic Fundamentals & Argument Structure", 
-                "Logic & Critical Thinking Chapter 1 defines premises, conclusions, and identifying logical arguments.", "Chapter 1"),
-            SubjectNote("fn_loct_soc_c2", "freshman_soc_critical_thinking", "Chapter 2", "Deductive vs Inductive Reasoning", 
-                "Chapter 2 contrasts validity and soundness in deduction with strength and cogency in induction.", "Chapter 2"),
-            SubjectNote("fn_loct_soc_c3", "freshman_soc_critical_thinking", "Chapter 3", "Informal Fallacies & Cognitive Biases", 
-                "Chapter 3 analyzes informal logical fallacies like Ad Hominem, Straw Man, Slippery Slope, and False Dilemma.", "Chapter 3"),
-            SubjectNote("fn_loct_soc_c4", "freshman_soc_critical_thinking", "Chapter 4", "Categorical Syllogisms & Venn Logic", 
-                "Chapter 4 covers categorical propositions, standard syllogisms, and evaluating validity using Venn diagrams.", "Chapter 4"),
-
-            // Physical Fitness (SpSc1011) – Both tracks
-            SubjectNote("fn_spsc_nat_c1", "freshman_nat_physical_fitness", "Chapter 1", "Health-Related Physical Fitness", 
-                "Physical Fitness Chapter 1 covers muscular endurance, strength, flexibility, body composition, and cardiorespiratory endurance.", "Chapter 1"),
-            SubjectNote("fn_spsc_nat_c2", "freshman_nat_physical_fitness", "Chapter 2", "Skill-Related Fitness & Exercise Physiology", 
-                "Chapter 2 covers speed, agility, balance, power, reaction time, and physiological exercise responses.", "Chapter 2"),
-            SubjectNote("fn_spsc_nat_c3", "freshman_nat_physical_fitness", "Chapter 3", "Nutrition, Wellness & Lifestyle Health", 
-                "Chapter 3 explores balanced nutrition, caloric needs, hydration, and preventing lifestyle chronic diseases.", "Chapter 3"),
-            SubjectNote("fn_spsc_nat_c4", "freshman_nat_physical_fitness", "Chapter 4", "Workout Program Design & Injury Safety", 
-                "Chapter 4 guides workout program planning using FITT principles (Frequency, Intensity, Time, Type) and safety.", "Chapter 4"),
-            SubjectNote("fn_spsc_soc_c1", "freshman_soc_physical_fitness", "Chapter 1", "Health-Related Physical Fitness", 
-                "Physical Fitness Chapter 1 covers muscular endurance, strength, flexibility, body composition, and cardiorespiratory endurance.", "Chapter 1"),
-            SubjectNote("fn_spsc_soc_c2", "freshman_soc_physical_fitness", "Chapter 2", "Skill-Related Fitness & Exercise Physiology", 
-                "Chapter 2 covers speed, agility, balance, power, reaction time, and physiological exercise responses.", "Chapter 2"),
-            SubjectNote("fn_spsc_soc_c3", "freshman_soc_physical_fitness", "Chapter 3", "Nutrition, Wellness & Lifestyle Health", 
-                "Chapter 3 explores balanced nutrition, caloric needs, hydration, and preventing lifestyle chronic diseases.", "Chapter 3"),
-            SubjectNote("fn_spsc_soc_c4", "freshman_soc_physical_fitness", "Chapter 4", "Workout Program Design & Injury Safety", 
-                "Chapter 4 guides workout program planning using FITT principles (Frequency, Intensity, Time, Type) and safety.", "Chapter 4"),
-
-            // Mathematics for Natural Sciences (Math 1011) – Natural only
-            SubjectNote("fn_nmath_c1", "freshman_nat_maths", "Chapter 1", "Algebra & Number Theory", 
-                "Natural Science Math Chapter 1 covers number systems, algebraic expressions, polynomial operations, and factorization.", "Chapter 1"),
-            SubjectNote("fn_nmath_c2", "freshman_nat_maths", "Chapter 2", "Functions & Graphs", 
-                "Chapter 2 studies linear, quadratic, exponential, and logarithmic functions with graphing techniques.", "Chapter 2"),
-            SubjectNote("fn_nmath_c3", "freshman_nat_maths", "Chapter 3", "Trigonometry & Analytical Geometry", 
-                "Chapter 3 covers trigonometric identities, unit circle, sine/cosine rules, and coordinate geometry.", "Chapter 3"),
-            SubjectNote("fn_nmath_c4", "freshman_nat_maths", "Chapter 4", "Calculus Introduction", 
-                "Chapter 4 introduces limits, derivatives, basic integration, and applications in natural sciences.", "Chapter 4"),
-
-            // History of Ethiopia (HIST 1012) – Both tracks
-            SubjectNote("fn_hist_nat_c1", "freshman_nat_history", "Chapter 1", "Ancient Peoples & Civilizations in the Horn", 
-                "History Chapter 1 covers human origins, early agricultural societies, and the Aksumite civilization.", "Chapter 1"),
-            SubjectNote("fn_hist_nat_c2", "freshman_nat_history", "Chapter 2", "Medieval Dynasties & Trade Networks", 
-                "Chapter 2 examines the Zagwe dynasty, Solomonic restoration, Gondarine era, and regional trade routes.", "Chapter 2"),
-            SubjectNote("fn_hist_nat_c3", "freshman_nat_history", "Chapter 3", "19th Century Unification & Battle of Adwa", 
-                "Chapter 3 details Emperor Tewodros II, Emperor Menelik II, state centralization, and the Adwa victory (1896).", "Chapter 3"),
-            SubjectNote("fn_hist_nat_c4", "freshman_nat_history", "Chapter 4", "20th Century Ethiopia & Pan-African Leadership", 
-                "Chapter 4 covers modern state consolidation, anti-colonial resistance, OAU founding, and contemporary history.", "Chapter 4"),
-            SubjectNote("fn_hist_soc_c1", "freshman_soc_history", "Chapter 1", "Ancient Peoples & Civilizations in the Horn", 
-                "History Chapter 1 covers human origins, early agricultural societies, and the Aksumite civilization.", "Chapter 1"),
-            SubjectNote("fn_hist_soc_c2", "freshman_soc_history", "Chapter 2", "Medieval Dynasties & Trade Networks", 
-                "Chapter 2 examines the Zagwe dynasty, Solomonic restoration, Gondarine era, and regional trade routes.", "Chapter 2"),
-            SubjectNote("fn_hist_soc_c3", "freshman_soc_history", "Chapter 3", "19th Century Unification & Battle of Adwa", 
-                "Chapter 3 details Emperor Tewodros II, Emperor Menelik II, state centralization, and the Adwa victory (1896).", "Chapter 3"),
-            SubjectNote("fn_hist_soc_c4", "freshman_soc_history", "Chapter 4", "20th Century Ethiopia & Pan-African Leadership", 
-                "Chapter 4 covers modern state consolidation, anti-colonial resistance, OAU founding, and contemporary history.", "Chapter 4"),
-
-            // Economics (Econ 1011) – Social only
-            SubjectNote("fn_econ_c1", "freshman_soc_economics", "Chapter 1", "Scarcity & Opportunity Cost", 
-                "Economics Chapter 1 covers scarcity, choice, opportunity cost, and the Production Possibility Curve (PPC).", "Chapter 1"),
-            SubjectNote("fn_econ_c2", "freshman_soc_economics", "Chapter 2", "Demand, Supply & Market Equilibrium", 
-                "Chapter 2 studies the Law of Demand, Law of Supply, price determination, and price elasticity.", "Chapter 2"),
-            SubjectNote("fn_econ_c3", "freshman_soc_economics", "Chapter 3", "Theory of Production & Cost Functions", 
-                "Chapter 3 examines short-run vs long-run production, marginal cost, total cost, and profit maximization.", "Chapter 3"),
-            SubjectNote("fn_econ_c4", "freshman_soc_economics", "Chapter 4", "Macroeconomic Indicators & Monetary Policy", 
-                "Chapter 4 tracks Gross Domestic Product (GDP), inflation rates, unemployment, and fiscal/monetary controls.", "Chapter 4"),
-
-            // Entrepreneurship (MGMT 1012) – Both tracks
-            SubjectNote("fn_ent_nat_c1", "freshman_nat_entrepreneurship", "Chapter 1", "Entrepreneurial Mindset & Opportunity Identification", 
-                "Entrepreneurship Chapter 1 covers spotting market opportunities, risk management, and startup innovation.", "Chapter 1"),
-            SubjectNote("fn_ent_nat_c2", "freshman_nat_entrepreneurship", "Chapter 2", "Feasibility Study & Business Plan Development", 
-                "Chapter 2 details business plan components, executive summaries, market feasibility, and operational setups.", "Chapter 2"),
-            SubjectNote("fn_ent_nat_c3", "freshman_nat_entrepreneurship", "Chapter 3", "Financial Planning & Capital Mobilization", 
-                "Chapter 3 covers startup seed funding, cash flow projections, venture capital, and break-even calculations.", "Chapter 3"),
-            SubjectNote("fn_ent_nat_c4", "freshman_nat_entrepreneurship", "Chapter 4", "Marketing Strategy & Startup Growth", 
-                "Chapter 4 examines target market segmentation, branding, sales channels, and customer retention strategies.", "Chapter 4"),
-            SubjectNote("fn_ent_soc_c1", "freshman_soc_entrepreneurship", "Chapter 1", "Entrepreneurial Mindset & Opportunity Identification", 
-                "Entrepreneurship Chapter 1 covers spotting market opportunities, risk management, and startup innovation.", "Chapter 1"),
-            SubjectNote("fn_ent_soc_c2", "freshman_soc_entrepreneurship", "Chapter 2", "Feasibility Study & Business Plan Development", 
-                "Chapter 2 details business plan components, executive summaries, market feasibility, and operational setups.", "Chapter 2"),
-            SubjectNote("fn_ent_soc_c3", "freshman_soc_entrepreneurship", "Chapter 3", "Financial Planning & Capital Mobilization", 
-                "Chapter 3 covers startup seed funding, cash flow projections, venture capital, and break-even calculations.", "Chapter 3"),
-            SubjectNote("fn_ent_soc_c4", "freshman_soc_entrepreneurship", "Chapter 4", "Marketing Strategy & Startup Growth", 
-                "Chapter 4 examines target market segmentation, branding, sales channels, and customer retention strategies.", "Chapter 4"),
-
-            // Moral & Civics (MCiE 1012) – Both tracks
-            SubjectNote("fn_civics_nat_c1", "freshman_nat_civics", "Chapter 1", "Ethics, Morality & Democratic Values", 
-                "Moral and Civics Chapter 1 covers moral philosophy, ethical judgment, and core democratic principles.", "Chapter 1"),
-            SubjectNote("fn_civics_nat_c2", "freshman_nat_civics", "Chapter 2", "Constitutional Federalism in Ethiopia", 
-                "Chapter 2 studies constitutional supremacy, division of federal/state powers, and rule of law.", "Chapter 2"),
-            SubjectNote("fn_civics_nat_c3", "freshman_nat_civics", "Chapter 3", "Human Rights & Civic Responsibilities", 
-                "Chapter 3 covers fundamental human rights protections, legal equality, tax compliance, and civic participation.", "Chapter 3"),
-            SubjectNote("fn_civics_nat_c4", "freshman_nat_civics", "Chapter 4", "Peace Building & Indigenous Conflict Resolution", 
-                "Chapter 4 explores traditional dispute resolution mechanisms, peace-building, and social cohesion.", "Chapter 4"),
-            SubjectNote("fn_civics_soc_c1", "freshman_soc_civics", "Chapter 1", "Ethics, Morality & Democratic Values", 
-                "Moral and Civics Chapter 1 covers moral philosophy, ethical judgment, and core democratic principles.", "Chapter 1"),
-            SubjectNote("fn_civics_soc_c2", "freshman_soc_civics", "Chapter 2", "Constitutional Federalism in Ethiopia", 
-                "Chapter 2 studies constitutional supremacy, division of federal/state powers, and rule of law.", "Chapter 2"),
-            SubjectNote("fn_civics_soc_c3", "freshman_soc_civics", "Chapter 3", "Human Rights & Civic Responsibilities", 
-                "Chapter 3 covers fundamental human rights protections, legal equality, tax compliance, and civic participation.", "Chapter 3"),
-            SubjectNote("fn_civics_soc_c4", "freshman_soc_civics", "Chapter 4", "Peace Building & Indigenous Conflict Resolution", 
-                "Chapter 4 explores traditional dispute resolution mechanisms, peace-building, and social cohesion.", "Chapter 4"),
-
-            // Global Trends (GlTr 1012) – Social only
-            SubjectNote("fn_global_c1", "freshman_soc_global_trends", "Chapter 1", "Vectors of Globalization & State Sovereignty", 
-                "Global Trends Chapter 1 analyzes economic/technological globalization and evolving state sovereignty.", "Chapter 1"),
-            SubjectNote("fn_global_c2", "freshman_soc_global_trends", "Chapter 2", "Foreign Policy & Ethiopian Diplomacy", 
-                "Chapter 2 covers foreign policy objectives, diplomatic strategies, and regional Horn of Africa relations.", "Chapter 2"),
-            SubjectNote("fn_global_c3", "freshman_soc_global_trends", "Chapter 3", "International Political Economy & Trade", 
-                "Chapter 3 studies international trade organizations, economic integration, and global market dynamics.", "Chapter 3"),
-            SubjectNote("fn_global_c4", "freshman_soc_global_trends", "Chapter 4", "Global Governance & International Organizations", 
-                "Chapter 4 examines the United Nations, African Union, and global security frameworks.", "Chapter 4")
-        )
-    }
-
-    private fun getSemester2Notes(): List<SubjectNote> {
-        return listOf(
-            // ===== NATURAL SCIENCE – Semester II =====
-            // Applied Mathematics I (Math 1041) – Natural only
-            SubjectNote("fn_nat_amath_c1", "freshman_nat_applied_maths", "Chapter 1", "Vectors and Vector Spaces", 
-                "Applied Mathematics I Chapter 1 covers scalar and vector quantities in ℝ² and ℝ³, vector addition, scalar multiplication, parallel and collinear vectors, located and position vectors, and linear independence.", "Chapter 1"),
-            SubjectNote("fn_nat_amath_c2", "freshman_nat_applied_maths", "Chapter 2", "Matrices, Determinants & Linear Equations", 
-                "Chapter 2 introduces matrices, basic matrix operations, determinants, Cramer's rule, inverse matrices, and solving systems of linear equations.", "Chapter 2"),
-            SubjectNote("fn_nat_amath_c3", "freshman_nat_applied_maths", "Chapter 3", "Systems of Linear Equations", 
-                "Chapter 3 covers Gaussian elimination, row echelon form, reduced row echelon form, matrix rank, and homogeneous systems.", "Chapter 3"),
-            SubjectNote("fn_nat_amath_c4", "freshman_nat_applied_maths", "Chapter 4", "Limit and Continuity", 
-                "Chapter 4 examines limit evaluations, one-sided limits, squeeze theorem, continuity of functions, and properties of continuous functions.", "Chapter 4"),
-            SubjectNote("fn_nat_amath_c5", "freshman_nat_applied_maths", "Chapter 5", "Differentiation & Integration", 
-                "Chapter 5 covers derivative rules, chain rule, implicit differentiation, optimization, integration techniques, area calculations, volumes of revolution, and arc length.", "Chapter 5"),
-
-            // Communicative English II (FLEn 1122) – Both tracks
-            SubjectNote("fn_eng2_nat_c1", "freshman_nat_english_2", "Chapter 1", "Academic Essay Writing Process", 
-                "Communicative English II Chapter 1 covers pre-writing techniques, thesis formulation, and essay drafting.", "Chapter 1"),
-            SubjectNote("fn_eng2_nat_c2", "freshman_nat_english_2", "Chapter 2", "Argumentative & Expository Models", 
-                "Chapter 2 details constructing persuasive claims, supporting evidence, and counter-argument rebuttals.", "Chapter 2"),
-            SubjectNote("fn_eng2_nat_c3", "freshman_nat_english_2", "Chapter 3", "Research Reports & Literature Reviews", 
-                "Chapter 3 guides synthesizing literature, summarizing academic journals, and technical report structure.", "Chapter 3"),
-            SubjectNote("fn_eng2_nat_c4", "freshman_nat_english_2", "Chapter 4", "Citation Formats (APA/MLA) & Integrity", 
-                "Chapter 4 covers in-text citations, reference lists, direct quotes, and avoiding academic plagiarism.", "Chapter 4"),
-            SubjectNote("fn_eng2_soc_c1", "freshman_soc_english_2", "Chapter 1", "Academic Essay Writing Process", 
-                "Communicative English II Chapter 1 covers pre-writing techniques, thesis formulation, and essay drafting.", "Chapter 1"),
-            SubjectNote("fn_eng2_soc_c2", "freshman_soc_english_2", "Chapter 2", "Argumentative & Expository Models", 
-                "Chapter 2 details constructing persuasive claims, supporting evidence, and counter-argument rebuttals.", "Chapter 2"),
-            SubjectNote("fn_eng2_soc_c3", "freshman_soc_english_2", "Chapter 3", "Research Reports & Literature Reviews", 
-                "Chapter 3 guides synthesizing literature, summarizing academic journals, and technical report structure.", "Chapter 3"),
-            SubjectNote("fn_eng2_soc_c4", "freshman_soc_english_2", "Chapter 4", "Citation Formats (APA/MLA) & Integrity", 
-                "Chapter 4 covers in-text citations, reference lists, direct quotes, and avoiding academic plagiarism.", "Chapter 4"),
-
-            // Computer Programming (SECT 1082) – Natural only
-            SubjectNote("fn_nat_prog_c1", "freshman_nat_computer_programming", "Chapter 1", "Introduction to Programming & Algorithms", 
-                "Computer Programming Chapter 1 covers computational thinking, pseudocode, flowcharts, and basic algorithm design.", "Chapter 1"),
-            SubjectNote("fn_nat_prog_c2", "freshman_nat_computer_programming", "Chapter 2", "Variables, Data Types & Operators", 
-                "Chapter 2 introduces variables, primitive data types, arithmetic/comparison operators, and input/output.", "Chapter 2"),
-            SubjectNote("fn_nat_prog_c3", "freshman_nat_computer_programming", "Chapter 3", "Control Structures & Loops", 
-                "Chapter 3 covers if-else conditionals, switch statements, for/while loops, and nested iterations.", "Chapter 3"),
-            SubjectNote("fn_nat_prog_c4", "freshman_nat_computer_programming", "Chapter 4", "Functions & Arrays", 
-                "Chapter 4 examines function definitions, parameter passing, 1D/2D arrays, and basic string manipulation.", "Chapter 4"),
-
-            // Emerging Tech (EmTe 1012) – Both tracks
-            SubjectNote("fn_emtech_nat_c1", "freshman_nat_emerging_tech", "Chapter 1", "Introduction to Emerging Tech (AI, IoT, Cloud)", 
-                "Emerging Tech Chapter 1 introduces Artificial Intelligence, Internet of Things sensor grids, and cloud server infrastructures.", "Chapter 1"),
-            SubjectNote("fn_emtech_nat_c2", "freshman_nat_emerging_tech", "Chapter 2", "Data Science & Big Data Analytics", 
-                "Chapter 2 details big data characteristics (Volume, Velocity, Variety), machine learning models, and predictive data analytics.", "Chapter 2"),
-            SubjectNote("fn_emtech_nat_c3", "freshman_nat_emerging_tech", "Chapter 3", "Blockchain & Decentralized Systems", 
-                "Chapter 3 explores immutable distributed ledgers, smart contracts, cryptographic hashes, and peer-to-peer security.", "Chapter 3"),
-            SubjectNote("fn_emtech_nat_c4", "freshman_nat_emerging_tech", "Chapter 4", "Cybersecurity & Ethics in Emerging Tech", 
-                "Chapter 4 analyzes digital threat vectors, encryption, privacy laws, and ethical implications of autonomous systems.", "Chapter 4"),
-            SubjectNote("fn_emtech_soc_c1", "freshman_soc_emerging_tech", "Chapter 1", "Introduction to Emerging Tech (AI, IoT, Cloud)", 
-                "Emerging Tech Chapter 1 introduces Artificial Intelligence, Internet of Things sensor grids, and cloud server infrastructures.", "Chapter 1"),
-            SubjectNote("fn_emtech_soc_c2", "freshman_soc_emerging_tech", "Chapter 2", "Data Science & Big Data Analytics", 
-                "Chapter 2 details big data characteristics (Volume, Velocity, Variety), machine learning models, and predictive data analytics.", "Chapter 2"),
-            SubjectNote("fn_emtech_soc_c3", "freshman_soc_emerging_tech", "Chapter 3", "Blockchain & Decentralized Systems", 
-                "Chapter 3 explores immutable distributed ledgers, smart contracts, cryptographic hashes, and peer-to-peer security.", "Chapter 3"),
-            SubjectNote("fn_emtech_soc_c4", "freshman_soc_emerging_tech", "Chapter 4", "Cybersecurity & Ethics in Emerging Tech", 
-                "Chapter 4 analyzes digital threat vectors, encryption, privacy laws, and ethical implications of autonomous systems.", "Chapter 4"),
-
-            // Social Anthropology (Anth 1012) – Both tracks
-            SubjectNote("fn_anth_nat_c1", "freshman_nat_anthropology", "Chapter 1", "Scope & Four Subfields of Anthropology", 
-                "Social Anthropology Chapter 1 covers cultural, biological, archaeological, and linguistic anthropology subfields.", "Chapter 1"),
-            SubjectNote("fn_anth_nat_c2", "freshman_nat_anthropology", "Chapter 2", "Culture, Ethnocentrism & Relativism", 
-                "Chapter 2 examines cultural mechanisms, avoiding ethnocentric bias, and applying cultural relativism.", "Chapter 2"),
-            SubjectNote("fn_anth_nat_c3", "freshman_nat_anthropology", "Chapter 3", "Human Origins & Ethiopian Fossil Discoveries", 
-                "Chapter 3 details hominid evolution, Australopithecus afarensis (Lucy/Dinkinesh), and Afar Rift Valley fossil heritage.", "Chapter 3"),
-            SubjectNote("fn_anth_nat_c4", "freshman_nat_anthropology", "Chapter 4", "Kinship, Marriage & Social Organization", 
-                "Chapter 4 covers family descent systems, marital traditions, economic reciprocity, and social stratification.", "Chapter 4"),
-            SubjectNote("fn_anth_soc_c1", "freshman_soc_anthropology", "Chapter 1", "Scope & Four Subfields of Anthropology", 
-                "Social Anthropology Chapter 1 covers cultural, biological, archaeological, and linguistic anthropology subfields.", "Chapter 1"),
-            SubjectNote("fn_anth_soc_c2", "freshman_soc_anthropology", "Chapter 2", "Culture, Ethnocentrism & Relativism", 
-                "Chapter 2 examines cultural mechanisms, avoiding ethnocentric bias, and applying cultural relativism.", "Chapter 2"),
-            SubjectNote("fn_anth_soc_c3", "freshman_soc_anthropology", "Chapter 3", "Human Origins & Ethiopian Fossil Discoveries", 
-                "Chapter 3 details hominid evolution, Australopithecus afarensis (Lucy/Dinkinesh), and Afar Rift Valley fossil heritage.", "Chapter 3"),
-            SubjectNote("fn_anth_soc_c4", "freshman_soc_anthropology", "Chapter 4", "Kinship, Marriage & Social Organization", 
-                "Chapter 4 covers family descent systems, marital traditions, economic reciprocity, and social stratification.", "Chapter 4"),
-
-            // General Biology (Bio 1012) – Natural only
-            SubjectNote("fn_nat_bio_c1", "freshman_nat_biology", "Chapter 1", "Cell Structure & Organization", 
-                "General Biology Chapter 1 covers eukaryotic and prokaryotic cell structures, organelles, and cell membrane transport.", "Chapter 1"),
-            SubjectNote("fn_nat_bio_c2", "freshman_nat_biology", "Chapter 2", "Biochemistry & Macromolecules", 
-                "Chapter 2 examines carbohydrates, lipids, proteins, nucleic acids, and enzyme kinetics.", "Chapter 2"),
-            SubjectNote("fn_nat_bio_c3", "freshman_nat_biology", "Chapter 3", "Cell Division & Reproduction", 
-                "Chapter 3 covers mitosis, meiosis, cell cycle regulation, and sexual vs asexual reproduction.", "Chapter 3"),
-            SubjectNote("fn_nat_bio_c4", "freshman_nat_biology", "Chapter 4", "Genetics & Heredity", 
-                "Chapter 4 introduces Mendelian genetics, Punnett squares, dominant/recessive traits, and chromosomal inheritance.", "Chapter 4"),
-
-            // General Chemistry (Chem 1012) – Natural only
-            SubjectNote("fn_nat_chem_c1", "freshman_nat_chemistry", "Chapter 1", "Atomic Structure & Periodic Table", 
-                "General Chemistry Chapter 1 covers atomic models, electron configuration, periodic trends, and element groups.", "Chapter 1"),
-            SubjectNote("fn_nat_chem_c2", "freshman_nat_chemistry", "Chapter 2", "Chemical Bonding & Molecular Structure", 
-                "Chapter 2 examines ionic, covalent, and metallic bonds, Lewis structures, and VSEPR theory.", "Chapter 2"),
-            SubjectNote("fn_nat_chem_c3", "freshman_nat_chemistry", "Chapter 3", "Stoichiometry & Chemical Reactions", 
-                "Chapter 3 covers balancing equations, mole concept, limiting reagents, and percent yield calculations.", "Chapter 3"),
-            SubjectNote("fn_nat_chem_c4", "freshman_nat_chemistry", "Chapter 4", "States of Matter & Solutions", 
-                "Chapter 4 examines gases, liquids, solids, intermolecular forces, and solution concentration.", "Chapter 4"),
-
-            // Inclusiveness (SNIE 1112) – Social only
-            SubjectNote("fn_soc_incl_c1", "freshman_soc_inclusiveness", "Chapter 1", "Foundations of Inclusiveness & Special Needs", 
-                "Inclusiveness Chapter 1 covers human rights models of disability and creating accessible social environments.", "Chapter 1"),
-            SubjectNote("fn_soc_incl_c2", "freshman_soc_inclusiveness", "Chapter 2", "Types of Impairments & Assessment", 
-                "Chapter 2 details visual, hearing, motor, intellectual, and specific learning impairments.", "Chapter 2"),
-            SubjectNote("fn_soc_incl_c3", "freshman_soc_inclusiveness", "Chapter 3", "Inclusive Accommodations & Assistive Tech", 
-                "Chapter 3 explores physical accessibility modifications, reasonable accommodations, and assistive tools.", "Chapter 3"),
-            SubjectNote("fn_soc_incl_c4", "freshman_soc_inclusiveness", "Chapter 4", "National Policies & Inclusive Culture", 
-                "Chapter 4 covers legal protections, UN conventions, and fostering an inclusive institutional culture.", "Chapter 4"),
-
-            // Mathematics for Social Sciences (Math 1012) – Social only
-            SubjectNote("fn_smath_c1", "freshman_soc_maths", "Chapter 1", "Mathematical Logic & Propositions", 
-                "Social Math Chapter 1 covers truth tables, logical connectives, tautologies, and rules of inference.", "Chapter 1"),
-            SubjectNote("fn_smath_c2", "freshman_soc_maths", "Chapter 2", "Set Theory & Matrix Algebra", 
-                "Chapter 2 covers set operations, Venn diagrams, matrix arithmetic, and determinants.", "Chapter 2"),
-            SubjectNote("fn_smath_c3", "freshman_soc_maths", "Chapter 3", "Systems of Linear Equations & Optimization", 
-                "Chapter 3 studies Gaussian elimination, inverse matrices, and linear programming applications.", "Chapter 3"),
-            SubjectNote("fn_smath_c4", "freshman_soc_maths", "Chapter 4", "Differential Calculus in Business", 
-                "Chapter 4 covers limit evaluations, derivative rules, marginal revenue/cost analysis, and business optimization.", "Chapter 4")
-        )
     }
 
     private fun getUatNotes(): List<SubjectNote> {
         return listOf(
             // AAU UAT Notes
-            SubjectNote("uat_verb_n1", "uat_verbal", "UNIT 1", "Verbal Analogies, Synonyms & Vocabulary", 
-                "Verbal reasoning analyzes vocabulary relationships, logical analogies, and reading interpretation. Verbal analogies test structural logic (e.g., KITTEN : CAT :: PUPPY : DOG). Focus on recognizing synonym links, antonyms, and sentence completions."),
-            SubjectNote("uat_verb_n2", "uat_verbal", "UNIT 2", "General English & Grammar Structure", 
-                "General English sections test structural grammar, vocabulary usage, reading comprehension, error correction, and paragraph organization. Crucial tips include managing time properly and recognizing transition markers."),
-            SubjectNote("uat_quant_n1", "uat_quantitative", "UNIT 1", "Quantitative and Algebraic Models", 
-                "Quantitative reasoning tests mathematical arithmetic, geometric area formulations, percentages, sequence progression, and simple statistics. Tip: focus on speed arithmetic, fraction calculations, and solving systems of algebraic equations."),
-            SubjectNote("uat_quant_n2", "uat_quantitative", "UNIT 2", "Analytical Constraints & Logic Grids", 
-                "Analytical reasoning requires organizing sets of complex data with strict constraints (e.g., ordering people in seating grids, scheduling tasks sequentially). Learn to draw logic templates to parse variables matching specific clues."),
+            SubjectNote("uat_verb_n1", "uat_verbal", "Unit 13", "Verbal Analogies, Synonyms & Vocabulary", 
+                "Verbal reasoning analyzes vocabulary relationships, logical analogies, and reading interpretation. Verbal analogies test structural logic (e.g., KITTEN : CAT :: PUPPY : DOG). Focus on recognizing synonym links, antonyms, and sentence completions.", "General"),
+            SubjectNote("uat_verb_n2", "uat_verbal", "Unit 14", "General English & Grammar Structure", 
+                "General English sections test structural grammar, vocabulary usage, reading comprehension, error correction, and paragraph organization. Crucial tips include managing time properly and recognizing transition markers.", "General"),
+            SubjectNote("uat_quant_n1", "uat_quantitative", "Unit 15", "Quantitative and Algebraic Models", 
+                "Quantitative reasoning tests mathematical arithmetic, geometric area formulations, percentages, sequence progression, and simple statistics. Tip: focus on speed arithmetic, fraction calculations, and solving systems of algebraic equations.", "General"),
+            SubjectNote("uat_quant_n2", "uat_quantitative", "Unit 16", "Analytical Constraints & Logic Grids", 
+                "Analytical reasoning requires organizing sets of complex data with strict constraints (e.g., ordering people in seating grids, scheduling tasks sequentially). Learn to draw logic templates to parse variables matching specific clues.", "General"),
 
             // AASTU & ASTU Joint Science & Technology Notes
-            SubjectNote("uat_tech_math_n1", "uat_tech_maths", "UNIT 1", "Calculus, Functions & Coordinate Geometry",
-                "AASTU & ASTU mathematics emphasizes differentiation rules, limits at infinity, integration techniques, coordinate geometry, and vector algebra in 2D and 3D space."),
-            SubjectNote("uat_tech_math_n2", "uat_tech_maths", "UNIT 2", "Matrices, Systems of Linear Equations & Series",
-                "Matrix arithmetic, determinants, Cramer's rule, arithmetic & geometric sequences, binomial expansions, and logarithmic equations."),
-            SubjectNote("uat_tech_phy_n1", "uat_tech_physics", "UNIT 1", "Classical Mechanics & Dynamics",
-                "Newton's laws of motion, work-energy theorem, rotational kinematics, moment of inertia, gravitational potential, and simple harmonic motion."),
-            SubjectNote("uat_tech_phy_n2", "uat_tech_physics", "UNIT 2", "Electromagnetism & Thermodynamics",
-                "Coulomb's Law, electric circuits, Kirchhoff's laws, magnetic fields on moving charges, ideal gas equations, and heat engines."),
-            SubjectNote("uat_tech_verb_n1", "uat_tech_verbal", "UNIT 1", "Technical Vocabulary & Analytical Inferences",
-                "Scientific vocabulary in STEM contexts, parsing conditional statements, analyzing technical reading passages, and deductive logical reasoning.")
+            SubjectNote("uat_tech_math_n1", "uat_tech_maths", "Unit 12", "Calculus, Functions & Coordinate Geometry",
+                "AASTU & ASTU mathematics emphasizes differentiation rules, limits at infinity, integration techniques, coordinate geometry, and vector algebra in 2D and 3D space.", "General"),
+            SubjectNote("uat_tech_math_n2", "uat_tech_maths", "Unit 13", "Matrices, Systems of Linear Equations & Series",
+                "Matrix arithmetic, determinants, Cramer's rule, arithmetic & geometric sequences, binomial expansions, and logarithmic equations.", "General"),
+            SubjectNote("uat_tech_phy_n1", "uat_tech_physics", "Unit 14", "Classical Mechanics & Dynamics",
+                "Newton's laws of motion, work-energy theorem, rotational kinematics, moment of inertia, gravitational potential, and simple harmonic motion.", "General"),
+            SubjectNote("uat_tech_phy_n2", "uat_tech_physics", "Unit 15", "Electromagnetism & Thermodynamics",
+                "Coulomb's Law, electric circuits, Kirchhoff's laws, magnetic fields on moving charges, ideal gas equations, and heat engines.", "General"),
+            SubjectNote("uat_tech_verb_n1", "uat_tech_verbal", "Unit 12", "Technical Vocabulary & Analytical Inferences",
+                "Scientific vocabulary in STEM contexts, parsing conditional statements, analyzing technical reading passages, and deductive logical reasoning.", "General")
         )
     }
 
@@ -1276,10 +841,10 @@ class StudyRepository(
                 "Grade 12 Economics covers Gross Domestic Product (GDP), inflation measurement, unemployment types, fiscal policy, and Central Bank monetary controls.", "Grade 12"),
 
             // SAT / Aptitude (Exempted from Grade breakdown, classified as "General")
-            SubjectNote("euee_nat_apt_n1", "euee_nat_aptitude", "General Unit 1", "Spatial & Letter Pattern Logic", 
-                "Aptitude (SAT) tests logical series, matrix puzzles, visual cube rotations, critical reasoning, and advanced verbal analogy patterns.", "General"),
-            SubjectNote("euee_soc_apt_n1", "euee_soc_aptitude", "General Unit 1", "Data Interpretation & Logical Reasoning", 
-                "Analyzing logic matrices, reading chart details, processing statement arguments, and calculating compound percentages rapidly.", "General")
+            SubjectNote("euee_nat_apt_n1", "euee_nat_aptitude", "Unit 7", "Spatial & Letter Pattern Logic", 
+                "Aptitude (SAT) tests logical series, matrix puzzles, visual cube rotations, critical reasoning, and advanced verbal analogy patterns.", "EUEE"),
+            SubjectNote("euee_soc_apt_n1", "euee_soc_aptitude", "Unit 7", "Data Interpretation & Logical Reasoning", 
+                "Analyzing logic matrices, reading chart details, processing statement arguments, and calculating compound percentages rapidly.", "EUEE")
         )
     }
 
@@ -1374,8 +939,8 @@ class StudyRepository(
                 "Relational models, database schema normalizations (1NF, 2NF, 3NF, BCNF), transaction handling with ACID requirements, indices, and writing optimized relational SQL query operations."),
             SubjectNote("dept_anat_note1", "dept_anatomy", "UNIT 1", "Cardiovascular Anatomy",
                 "Detailed study of human organ systems. Explores the muscular wall structures, heart chambers, major systemic arteries, veins, pulmonary circuits, and capillary tissue exchanges."),
-            SubjectNote("dept_acc_note1", "dept_accounting", "UNIT 1", "Double-Entry Bookkeeping",
-                "Core accounting principles: debits and credits, journalizing business transactions, adjusting ledger balances, and drafting financial statements like Balance Sheets and Income Statements.")
+            SubjectNote("dept_acc_note1", "dept_accounting", "Unit 9", "Double-Entry Bookkeeping",
+                "Core accounting principles: debits and credits, journalizing business transactions, adjusting ledger balances, and drafting financial statements like Balance Sheets and Income Statements.", "General")
         )
     }
 

@@ -1,0 +1,279 @@
+{
+ "biology": [
+  "EueeNaturalBiology",
+  "Grade10Biology",
+  "Grade11Biology",
+  "Grade12Biology",
+  "Grade9Biology"
+ ],
+ "chemistry": [
+  "EueeNaturalChemistry",
+  "Grade10Chemistry",
+  "Grade11Chemistry",
+  "Grade12Chemistry",
+  "Grade9Chemistry"
+ ],
+ "dept_accounting": [
+  "DeptAccountingFinance"
+ ],
+ "dept_bais": [
+  "DeptBAIS"
+ ],
+ "dept_cs": [
+  "DeptComputerScience"
+ ],
+ "dept_economics": [
+  "DeptEconomics"
+ ],
+ "dept_electrical": [
+  "DeptElectricalEngineering"
+ ],
+ "dept_info_sci": [
+  "DeptInformationSciences"
+ ],
+ "dept_law": [
+  "DeptLaw"
+ ],
+ "dept_lscm": [
+  "DeptLSCM"
+ ],
+ "dept_management": [
+  "DeptManagement"
+ ],
+ "dept_marketing": [
+  "DeptMarketingManagement"
+ ],
+ "dept_mechanical": [
+  "DeptMechanicalEngineering"
+ ],
+ "dept_padm": [
+  "DeptPADM"
+ ],
+ "dept_psir": [
+  "DeptPSIR"
+ ],
+ "dept_psychology": [
+  "DeptPsychology"
+ ],
+ "dept_software": [
+  "DeptSoftwareEngineering"
+ ],
+ "euee_nat_aptitude": [
+  "EueeNaturalAptitude"
+ ],
+ "euee_nat_english": [
+  "EueeNaturalEnglish",
+  "Grade10English",
+  "Grade11English",
+  "Grade12English",
+  "Grade9English"
+ ],
+ "euee_nat_maths": [
+  "EueeNaturalMathematics",
+  "Grade10Math",
+  "Grade11Math",
+  "Grade12Math",
+  "Grade9Math"
+ ],
+ "euee_nat_physics": [
+  "EueeNaturalPhysics",
+  "Grade10Physics",
+  "Grade11Physics",
+  "Grade12Physics",
+  "Grade9Physics"
+ ],
+ "euee_soc_aptitude": [
+  "EueeSocialAptitude"
+ ],
+ "euee_soc_economics": [
+  "EueeSocialEconomics",
+  "Grade10Economics",
+  "Grade11Economics",
+  "Grade12Economics",
+  "Grade9Economics"
+ ],
+ "euee_soc_english": [
+  "EueeSocialEnglish",
+  "Grade10English",
+  "Grade11English",
+  "Grade12English",
+  "Grade9English"
+ ],
+ "euee_soc_geography": [
+  "EueeSocialGeography",
+  "Grade10Geography",
+  "Grade11Geography",
+  "Grade12Geography",
+  "Grade9Geography"
+ ],
+ "euee_soc_history": [
+  "EueeSocialHistory",
+  "Grade10History",
+  "Grade11History",
+  "Grade12History",
+  "Grade9History"
+ ],
+ "euee_soc_maths": [
+  "EueeSocialMathematics",
+  "Grade10Math",
+  "Grade11Math",
+  "Grade12Math",
+  "Grade9Math"
+ ],
+ "exit_accounting": [
+  "ExitAccountingFinance"
+ ],
+ "exit_bais": [
+  "ExitBAIS"
+ ],
+ "exit_cs": [
+  "ExitComputerScience"
+ ],
+ "exit_economics": [
+  "ExitEconomics"
+ ],
+ "exit_electrical": [
+  "ExitElectricalEngineering"
+ ],
+ "exit_info_sci": [
+  "ExitInformationSciences"
+ ],
+ "exit_law": [
+  "ExitLaw"
+ ],
+ "exit_lscm": [
+  "ExitLSCM"
+ ],
+ "exit_management": [
+  "ExitManagement"
+ ],
+ "exit_marketing": [
+  "ExitMarketingManagement"
+ ],
+ "exit_mechanical": [
+  "ExitMechanicalEngineering"
+ ],
+ "exit_padm": [
+  "ExitPADM"
+ ],
+ "exit_psir": [
+  "ExitPSIR"
+ ],
+ "exit_psychology": [
+  "ExitPsychology"
+ ],
+ "exit_software": [
+  "ExitSoftwareEngineering"
+ ],
+ "freshman_nat_anthropology": [
+  "FreshmanNaturalAnthropology"
+ ],
+ "freshman_nat_applied_maths": [
+  "FreshmanNaturalAppliedMathematics"
+ ],
+ "freshman_nat_biology": [
+  "FreshmanNaturalBiology"
+ ],
+ "freshman_nat_chemistry": [
+  "FreshmanNaturalChemistry"
+ ],
+ "freshman_nat_civics": [
+  "FreshmanNaturalCivics"
+ ],
+ "freshman_nat_computer_programming": [
+  "FreshmanNaturalComputerProgramming"
+ ],
+ "freshman_nat_critical_thinking": [
+  "FreshmanNaturalCriticalThinking"
+ ],
+ "freshman_nat_emerging_tech": [
+  "FreshmanNaturalEmergingTech"
+ ],
+ "freshman_nat_english_1": [
+  "FreshmanNaturalEnglish1"
+ ],
+ "freshman_nat_english_2": [
+  "FreshmanNaturalEnglish2"
+ ],
+ "freshman_nat_entrepreneurship": [
+  "FreshmanNaturalEntrepreneurship"
+ ],
+ "freshman_nat_geography": [
+  "FreshmanNaturalGeography"
+ ],
+ "freshman_nat_history": [
+  "FreshmanNaturalHistory"
+ ],
+ "freshman_nat_maths": [
+  "FreshmanNaturalMathematics"
+ ],
+ "freshman_nat_physical_fitness": [
+  "FreshmanNaturalPhysicalFitness"
+ ],
+ "freshman_nat_physics": [
+  "FreshmanNaturalPhysics"
+ ],
+ "freshman_nat_psychology": [
+  "FreshmanNaturalPsychology"
+ ],
+ "freshman_soc_anthropology": [
+  "FreshmanSocialAnthropology"
+ ],
+ "freshman_soc_civics": [
+  "FreshmanSocialCivics"
+ ],
+ "freshman_soc_critical_thinking": [
+  "FreshmanSocialCriticalThinking"
+ ],
+ "freshman_soc_economics": [
+  "FreshmanSocialEconomics"
+ ],
+ "freshman_soc_emerging_tech": [
+  "FreshmanSocialEmergingTech"
+ ],
+ "freshman_soc_english_1": [
+  "FreshmanSocialEnglish1"
+ ],
+ "freshman_soc_english_2": [
+  "FreshmanSocialEnglish2"
+ ],
+ "freshman_soc_entrepreneurship": [
+  "FreshmanSocialEntrepreneurship"
+ ],
+ "freshman_soc_geography": [
+  "FreshmanSocialGeography"
+ ],
+ "freshman_soc_global_trends": [
+  "FreshmanSocialGlobalTrends"
+ ],
+ "freshman_soc_history": [
+  "FreshmanSocialHistory"
+ ],
+ "freshman_soc_inclusiveness": [
+  "FreshmanSocialInclusiveness"
+ ],
+ "freshman_soc_maths": [
+  "FreshmanSocialMathematics"
+ ],
+ "freshman_soc_physical_fitness": [
+  "FreshmanSocialPhysicalFitness"
+ ],
+ "freshman_soc_psychology": [
+  "FreshmanSocialPsychology"
+ ],
+ "uat_quantitative": [
+  "AauUatQuantitative"
+ ],
+ "uat_tech_maths": [
+  "AastuUatStemMathematics"
+ ],
+ "uat_tech_physics": [
+  "AastuUatEngineeringPhysics"
+ ],
+ "uat_tech_verbal": [
+  "AastuUatTechnicalEnglish"
+ ],
+ "uat_verbal": [
+  "AauUatVerbal"
+ ]
+}

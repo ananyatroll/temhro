@@ -3,6 +3,8 @@ package com.example.ui
 object TranslationManager {
     private val translations = mapOf(
         "en" to mapOf(
+            "notes_full" to "Full notes",
+            "notes_short" to "Short notes",
             "tour_skip" to "Skip",
             "tour_start" to "Show me",
             "tour_done" to "Start studying",
@@ -598,6 +600,8 @@ object TranslationManager {
             // 11. COC & Semester Overhaul
         ),
         "am" to mapOf(
+            "notes_full" to "ሙሉ ማስታወሻ",
+            "notes_short" to "አጭር ማስታወሻ",
             "tour_skip" to "ይዝለሉ",
             "tour_start" to "አሳዩኝ",
             "tour_done" to "ማጥናት ይጀምሩ",
@@ -1191,6 +1195,8 @@ object TranslationManager {
             // 10. Department Selection
         ),
         "om" to mapOf(
+            "notes_full" to "Yaadannoo guutuu",
+            "notes_short" to "Yaadannoo gabaabaa",
             "tour_skip" to "Irra darbaa",
             "tour_start" to "Na agarsiisaa",
             "tour_done" to "Qo'achuu jalqabaa",
@@ -1784,6 +1790,8 @@ object TranslationManager {
             // 10. Department Selection
         ),
         "ti" to mapOf(
+            "notes_full" to "ምሉእ መዘኻኸሪ",
+            "notes_short" to "ሓጺር መዘኻኸሪ",
             "tour_skip" to "ሕለፉ",
             "tour_start" to "ኣርእዩኒ",
             "tour_done" to "መጽናዕቲ ጀምሩ",
@@ -2377,6 +2385,8 @@ object TranslationManager {
             // 10. Department Selection
         ),
         "so" to mapOf(
+            "notes_full" to "Qoraal buuxa",
+            "notes_short" to "Qoraal gaaban",
             "tour_skip" to "Ka bood",
             "tour_start" to "I tus",
             "tour_done" to "Bilow waxbarashada",

@@ -12,7 +12,6 @@ import com.example.data.AppDatabase
 import com.example.data.StudyRepository
 import com.example.data.UserProgress
 import com.example.ui.ActivationState
-import com.example.ui.StudyViewModel
 import com.example.ui.api.ActivateRequest
 import com.example.ui.api.ActivateResponse
 import com.example.ui.api.EntitlementResponse
@@ -49,6 +48,7 @@ private const val BAD_GATEWAY = "<html><body>502 Bad Gateway</body></html>"
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [36], qualifiers = "w360dp-h740dp-xhdpi")
 class ActivationTest {
+  @get:Rule(order = -1) val viewModels = CloseViewModels()
 
   @get:Rule val rule = createComposeRule()
 
@@ -83,7 +83,7 @@ class ActivationTest {
       Response.success(ActivateResponse(true, "token", PackageDto("euee_natural", "euee-prep", "EUEE Prep")))
     })
     runBlocking { repository.updateProgress(UserProgress(username = "Student")) }
-    val viewModel = StudyViewModel(app)
+    val viewModel = studyViewModel(app)
     viewModel.showPaymentVerificationScreen.value = true
 
     viewModel.activatePremiumWithRedeemCode("0911111111", "CODE", "euee")
@@ -98,7 +98,7 @@ class ActivationTest {
   @Test
   fun aBadGatewayKeepsTheFormOpenWithAClearMessage() {
     TinatApiClient.testService = FakeServer()
-    val viewModel = StudyViewModel(app)
+    val viewModel = studyViewModel(app)
     viewModel.showPaymentVerificationScreen.value = true
     viewModel.activatePremiumWithRedeemCode("0911111111", "CODE", "euee")
     waitFor { viewModel.activationErrorMessage.value != null }
@@ -112,7 +112,7 @@ class ActivationTest {
     prefs.edit().putString("access_token", "token").commit()
     val down = FakeServer()
     TinatApiClient.testService = down
-    StudyViewModel(app)
+    studyViewModel(app)
     waitFor { down.entitlementCalls == 1 }
     Thread.sleep(200)
     assertEquals("token", prefs.getString("access_token", null))
@@ -120,7 +120,7 @@ class ActivationTest {
     TinatApiClient.testService = FakeServer(entitlement = {
       Response.error(401, """{"success":false,"error":"TOKEN_REVOKED"}""".toResponseBody("application/json".toMediaType()))
     })
-    StudyViewModel(app)
+    studyViewModel(app)
     waitFor { prefs.getString("access_token", null) == null }
   }
 
@@ -146,7 +146,7 @@ class ActivationTest {
 
   @Test
   fun theOverlayShowsTheReceiptAndCloses() {
-    val viewModel = StudyViewModel(app)
+    val viewModel = studyViewModel(app)
     viewModel.activationState.value = ActivationState.Unlocked("EUEE Prep", "0911111111")
     rule.setContent {
       MyApplicationTheme {

@@ -49,6 +49,7 @@ import java.time.LocalDate
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 @Config(sdk = [36], qualifiers = "w360dp-h740dp-xhdpi")
 class StudentToolsTest {
+  @get:Rule(order = -1) val viewModels = CloseViewModels()
 
   @get:Rule val rule = createComposeRule()
 
@@ -71,7 +72,7 @@ class StudentToolsTest {
       repository.seedDatabaseIfEmpty()
       repository.updateProgress(UserProgress(username = "Abebe", activePackageId = "euee_natural"))
     }
-    return StudyViewModel(app).apply { studentName.value = "Abebe" }
+    return studyViewModel(app).apply { studentName.value = "Abebe" }
   }
 
   private fun waitFor(what: String, done: () -> Boolean) {

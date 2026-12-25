@@ -11,7 +11,6 @@ import androidx.compose.ui.test.performTextReplacement
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.click
 import androidx.test.core.app.ApplicationProvider
-import com.example.ui.StudyViewModel
 import com.example.ui.screens.CalculatorScreen
 import com.example.ui.screens.GraphScreen
 import com.example.ui.screens.UnitsScreen
@@ -32,10 +31,11 @@ import org.robolectric.annotation.Config
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [36], qualifiers = "w360dp-h740dp-xhdpi")
 class MathToolsTest {
+  @get:Rule(order = -1) val viewModels = CloseViewModels()
 
   @get:Rule val rule = createComposeRule()
 
-  private fun viewModel() = StudyViewModel(ApplicationProvider.getApplicationContext<Application>())
+  private fun viewModel() = studyViewModel(ApplicationProvider.getApplicationContext<Application>())
 
   @Test
   fun formulasAreWorkedOutLikeInTheSchoolBooks() {

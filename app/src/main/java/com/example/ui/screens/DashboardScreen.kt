@@ -112,7 +112,12 @@ fun DashboardScreen(viewModel: StudyViewModel) {
             val hasAll = progress.paymentStatus == "approved" && viewModel.isPackagePurchased(progress.purchasedPackageId.ifEmpty { "department" }, "department")
             val mine = if (hasAll) emptyList() else viewModel.boughtCourses(progress)
             val mineIds = mine.map { it.id }
-            listOf(CourseGroup("mine", t("home_my_courses"), mine)) +
+            // These lessons cover the department as a whole; they are not split into the courses below
+            val whole = subjects.filter { it.packageId == "department" && it.name == ProductCatalog.departmentNames[ProductCatalog.departmentKeyFor(department)] }
+            listOf(
+                CourseGroup("whole", t("home_department"), whole, isLocked = whole.any(viewModel::isSubjectLocked)),
+                CourseGroup("mine", t("home_my_courses"), mine)
+            ) +
             remember(department) { departmentCurriculum(department) }.flatMap { (yearName, semesters) ->
                 val number = yearName.filter(Char::isDigit).toInt()
                 semesters.mapIndexed { index, (_, courses) ->

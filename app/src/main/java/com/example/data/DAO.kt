@@ -29,9 +29,6 @@ interface EducationDao {
     @Query("SELECT * FROM subject_notes WHERE subjectId = :subjectId")
     suspend fun getNotesBySubjectDirect(subjectId: String): List<SubjectNote>
 
-    @Query("DELETE FROM subject_notes WHERE (subjectId LIKE 'freshman_%' OR id LIKE 'fn_%') AND subjectId NOT LIKE 'dept%' AND subjectId NOT LIKE 'exit%'")
-    suspend fun clearFreshmanNotes()
-
     @Query("SELECT id, subjectId FROM subject_notes")
     fun getNoteKeys(): Flow<List<ItemKey>>
 
@@ -62,18 +59,6 @@ interface EducationDao {
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insertQuestions(questions: List<ExamQuestion>)
 
-    @Query("DELETE FROM exam_questions WHERE (id LIKE 'g9_%' OR id LIKE 'g10_%' OR id LIKE 'g11_%' OR id LIKE 'g12_%') AND subjectId NOT LIKE 'dept%' AND subjectId NOT LIKE 'exit%'")
-    suspend fun clearGradeQuestions()
-
-    @Query("DELETE FROM exam_questions WHERE (subjectId LIKE 'euee_%' OR subjectId LIKE 'freshman_%' OR subjectId LIKE 'uat_%' OR subjectId IN ('biology', 'chemistry') OR id LIKE 'aau_uat_%') AND subjectId NOT LIKE 'dept%' AND subjectId NOT LIKE 'exit%'")
-    suspend fun clearCourseQuestions()
-
-    @Query("DELETE FROM exam_questions WHERE subjectId LIKE 'exit%'")
-    suspend fun clearExitQuestions()
-
-    @Query("DELETE FROM exam_questions WHERE subjectId LIKE 'dept%'")
-    suspend fun clearDeptQuestions()
-
     @Query("SELECT * FROM flashcards WHERE subjectId = :subjectId")
     fun getFlashcardsBySubject(subjectId: String): Flow<List<Flashcard>>
 
@@ -89,19 +74,47 @@ interface EducationDao {
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insertFlashcards(flashcards: List<Flashcard>)
 
-    // Department/exit cards carry the default gradeLevel "Grade 9", so they
-    // must be excluded explicitly or a grade reseed would delete them.
-    @Query("DELETE FROM flashcards WHERE gradeLevel IN ('Grade 9', 'Grade 10', 'Grade 11', 'Grade 12') AND subjectId NOT LIKE 'dept%' AND subjectId NOT LIKE 'exit%'")
-    suspend fun clearGradeFlashcards()
+    /** Notes of the app itself; those from the lesson files start with lesson_. */
+    @Query("DELETE FROM subject_notes WHERE id NOT LIKE 'lesson\\_%' ESCAPE '\\'")
+    suspend fun clearBaseNotes()
 
-    @Query("DELETE FROM flashcards WHERE (subjectId LIKE 'euee_%' OR subjectId LIKE 'freshman_%' OR subjectId LIKE 'uat_%' OR subjectId IN ('biology', 'chemistry') OR gradeLevel IN ('EUEE', 'Freshman', 'UAT') OR id LIKE 'e_fc_%' OR id LIKE 'fn_fc_%') AND subjectId NOT LIKE 'dept%' AND subjectId NOT LIKE 'exit%'")
-    suspend fun clearCourseFlashcards()
+    /** The first Grade 9-12 cards (g9bio_..., g12math_...), which the cards in the lesson files replaced. */
+    @Query("DELETE FROM flashcards WHERE id GLOB 'g9[a-z]*' OR id GLOB 'g1[0-2][a-z]*'")
+    suspend fun clearFirstGradeFlashcards()
 
-    @Query("DELETE FROM flashcards WHERE subjectId LIKE 'exit%'")
-    suspend fun clearExitFlashcards()
+    @Query("DELETE FROM exam_questions WHERE id GLOB 'aau_uat_*'")
+    suspend fun clearFirstUatQuestions()
 
-    @Query("DELETE FROM flashcards WHERE subjectId LIKE 'dept%'")
-    suspend fun clearDeptFlashcards()
+    @Query("DELETE FROM subject_notes WHERE subjectId = :subjectId AND id LIKE 'lesson\\_%' ESCAPE '\\'")
+    suspend fun clearLessonNotes(subjectId: String)
+
+    @Transaction
+    suspend fun replaceBaseContent(subjects: List<StudySubject>, notes: List<SubjectNote>, questions: List<ExamQuestion>, flashcards: List<Flashcard>) {
+        clearBaseNotes()
+        clearFirstGradeFlashcards()
+        clearFirstUatQuestions()
+        insertSubjects(subjects)
+        insertNotes(notes)
+        insertQuestions(questions)
+        insertFlashcards(keepKnown(flashcards))
+    }
+
+    @Transaction
+    suspend fun replaceLessons(subjectId: String, lessons: Lessons) {
+        clearLessonNotes(subjectId)
+        insertNotes(lessons.notes)
+        insertQuestions(lessons.questions)
+        insertFlashcards(keepKnown(lessons.flashcards))
+    }
+
+    @Query("SELECT id FROM flashcards WHERE isKnown = 1")
+    suspend fun getKnownFlashcardIds(): List<String>
+
+    /** A student's learned cards stay learned when their text is replaced. */
+    suspend fun keepKnown(flashcards: List<Flashcard>): List<Flashcard> {
+        val known = getKnownFlashcardIds().toSet()
+        return if (known.isEmpty()) flashcards else flashcards.map { if (it.id in known) it.copy(isKnown = true) else it }
+    }
 
     // Entitlements
     @Query("SELECT * FROM entitlements")

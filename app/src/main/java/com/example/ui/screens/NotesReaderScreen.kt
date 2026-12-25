@@ -142,15 +142,13 @@ fun NotesReader(
             val density = LocalDensity.current
             CompositionLocalProvider(LocalDensity provides Density(density.density, density.fontScale * textScale)) {
                 Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 16.dp)) {
-                    Text(note.unit, style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold), color = paper.muted)
-                    if (!note.title.equals(note.unit, ignoreCase = true)) {
-                        Text(
-                            note.title,
-                            style = MaterialTheme.typography.headlineLarge,
-                            color = paper.text,
-                            modifier = Modifier.padding(top = 4.dp)
-                        )
-                    }
+                    if (note.unitLabel.isNotEmpty()) Text(note.unitLabel, style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold), color = paper.muted)
+                    Text(
+                        note.title,
+                        style = MaterialTheme.typography.headlineLarge,
+                        color = paper.text,
+                        modifier = Modifier.padding(top = 4.dp)
+                    )
                     val minutes = remember(note.id) { (note.content.split(Regex("\\s+")).size / 180).coerceAtLeast(1) }
                     Text(
                         listOf(t("notes_position").replace("{n}", "${index + 1}"), note.gradeLevel.takeIf { it.startsWith("Grade") }, t("read_minutes").replace("{n}", "$minutes"))

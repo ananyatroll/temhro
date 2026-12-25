@@ -181,7 +181,7 @@ private fun FlashcardDeck(subject: StudySubject, viewModel: StudyViewModel) {
     BackHandler { viewModel.showAllFlashcardSubjects() }
 
     val cards = remember(allCards, subject.id) { allCards.orEmpty().filter { it.subjectId == subject.id } }
-    val grades = remember(cards) { cards.map { it.gradeLevel }.filter { it.startsWith("Grade") }.distinct().sortedBy { it.filter(Char::isDigit).toIntOrNull() ?: 0 } }
+    val grades = remember(cards) { cards.map { it.gradeLevel }.filter { it.startsWith("Grade") || it == "EUEE" }.distinct().sortedBy { it.filter(Char::isDigit).toIntOrNull() ?: 0 } }
     val gradeCards = remember(cards, grade) { if (grade in grades) cards.filter { it.gradeLevel == grade || it.gradeLevel == "General" } else cards }
     val units = remember(gradeCards) { gradeCards.mapNotNull(::unitOf).distinctBy(::unitKey).sortedBy { unitKey(it).toIntOrNull() ?: 999 } }
     // Unit 1 means something else in every grade, so units wait until a grade is chosen
@@ -278,7 +278,7 @@ private fun FlashcardDeck(subject: StudySubject, viewModel: StudyViewModel) {
             )
             if ((content?.notes ?: 0) > 0) {
                 TextButton(onClick = {
-                    viewModel.navigateToSourceNote(subject.id, card.gradeLevel, unitPattern.find(unitOf(card).orEmpty())?.value?.substringBefore(":").orEmpty())
+                    viewModel.navigateToSourceNote(subject.id, card.gradeLevel, unitOf(card).orEmpty())
                 }) { Text(t("cards_open_note"), color = MaterialTheme.colorScheme.onSurface) }
             }
             val isSaved = card.id in savedIds

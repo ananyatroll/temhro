@@ -16,7 +16,7 @@ class SubjectProgressTest {
             answeredQuestions = setOf("q2")
         )
 
-        assertEquals(4f / 8f, progress["bio"])
+        assertEquals(0.5f, progress["bio"])
         assertEquals(1f, progress["chem"])
         assertEquals(1f, progress["history"])
         assertEquals(0f, progress["civics"])

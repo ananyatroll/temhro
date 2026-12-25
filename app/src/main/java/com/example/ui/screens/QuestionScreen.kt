@@ -10,6 +10,7 @@ import com.example.ui.theme.LabelShape
 import androidx.compose.foundation.border
 import com.example.ui.components.ChoiceLooks
 import com.example.ui.components.ChoiceButton
+import com.example.ui.components.ChoiceChip
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.animation.core.spring
 import com.example.ui.components.RowIcon
@@ -37,6 +38,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -95,10 +97,14 @@ import com.example.ui.theme.accentText
 import com.example.ui.theme.mutedText
 
 /** Practice without a clock, or a timed exam. */
+@OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
 @Composable
 fun PracticeExamModeSelectionModal(
     subject: StudySubject,
     currentLang: String,
+    grades: List<String>,
+    grade: String,
+    onGrade: (String) -> Unit,
     onDismiss: () -> Unit,
     onPracticeSelect: () -> Unit,
     onExamSelect: () -> Unit
@@ -111,6 +117,9 @@ fun PracticeExamModeSelectionModal(
                 Text(subject.name.withoutCourseCode, style = MaterialTheme.typography.bodyLarge, color = mutedText)
             }
             IconAction(Icons.Default.Close, t("btn_cancel_back"), modifier = Modifier.offset(x = 12.dp, y = (-12).dp), tint = mutedText, onClick = onDismiss)
+        }
+        if (grades.isNotEmpty()) FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            (grades + "All").forEach { option -> ChoiceChip(if (option == "All") t("filter_all_grades") else option, option == grade, "questions_$option") { onGrade(option) } }
         }
         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
             ModeCard(t("mode_practice"), t("mode_practice_desc"), Icons.Default.MenuBook, "practice_mode_select_button", onPracticeSelect)

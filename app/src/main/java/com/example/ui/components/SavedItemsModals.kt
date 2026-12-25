@@ -177,7 +177,7 @@ fun SavedNotesDialog(viewModel: StudyViewModel, onDismiss: () -> Unit, onSelectN
                     Column(Modifier.weight(1f)) {
                         Text(note.title, style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold), color = MaterialTheme.colorScheme.onSurface)
                         Text(
-                            listOfNotNull(note.gradeLevel.takeIf { it.startsWith("Grade") }, note.unit.takeIf { !it.equals(note.title, true) }).joinToString(", "),
+                            listOfNotNull(note.gradeLevel.takeIf { it.startsWith("Grade") }, note.unitLabel.takeIf { it.isNotEmpty() }).joinToString(", "),
                             style = MaterialTheme.typography.bodyMedium,
                             color = mutedText,
                             maxLines = 2,

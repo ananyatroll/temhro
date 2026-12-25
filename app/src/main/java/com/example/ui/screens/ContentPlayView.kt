@@ -160,6 +160,9 @@ fun ContentPlayView(viewModel: StudyViewModel) {
             PracticeExamModeSelectionModal(
                 subject = subject,
                 currentLang = currentLang,
+                grades = viewModel.questionGrades.collectAsState().value,
+                grade = viewModel.selectedExamGrade.collectAsState().value,
+                onGrade = { viewModel.selectedExamGrade.value = it },
                 onDismiss = { viewModel.showModeSelectionModal.value = false },
                 onPracticeSelect = { viewModel.startSubjectMode("practice") },
                 onExamSelect = { viewModel.startSubjectMode("exam") }

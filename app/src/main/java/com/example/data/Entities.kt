@@ -65,7 +65,11 @@ data class SubjectNote(
     val content: String,
     val gradeLevel: String = "Grade 9", // "Grade 9", "Grade 10", "Grade 11", "Grade 12", "General"
     val releaseDate: String = "" // ISO date string "yyyy-MM-dd" – empty means always available
-)
+) {
+    /** "Unit 2" when the unit is named after its only note, so the name is not shown twice. */
+    @get:Ignore
+    val unitLabel: String get() = if (unit.endsWith(title, ignoreCase = true)) unit.dropLast(title.length).trimEnd(' ', ':', '-') else unit
+}
 
 @Entity(tableName = "exam_questions")
 data class ExamQuestion(
@@ -79,7 +83,15 @@ data class ExamQuestion(
     val correctOption: String, // "A", "B", "C", or "D"
     val explanation: String,
     val unit: String = "All"
-)
+) {
+    /** The ids of the Grade 9-12 questions tell their grade, e.g. g9_math_q_1; the others are for the entrance exam. */
+    @get:Ignore
+    val grade: String get() = GRADE_ID.find(id)?.let { "Grade ${it.groupValues[1]}" } ?: "EUEE"
+
+    private companion object {
+        val GRADE_ID = Regex("^(?:soc_)?g(9|1[0-2])_")
+    }
+}
 
 @Entity(tableName = "flashcards")
 data class Flashcard(

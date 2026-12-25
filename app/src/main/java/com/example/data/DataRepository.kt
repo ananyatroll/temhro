@@ -11,11 +11,14 @@ interface DataRepository {
     val userProgress: Flow<UserProgress?>
     val subjects: Flow<List<StudySubject>>
 
+    /** Subjects whose lessons are in files. They are not in the database until [prepareLessons] put them there. */
+    val subjectsWithLessonFiles: Set<String>
+    suspend fun prepareLessons(subjectId: String)
+
     // Notes caching operations
     fun getNotesBySubject(subjectId: String): Flow<List<SubjectNote>>
     fun getNoteKeys(): Flow<List<ItemKey>>
     fun getNotesByIds(ids: Set<String>): Flow<List<SubjectNote>>
-    suspend fun insertNotes(notes: List<SubjectNote>)
 
     // Questions caching operations
     fun getQuestionsBySubject(subjectId: String): Flow<List<ExamQuestion>>

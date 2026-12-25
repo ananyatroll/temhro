@@ -52,6 +52,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import com.example.data.SHORT_NOTES
 import com.example.data.SubjectNote
 import com.example.ui.components.studyPage
 import com.example.ui.StudyViewModel
@@ -65,6 +66,8 @@ import com.example.ui.theme.accentText
 import com.example.ui.theme.mutedText
 
 private val chapterPattern = Regex("""(?:Unit|Chapter)\s*(\d+)\s*[-:]?\s*""", RegexOption.IGNORE_CASE)
+private val sectionNumberPattern = Regex("""^\d+\.\d+\s*-\s*""")
+private val unnamedPattern = Regex("""Section \d+\.\d+|Introduction""")
 private val numberPairPattern = Regex("""\b(\d+)\.\d+""")
 
 internal class NoteChapter(val grade: String, val number: Int, val title: String, val notes: List<SubjectNote>)
@@ -77,8 +80,16 @@ internal fun chaptersOf(notes: List<SubjectNote>): List<NoteChapter> = notes
     }
     .map { (key, inChapter) ->
         val name = inChapter.map { it.unit.replace(chapterPattern, "").trim() }.firstOrNull { it.isNotEmpty() }
-        NoteChapter(key.first, key.second, name ?: inChapter.first().title, inChapter)
+        val firstTopic = inChapter.map { it.title.replace(sectionNumberPattern, "") }.firstOrNull { !it.matches(unnamedPattern) }
+        NoteChapter(key.first, key.second, name ?: firstTopic ?: inChapter.first().unit, inChapter)
     }
+
+/** A freshman course has its whole book and a short version of it. */
+internal fun levelName(level: String, t: (String) -> String) = when (level) {
+    "Freshman" -> t("notes_full")
+    SHORT_NOTES -> t("notes_short")
+    else -> level
+}
 
 /** The contents page of a subject's notes. */
 @Composable
@@ -88,7 +99,6 @@ fun SyllabusNotesTableOfContents(viewModel: StudyViewModel, onDismiss: () -> Uni
     val name by viewModel.studentName.collectAsState()
     val classLevel by viewModel.studentClassLevel.collectAsState()
     val notes by viewModel.activeNotes.collectAsState()
-    val selectedGrade by viewModel.selectedGradeFilter.collectAsState()
     val content by viewModel.subjectContent.collectAsState()
     val readIds by viewModel.readNotesSet.collectAsState()
     val lastNoteId by viewModel.lastStudiedNoteId.collectAsState()
@@ -119,21 +129,6 @@ fun SyllabusNotesTableOfContents(viewModel: StudyViewModel, onDismiss: () -> Uni
             backLabel = t("btn_back"),
             crumbs = listOf(Crumb(packageCrumb(subject.packageId, ::t), onDismiss))
         )
-        // EUEE subjects also have per-grade bundled notes: "All" shows the
-        // EUEE file, Grade 9-12 switch the bundled file activeNotes loads,
-        // which the chapter grade tabs below cannot do on their own.
-        // Aptitude has no per-grade files, so it gets no selector.
-        if (subject.packageId.startsWith("euee") && !subject.id.contains("aptitude")) {
-            val gradeOptions = listOf("All", "Grade 9", "Grade 10", "Grade 11", "Grade 12")
-            UnderlineTabs(
-                gradeOptions.map { (if (it == "All") "EUEE" else it) to "grade_$it" },
-                gradeOptions.indexOf(selectedGrade).coerceAtLeast(0),
-                Modifier.padding(top = 8.dp)
-            ) {
-                viewModel.selectedGradeFilter.value = gradeOptions[it]
-                viewModel.activeNoteIndex.value = 0
-            }
-        }
         if (notes.isEmpty()) {
             if (content == null || content!!.notes > 0) ListSkeleton(rows = 7, modifier = Modifier.padding(16.dp))
             else EmptyStudyPage(t("notes_empty"), Icons.Default.MenuBook, action = t("browse_courses"), onAction = onDismiss)
@@ -144,13 +139,13 @@ fun SyllabusNotesTableOfContents(viewModel: StudyViewModel, onDismiss: () -> Uni
             if (found.isEmpty()) EmptyStudyPage(t("books_no_match"), Icons.Default.Search, action = t("btn_clear_search")) { search = "" }
             else LazyColumn(contentPadding = PaddingValues(vertical = 8.dp)) {
                 items(found, key = { it.id }) { note ->
-                    ListRow(note.title, note.unit.takeIf { !it.equals(note.title, true) }, "found_${note.id}", { open(note) }, Modifier.animateItem(), start = {})
+                    ListRow(note.title, note.unitLabel.takeIf { it.isNotEmpty() }, "found_${note.id}", { open(note) }, Modifier.animateItem(), start = {})
                 }
             }
             return@Column
         }
         if (grades.size > 1) {
-            UnderlineTabs(grades.map { it to "grade_$it" }, grades.indexOf(grade), Modifier.padding(top = 8.dp)) { chosenGrade = grades[it] }
+            UnderlineTabs(grades.map { levelName(it, ::t) to "grade_$it" }, grades.indexOf(grade), Modifier.padding(top = 8.dp)) { chosenGrade = grades[it] }
         }
         LazyColumn(contentPadding = PaddingValues(vertical = 8.dp)) {
             notes.firstOrNull { it.id == lastNoteId }?.let { last ->

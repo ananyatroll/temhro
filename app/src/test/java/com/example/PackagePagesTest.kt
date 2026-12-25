@@ -33,6 +33,7 @@ import com.example.ui.screens.FreeTrialPaywallDialog
 import com.example.ui.screens.SleekPaymentVerificationScreen
 import com.example.ui.screens.chaptersOf
 import com.example.ui.theme.MyApplicationTheme
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -45,6 +46,7 @@ import org.robolectric.annotation.Config
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [36], qualifiers = "w360dp-h740dp-xhdpi")
 class PackagePagesTest {
+  @get:Rule(order = -1) val viewModels = CloseViewModels()
 
   @get:Rule val rule = createComposeRule()
 
@@ -56,7 +58,7 @@ class PackagePagesTest {
       repository.seedDatabaseIfEmpty()
       repository.updateProgress(UserProgress(username = "Abebe", activePackageId = packageId))
     }
-    return StudyViewModel(app).apply { studentName.value = "Abebe" }
+    return studyViewModel(app).apply { studentName.value = "Abebe" }
   }
 
   private fun tap(tag: String) {
@@ -127,7 +129,7 @@ class PackagePagesTest {
     val viewModel = viewModel("exit_exam")
     viewModel.saveDepartmentSetup("Computer Science", "Year 4")
     rule.setContent { MyApplicationTheme { DashboardScreen(viewModel) } }
-    rule.waitUntil(10_000) { viewModel.subjects.value.any { it.id == "exit_cs" } }
+    rule.waitFor(10_000) { viewModel.subjects.value.any { it.id == "exit_cs" } }
     rule.waitForIdle()
     rule.onNodeWithText("Semester", substring = true, ignoreCase = true).assertDoesNotExist()
     rule.onAllNodesWithText("Computer Science Exit Exam").onFirst().assertExists()
@@ -143,16 +145,63 @@ class PackagePagesTest {
     viewModel.activeExamMode.value = "practice"
     viewModel.showContentPlayView.value = true
     rule.setContent { MyApplicationTheme { ContentPlayView(viewModel) } }
-    rule.waitUntil(10_000) { viewModel.activeQuestions.value.size > 100 }
+    rule.waitFor(10_000) { viewModel.activeQuestions.value.size > 100 }
     rule.waitForIdle()
     rule.onNodeWithTag("question_finish").assertDoesNotExist()
     tap("answer_" + viewModel.activeQuestions.value.first().correctOption)
     rule.waitForIdle()
     rule.onNodeWithText("Abebe, that is correct!").assertExists()
     rule.onNodeWithTag("question_finish").performClick()
-    rule.waitUntil(5_000) { viewModel.showScoreResultModal.value }
+    rule.waitFor(5_000) { viewModel.showScoreResultModal.value }
     assertEquals(1, viewModel.questionsCount.value)
     assertEquals(100, viewModel.calculatedScorePercent.value)
+  }
+
+  @Test
+  fun lessonsOpenHoweverQuicklyTheStudentChangesSubject() {
+    val viewModel = viewModel("uat_all")
+    rule.setContent { MyApplicationTheme { ContentPlayView(viewModel) } }
+    val subjects = listOf("uat_verbal", "uat_quantitative", "uat_tech_maths", "uat_tech_physics", "uat_tech_verbal").map { StudySubject(it, it, "english", "aau_uat") }
+    for (round in 1..12) {
+      app.getSharedPreferences("offline_study_local_cache", 0).edit().apply { subjects.forEach { remove("lessons_${it.id}") } }.commit()
+      for (subject in subjects.shuffled(java.util.Random(round.toLong()))) {
+        viewModel.activeSubject.value = subject
+        rule.waitForIdle()
+        Thread.sleep((round * 7 % 40).toLong())
+      }
+      val chosen = viewModel.activeSubject.value!!.id
+      rule.waitFor(10_000) { viewModel.activeQuestions.value.let { it.size >= 750 && it.first().subjectId == chosen } }
+    }
+  }
+
+  @Test
+  fun theDepartmentHasItsLessonsOnTheHomePageAndTheyComeWithThePackage() {
+    val viewModel = viewModel("department").apply { saveDepartmentSetup("Economics", "Year 2") }
+    rule.setContent { MyApplicationTheme { DashboardScreen(viewModel) } }
+    rule.waitFor(10_000) { viewModel.subjects.value.any { it.id == "dept_economics" } }
+    rule.onNodeWithTag("group_whole").assertExists()
+    val lessons = viewModel.subjects.value.first { it.id == "dept_economics" }
+    assertTrue(viewModel.isSubjectLocked(lessons))
+    runBlocking { StudyRepository(AppDatabase.getDatabase(app).educationDao(), app).approvePayment("university_economics_y2_full_year") }
+    rule.waitFor(10_000) { !viewModel.isSubjectLocked(lessons) }
+    val sold = runBlocking { viewModel.subjectsWithLessons(ProductCatalog.get("university_economics_y2_full_year")!!).first { it.isNotEmpty() } }
+    assertEquals(listOf("Economics"), sold)
+    assertEquals(emptyList<String>(), runBlocking { viewModel.subjectsWithLessons(ProductCatalog.courseProducts("economics", 2).first()).first() })
+  }
+
+  @Test
+  fun practiceIsForTheGradeTheStudentChose() {
+    val viewModel = viewModel("euee_natural")
+    rule.waitFor(10_000) { viewModel.subjects.value.isNotEmpty() }
+    viewModel.studentClassLevel.value = "Grade 11"
+    viewModel.activeSubject.value = viewModel.subjects.value.first { it.id == "biology" }
+    viewModel.initiateModeSelection()
+    rule.setContent { MyApplicationTheme { ContentPlayView(viewModel) } }
+    rule.waitFor(10_000) { viewModel.questionGrades.value.isNotEmpty() }
+    assertEquals(listOf("EUEE", "Grade 9", "Grade 10", "Grade 11", "Grade 12"), viewModel.questionGrades.value)
+    rule.waitFor(10_000) { viewModel.activeQuestions.value.isNotEmpty() && viewModel.activeQuestions.value.all { it.id.startsWith("g11_") } }
+    rule.onNodeWithTag("questions_Grade 9").performClick()
+    rule.waitFor(10_000) { viewModel.activeQuestions.value.isNotEmpty() && viewModel.activeQuestions.value.all { it.id.startsWith("g9_") } }
   }
 
   private fun showDialog(viewModel: StudyViewModel, packageId: String) =
@@ -170,7 +219,7 @@ class PackagePagesTest {
 
     // As soon as the course has a note it can be bought by itself
     runBlocking { AppDatabase.getDatabase(app).educationDao().insertNotes(listOf(SubjectNote("n1", "bais_y2_s1_mgmt", "Unit 1", "What is management?", "Text", "Year 2"))) }
-    rule.waitUntil(10_000) { "bais_y2_s1_mgmt" in viewModel.subjectIdsWithLessons.value }
+    rule.waitFor(10_000) { "bais_y2_s1_mgmt" in viewModel.subjectIdsWithLessons.value }
     rule.waitForIdle()
     rule.onNodeWithTag("package_price", useUnmergedTree = true).assertTextEquals("100 ETB")
     rule.onNodeWithTag("modal_upgrade_premium_button").performClick()
@@ -186,7 +235,7 @@ class PackagePagesTest {
     val id = "university_bais_course_bais_y2_s1_mgmt"
     runBlocking { StudyRepository(AppDatabase.getDatabase(app).educationDao(), app).approvePayment(id) }
     rule.setContent { MyApplicationTheme { DashboardScreen(viewModel) } }
-    rule.waitUntil(10_000) { viewModel.userProgress.value.purchasedPackageId == id }
+    rule.waitFor(10_000) { viewModel.userProgress.value.purchasedPackageId == id }
     rule.waitForIdle()
     val bais = com.example.data.departmentCurriculum("BAIS").flatMap { it.second }.flatMap { it.second }
     assertEquals(listOf("bais_y2_s1_mgmt"), bais.filter { !viewModel.isSubjectLocked(it) }.map { it.id })
@@ -195,7 +244,7 @@ class PackagePagesTest {
 
     // The whole semester still opens the department as before
     runBlocking { StudyRepository(AppDatabase.getDatabase(app).educationDao(), app).approvePayment("university_bais_y2_sem1") }
-    rule.waitUntil(10_000) { org.robolectric.Shadows.shadowOf(android.os.Looper.getMainLooper()).idle(); "sem1" in viewModel.userProgress.value.purchasedPackageId }
+    rule.waitFor(10_000) { org.robolectric.Shadows.shadowOf(android.os.Looper.getMainLooper()).idle(); "sem1" in viewModel.userProgress.value.purchasedPackageId }
     assertTrue(bais.none(viewModel::isSubjectLocked))
   }
 
@@ -236,7 +285,7 @@ class PackagePagesTest {
     viewModel.activeExamMode.value = "exam"
     viewModel.showContentPlayView.value = true
     rule.setContent { MyApplicationTheme { ContentPlayView(viewModel) } }
-    rule.waitUntil(10_000) { viewModel.activeQuestions.value.size > 100 }
+    rule.waitFor(10_000) { viewModel.activeQuestions.value.size > 100 }
     rule.waitForIdle()
     tap("answer_A")
     rule.onNodeWithTag("crumb_0").performClick()
@@ -259,7 +308,7 @@ class PackagePagesTest {
     viewModel.toggleSaveTextbookBookmark(book.fileName, 12)
     viewModel.showSavedMaterialPickerModal.value = true
     rule.setContent { MyApplicationTheme { ContentPlayView(viewModel) } }
-    rule.waitUntil(10_000) { viewModel.subjects.value.isNotEmpty() }
+    rule.waitFor(10_000) { viewModel.subjects.value.isNotEmpty() }
     rule.waitForIdle()
     tap("picker_saved_textbooks")
     rule.onNodeWithText("Page 12").performClick()

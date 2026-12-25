@@ -8,7 +8,6 @@ import com.example.data.AppDatabase
 import com.example.data.StudyRepository
 import com.example.data.StudySubject
 import com.example.data.UserProgress
-import com.example.ui.StudyViewModel
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -16,6 +15,7 @@ import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
+import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
@@ -25,6 +25,7 @@ import org.robolectric.annotation.Config
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [36])
 class ExampleRobolectricTest {
+  @get:Rule(order = -1) val viewModels = CloseViewModels()
 
   @Test
   fun `read string from context`() {
@@ -36,7 +37,7 @@ class ExampleRobolectricTest {
   @Test
   fun testFreeTrialAccessRulesForAllPackages() {
     val app = ApplicationProvider.getApplicationContext<Application>()
-    val viewModel = StudyViewModel(app)
+    val viewModel = studyViewModel(app)
 
     // Freshman Natural: English 1 (semester 1) & Anthropology (semester 2) open, others locked
     val freshmanNatOpen1 = StudySubject("freshman_nat_english_1", "Communicative English I", "english", "freshman_natural")
@@ -98,7 +99,7 @@ class ExampleRobolectricTest {
   @Test
   fun testEntitlementGrantAndIsolation() {
     val app = ApplicationProvider.getApplicationContext<Application>()
-    val viewModel = StudyViewModel(app)
+    val viewModel = studyViewModel(app)
 
     // Sem 2 physics subject is locked initially
     val freshmanNatSem2Physics = StudySubject("freshman_nat_physics", "General Physics", "physics", "freshman_natural")
@@ -108,7 +109,7 @@ class ExampleRobolectricTest {
   /** Buys [productId] the way activation does and returns the packages that are fully open afterwards. */
   private fun openAfterBuying(productId: String): Set<String> {
     val app = ApplicationProvider.getApplicationContext<Application>()
-    val viewModel = StudyViewModel(app)
+    val viewModel = studyViewModel(app)
     val repository = StudyRepository(AppDatabase.getDatabase(app).educationDao(), app)
     runBlocking {
       repository.updateProgress(UserProgress())

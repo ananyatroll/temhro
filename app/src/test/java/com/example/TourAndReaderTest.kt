@@ -60,6 +60,7 @@ import org.robolectric.annotation.Config
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [36], qualifiers = "w360dp-h740dp-xhdpi")
 class TourAndReaderTest {
+  @get:Rule(order = -1) val viewModels = CloseViewModels()
 
   @get:Rule val rule = createComposeRule()
 
@@ -72,7 +73,7 @@ class TourAndReaderTest {
       repository.seedDatabaseIfEmpty()
       repository.updateProgress(UserProgress(username = "Abebe", activePackageId = packageId, purchasedPackageId = bought))
     }
-    return StudyViewModel(app).apply { studentName.value = "Abebe" }
+    return studyViewModel(app).apply { studentName.value = "Abebe" }
   }
 
   /** The lessons come from the database on another thread, while the pages wait on the clock of the test. */
@@ -115,7 +116,7 @@ class TourAndReaderTest {
     }
     assertEquals(listOf("welcome", "next", "subject", "notes", "exams", "cards", "book", "timer", "calendar", "grades", "calculator", "graph", "saved", "profile", "theme", "menu"), visited)
     assertFalse(viewModel.showStudyOptionsModal.value || viewModel.isToolsSidebarOpen.value || viewModel.wantsTour.value)
-    assertFalse("The tour comes back after a restart", StudyViewModel(app).wantsTour.value)
+    assertFalse("The tour comes back after a restart", studyViewModel(app).wantsTour.value)
 
     rule.waitForIdle()
     viewModel.showTourAgain()
@@ -215,8 +216,8 @@ class TourAndReaderTest {
     viewModel.countToday()
     assertEquals(7, viewModel.studyDays.value.streak)
     rule.setContent { MyApplicationTheme { DashboardScreen(viewModel); StreakScreen(viewModel) } }
-    rule.waitUntil(10_000) { viewModel.streakPage.value == StreakPage.NewDay }
-    rule.waitUntil(10_000) { rule.onAllNodesWithText("7").fetchSemanticsNodes().isNotEmpty() }
+    rule.waitFor(10_000) { viewModel.streakPage.value == StreakPage.NewDay }
+    rule.waitFor(10_000) { rule.onAllNodesWithText("7").fetchSemanticsNodes().isNotEmpty() }
     rule.onNodeWithTag("streak_page").assertExists()
     rule.onNodeWithTag("streak_study").performScrollTo().performClick()
     rule.waitForIdle()
@@ -265,10 +266,10 @@ class TourAndReaderTest {
     lateinit var wave: (() -> Unit) -> Unit
     rule.setContent { MyApplicationTheme { ThemeWave { wave = LocalThemeWave.current; ChooseToolScreen(viewModel(packageId = null)) } } }
     rule.runOnIdle { wave { changes++ } }
-    rule.waitUntil(10_000) { changes == 1 }
+    rule.waitFor(10_000) { changes == 1 }
     rule.waitForIdle()
     rule.runOnIdle { wave { changes++ } }
-    rule.waitUntil(10_000) { changes == 2 }
+    rule.waitFor(10_000) { changes == 2 }
   }
 
   @Test
