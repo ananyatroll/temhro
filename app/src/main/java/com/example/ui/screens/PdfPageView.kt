@@ -206,7 +206,7 @@ fun PdfPageView(book: PdfBook, page: Int, isDark: Boolean, zoom: PageZoom, label
 
     LaunchedEffect(book, page, width) {
         if (width == 0) return@LaunchedEffect
-        whole = book.wholePage(page, sharpWidth)
+        whole = book.wholePage(page, sharpWidth) ?: book.wholePage(page, sharpWidth) // when the memory was full, it is empty now
         // The next page is drawn ahead, so turning is instant
         for (near in listOf(page + 1, page - 1)) if (near in 1..book.pageCount) book.wholePage(near, sharpWidth)
     }

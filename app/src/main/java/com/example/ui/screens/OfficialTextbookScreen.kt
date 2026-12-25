@@ -1,5 +1,9 @@
 package com.example.ui.screens
 
+import androidx.activity.compose.BackHandler
+import androidx.compose.runtime.saveable.rememberSaveable
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.ensureActive
 import com.example.ui.components.PageTour
 import com.example.ui.components.tourSpot
 import com.example.ads.AdManager
@@ -1006,11 +1010,7 @@ object OfficialTextbookRegistry {
 
 }
 
-/**
- * Memory-bounded lazy PDF page cache.
- * Keeps at most [maxEntries] rendered page bitmaps in memory (LRU eviction),
- * lazily rendering pages on demand on an IO/Default dispatcher to avoid OOM.
- */
+/** Puts the book in [dest] only once it is complete and really a PDF. */
 suspend fun downloadTextbookToCache(
     url: String,
     dest: File,
@@ -1059,6 +1059,7 @@ suspend fun downloadTextbookToCache(
                 var r: Int
                 var total = 0L
                 while (input.read(buf).also { r = it } != -1) {
+                    ensureActive()
                     output.write(buf, 0, r)
                     total += r
                     if (totalLen > 0) {
@@ -1104,8 +1105,9 @@ suspend fun downloadTextbookToCache(
             if (tempFile.exists()) tempFile.delete()
             false
         }
-    } catch (_: Exception) {
+    } catch (e: Exception) {
         if (tempFile.exists()) tempFile.delete()
+        if (e is CancellationException) throw e
         false
     }
 }
@@ -1117,7 +1119,6 @@ fun OfficialTextbookScreen(subject: StudySubject, onClose: () -> Unit, viewModel
     val name by viewModel.studentName.collectAsState()
     val savedPages by viewModel.savedTextbookBookmarksSet.collectAsState()
     val context = LocalContext.current
-    val scope = rememberCoroutineScope()
     fun t(key: String) = TranslationManager.get(key, lang)
 
     val editions = remember(subject.name) { OfficialTextbookRegistry.booksFor(subject) }
@@ -1125,15 +1126,15 @@ fun OfficialTextbookScreen(subject: StudySubject, onClose: () -> Unit, viewModel
     val firstEdition = editions.firstOrNull { it.fileName == savedPage?.first }
         ?: editions.firstOrNull { it.grade in viewModel.studentClassLevel.value }
         ?: editions.firstOrNull()
-    var edition by remember(subject.id) { mutableStateOf(firstEdition) }
-    var readerPage by remember(subject.id) { mutableStateOf(savedPage?.second) }
+    var fileName by rememberSaveable(subject.id) { mutableStateOf(firstEdition?.fileName) }
+    val edition = editions.firstOrNull { it.fileName == fileName }
+    var readerPage by rememberSaveable(subject.id) { mutableStateOf(savedPage?.second) }
     var openUnit by remember(edition) { mutableStateOf<TextbookUnit?>(null) }
-    var search by remember(edition) { mutableStateOf("") }
-    var filesChanged by remember { mutableIntStateOf(0) }
+    var search by rememberSaveable(fileName) { mutableStateOf("") }
+    val filesChanged by viewModel.booksChanged.collectAsState()
     val downloaded = remember(editions, filesChanged) { editions.filter { getOrCreateTextbookPdfFile(context, it) != null } }
-    var downloading by remember { mutableStateOf<TextbookEdition?>(null) }
-    var progress by remember { mutableIntStateOf(0) }
-    var failed by remember { mutableStateOf(false) }
+    val download by viewModel.bookDownload.collectAsState()
+    val failed by viewModel.bookDownloadFailed.collectAsState()
 
     val book = edition
     if (book == null) {
@@ -1144,7 +1145,7 @@ fun OfficialTextbookScreen(subject: StudySubject, onClose: () -> Unit, viewModel
         return
     }
     readerPage?.let { page ->
-        InAppPdfTextbookReader(edition = book, initialPage = page, onClose = { readerPage = null; filesChanged++ }, viewModel = viewModel)
+        InAppPdfTextbookReader(edition = book, initialPage = page, onClose = { readerPage = null }, viewModel = viewModel)
         return
     }
 
@@ -1154,23 +1155,6 @@ fun OfficialTextbookScreen(subject: StudySubject, onClose: () -> Unit, viewModel
     fun read(page: Int) {
         AdManager.showAdThen(context) { readerPage = page }
     }
-    fun download(books: List<TextbookEdition>) {
-        if (downloading != null) return
-        scope.launch {
-            failed = false
-            val folder = File(context.filesDir, "official_textbooks").apply { mkdirs() }
-            for (next in books) {
-                downloading = next
-                progress = 0
-                val url = next.downloadUrl ?: OfficialBookLinks.urls[next.fileName]
-                if (url == null || !downloadTextbookToCache(url, File(folder, next.fileName)) { progress = it }) failed = true
-                filesChanged++
-            }
-            downloading = null
-            if (!failed) viewModel.confirm("done_book")
-        }
-    }
-
     val look = packageLook(subject.packageId)
     val isDownloaded = book in downloaded
     val missing = editions - downloaded.toSet()
@@ -1189,8 +1173,8 @@ fun OfficialTextbookScreen(subject: StudySubject, onClose: () -> Unit, viewModel
         ) {
             if (missing.size > 1) {
                 TextButton(
-                    onClick = { download(missing) },
-                    enabled = downloading == null,
+                    onClick = { viewModel.downloadBooks(missing) },
+                    enabled = download == null,
                     colors = ButtonDefaults.textButtonColors(contentColor = accentText),
                     modifier = Modifier.testTag("books_download_all")
                 ) {
@@ -1200,7 +1184,7 @@ fun OfficialTextbookScreen(subject: StudySubject, onClose: () -> Unit, viewModel
             }
         }
         if (editions.size > 1) {
-            UnderlineTabs(editions.map { it.grade to "book_${it.grade}" }, editions.indexOf(book), Modifier.padding(top = 8.dp)) { edition = editions[it] }
+            UnderlineTabs(editions.map { levelName(it.grade, ::t) to "book_${it.grade}" }, editions.indexOf(book), Modifier.padding(top = 8.dp)) { fileName = editions[it].fileName }
         }
         LazyColumn(contentPadding = PaddingValues(vertical = 16.dp)) {
             item {
@@ -1224,16 +1208,16 @@ fun OfficialTextbookScreen(subject: StudySubject, onClose: () -> Unit, viewModel
                             if (marks > 0) Text(t("books_saved_pages").replace("{total}", "$marks"), style = MaterialTheme.typography.bodyMedium, color = accentText)
                         }
                     }
-                    val current = downloading
+                    val current = download
                     if (current != null) {
                         Text(
-                            t("books_downloading").replace("{book}", current.grade).replace("{percent}", "$progress"),
+                            t("books_downloading").replace("{book}", levelName(current.book.grade, ::t)).replace("{percent}", "${current.percent}"),
                             style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Bold),
                             color = MaterialTheme.colorScheme.onSurface,
                             modifier = Modifier.padding(top = 16.dp, bottom = 8.dp)
                         )
                         LinearProgressIndicator(
-                            progress = { progress / 100f },
+                            progress = { current.percent / 100f },
                             color = look.color,
                             trackColor = lineColor,
                             strokeCap = StrokeCap.Round,
@@ -1253,7 +1237,7 @@ fun OfficialTextbookScreen(subject: StudySubject, onClose: () -> Unit, viewModel
                         PrimaryButton(
                             t(if (isDownloaded) "books_read" else if (failed) "btn_try_again" else "books_download"),
                             if (isDownloaded) Icons.Default.AutoStories else Icons.Default.Download, "book_open", Modifier.fillMaxWidth().padding(top = 16.dp)
-                        ) { if (isDownloaded) read(1) else download(listOf(book)) }
+                        ) { if (isDownloaded) read(1) else viewModel.downloadBooks(listOf(book)) }
                     }
                 }
             }
@@ -1320,7 +1304,8 @@ fun InAppPdfTextbookReader(
     fun t(key: String) = TranslationManager.get(key, lang)
     val barColor = packageLook(viewModel.activeSubject.collectAsState().value?.packageId ?: "euee").color
     var totalPages by remember { mutableStateOf(edition.pageCount) }
-    var currentPage by remember { mutableStateOf(initialPage.coerceIn(1, totalPages)) }
+    // How long the book really is shows when it is open
+    var currentPage by rememberSaveable { mutableStateOf(initialPage.coerceAtLeast(1)) }
     val zoom = remember { PageZoom() }
     var showsBars by remember { mutableStateOf(true) }
     val isDark by viewModel.isDarkTheme.collectAsState()
@@ -1328,14 +1313,14 @@ fun InAppPdfTextbookReader(
     var showJumpDialog by remember { mutableStateOf(false) }
     var showTocModal by remember { mutableStateOf(false) }
     var selectedTocTab by remember { mutableStateOf("units") } // "units", "bookmarks"
-    var downloadProgress by remember { mutableStateOf<Int?>(null) }
-    var downloadError by remember { mutableStateOf<String?>(null) }
-    var reloadTrigger by remember { mutableStateOf(0) }
+    val download by viewModel.bookDownload.collectAsState()
+    val hasFailed by viewModel.bookDownloadFailed.collectAsState()
+    val filesChanged by viewModel.booksChanged.collectAsState()
     val scope = rememberCoroutineScope()
     val context = LocalContext.current
 
     var book by remember { mutableStateOf<PdfBook?>(null) }
-    LaunchedEffect(edition.fileName, reloadTrigger) {
+    LaunchedEffect(edition.fileName, filesChanged) {
         if (book != null) return@LaunchedEffect
         val file = getOrCreateTextbookPdfFile(context, edition) ?: return@LaunchedEffect
         book = withContext(Dispatchers.IO) { try { PdfBook(openBook(file)) } catch (e: Exception) { null } }
@@ -1361,25 +1346,9 @@ fun InAppPdfTextbookReader(
         edition.units.findLast { it.pageStart <= currentPage } ?: edition.units.firstOrNull()
     }
 
-    // Seamless auto-download in background if textbook not yet cached
+    // Opened from a saved page while the book is not on the phone
     LaunchedEffect(edition.fileName) {
-        val realPdfFile = getOrCreateTextbookPdfFile(context, edition)
-        if ((realPdfFile == null || !realPdfFile.exists() || realPdfFile.length() == 0L) && downloadProgress == null) {
-            val bookDownloadUrl = edition.downloadUrl ?: OfficialBookLinks.urls[edition.fileName]
-            if (bookDownloadUrl != null) {
-                val dir = File(context.filesDir, "official_textbooks")
-                if (!dir.exists()) dir.mkdirs()
-                val dest = File(dir, edition.fileName)
-                if (!dest.exists() || dest.length() == 0L) {
-                    downloadProgress = 0
-                    downloadError = null
-                    val ok = downloadTextbookToCache(bookDownloadUrl, dest) { downloadProgress = it }
-                    if (ok) { reloadTrigger++; viewModel.confirm("done_book") }
-                    else downloadError = t("books_failed")
-                    downloadProgress = null
-                }
-            }
-        }
+        if (getOrCreateTextbookPdfFile(context, edition) == null) viewModel.downloadBooks(listOf(edition))
     }
 
     val viewerBg = MaterialTheme.colorScheme.background
@@ -1391,6 +1360,7 @@ fun InAppPdfTextbookReader(
     fun leave() {
         AdManager.showAdThen(context, onClose)
     }
+    BackHandler(onBack = ::leave)
 
     Scaffold(
         containerColor = viewerBg,
@@ -1449,7 +1419,7 @@ fun InAppPdfTextbookReader(
                     onTap = { showsBars = !showsBars }, onTurn = { currentPage = (currentPage + it).coerceIn(1, totalPages) }
                 )
             } else {
-                val bookDownloadUrl = edition.downloadUrl ?: OfficialBookLinks.urls[edition.fileName]
+                val current = download
                 Box(
                     modifier = Modifier.fillMaxSize(),
                     contentAlignment = Alignment.Center
@@ -1459,16 +1429,16 @@ fun InAppPdfTextbookReader(
                         verticalArrangement = Arrangement.spacedBy(8.dp),
                         modifier = Modifier.padding(24.dp)
                     ) {
-                        Text("${edition.grade}, " + t("book_page").replace("{n}", "$currentPage"), style = MaterialTheme.typography.bodyMedium, color = textMuted)
-                        if (downloadProgress != null) {
+                        Text("${levelName(edition.grade, ::t)}, " + t("book_page").replace("{n}", "$currentPage"), style = MaterialTheme.typography.bodyMedium, color = textMuted)
+                        if (current != null) {
                             CircularProgressIndicator(color = accentText, strokeWidth = 3.dp)
                             Text(
-                                text = t("books_downloading").replace("{book}", edition.grade).replace("{percent}", "$downloadProgress"),
+                                text = t("books_downloading").replace("{book}", levelName(current.book.grade, ::t)).replace("{percent}", "${current.percent}"),
                                 style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Bold),
                                 color = textColor
                             )
                             LinearProgressIndicator(
-                                progress = { (downloadProgress ?: 0) / 100f },
+                                progress = { current.percent / 100f },
                                 modifier = Modifier.fillMaxWidth(0.75f),
                                 color = accentText
                             )
@@ -1490,30 +1460,16 @@ fun InAppPdfTextbookReader(
                                 style = MaterialTheme.typography.bodySmall,
                                 color = textMuted
                             )
-                            if (downloadError != null) {
+                            if (hasFailed) {
                                 Text(
-                                    text = downloadError!!,
+                                    text = t("books_failed"),
                                     style = MaterialTheme.typography.labelSmall,
                                     color = dangerText,
                                     textAlign = TextAlign.Center
                                 )
                             }
                             Spacer(modifier = Modifier.height(4.dp))
-                            if (bookDownloadUrl != null) {
-                                PrimaryButton(t("books_download"), Icons.Default.Download, "reader_download") {
-                                    scope.launch {
-                                        downloadProgress = 0
-                                        downloadError = null
-                                        val dir = File(context.filesDir, "official_textbooks")
-                                        if (!dir.exists()) dir.mkdirs()
-                                        val dest = File(dir, edition.fileName)
-                                        val ok = downloadTextbookToCache(bookDownloadUrl, dest) { downloadProgress = it }
-                                        if (ok) { reloadTrigger++; viewModel.confirm("done_book") }
-                                        else downloadError = t("books_failed")
-                                        downloadProgress = null
-                                    }
-                                }
-                            }
+                            PrimaryButton(t("books_download"), Icons.Default.Download, "reader_download") { viewModel.downloadBooks(listOf(edition)) }
                         }
                     }
                 }
@@ -1564,7 +1520,7 @@ fun InAppPdfTextbookReader(
                                     .fillMaxWidth()
                                     .clip(ControlShape)
                                     .clickable {
-                                        currentPage = unit.pageStart
+                                        currentPage = unit.pageStart.coerceIn(1, totalPages)
                                         showTocModal = false
                                     },
                                 shape = ControlShape,
@@ -1624,7 +1580,7 @@ fun InAppPdfTextbookReader(
                                         .fillMaxWidth()
                                         .clip(ControlShape)
                                         .clickable {
-                                            currentPage = pageNum
+                                            currentPage = pageNum.coerceIn(1, totalPages)
                                             showTocModal = false
                                         },
                                     shape = ControlShape,

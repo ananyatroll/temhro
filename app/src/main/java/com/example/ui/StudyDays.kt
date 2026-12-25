@@ -20,16 +20,17 @@ class StudyDays(val today: Long, val streak: Int, val longest: Int, val opened: 
         /** Counts today. A missed day starts the streak again. */
         fun open(prefs: SharedPreferences, today: Long = today()) {
             val last = prefs.getLong("user_last_active_epoch_day", -1L)
-            if (last >= today) return
+            // A day of difference is a flight to the west. More means that the phone's date was wrong before
+            if (last == today || last == today + 1) return
             val before = prefs.getInt("user_daily_streak_count", 0)
-            val streak = if (last == today - 1) before + 1 else 1
+            val streak = if (last == today - 1) before + 1 else if (last > today) before.coerceAtLeast(1) else 1
             // Older versions kept only the number, so the days before are worked out from it
             val opened = prefs.getStringSet("opened_days", null) ?: (0 until before.coerceAtMost(14)).map { "${last - it}" }.toSet()
             prefs.edit()
                 .putLong("user_last_active_epoch_day", today)
                 .putInt("user_daily_streak_count", streak)
                 .putInt("longest_streak", maxOf(streak, before, prefs.getInt("longest_streak", 0)))
-                .putStringSet("opened_days", opened.filter { it.toLong() > today - 14 }.toSet() + "$today")
+                .putStringSet("opened_days", opened.filter { it.toLong() in today - 13..today }.toSet() + "$today")
                 .putInt("today_notes", 0).putInt("today_questions", 0)
                 .apply()
         }
@@ -42,9 +43,9 @@ class StudyDays(val today: Long, val streak: Int, val longest: Int, val opened: 
 
         fun read(prefs: SharedPreferences, today: Long = today()): StudyDays {
             val last = prefs.getLong("user_last_active_epoch_day", -1L)
-            val isToday = last >= today
+            val isToday = last == today || last == today + 1
             // After a missed day the streak is already gone
-            val streak = if (last >= today - 1) prefs.getInt("user_daily_streak_count", 0) else 0
+            val streak = if (isToday || last == today - 1) prefs.getInt("user_daily_streak_count", 0) else 0
             return StudyDays(
                 today, streak, maxOf(streak, prefs.getInt("longest_streak", 0)), prefs.getStringSet("opened_days", emptySet()).orEmpty().map { it.toLong() }.toSet(),
                 if (isToday) prefs.getInt("today_notes", 0) else 0, if (isToday) prefs.getInt("today_questions", 0) else 0

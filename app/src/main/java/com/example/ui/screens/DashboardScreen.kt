@@ -1,5 +1,7 @@
 package com.example.ui.screens
 
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.ui.platform.LocalConfiguration
 import com.example.ads.AdManager
 import com.example.ui.StreakPage
 import kotlinx.coroutines.flow.first
@@ -152,7 +154,7 @@ fun DashboardScreen(viewModel: StudyViewModel) {
         AdManager.showAdThen(context) { viewModel.selectSubject(course) }
     }
 
-    fun isLocked(group: CourseGroup, course: StudySubject) = if (isDepartment) group.isLocked else viewModel.isSubjectLocked(course)
+    fun isLocked(group: CourseGroup, course: StudySubject) = if (isDepartment) group.isLocked || (group.id != "mine" && viewModel.isSubjectLocked(course)) else viewModel.isSubjectLocked(course)
 
     // One clear thing to do next: the course the student is in the middle of, or the first one that is open
     val openCourses = groups.sortedByDescending { it.startsOpen }.flatMap { group -> group.courses.filter { !isLocked(group, it) } }.filter { howFar(it) < 0.999f }
@@ -221,8 +223,10 @@ private fun HomeHeader(viewModel: StudyViewModel, name: String, packageId: Strin
     val isDark by viewModel.isDarkTheme.collectAsState()
     val wave = LocalThemeWave.current
     var choosesLanguage by remember { mutableStateOf(false) }
+    // On a small phone, or with big letters, everything keeps its full size and only the gaps and the words go
+    val isNarrow = LocalConfiguration.current.screenWidthDp / LocalDensity.current.fontScale < 400f
     Column(Modifier.padding(bottom = 8.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
-        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(if (isNarrow) 0.dp else 8.dp)) {
             Row(
                 Modifier.offset(x = (-8).dp).focusRing().clip(ControlShape).clickable(role = Role.Button, onClick = viewModel::openToolsSidebar).height(48.dp).tourSpot("menu").padding(horizontal = 8.dp).testTag("tools_sidebar_toggle"),
                 verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)
@@ -237,7 +241,7 @@ private fun HomeHeader(viewModel: StudyViewModel, name: String, packageId: Strin
                     CountingText(streak, MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.Bold), color = if (isDark) GoldLight else Color(0xFF9A3412))
                 }
             }
-            TrialPill(viewModel, t)
+            TrialPill(viewModel, isNarrow, t)
             HeaderPill("theme_toggle", { wave(viewModel::toggleDarkTheme) }, Modifier.tourSpot("theme")) {
                 SwapIcon(if (isDark) Icons.Default.DarkMode else Icons.Default.WbSunny, contentDescription = t("profile_dark"), tint = MaterialTheme.colorScheme.onSurface, modifier = Modifier.size(24.dp))
             }
@@ -282,10 +286,10 @@ fun HeaderPill(tag: String, onClick: () -> Unit, modifier: Modifier = Modifier, 
 
 /** How much of the free trial is left. Tapping it tells the exact time and offers the full package. */
 @Composable
-private fun TrialPill(viewModel: StudyViewModel, t: (String) -> String) {
+private fun TrialPill(viewModel: StudyViewModel, isNarrow: Boolean, t: (String) -> String) {
     val startedAt by viewModel.freeTrialActivatedAtMillis.collectAsState()
     val progress by viewModel.userProgress.collectAsState()
-    if (startedAt <= 0L || progress.paymentStatus == "approved") return
+    if (startedAt <= 0L || viewModel.ownsPackage(progress, progress.activePackageId ?: "euee")) return
     var left by remember { mutableLongStateOf(viewModel.getFreeTrialRemainingMillis()) }
     var showsTime by remember { mutableStateOf(false) }
     LaunchedEffect(startedAt) {
@@ -300,7 +304,7 @@ private fun TrialPill(viewModel: StudyViewModel, t: (String) -> String) {
             progress = { (left / (72f * 3_600_000f)).coerceIn(0f, 1f) }, color = EmeraldPrimary, trackColor = lineColor,
             strokeWidth = 3.dp, strokeCap = StrokeCap.Round, modifier = Modifier.size(20.dp).semantics { contentDescription = text }
         )
-        Text("${left / 3_600_000}h", style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.Bold), color = accentText)
+        if (!isNarrow) Text(t("hours_n").replace("{n}", "${left / 3_600_000}"), style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.Bold), color = accentText)
     }
     if (showsTime) {
         FormDialog(
@@ -413,7 +417,7 @@ private fun NextStepCard(finishedStep: String, viewModel: StudyViewModel) {
     val lang by viewModel.currentLanguage.collectAsState()
     val name by viewModel.studentName.collectAsState()
     val progress by viewModel.userProgress.collectAsState()
-    var offered by remember { mutableStateOf<String?>(null) }
+    var offered by rememberSaveable { mutableStateOf<String?>(null) }
     fun t(key: String) = TranslationManager.get(key, lang)
 
     val next = ProductCatalog.packageAfter(finishedStep)

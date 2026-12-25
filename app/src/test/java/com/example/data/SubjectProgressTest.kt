@@ -10,10 +10,11 @@ class SubjectProgressTest {
         val progress = computeSubjectProgress(
             notes = listOf(ItemKey("n1", "bio"), ItemKey("n2", "bio"), ItemKey("n3", "chem")),
             questions = listOf(ItemKey("q1", "bio"), ItemKey("q2", "bio")),
-            flashcards = listOf(FlashcardTotals("bio", total = 4, known = 2), FlashcardTotals("civics", 5, 0)),
+            flashcards = (1..4).map { ItemKey("c$it", "bio") } + ItemKey("c5", "civics"),
             completedSubjects = setOf("chem", "history"),
             readNotes = setOf("n1", "unknown"),
-            answeredQuestions = setOf("q2")
+            answeredQuestions = setOf("q2"),
+            knownCards = setOf("c1", "c3", "gone")
         )
 
         assertEquals(0.5f, progress["bio"])

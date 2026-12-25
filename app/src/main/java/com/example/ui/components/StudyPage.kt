@@ -1,5 +1,6 @@
 package com.example.ui.components
 
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.ArrowDropDown
 import androidx.compose.ui.layout.boundsInWindow
@@ -181,7 +182,8 @@ class Crumb(val label: String, val onClick: () -> Unit)
 /** The way back through the levels, like "EUEE prep > Biology". It fills the empty space beside the back arrow. */
 @Composable
 private fun Breadcrumbs(crumbs: List<Crumb>, color: Color, modifier: Modifier) {
-    Row(modifier.horizontalScroll(rememberScrollState()), verticalAlignment = Alignment.CenterVertically) {
+    // When not everything fits, the end is what tells where the student is
+    Row(modifier.horizontalScroll(rememberScrollState(Int.MAX_VALUE)), verticalAlignment = Alignment.CenterVertically) {
         crumbs.forEachIndexed { index, crumb ->
             if (index > 0) Icon(Icons.Default.ChevronRight, contentDescription = null, tint = color, modifier = Modifier.size(16.dp))
             val source = remember { MutableInteractionSource() }
@@ -204,7 +206,7 @@ fun StudyCard(modifier: Modifier = Modifier, borderColor: Color? = null, content
 @Composable
 fun ChipRow(modifier: Modifier = Modifier, content: @Composable RowScope.() -> Unit) {
     Row(
-        modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = 16.dp).selectableGroup(),
+        modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = if (LocalOnSurface.current) 0.dp else 16.dp).selectableGroup(), // a card has its own edge
         horizontalArrangement = Arrangement.spacedBy(8.dp),
         content = content
     )
@@ -328,10 +330,9 @@ fun FoldingTitle(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(8.dp)
     ) {
-        Text(title, style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold), color = MaterialTheme.colorScheme.onSurface)
-        Spacer(Modifier.weight(1f))
+        Text(title, style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold), color = MaterialTheme.colorScheme.onSurface, modifier = Modifier.weight(1f))
         if (lockedLabel != null) Icon(Icons.Default.Lock, contentDescription = lockedLabel, tint = mutedText, modifier = Modifier.size(16.dp))
-        Text(note, style = MaterialTheme.typography.bodyMedium, color = mutedText)
+        Text(note, style = MaterialTheme.typography.bodyMedium, color = mutedText, textAlign = TextAlign.End, modifier = Modifier.widthIn(max = 140.dp))
         Icon(Icons.Default.ExpandMore, contentDescription = null, tint = mutedText, modifier = Modifier.rotate(turn))
     }
 }

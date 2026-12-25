@@ -1,5 +1,6 @@
 package com.example.ui.screens
 
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.core.Animatable
@@ -80,10 +81,12 @@ fun StreakScreen(viewModel: StudyViewModel) {
 
     val isNew = page == StreakPage.NewDay
     val haptics = LocalHapticFeedback.current
-    val grow = remember { Animatable(if (isNew) 0f else 1f) }
-    var shown by remember { mutableIntStateOf(if (isNew) (days.streak - 1).coerceAtLeast(0) else days.streak) }
+    var wasShown by rememberSaveable { mutableStateOf(!isNew) } // turning the phone does not play it again
+    val grow = remember { Animatable(if (wasShown) 1f else 0f) }
+    var shown by remember { mutableIntStateOf(if (wasShown) days.streak else (days.streak - 1).coerceAtLeast(0)) }
     LaunchedEffect(Unit) {
-        if (!isNew) return@LaunchedEffect
+        if (wasShown) return@LaunchedEffect
+        wasShown = true
         grow.animateTo(1f, spring(0.45f, 260f))
         delay(150)
         shown = days.streak
@@ -92,7 +95,7 @@ fun StreakScreen(viewModel: StudyViewModel) {
     }
 
     Column(
-        Modifier.fillMaxSize().studyPage().pointerInput(Unit) { detectTapGestures { } }.systemBarsPadding().verticalScroll(rememberScrollState()).padding(24.dp).testTag("streak_page"),
+        Modifier.fillMaxSize().studyPage().systemBarsPadding().verticalScroll(rememberScrollState()).padding(24.dp).testTag("streak_page"),
         horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(24.dp, Alignment.CenterVertically)
     ) {
         Column(horizontalAlignment = Alignment.CenterHorizontally) {

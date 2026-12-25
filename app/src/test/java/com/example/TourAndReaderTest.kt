@@ -238,6 +238,7 @@ class TourAndReaderTest {
   fun noteSettingsFoldAwayByThemselves() {
     val viewModel = viewModel().apply { activeSubject.value = biology; activeNoteIndex.value = 0; showNotesView.value = true }
     rule.setContent { MyApplicationTheme { ContentPlayView(viewModel) } }
+    rule.waitFor(20_000) { viewModel.activeNotes.value.isNotEmpty() }
     rule.waitForIdle()
     rule.mainClock.autoAdvance = false
     rule.onNodeWithTag("reader_settings").performClick()

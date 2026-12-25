@@ -12,6 +12,14 @@ fun NoScreenshots() {
     val window = AdManager.findActivity(LocalContext.current)?.window ?: return
     DisposableEffect(window) {
         window.addFlags(WindowManager.LayoutParams.FLAG_SECURE)
-        onDispose { window.clearFlags(WindowManager.LayoutParams.FLAG_SECURE) }
+        users[window] = (users[window] ?: 0) + 1
+        onDispose {
+            val left = (users[window] ?: 1) - 1
+            users[window] = left
+            if (left == 0) window.clearFlags(WindowManager.LayoutParams.FLAG_SECURE)
+        }
     }
 }
+
+/** A note can be open on top of the flashcards. When it closes, the cards are still protected. */
+private val users = java.util.WeakHashMap<android.view.Window, Int>()

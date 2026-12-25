@@ -177,7 +177,7 @@ fun SavedNotesDialog(viewModel: StudyViewModel, onDismiss: () -> Unit, onSelectN
                     Column(Modifier.weight(1f)) {
                         Text(note.title, style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold), color = MaterialTheme.colorScheme.onSurface)
                         Text(
-                            listOfNotNull(note.gradeLevel.takeIf { it.startsWith("Grade") }, note.unitLabel.takeIf { it.isNotEmpty() }).joinToString(", "),
+                            listOfNotNull(note.gradeLevel.takeIf { it.startsWith("Grade") }?.let { com.example.ui.screens.levelName(it, ::t) }, note.unitLabel.takeIf { it.isNotEmpty() }).joinToString(", "),
                             style = MaterialTheme.typography.bodyMedium,
                             color = mutedText,
                             maxLines = 2,
@@ -225,7 +225,7 @@ fun SavedQuestionsDialog(viewModel: StudyViewModel, onDismiss: () -> Unit) {
         SavedList(rows, t("no_saved_questions"), Icons.Default.Quiz, t("browse_courses"), { viewModel.browseCourses() }, { it.id }) { _, question ->
             var showAnswer by remember(question.id) { mutableStateOf(false) }
             SavedAnswerCard(
-                question = question.questionText,
+                question = question.shownText,
                 isOpen = showAnswer,
                 openLabel = t("btn_show_answer"),
                 closeLabel = t("btn_hide_answer"),

@@ -1,5 +1,7 @@
 package com.example.ui.components
 
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.runtime.Composable
@@ -42,7 +44,10 @@ val cardBorder: BorderStroke
 
 /** Every page: it comes in from the right, on one calm colour. */
 @Composable
-fun Modifier.studyPage(): Modifier = pageEnters().background(androidx.compose.material3.MaterialTheme.colorScheme.background)
+fun Modifier.studyPage(): Modifier = pageEnters().background(androidx.compose.material3.MaterialTheme.colorScheme.background).keepsTaps()
+
+/** A tap on an empty spot stays on this page and does not press something on the page under it. */
+fun Modifier.keepsTaps(): Modifier = pointerInput(Unit) { detectTapGestures { } }
 
 /** Two small shadows instead of one big one: a tight one where the card rests, and a soft one around it, in the card's own colour family. */
 @Composable

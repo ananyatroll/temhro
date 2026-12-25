@@ -143,7 +143,7 @@ fun StudentOnboardingScreen(viewModel: StudyViewModel) {
         val saved = viewModel.studentClassLevel.value
         mutableStateOf(if (steps.size < WelcomeStep.entries.size && classOptions.any { it.value == saved }) saved else "")
     }
-    var goal by rememberSaveable { mutableStateOf(viewModel.studentGoal.value) }
+    var goal by rememberSaveable { mutableStateOf(TranslationManager.goalIn(viewModel.studentGoal.value, currentLang)) }
     var openedTelegram by rememberSaveable { mutableStateOf(false) }
     var agreed by rememberSaveable { mutableStateOf(false) }
 
@@ -180,14 +180,15 @@ fun StudentOnboardingScreen(viewModel: StudyViewModel) {
         }
     }
 
-    BackHandler(enabled = stepIndex > 0) { goBack() }
+    val isVisitor = steps.size < WelcomeStep.entries.size
+    BackHandler(enabled = stepIndex > 0 || isVisitor) { if (stepIndex > 0) goBack() else viewModel.leaveOnboarding() }
 
     Box(
         modifier = Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.safeDrawing),
         contentAlignment = Alignment.TopCenter
     ) {
         Column(modifier = Modifier.widthIn(max = 560.dp).fillMaxSize().padding(horizontal = 16.dp)) {
-            WelcomeProgress(stepIndex, steps.size, t("btn_previous_question"), ::goBack)
+            WelcomeProgress(stepIndex, steps.size, t(if (stepIndex > 0) "btn_previous_question" else "btn_back"), if (stepIndex > 0) ::goBack else if (isVisitor) viewModel::leaveOnboarding else null)
 
             AnimatedContent(
                 targetState = stepIndex,
@@ -221,14 +222,14 @@ fun StudentOnboardingScreen(viewModel: StudyViewModel) {
 }
 
 @Composable
-private fun WelcomeProgress(index: Int, total: Int, backLabel: String, onBack: () -> Unit) {
+private fun WelcomeProgress(index: Int, total: Int, backLabel: String, onBack: (() -> Unit)?) {
     val progress by animateFloatAsState((index + 1f) / total, tween(300), label = "welcomeProgress")
     Row(
         modifier = Modifier.fillMaxWidth().height(56.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(16.dp)
     ) {
-        if (index > 0) {
+        if (onBack != null) {
             IconAction(Icons.AutoMirrored.Filled.ArrowBack, backLabel, modifier = Modifier.testTag("onboarding_back"), tint = primaryText, onClick = onBack)
         }
         LinearProgressIndicator(

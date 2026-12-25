@@ -164,22 +164,20 @@ object TinatApiClient {
         parseErrorCode(errorBodyString) in setOf("UNAUTHORIZED", "TOKEN_EXPIRED", "TOKEN_REVOKED", "ENTITLEMENT_NOT_FOUND")
 
     fun mapErrorCodeToUserMessage(code: String?, statusCode: Int, language: String = "en"): String {
-        return when (code) {
-            "INVALID_PHONE" -> "Please enter a valid phone number (9-15 digits)."
-            "INVALID_CODE" -> "This code is not recognised."
-            "PHONE_MISMATCH" -> "This code belongs to a different phone number."
-            "PHONE_NOT_VERIFIED" -> "Your phone number is not verified on Telegram."
-            "PAYMENT_NOT_APPROVED" -> "Your purchase has not been approved yet."
-            "ALREADY_REDEEMED" -> "This code has already been redeemed."
-            "VOUCHER_REVOKED" -> "This code has been revoked."
-            "NOT_ASSIGNED" -> "This code is not assigned yet."
-            "PACKAGE_INVALID" -> "Invalid package selection."
-            "RATE_LIMITED" -> "Too many attempts. Try again in a few minutes."
-            "BAD_REQUEST" -> "Malformed request. Please check your phone number and code."
-            else -> {
-                if (statusCode == 429) "Too many attempts. Try again in a few minutes."
-                else TranslationManager.get("error_server_busy", language)
-            }
+        val key = when (code) {
+            "INVALID_PHONE" -> "error_phone"
+            "INVALID_CODE" -> "error_code"
+            "PHONE_MISMATCH" -> "error_other_phone"
+            "PHONE_NOT_VERIFIED" -> "error_phone_unverified"
+            "PAYMENT_NOT_APPROVED" -> "error_not_approved"
+            "ALREADY_REDEEMED" -> "error_code_used"
+            "VOUCHER_REVOKED" -> "error_code_revoked"
+            "NOT_ASSIGNED" -> "error_code_waiting"
+            "PACKAGE_INVALID" -> "error_package"
+            "RATE_LIMITED" -> "error_too_many"
+            "BAD_REQUEST" -> "error_check_both"
+            else -> if (statusCode == 429) "error_too_many" else "error_server_busy"
         }
+        return TranslationManager.get(key, language)
     }
 }

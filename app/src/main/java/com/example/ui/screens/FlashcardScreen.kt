@@ -1,5 +1,6 @@
 package com.example.ui.screens
 
+import androidx.compose.runtime.saveable.rememberSaveable
 import com.example.ui.components.PageTour
 import com.example.ui.components.tourSpot
 import com.example.ads.AdManager
@@ -105,7 +106,7 @@ private fun FlashcardSubjects(subjects: List<StudySubject>, viewModel: StudyView
     val lang by viewModel.currentLanguage.collectAsState()
     val name by viewModel.studentName.collectAsState()
     val known by viewModel.cardMasteredSet.collectAsState()
-    val totals by viewModel.flashcardTotals.collectAsState()
+    val withCards by viewModel.subjectsWithFlashcards.collectAsState()
     val isLoading by viewModel.isLibraryLoading.collectAsState()
     val packageId = viewModel.userProgress.collectAsState().value.activePackageId ?: "euee"
     val context = LocalContext.current
@@ -125,12 +126,12 @@ private fun FlashcardSubjects(subjects: List<StudySubject>, viewModel: StudyView
             subjects.isEmpty() -> EmptyStudyPage(t("cards_empty"), Icons.Default.Layers, action = t("browse_courses"), onAction = ::goHome)
             else -> LazyColumn(contentPadding = PaddingValues(vertical = 8.dp)) {
                 items(subjects.sortedBy(viewModel::isSubjectLocked), key = { it.id }) { subject ->
-                    val count = totals?.let { it[subject.id] ?: 0 }
+                    val isEmpty = withCards?.let { subject.id !in it } ?: false
                     val locked = viewModel.isSubjectLocked(subject)
                     ListRow(
                         subject.name.withoutCourseCode,
-                        count?.let { t("status_coming_soon").takeIf { _ -> it == 0 } },
-                        "deck_${subject.id}", enabled = count != 0, isMuted = locked || count == 0,
+                        t("status_coming_soon").takeIf { isEmpty },
+                        "deck_${subject.id}", enabled = !isEmpty, isMuted = locked || isEmpty,
                         onClick = {
                             if (viewModel.checkFreeTrialAccess(subject)) {
                                 viewModel.activeSubject.value = subject
@@ -160,7 +161,7 @@ private fun FlashcardDeck(subject: StudySubject, viewModel: StudyViewModel) {
     val hardIds by viewModel.cardDifficultSet.collectAsState()
     val savedIds by viewModel.savedFlashcardsSet.collectAsState()
     val content by viewModel.subjectContent.collectAsState()
-    var show by remember(subject.id) { mutableStateOf("all") }
+    var show by rememberSaveable(subject.id) { mutableStateOf("all") }
     var tourStop by remember { mutableStateOf<String?>(null) }
     val order by viewModel.cardOrder.collectAsState()
     fun t(key: String) = TranslationManager.get(key, lang)
@@ -220,7 +221,7 @@ private fun FlashcardDeck(subject: StudySubject, viewModel: StudyViewModel) {
         }
 
         Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp).tourSpot("card_choose"), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            if (grades.size > 1) Picker(t("pick_grade"), (grades + "All").map { if (it == "All") PickerOption(it, t("filter_all_grades"), t("filter_grades_short")) else PickerOption(it, it) }, if (grade in grades) grade else "All", "cards_grade", Modifier.weight(1f)) {
+            if (grades.size > 1) Picker(t("pick_grade"), (grades + "All").map { if (it == "All") PickerOption(it, t("filter_all_grades"), t("filter_grades_short")) else PickerOption(it, levelName(it, ::t)) }, if (grade in grades) grade else "All", "cards_grade", Modifier.weight(1f)) {
                 viewModel.chooseStudyGrade(it)
                 goTo(0)
             }
@@ -271,8 +272,11 @@ private fun FlashcardDeck(subject: StudySubject, viewModel: StudyViewModel) {
 
         StepSlider(position to card, { it.first }, Modifier.weight(1f)) { (_, card) ->
             Box(Modifier.padding(horizontal = 16.dp).tourSpot("card_flip")) {
-                FlippableCard(card, isFlipped, look.color, t("cards_question"), t("cards_answer"), t("cards_tap")) {
-                    viewModel.isFlashcardFlipped.value = !isFlipped
+                // Another card starts on its question side; the old one must not turn back with the new answer on it
+                key(card.id) {
+                    FlippableCard(card, isFlipped, look.color, t("cards_question"), t("cards_answer"), t("cards_tap"), levelName(card.gradeLevel, ::t)) {
+                        viewModel.isFlashcardFlipped.value = !isFlipped
+                    }
                 }
             }
         }
@@ -291,7 +295,7 @@ private fun FlashcardDeck(subject: StudySubject, viewModel: StudyViewModel) {
 }
 
 @Composable
-private fun FlippableCard(card: Flashcard, isFlipped: Boolean, color: Color, questionLabel: String, answerLabel: String, tapLabel: String, onFlip: () -> Unit) {
+private fun FlippableCard(card: Flashcard, isFlipped: Boolean, color: Color, questionLabel: String, answerLabel: String, tapLabel: String, gradeLabel: String, onFlip: () -> Unit) {
     val rotation by animateFloatAsState(
         if (isFlipped) 180f else 0f,
         spring(dampingRatio = 0.82f, stiffness = Spring.StiffnessMediumLow),
@@ -316,7 +320,7 @@ private fun FlippableCard(card: Flashcard, isFlipped: Boolean, color: Color, que
         ) {
             Row(Modifier.fillMaxWidth()) {
                 Text(if (showsBack) answerLabel else questionLabel, style = MaterialTheme.typography.titleSmall, color = if (showsBack) accentText else mutedText, modifier = Modifier.weight(1f))
-                if (card.gradeLevel.startsWith("Grade")) Text(card.gradeLevel, style = MaterialTheme.typography.titleSmall, color = mutedText)
+                if (card.gradeLevel.startsWith("Grade")) Text(gradeLabel, style = MaterialTheme.typography.titleSmall, color = mutedText)
             }
             Box(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.CenterStart) {
                 Text(

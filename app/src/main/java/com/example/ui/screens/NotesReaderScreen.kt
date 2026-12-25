@@ -1,5 +1,6 @@
 package com.example.ui.screens
 
+import com.example.ui.components.keepsTaps
 import com.example.ui.components.PageTour
 import com.example.ui.components.tourSpot
 import com.example.ui.components.ChoiceLook
@@ -122,7 +123,7 @@ fun NotesReader(
         }
     }
 
-    Column(Modifier.fillMaxSize().pageEnters().background(paper.background)) {
+    Column(Modifier.fillMaxSize().pageEnters().background(paper.background).keepsTaps()) {
         TopBar(
             surface = paper.background, ink = paper.text, note = paper.muted,
             title = null,
@@ -154,13 +155,13 @@ fun NotesReader(
                     )
                     val minutes = remember(note.id) { (note.content.split(Regex("\\s+")).size / 180).coerceAtLeast(1) }
                     Text(
-                        listOf(t("notes_position").replace("{n}", "${index + 1}"), note.gradeLevel.takeIf { it.startsWith("Grade") }, t("read_minutes").replace("{n}", "$minutes"))
+                        listOf(t("notes_position").replace("{n}", "${index + 1}"), note.gradeLevel.takeIf { it.startsWith("Grade") }?.let { levelName(it, ::t) }, t("read_minutes").replace("{n}", "$minutes"))
                             .filterNotNull().joinToString(", "),
                         style = MaterialTheme.typography.bodyMedium,
                         color = paper.muted,
                         modifier = Modifier.padding(top = 8.dp, bottom = 24.dp)
                     )
-                    TamheroMarkdownView(text = note.content, isDark = paper.isDark, modifier = Modifier.fillMaxWidth())
+                    TamheroMarkdownView(text = note.content, isDark = paper.isDark, tipLabel = t("exam_tip"), modifier = Modifier.fillMaxWidth())
                 }
             }
         }

@@ -202,7 +202,7 @@ class StudentToolsTest {
     rule.onNodeWithTag("dialog_save").performClick()
     waitFor("page data") { viewModel.calendarEvents.value.isNotEmpty() }
     assertEquals(LocalDate.now().toEpochDay(), viewModel.calendarEvents.value.single().dateEpochDay)
-    rule.onNodeWithText("Abebe, next exam: Mock exam, Today").assertExists()
+    rule.onNodeWithText("Abebe, next exam: Mock exam, today").assertExists()
 
     rule.onNodeWithTag("plan_week").performScrollTo().performClick()
     waitFor("page data") { viewModel.subjects.value.isNotEmpty() }

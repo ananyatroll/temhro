@@ -88,7 +88,7 @@ internal fun chaptersOf(notes: List<SubjectNote>): List<NoteChapter> = notes
 internal fun levelName(level: String, t: (String) -> String) = when (level) {
     "Freshman" -> t("notes_full")
     SHORT_NOTES -> t("notes_short")
-    else -> level
+    else -> if (level.startsWith("Grade ")) t("grade_n").replace("{n}", level.removePrefix("Grade ")) else level
 }
 
 /** The contents page of a subject's notes. */
@@ -110,10 +110,10 @@ fun SyllabusNotesTableOfContents(viewModel: StudyViewModel, onDismiss: () -> Uni
     val look = packageLook(subject.packageId)
     val chapters = remember(notes) { chaptersOf(notes) }
     val grades = remember(chapters) { chapters.map { it.grade }.distinct() }
-    var chosenGrade by remember(subject.id) { mutableStateOf<String?>(null) }
+    var chosenGrade by rememberSaveable(subject.id) { mutableStateOf<String?>(null) }
     val grade = chosenGrade ?: grades.firstOrNull { it.isNotBlank() && it in classLevel } ?: grades.firstOrNull()
     val shown = if (grades.size > 1) chapters.filter { it.grade == grade } else chapters
-    var openChapter by remember(subject.id, grade) { mutableStateOf<Int?>(null) }
+    var openChapter by rememberSaveable(subject.id, grade) { mutableStateOf<Int?>(null) }
     var search by rememberSaveable(subject.id) { mutableStateOf("") }
     val found = remember(notes, search) { if (search.isBlank()) emptyList() else notes.filter { matchesSearch("${it.title} ${it.unit}", search) } }
     val readCount = notes.count { it.id in readIds }

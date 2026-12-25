@@ -31,17 +31,18 @@ object WeeklyPlannerEngine {
 
         return (0L until 7L).map { offset ->
             val date = today.plusDays(offset)
-            var time = startsAt
+            var minute = startsAt.toSecondOfDay() / 60
             var last = ""
-            val blocks = (0 until blocksPerDay).map { index ->
+            val blocks = (0 until blocksPerDay).mapNotNull { index ->
                 val minutes = minutesPerDay / blocksPerDay + if (index < minutesPerDay % blocksPerDay) 1 else 0
+                if (minute + minutes > 24 * 60) return@mapNotNull null // the day is over
                 val subject = subjects.filter { it != last || subjects.size == 1 }.minBy { given.getValue(it) }
                 val examSoon = exams.any { it.subject == subject && it.dateEpochDay - date.toEpochDay() in 0..7 }
                 given[subject] = given.getValue(subject) + minutes / (if (examSoon) 3.0 else if (subject in weakSubjects) 2.0 else 1.0)
                 val turn = turns.merge(subject, 1, Int::plus)!! - 1
                 last = subject
-                StudyBlock(subject, activities[turn % activities.size], time, minutes).also {
-                    time = time.plusMinutes((minutes + BREAK_MINUTES).toLong())
+                StudyBlock(subject, activities[turn % activities.size], LocalTime.of(minute / 60, minute % 60), minutes).also {
+                    minute += minutes + BREAK_MINUTES
                 }
             }
             PlannedDay(date, blocks)

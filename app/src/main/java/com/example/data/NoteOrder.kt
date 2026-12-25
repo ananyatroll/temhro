@@ -6,7 +6,7 @@ private val NUMBER_PAIR = Regex("""\b(\d+)\.(\d+)\b""")
 private val SECTION = Regex("""(?:Section|Sec\.?|Sections)\s*(\d+(?:\.\d+)?)""", RegexOption.IGNORE_CASE)
 private val DECIMAL = Regex("""\b(\d+\.\d+)\b""")
 
-private class NoteKey(val note: SubjectNote, val unit: Int, val section: Float)
+private class NoteKey(val note: SubjectNote, val unit: Int, val section: Int)
 
 /** Orders notes by unit, then section. Numbers are parsed once per note, not once per comparison. */
 fun sortNotesByUnitAndSection(notes: List<SubjectNote>): List<SubjectNote> =
@@ -25,8 +25,10 @@ private fun unitNumber(note: SubjectNote): Int {
     return 99
 }
 
-private fun sectionNumber(note: SubjectNote): Float {
+/** 2.10 comes after 2.9, so the two numbers are not one decimal number. */
+private fun sectionNumber(note: SubjectNote): Int {
     val match = SECTION.find(note.title) ?: DECIMAL.find(note.title)
         ?: SECTION.find(note.unit) ?: DECIMAL.find(note.unit)
-    return match?.groupValues?.get(1)?.toFloatOrNull() ?: 0f
+    val numbers = match?.groupValues?.get(1)?.split('.')?.map { it.toIntOrNull() ?: 0 } ?: return 0
+    return numbers[0] * 1000 + (numbers.getOrNull(1) ?: 0)
 }

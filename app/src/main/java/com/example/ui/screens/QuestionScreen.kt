@@ -1,5 +1,6 @@
 package com.example.ui.screens
 
+import androidx.compose.foundation.layout.defaultMinSize
 import com.example.ui.components.PageTour
 import com.example.ui.components.tourSpot
 import com.example.ui.components.focusRing
@@ -84,7 +85,9 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.withFrameNanos
+import androidx.compose.runtime.snapshotFlow
+import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.withTimeoutOrNull
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -135,7 +138,7 @@ fun PracticeExamModeSelectionModal(
             IconAction(Icons.Default.Close, t("btn_cancel_back"), modifier = Modifier.offset(x = 12.dp, y = (-12).dp), tint = mutedText, onClick = onDismiss)
         }
         if (grades.isNotEmpty() || units.isNotEmpty()) Row(Modifier.tourSpot("mode_choose"), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            if (grades.isNotEmpty()) Picker(t("pick_grade"), (grades + "All").map { if (it == "All") PickerOption(it, t("filter_all_grades"), t("filter_grades_short")) else PickerOption(it, it) }, if (grade in grades) grade else "All", "questions_grade", Modifier.weight(1f), onGrade)
+            if (grades.isNotEmpty()) Picker(t("pick_grade"), (grades + "All").map { if (it == "All") PickerOption(it, t("filter_all_grades"), t("filter_grades_short")) else PickerOption(it, levelName(it, ::t)) }, if (grade in grades) grade else "All", "questions_grade", Modifier.weight(1f), onGrade)
             if (units.isNotEmpty()) Picker(t("pick_unit"), listOf(PickerOption("All", t("filter_all_units"), t("filter_units_short"))) + units.map { PickerOption(it, it, shortUnitName(it)) }, unit, "questions_unit", Modifier.weight(1f), onUnit)
         }
         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -199,12 +202,12 @@ private fun ExamOverview(questions: List<ExamQuestion>, current: Int, answers: M
                 val look = if (isAnswered) ChoiceLooks.picked else ChoiceLooks.idle
                 val state = listOfNotNull(t(if (isAnswered) "exam_answered" else "exam_no_answer"), t("exam_flagged").takeIf { isFlagged }).joinToString(", ")
                 Box(
-                    Modifier.size(48.dp).focusRing(LabelShape).clip(LabelShape).background(look.face)
+                    Modifier.defaultMinSize(48.dp, 48.dp).focusRing(LabelShape).clip(LabelShape).background(look.face)
                         .border(if (index == current) 3.dp else 1.dp, if (index == current) accentText else look.edge, LabelShape)
                         .clickable(role = Role.Button) { onOpen(index) }.semantics { stateDescription = state }.testTag("exam_go_${index + 1}"),
                     contentAlignment = Alignment.Center
                 ) {
-                    Text("${index + 1}", color = look.ink, fontWeight = FontWeight.Bold)
+                    Text("${index + 1}", color = look.ink, fontWeight = FontWeight.Bold, maxLines = 1, modifier = Modifier.padding(horizontal = 8.dp))
                     if (isFlagged) Icon(Icons.Default.Flag, contentDescription = null, tint = dangerText, modifier = Modifier.align(Alignment.TopEnd).padding(4.dp).size(16.dp))
                 }
             }
@@ -249,7 +252,15 @@ fun QuestionsArena(
         showsOverview = false
         if (viewModel.activeQuestions.value.all { it.id in selectedAnswers }) onSubmit() else asksToHandIn = true
     }
-    val isOver by viewModel.showScoreResultModal.collectAsState() // the clock can run out while a popup is open
+    val isOver by viewModel.showScoreResultModal.collectAsState()
+    var asksToLeave by rememberSaveable { mutableStateOf(false) }
+    LaunchedEffect(isOver) {
+        if (isOver) { // the clock can run out while a popup is open, and it must not come back after the result
+            showsOverview = false
+            asksToHandIn = false
+            asksToLeave = false
+        }
+    }
     if (showsOverview && !isOver) ExamOverview(viewModel.activeQuestions.collectAsState().value, index, selectedAnswers, flags, ::t, { showsOverview = false }, { showsOverview = false; viewModel.goToQuestion(it) }, ::handIn)
     if (asksToHandIn && !isOver) DangerDialog(
         t("exam_hand_in_title"), t("exam_hand_in_note").replace("{n}", "${totalQuestions - selectedAnswers.size}"), t("exam_hand_in"), t("exam_stay"),
@@ -257,7 +268,6 @@ fun QuestionsArena(
     ) { asksToHandIn = false }
 
     // Leaving a running exam throws the answers away, so it asks first
-    var asksToLeave by rememberSaveable { mutableStateOf(false) }
     fun leave() { if (isExam && question != null) asksToLeave = true else onExit() }
     BackHandler(onBack = ::leave)
     if (asksToLeave && !isOver) DangerDialog(t("exam_leave_title"), t("exam_leave_note"), t("exam_leave"), t("exam_stay"), onDanger = { asksToLeave = false; onExit() }) { asksToLeave = false }
@@ -268,7 +278,7 @@ fun QuestionsArena(
             subtitle = when {
                 question == null -> null
                 mode == "practice" && correctSoFar > 0 -> personal(t("questions_correct"), name).replace("{done}", "$correctSoFar")
-                else -> listOfNotNull(t(when (mode) { "exam" -> "mode_exam"; "review" -> "exam_review"; else -> "mode_practice" }), question.grade.takeIf { grades.isNotEmpty() }).joinToString(", ")
+                else -> listOfNotNull(t(when (mode) { "exam" -> "mode_exam"; "review" -> "exam_review"; else -> "mode_practice" }), levelName(question.grade, ::t).takeIf { grades.isNotEmpty() }).joinToString(", ")
             },
             progress = if (totalQuestions > 0) (index + 1f) / totalQuestions else null,
             onBack = ::leave,
@@ -309,11 +319,10 @@ fun QuestionsArena(
             val chosen = selectedAnswers[question.id]
             val isRevealed = !isExam && question.id in revealedAnswers
             val scroll = rememberScrollState()
+            val wasRevealed = remember { isRevealed } // an old answer is read from the top
             LaunchedEffect(isRevealed) {
-                if (isRevealed) {
-                    withFrameNanos { } // wait until the explanation has its place
-                    scroll.animateScrollTo(scroll.maxValue)
-                }
+                // Follows the explanation while it opens
+                if (isRevealed && !wasRevealed) withTimeoutOrNull(600L) { snapshotFlow { scroll.maxValue }.collectLatest { scroll.animateScrollTo(it) } }
             }
             Column(
                 Modifier.fillMaxSize().verticalScroll(scroll).padding(16.dp),
@@ -325,9 +334,9 @@ fun QuestionsArena(
                     color = mutedText
                 )
                 Text(
-                    question.questionText,
+                    question.shownText,
                     // A long text in big letters would push the answers off the screen
-                    style = if (question.questionText.length > 180) MaterialTheme.typography.bodyLarge
+                    style = if (question.shownText.length > 180) MaterialTheme.typography.bodyLarge
                         else MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold),
                     color = MaterialTheme.colorScheme.onSurface,
                     modifier = Modifier.padding(bottom = 16.dp)

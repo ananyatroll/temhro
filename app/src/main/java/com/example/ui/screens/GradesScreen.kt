@@ -162,12 +162,13 @@ private fun AddCourseDialog(subjects: List<String>, taken: Set<String>, isUniver
     var name by rememberSaveable { mutableStateOf("") }
     var target by rememberSaveable { mutableStateOf(85.0) }
     var credits by rememberSaveable { mutableIntStateOf(3) }
+    val isTaken = taken.any { it.equals(name.trim(), ignoreCase = true) }
     FormDialog(
-        t("course_add"), t("course_save"), t("btn_cancel"), canSave = name.isNotBlank(), onDismiss = onDismiss,
+        t("course_add"), t("course_save"), t("btn_cancel"), canSave = name.isNotBlank() && !isTaken, onDismiss = onDismiss,
         onSave = { onSave(GradeCourse(courseName = name.trim(), creditHours = credits, targetGradePct = target)) }
     ) {
         if (subjects.isNotEmpty()) ChipRow { subjects.sortedBy { it in taken }.forEach { s -> ChoiceChip(s, name == s, "pick_$s", takenReason = if (s in taken) t("course_taken") else null) { name = s } } }
-        TextInput(name, { name = it }, t("course_name"), "course_name")
+        TextInput(name, { name = it }, t("course_name"), "course_name", problem = if (isTaken) t("course_taken") else null)
         Labelled(t("grades_target")) { ChipRow {
             GradeCalculator.scale.filter { it.first >= 50 }.forEach { (pct, letter) ->
                 ChoiceChip("$letter  ${pct.toInt()}%", target == pct, "target_$letter") { target = pct }

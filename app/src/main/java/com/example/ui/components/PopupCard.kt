@@ -1,5 +1,8 @@
 package com.example.ui.components
 
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.foundation.gestures.detectTapGestures
 import com.example.ui.theme.isDarkSurface
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.animateFloat
@@ -86,9 +89,10 @@ fun PopupCard(
         var place by remember { mutableStateOf<Rect?>(null) }
         LaunchedEffect(place != null) { if (place != null) opened.animateTo(1f, tween(240, easing = FastOutSlowInEasing)) }
 
-        val noRipple = remember { MutableInteractionSource() }
+        // Not clickable: a screen reader would read the whole popup as one button
+        val dismiss by rememberUpdatedState(onDismiss)
         Box(
-            Modifier.fillMaxSize().clickable(noRipple, null, onClick = onDismiss).systemBarsPadding().imePadding().padding(16.dp),
+            Modifier.fillMaxSize().pointerInput(Unit) { detectTapGestures { dismiss() } }.systemBarsPadding().imePadding().padding(16.dp),
             contentAlignment = Alignment.Center
         ) {
             Surface(
@@ -115,7 +119,7 @@ fun PopupCard(
                             scaleY = scale
                         }
                     }
-                    .clickable(noRipple, null) { }
+                    .keepsTaps()
             ) {
                 CompositionLocalProvider(LocalOnSurface provides true) { Column((if (isGlass) Modifier.behindGlass(strength = if (isDarkSurface) 0.08f else 0.25f).glassLight(CardShape, if (isDarkSurface) 0.3f else 1f) else Modifier).padding(16.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
                     Column(Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(16.dp), content = content)

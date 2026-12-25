@@ -52,7 +52,7 @@ class StudyContentTest {
 
         val questionIds = repository.getQuestionKeys().first().map { it.id }.take(1200).toSet()
         assertEquals(questionIds, repository.getQuestionsByIds(questionIds).first().map { it.id }.toSet())
-        assertEquals(counts[3], repository.getFlashcardTotals().first().sumOf { it.total })
+        assertEquals(counts[3], repository.getFlashcardKeys().first().size)
         db.close()
     }
 

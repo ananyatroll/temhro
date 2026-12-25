@@ -35,7 +35,7 @@ fun dailyNotice(time: NoticeTime, day: Long, facts: NoticeFacts, t: (String) -> 
         .replace("{subject}", lesson?.subject.orEmpty()).replace("{topic}", lesson?.topic.orEmpty()).replace("{next}", lesson?.next.orEmpty())
 
     val (exam, daysLeft) = facts.exam ?: (null to 0)
-    if (exam != null && time != NoticeTime.Afternoon) {
+    if (exam != null && time != NoticeTime.Afternoon && !(time == NoticeTime.Evening && daysLeft == 0)) { // by the evening it is over
         val title = t(when (daysLeft) { 0 -> "notice_exam_today"; 1 -> "notice_exam_tomorrow"; else -> "notice_exam_days" })
         return Notice(title.replace("{exam}", exam).replace("{n}", "$daysLeft"), t(if (daysLeft <= 1) "notice_exam_near" else "notice_exam"))
     }

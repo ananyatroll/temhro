@@ -1,5 +1,6 @@
 package com.example.ui.components
 
+import androidx.compose.runtime.DisposableEffect
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.animateFloatAsState
@@ -92,6 +93,8 @@ private val spots = mutableMapOf<String, TourSpot>()
 @Composable
 fun Modifier.tourSpot(id: String): Modifier {
     val spot = remember(id) { TourSpot(BringIntoViewRequester()) }
+    // A place leads to its whole page, which must not stay in the memory after it is gone
+    DisposableEffect(id) { onDispose { if (spots[id] === spot) spots.remove(id) } }
     return bringIntoViewRequester(spot.scroller).onGloballyPositioned {
         spot.place = it
         spots[id] = spot
@@ -126,7 +129,11 @@ private fun tourSteps(viewModel: StudyViewModel): List<TourStep> {
 @Composable
 fun TourGuide(viewModel: StudyViewModel) {
     val tour = viewModel.tour.collectAsState().value ?: return
-    val step = tourSteps(viewModel).firstOrNull { it.id == tour.step } ?: return
+    val step = tourSteps(viewModel).firstOrNull { it.id == tour.step }
+    if (step == null) { // the subject turned out not to have this, so the tour goes on with the tools
+        LaunchedEffect(tour.step) { viewModel.goToTourStep("timer") }
+        return
+    }
     LaunchedEffect(step.place) {
         if (step.place == TourPlace.Course) TappedCard.bounds = spots["subject"]?.place?.takeIf { it.isAttached }?.boundsInWindow()
         viewModel.showStudyOptionsModal.value = step.place == TourPlace.Course
@@ -149,15 +156,15 @@ fun PageTour(viewModel: StudyViewModel, page: String, stops: List<String>, onEnd
     val seen by viewModel.pageToursSeen.collectAsState()
     val mainTour by viewModel.tour.collectAsState()
     if (page in seen || mainTour != null || stops.isEmpty()) return
-    var isReady by remember { mutableStateOf(false) }
-    var stop by rememberSaveable { mutableStateOf(stops.first()) }
+    var chosen by rememberSaveable { mutableStateOf<String?>(null) }
+    val first by rememberUpdatedState(stops.first())
     LaunchedEffect(Unit) {
-        delay(500) // the page slides in first
-        isReady = true
+        delay(500) // the page slides in first, and may get more to show meanwhile
+        if (chosen == null) chosen = first
     }
-    if (!isReady) return
+    val stop = chosen ?: return
     LaunchedEffect(stop) { onStop(stop) }
-    SpotTour(stops, stops.indexOf(stop).coerceAtLeast(0), viewModel, { stop = it }) {
+    SpotTour(stops, stops.indexOf(stop).coerceAtLeast(0), viewModel, { chosen = it }) {
         onStop(null)
         viewModel.endPageTour(page)
         onEnd()
@@ -204,7 +211,7 @@ private fun SpotTour(steps: List<String>, index: Int, viewModel: StudyViewModel,
     }
 
     fun goTo(next: Int) {
-        if (next < 0) return
+        if (next < 0) return onEnd()
         val stop = steps.getOrNull(next)
         if (stop == null) onEnd() else onStep(stop)
     }
@@ -263,7 +270,7 @@ private fun SpotTour(steps: List<String>, index: Int, viewModel: StudyViewModel,
                 )
                 key(id) {
                     Column(
-                        Modifier.padding(vertical = 16.dp).heightIn(max = 320.dp).verticalScroll(rememberScrollState()).semantics { liveRegion = LiveRegionMode.Polite },
+                        Modifier.weight(1f, fill = false).padding(vertical = 16.dp).heightIn(max = 320.dp).verticalScroll(rememberScrollState()).semantics { liveRegion = LiveRegionMode.Polite },
                         verticalArrangement = Arrangement.spacedBy(4.dp)
                     ) {
                         Text(personal(t("tour_$id"), name), style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold), modifier = Modifier.testTag("tour_title"))

@@ -89,7 +89,7 @@ class ExampleRobolectricTest {
 
     // Exit Exam: CS & Mgmt open, others locked
     val exitOpen1 = StudySubject("exit_cs", "Computer Science", "cs", "exit_exam")
-    val exitOpen2 = StudySubject("exit_mgmt", "Management", "mgmt", "exit_exam")
+    val exitOpen2 = StudySubject("exit_management", "Management", "mgmt", "exit_exam")
     val exitLocked = StudySubject("exit_accounting", "Accounting & Finance", "accounting", "exit_exam")
     assertFalse(viewModel.isSubjectLocked(exitOpen1))
     assertFalse(viewModel.isSubjectLocked(exitOpen2))

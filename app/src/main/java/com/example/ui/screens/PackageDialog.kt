@@ -1,5 +1,7 @@
 package com.example.ui.screens
 
+import androidx.compose.runtime.saveable.listSaver
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.foundation.ExperimentalFoundationApi
 import com.example.ui.components.ChoiceButton
 import com.example.ui.components.glassLight
@@ -135,6 +137,18 @@ private class OrderChoice(private val packageId: String, savedDepartment: String
     var department by mutableStateOf(ProductCatalog.departmentNames[wanted?.department] ?: savedDepartment.takeIf { it in ProductCatalog.departmentNames.values }.orEmpty())
     var year by mutableStateOf(wanted?.academicYear ?: ProductCatalog.yearNumberFor(savedYear).coerceIn(2, 5))
 
+    /** Everything chosen, to keep it when the phone is turned. */
+    var answers: List<String>
+        get() = listOf(stream, plan, course.orEmpty(), track, department, "$year")
+        set(saved) {
+            stream = saved[0]
+            plan = saved[1]
+            course = saved[2].ifEmpty { null }
+            track = saved[3]
+            department = saved[4]
+            year = saved[5].toInt()
+        }
+
     val courses: List<Product> get() = if (department.isEmpty()) emptyList() else ProductCatalog.courseProducts(ProductCatalog.departmentKeyFor(department), year)
     val product: Product? get() = if (plan == "course") courses.firstOrNull { it.course == course } else product(plan)
 
@@ -187,7 +201,8 @@ private fun PackageDialog(
     val lang by viewModel.currentLanguage.collectAsState()
     val name by viewModel.studentName.collectAsState()
     fun t(key: String) = TranslationManager.get(key, lang)
-    val choice = remember(packageId) { OrderChoice(packageId, viewModel.academicDepartment.value, viewModel.academicYear.value) }
+    fun start() = OrderChoice(packageId, viewModel.academicDepartment.value, viewModel.academicYear.value)
+    val choice = rememberSaveable(packageId, saver = listSaver({ it.answers }, { saved -> start().also { it.answers = saved } })) { start() }
     val look = packageLook(packageId)
     val product = choice.product
     val withLessons by viewModel.subjectIdsWithLessons.collectAsState()

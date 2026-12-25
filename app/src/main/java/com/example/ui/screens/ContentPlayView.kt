@@ -1,5 +1,6 @@
 package com.example.ui.screens
 
+import androidx.activity.compose.BackHandler
 import com.example.ads.AdManager
 import com.example.ui.components.NoScreenshots
 import com.example.ui.components.tourSpot
@@ -39,20 +40,7 @@ fun ContentPlayView(viewModel: StudyViewModel) {
     val showQuestionsPlay by viewModel.showContentPlayView.collectAsState()
     val isLoading by viewModel.contentLoading.collectAsState()
 
-    androidx.activity.compose.BackHandler(enabled = showQuestionsPlay) {
-        viewModel.resetPlayState()
-    }
     val showNotesTOC by viewModel.showNotesTableOfContents.collectAsState()
-    androidx.activity.compose.BackHandler(enabled = showNotesTOC) {
-        viewModel.showNotesTableOfContents.value = false
-    }
-    androidx.activity.compose.BackHandler(enabled = showNotes) {
-        viewModel.showNotesView.value = false
-        viewModel.resetPlayState()
-    }
-    androidx.activity.compose.BackHandler(enabled = showTextbookReader) {
-        viewModel.showTextbookReader.value = false
-    }
 
     val notes by viewModel.activeNotes.collectAsState()
     val noteIndex by viewModel.activeNoteIndex.collectAsState()
@@ -131,7 +119,9 @@ fun ContentPlayView(viewModel: StudyViewModel) {
     Box(modifier = Modifier.fillMaxSize()) {
 
         // 1. Placeholder in the shape of a question while the questions load
+        // Each page has its own back handler: the page that opened last is the one that goes back
         if (isLoading) {
+            BackHandler { viewModel.resetPlayState() }
             Box(Modifier.fillMaxSize().studyPage()) {
                 QuestionSkeleton()
             }
@@ -170,7 +160,7 @@ fun ContentPlayView(viewModel: StudyViewModel) {
                 onExamSelect = { viewModel.showModeSelectionModal.value = false; viewModel.showExamStart.value = true },
                 overlay = {
                     val hasChoices = viewModel.questionGrades.collectAsState().value.isNotEmpty() || viewModel.questionUnits.collectAsState().value.isNotEmpty()
-                    PageTour(viewModel, "mode", listOfNotNull("mode_choose".takeIf { hasChoices }, "mode_practice", "mode_exam"))
+                    if (viewModel.subjectContent.collectAsState().value != null) PageTour(viewModel, "mode", listOfNotNull("mode_choose".takeIf { hasChoices }, "mode_practice", "mode_exam"))
                 }
             )
         }
@@ -181,6 +171,7 @@ fun ContentPlayView(viewModel: StudyViewModel) {
 
         // 3.5 Syllabus Notes Table of Contents / Unit Navigator
         if (showNotesTOC) {
+            BackHandler { viewModel.showNotesTableOfContents.value = false }
             SyllabusNotesTableOfContents(
                 viewModel = viewModel,
                 onDismiss = { viewModel.showNotesTableOfContents.value = false }
@@ -189,6 +180,7 @@ fun ContentPlayView(viewModel: StudyViewModel) {
 
         // 5. Official Textbook Reader
         if (showTextbookReader) {
+            BackHandler { viewModel.showTextbookReader.value = false }
             OfficialTextbookScreen(
                 subject = subject,
                 onClose = { viewModel.showTextbookReader.value = false },
@@ -197,7 +189,10 @@ fun ContentPlayView(viewModel: StudyViewModel) {
         }
 
         // 4. Notes reader
-        if (showNotes && !isLoading) {
+        if (showNotes) BackHandler { viewModel.resetPlayState() }
+        if (showNotes && notes.isEmpty() && viewModel.subjectContent.collectAsState().value?.notes != 0) {
+            TextSkeleton(lines = 18, modifier = Modifier.fillMaxSize().studyPage().padding(24.dp))
+        } else if (showNotes && !isLoading) {
             val currentNote = notes.getOrNull(noteIndex)
             NotesReader(
                 subject = subject,

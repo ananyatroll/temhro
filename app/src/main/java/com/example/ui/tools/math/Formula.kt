@@ -99,7 +99,14 @@ private class Reader(private val text: String, private val inDegrees: Boolean, p
             "pi", "π" -> Formula { Math.PI }
             "ans" -> answer.let { last -> Formula { last } }
             else -> {
-                val of = if (text.startsWith("(", at)) value() else power() // "sin x", "√9"
+                var of = if (text.startsWith("(", at)) value() else power() // "sin x", "√9"
+                val hadBrackets = text[at - 1] == ')'
+                // "sin 2x" is the sine of 2x, but "√4x" is x times the root of 4
+                if (!hadBrackets && word != "sqrt" && word != "√") while (at < text.length && (text[at].isDigit() || text[at] in ".xπ" || text.startsWith("pi", at) || text[at] == 'e')) {
+                    val a = of
+                    val b = power()
+                    of = Formula { a.at(it) * b.at(it) }
+                }
                 Formula { apply(word, of.at(it)) }
             }
         }
@@ -132,6 +139,7 @@ private class Reader(private val text: String, private val inDegrees: Boolean, p
 /** Ten digits, without the crumbs that computers leave behind: 0.1 + 0.2 is 0.3. */
 fun numberText(value: Double): String {
     if (value == 0.0) return "0"
+    if (!value.isFinite()) return "–" // too big to write down
     val rounded = BigDecimal(value).round(MathContext(10)).stripTrailingZeros()
     if (abs(value) in 1e-6..<1e12) return rounded.toPlainString().replace("-", "−")
     val (digits, power) = String.format(Locale.US, "%.8e", value).split("e")

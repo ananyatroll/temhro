@@ -62,8 +62,11 @@ interface EducationDao {
     @Query("SELECT * FROM flashcards WHERE subjectId = :subjectId")
     fun getFlashcardsBySubject(subjectId: String): Flow<List<Flashcard>>
 
-    @Query("SELECT subjectId, COUNT(*) AS total, SUM(isKnown) AS known FROM flashcards GROUP BY subjectId")
-    fun getFlashcardTotals(): Flow<List<FlashcardTotals>>
+    @Query("SELECT id, subjectId FROM flashcards")
+    fun getFlashcardKeys(): Flow<List<ItemKey>>
+
+    @Query("SELECT DISTINCT subjectId FROM flashcards")
+    fun getSubjectsWithFlashcards(): Flow<List<String>>
 
     @Query("SELECT * FROM flashcards WHERE id IN (:ids) ORDER BY rowid")
     fun getFlashcardsByIds(ids: List<String>): Flow<List<Flashcard>>

@@ -1,5 +1,9 @@
 package com.example.ui
 
+import java.io.File
+import com.example.ui.screens.downloadTextbookToCache
+import com.example.ui.screens.TextbookEdition
+import com.example.ui.screens.OfficialBookLinks
 import android.app.Application
 import android.content.Context
 import androidx.lifecycle.AndroidViewModel
@@ -44,6 +48,9 @@ class UndoOffer(val messageKey: String, val restore: () -> Unit)
 
 /** Why the streak page is open: a new day was counted, or the student wants to look at it. */
 enum class StreakPage { NewDay, Look }
+
+/** [percent] of [book] is on the phone. */
+data class BookDownload(val book: TextbookEdition, val percent: Int)
 
 class StudyViewModel(application: Application) : AndroidViewModel(application) {
 
@@ -294,7 +301,7 @@ class StudyViewModel(application: Application) : AndroidViewModel(application) {
 
     fun startTour(subject: StudySubject, hasUpNext: Boolean) {
         val isBusy = showStudyOptionsModal.value || isToolsSidebarOpen.value || activeToolScreen.value != null ||
-            showFreeTrialPaywall.value || showPaymentVerificationScreen.value || currentTab.value != "home"
+            showFreeTrialPaywall.value || showPaymentVerificationScreen.value || showContentPlayView.value || currentTab.value != "home"
         if (isBusy || tour.value != null) return
         activeSubject.value = subject // so its notes and questions are counted before the tour gets to them
         tour.value = Tour(subject, hasUpNext)
@@ -421,9 +428,8 @@ class StudyViewModel(application: Application) : AndroidViewModel(application) {
         }
         showFreeTrialConfirmationDialog.value = false
         pendingTrialPackageId.value = null
-        val cur = userProgress.value
         viewModelScope.launch {
-            repository.updateProgress(cur.copy(activePackageId = packageId))
+            repository.enrollPackage(packageId)
             if (firstActivation) activationState.value = ActivationState.TrialStarted
         }
     }
@@ -497,14 +503,21 @@ class StudyViewModel(application: Application) : AndroidViewModel(application) {
     val activeSubject = MutableStateFlow<StudySubject?>(null)
     val showStudyOptionsModal = MutableStateFlow(false)
 
-    // Custom Video Analyzer Flows
     val selectedGradeFilter = MutableStateFlow("All") // "All", "Grade 9", "Grade 10", "Grade 11", "Grade 12"
 
     // Notes reading view
-    private val rawNotes = activeSubject.flatMapLatest { subject ->
-        if (subject == null) flowOf(emptyList())
-        else repository.getNotesBySubject(subject.id)
+    /** The rows of the open subject. Nothing at first, so those of the subject before never stand in for them. */
+    private fun <T> ofOpenSubject(rows: (String) -> Flow<List<T>>): Flow<List<T>> {
+        var shown: String? = null
+        return activeSubject.flatMapLatest { subject ->
+            val isOther = subject?.id != shown
+            shown = subject?.id
+            val own = if (subject == null) flowOf(emptyList()) else rows(subject.id)
+            if (isOther) own.onStart { emit(emptyList()) } else own
+        }
     }
+
+    private val rawNotes = ofOpenSubject(repository::getNotesBySubject)
 
     val activeNotes = combine(rawNotes, selectedGradeFilter, ::notesInReadingOrder)
         .flowOn(Dispatchers.Default)
@@ -541,8 +554,7 @@ class StudyViewModel(application: Application) : AndroidViewModel(application) {
     // Smart Flashcards: Unit filtering and spaced review status
     val selectedFlashcardUnit = MutableStateFlow("All")
 
-    /** "EUEE", "Grade 9" and so on, or "All". */
-    /** The grade a student practises, for questions and flashcards of every subject. Theirs to begin with, kept once they choose. */
+    /** "EUEE", "Grade 9" and so on, or "All": the grade a student practises, for questions and flashcards of every subject. Theirs to begin with, kept once they choose. */
     val studyGrade = MutableStateFlow(sharedPrefs.getString("study_grade", null) ?: gradeOf(sharedPrefs.getString("student_class_level", null)))
 
     /** The chapter to practise; "All" for the whole subject. */
@@ -558,11 +570,9 @@ class StudyViewModel(application: Application) : AndroidViewModel(application) {
     private fun gradeOf(classLevel: String?): String =
         listOf("EUEE", "Grade 9", "Grade 10", "Grade 11", "Grade 12").firstOrNull { it in (classLevel ?: "Grade 12 EUEE Prep") } ?: "All"
 
-    private val rawQuestions = activeSubject.flatMapLatest { subject ->
-        if (subject == null) flowOf(emptyList()) else repository.getQuestionsBySubject(subject.id)
-    }
+    private fun rawQuestions() = ofOpenSubject(repository::getQuestionsBySubject)
 
-    private val gradeQuestions = combine(rawQuestions, studyGrade, ::questionsOfGrade)
+    private val gradeQuestions = combine(rawQuestions(), studyGrade, ::questionsOfGrade)
         .flowOn(Dispatchers.Default).shareIn(viewModelScope, SharingStarted.WhileSubscribed(5000), replay = 1)
 
     /** The questions of this sitting. They stay as they are until the student leaves. */
@@ -581,20 +591,24 @@ class StudyViewModel(application: Application) : AndroidViewModel(application) {
         }.orEmpty()
         return withContext(Dispatchers.Default) {
             val fitting = questionsOfUnit(questionsOfGrade(all, studyGrade.value), questionUnit.value)
-            var seen: Set<String> = roundPrefs.getStringSet(subject.id, null).orEmpty().toSet()
-            if (fitting.all { it.id in seen }) {
-                // All had their turn. The very last one waits, so it is not the first of the new round
-                seen = seen - fitting.map { it.id }.toSet() + listOfNotNull(lastSeenQuestion)
-            }
+            val seen = seenIn(subject.id)
+            // All had their turn. The very last one waits, so it is not the first of the new round
+            val left = if (fitting.all { it.id in seen }) seen - fitting.mapTo(HashSet()) { it.id } + fitting.filter { it.id == lastSeenQuestion }.map { it.id } else seen
             seenSubject = subject.id
-            seenQuestions = seen
-            newFirst(fitting, seen)
+            seenQuestions = left
+            newFirst(fitting, left)
         }
     }
 
+    private fun seenIn(subjectId: String): Set<String> = roundPrefs.getStringSet(subjectId, null).orEmpty().toSet()
+
     fun questionShown(question: ExamQuestion) {
         lastSeenQuestion = question.id
-        if (question.subjectId != seenSubject || question.id in seenQuestions) return
+        if (question.subjectId != seenSubject) { // an exam that goes on after a restart
+            seenSubject = question.subjectId
+            seenQuestions = seenIn(question.subjectId)
+        }
+        if (question.id in seenQuestions) return
         seenQuestions = seenQuestions + question.id
         roundPrefs.edit().putStringSet(question.subjectId, seenQuestions).apply()
     }
@@ -605,12 +619,10 @@ class StudyViewModel(application: Application) : AndroidViewModel(application) {
         else repository.getFlashcardsBySubject(subject.id).map<List<Flashcard>, List<Flashcard>?> { it }.onStart { emit(null) }
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), null)
 
-    /** Number of cards per subject; null while they are counted. */
-    val flashcardTotals: StateFlow<Map<String, Int>?> = repository.getFlashcardTotals()
-        .map<List<FlashcardTotals>, Map<String, Int>?> { rows ->
-            // The cards of a subject come into the database when it is first opened
-            repository.subjectsWithLessonFiles.associateWith { 1 } + rows.associate { it.subjectId to it.total }
-        }
+    /** The subjects that have cards; null while they are looked up. */
+    val subjectsWithFlashcards: StateFlow<Set<String>?> = repository.getSubjectsWithFlashcards()
+        // The cards of a subject come into the database when it is first opened
+        .map<List<String>, Set<String>?> { repository.subjectsWithLessonFiles + it }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), null)
 
     /** True until the lessons are in the database, so screens show placeholders and not "nothing here". */
@@ -749,16 +761,18 @@ class StudyViewModel(application: Application) : AndroidViewModel(application) {
         toggleIdInSet(savedTextbookBookmarksSet, "saved_textbook_bookmarks", "${editionFileName}_$pageNumber")
 
     val subjectProgressMap: StateFlow<Map<String, Float>> = combine(
-        combine(repository.getNoteKeys(), repository.getQuestionKeys(), repository.getFlashcardTotals(), ::Triple),
-        combine(userProgress, readNotesSet, answeredQuestionsSet, ::Triple)
-    ) { (notes, questions, flashcards), (progress, readNotes, answeredQuestions) ->
+        combine(repository.getNoteKeys(), repository.getQuestionKeys(), repository.getFlashcardKeys(), ::Triple),
+        combine(userProgress, readNotesSet, answeredQuestionsSet, ::Triple),
+        cardMasteredSet
+    ) { (notes, questions, flashcards), (progress, readNotes, answeredQuestions), knownCards ->
         computeSubjectProgress(
             notes = notes,
             questions = questions,
             flashcards = flashcards,
             completedSubjects = progress.completedSubjects.split(",").filter { it.isNotEmpty() }.toSet(),
             readNotes = readNotes,
-            answeredQuestions = answeredQuestions
+            answeredQuestions = answeredQuestions,
+            knownCards = knownCards
         )
     }.flowOn(Dispatchers.Default)
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyMap())
@@ -795,9 +809,6 @@ class StudyViewModel(application: Application) : AndroidViewModel(application) {
     /** Makes the order for exactly this product and opens its payment page. */
     fun placeOrder(product: Product) {
         val amount = product.amount ?: return
-        if (product.category == "university") {
-            saveDepartmentSetup(ProductCatalog.departmentNames[product.department].orEmpty(), "Year ${product.academicYear}")
-        }
         when (product.plan) {
             "sem1", "sem2" -> setSemesterFilter(product.plan)
             "full_year" -> setSemesterFilter("all")
@@ -1015,19 +1026,31 @@ class StudyViewModel(application: Application) : AndroidViewModel(application) {
     private fun forgetSavedExam() = sharedPrefs.edit().remove("exam_in_progress").apply()
 
     /** The app was closed during an exam: the student goes on where they were, with the time that is left. */
+    private var isExamComingBack = sharedPrefs.contains("exam_in_progress")
+
     private suspend fun continueSavedExam() {
+        try {
+            openSavedExam()
+        } finally {
+            isExamComingBack = false
+        }
+    }
+
+    private suspend fun openSavedExam() {
         val exam = SavedExam.from(sharedPrefs.getString("exam_in_progress", null) ?: return) ?: return forgetSavedExam()
         isLibraryLoading.first { !it }
         val questions = withTimeoutOrNull(20_000L) {
-            repository.getQuestionsBySubject(exam.subjectId).map { all -> all.associateBy { it.id }.let { byId -> exam.questionIds.mapNotNull(byId::get) } }
-                .first { it.size == exam.questionIds.size }
+            val byId = repository.getQuestionsBySubject(exam.subjectId).first { it.isNotEmpty() }.associateBy { it.id }
+            exam.questionIds.mapNotNull(byId::get).takeIf { it.size == exam.questionIds.size }
         }
         // What the student bought is read from the database first; until then every subject looks locked
         val subject = withTimeoutOrNull(5_000L) {
             combine(subjects, userProgress, entitlements) { all, _, _ -> all.firstOrNull { it.id == exam.subjectId && !isSubjectLocked(it) } }.first { it != null }
         }
-        if (questions.isNullOrEmpty() || subject == null) return
-        if (activeSubject.value != null || showContentPlayView.value) return
+        // The questions changed with an update, or the subject is locked by now
+        if (questions.isNullOrEmpty() || subject == null) return forgetSavedExam()
+        if (showContentPlayView.value) return
+        resetPlayState()
         activeSubject.value = subject
         activeQuestions.value = questions
         userSelectedAnswers.value = exam.answers
@@ -1041,6 +1064,7 @@ class StudyViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     fun finishExam() {
+        if (activeExamMode.value == "review" || showScoreResultModal.value) return // it has its result already
         stopTimer()
         forgetSavedExam()
         val answers = userSelectedAnswers.value
@@ -1087,6 +1111,11 @@ class StudyViewModel(application: Application) : AndroidViewModel(application) {
     /** The department courses the student bought one by one. */
     fun boughtCourses(progress: UserProgress): List<StudySubject> =
         if (progress.paymentStatus != "approved") emptyList() else progress.purchasedPackageId.split(",").mapNotNull { ProductCatalog.courseOf(it.trim()) }
+
+    /** True when anything of this kind was bought: one semester, one stream or one course is enough to open its page. */
+    fun ownsPackage(progress: UserProgress, packageId: String): Boolean =
+        progress.paymentStatus == "approved" && progress.purchasedPackageId.ifEmpty { progress.activePackageId ?: "euee_natural" }.split(",").map { it.trim() }
+            .any { it.isNotEmpty() && ProductCatalog.familyOf(it) == ProductCatalog.familyOf(packageId) }
 
     fun isPackagePurchased(purchasedPkgString: String, targetPackageId: String): Boolean {
         val target = if (targetPackageId == "euee") "euee_natural" else targetPackageId
@@ -1165,7 +1194,7 @@ class StudyViewModel(application: Application) : AndroidViewModel(application) {
                 !(id == "dept_data_structures" || id == "dept_fin_acc_1" || id == "dept_micro_1" || id == "dept_circuit_1" || id == "dept_engineering_mechanics" || id == "dept_constitutional_law" || id == "dept_core_1")
             }
             "exit_exam" -> {
-                !(id == "exit_cs" || id == "exit_mgmt")
+                !(id == "exit_cs" || id == "exit_management")
             }
             // All COC packages have NO free trial (100% locked)
             else -> true
@@ -1184,10 +1213,15 @@ class StudyViewModel(application: Application) : AndroidViewModel(application) {
 
     /** From a reminder or the streak page straight to the subject. */
     fun openSubject(subjectId: String) {
+        // Another subject would end the exam the student is in, or is about to go on with
+        if (activeExamMode.value == "exam" || isExamComingBack) return
         viewModelScope.launch {
             val all = withTimeoutOrNull(10_000L) { repository.subjects.first { it.isNotEmpty() } }.orEmpty()
             val course = all.firstOrNull { it.id == subjectId } ?: com.example.data.departmentCurriculum(academicDepartment.value).flatMap { it.second }.flatMap { it.second }.firstOrNull { it.id == subjectId }
             if (course == null || !isOnboardingCompleted.value) return@launch
+            // Whatever was open belongs to another subject
+            resetPlayState()
+            closeToolScreen()
             currentTab.value = "home"
             selectSubject(course)
         }
@@ -1284,7 +1318,7 @@ class StudyViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     /** The grades a student can practise in this subject; empty when it is not split into grades. */
-    val questionGrades: StateFlow<List<String>> = rawQuestions
+    val questionGrades: StateFlow<List<String>> = rawQuestions()
         .map { questions -> questions.mapTo(HashSet()) { it.grade }.sortedBy { it.filter(Char::isDigit).toIntOrNull() ?: 0 }.takeIf { it.size > 1 }.orEmpty() }
         .flowOn(Dispatchers.Default)
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
@@ -1316,6 +1350,38 @@ class StudyViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     val showTextbookReader = MutableStateFlow(false)
+
+    /** The book that is coming in now. It goes on when the page is closed or the phone is turned. */
+    val bookDownload = MutableStateFlow<BookDownload?>(null)
+    val bookDownloadFailed = MutableStateFlow(false)
+
+    /** Goes up with every book that came in, so pages look again at what is on the phone. */
+    val booksChanged = MutableStateFlow(0)
+
+    fun downloadBooks(books: List<TextbookEdition>) {
+        if (bookDownload.value != null || books.isEmpty()) return
+        bookDownloadFailed.value = false
+        bookDownload.value = BookDownload(books.first(), 0)
+        viewModelScope.launch {
+            try {
+                val folder = File(getApplication<Application>().filesDir, "official_textbooks")
+                withContext(Dispatchers.IO) {
+                    folder.mkdirs()
+                    // What is left of a download that was cut off when the app was closed
+                    folder.listFiles { file -> file.name.endsWith(".downloading") }?.forEach { it.delete() }
+                }
+                for (book in books) {
+                    bookDownload.value = BookDownload(book, 0)
+                    val url = book.downloadUrl ?: OfficialBookLinks.urls[book.fileName]
+                    if (url == null || !downloadTextbookToCache(url, File(folder, book.fileName)) { bookDownload.value = BookDownload(book, it) }) bookDownloadFailed.value = true
+                    booksChanged.value += 1
+                }
+            } finally {
+                bookDownload.value = null
+            }
+            if (!bookDownloadFailed.value) confirm("done_book")
+        }
+    }
 
     fun startTextbook() {
         showStudyOptionsModal.value = false
@@ -1357,6 +1423,7 @@ class StudyViewModel(application: Application) : AndroidViewModel(application) {
             showFreeTrialPaywall.value = true
             return
         }
+        forgetSavedExam()
         activeExamMode.value = mode
         activeQuestions.value = emptyList()
         currentQuestionIndex.value = 0
@@ -1365,7 +1432,8 @@ class StudyViewModel(application: Application) : AndroidViewModel(application) {
         examFlags.value = emptySet()
         examTimeIsUp.value = false
 
-        viewModelScope.launch {
+        sittingJob?.cancel()
+        sittingJob = viewModelScope.launch {
             contentLoading.value = true
             activeQuestions.value = questionsForSitting(sub).take(size)
             contentLoading.value = false
@@ -1374,7 +1442,10 @@ class StudyViewModel(application: Application) : AndroidViewModel(application) {
         }
     }
 
+    private var sittingJob: Job? = null
+
     fun resetPlayState() {
+        sittingJob?.cancel() // left while the questions were still loading
         stopTimer()
         if (activeExamMode.value == "exam") forgetSavedExam()
         showContentPlayView.value = false
@@ -1415,12 +1486,6 @@ class StudyViewModel(application: Application) : AndroidViewModel(application) {
         userSelectedAnswers.value = current
         if (activeExamMode.value == "exam") saveExam() else revealedAnswers.value += questionId
         recordAnsweredQuestion(questionId)
-    }
-
-    fun updateProgress(progress: UserProgress) {
-        viewModelScope.launch {
-            repository.updateProgress(progress)
-        }
     }
 
     fun enrollInPackage(packageId: String) {
@@ -1529,6 +1594,9 @@ class StudyViewModel(application: Application) : AndroidViewModel(application) {
         }
         repository.approvePayment(packageId = normalizedPkg)
         repository.grantEntitlement(productId = normalizedPkg)
+        ProductCatalog.get(normalizedPkg)?.takeIf { it.category == "university" }?.let {
+            saveDepartmentSetup(ProductCatalog.departmentNames[it.department].orEmpty(), "Year ${it.academicYear}")
+        }
 
         isOnboardingCompleted.value = true
         showPaymentVerificationScreen.value = false
@@ -1576,7 +1644,11 @@ class StudyViewModel(application: Application) : AndroidViewModel(application) {
         studentEmail.value = trimmedEmail
         studentGoal.value = trimmedGoal
         studentClassLevel.value = trimmedLevel
-        if (!sharedPrefs.contains("study_grade")) studyGrade.value = gradeOf(trimmedLevel)
+        // The grade chosen earlier stays, unless the student is in another class now
+        if (!sharedPrefs.contains("study_grade") || sharedPrefs.getString("student_class_level", null) != trimmedLevel) {
+            studyGrade.value = gradeOf(trimmedLevel)
+            sharedPrefs.edit().remove("study_grade").apply()
+        }
 
         setLanguage(language)
         setDarkTheme(isDark)
@@ -1600,11 +1672,14 @@ class StudyViewModel(application: Application) : AndroidViewModel(application) {
         }
     }
 
+    /** The answers can be looked at and left alone; only saving them starts over with the package. */
     fun restartOnboarding() {
+        currentTab.value = "home"
         isOnboardingCompleted.value = false
-        viewModelScope.launch {
-            repository.resetEnrollment()
-        }
+    }
+
+    fun leaveOnboarding() {
+        isOnboardingCompleted.value = true
     }
 
     // Last in the class, because it uses values from all over it

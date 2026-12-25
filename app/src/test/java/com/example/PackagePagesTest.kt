@@ -179,6 +179,33 @@ class PackagePagesTest {
   }
 
   @Test
+  fun oneSemesterIsEnoughForThePackageToBeYours() {
+    val viewModel = viewModel("freshman_natural")
+    runBlocking { StudyRepository(AppDatabase.getDatabase(app).educationDao(), app).approvePayment("freshman_natural_science_y1_semester_1") }
+    rule.waitFor(10_000) { viewModel.userProgress.value.paymentStatus == "approved" }
+    val progress = viewModel.userProgress.value
+    assertTrue(viewModel.ownsPackage(progress, "freshman"))
+    assertEquals(false, viewModel.ownsPackage(progress, "euee"))
+  }
+
+  @Test
+  fun theDepartmentIsOnlyChangedByAPaymentThatWentThrough() {
+    val viewModel = viewModel("department").apply { saveDepartmentSetup("Computer Science", "Year 3") }
+    viewModel.placeOrder(ProductCatalog.get("university_bais_y2_full_year")!!)
+    rule.waitForIdle()
+    assertEquals("Computer Science" to "Year 3", viewModel.academicDepartment.value to viewModel.academicYear.value)
+  }
+
+  @Test
+  fun aCourseThatDoesNotOpenShowsItsLock() {
+    val viewModel = viewModel("department").apply { saveDepartmentSetup("Business Administration and Information Systems (BAIS)", "Year 2") }
+    rule.setContent { MyApplicationTheme { DashboardScreen(viewModel) } }
+    rule.waitFor(20_000) { !viewModel.isLibraryLoading.value }
+    rule.waitForIdle()
+    rule.onNodeWithTag("up_next_open").assertDoesNotExist()
+  }
+
+  @Test
   fun theDepartmentHasItsLessonsOnTheHomePageAndTheyComeWithThePackage() {
     val viewModel = viewModel("department").apply { saveDepartmentSetup("Economics", "Year 2") }
     rule.setContent { MyApplicationTheme { DashboardScreen(viewModel) } }

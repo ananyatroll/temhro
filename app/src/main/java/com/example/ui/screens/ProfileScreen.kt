@@ -53,7 +53,7 @@ fun ProfileScreen(viewModel: StudyViewModel) {
 
     val shownName = name.ifBlank { progress.username }
     val packageId = progress.activePackageId ?: "euee"
-    val isPaid = progress.paymentStatus == "approved"
+    val isPaid = viewModel.ownsPackage(progress, packageId)
 
     BackHandler { viewModel.currentTab.value = "home" }
 

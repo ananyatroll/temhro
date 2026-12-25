@@ -39,13 +39,11 @@ object NotificationHelper {
         }
     }
 
-    fun scheduleAlarmSafely(alarmManager: AlarmManager, triggerTime: Long, pendingIntent: PendingIntent) {
+    private fun scheduleAlarmSafely(alarmManager: AlarmManager, triggerTime: Long, pendingIntent: PendingIntent, isExact: Boolean = false) {
         try {
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
-                alarmManager.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, triggerTime, pendingIntent)
-            } else {
-                alarmManager.set(AlarmManager.RTC_WAKEUP, triggerTime, pendingIntent)
-            }
+            // Only older phones may be asked for the exact minute without a permission
+            if (isExact && Build.VERSION.SDK_INT < Build.VERSION_CODES.S) alarmManager.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, triggerTime, pendingIntent)
+            else alarmManager.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, triggerTime, pendingIntent)
         } catch (t: Throwable) {
             try {
                 alarmManager.set(AlarmManager.RTC_WAKEUP, triggerTime, pendingIntent)
@@ -65,7 +63,7 @@ object NotificationHelper {
     /** Tells the student the study timer is over, also when the app is closed. */
     fun scheduleTimerEnd(context: Context, endsAt: Long, title: String, text: String) {
         val alarmManager = context.getSystemService(Context.ALARM_SERVICE) as? AlarmManager ?: return
-        scheduleAlarmSafely(alarmManager, endsAt, timerEndIntent(context, title, text))
+        scheduleAlarmSafely(alarmManager, endsAt, timerEndIntent(context, title, text), isExact = true)
     }
 
     fun cancelTimerEnd(context: Context) {

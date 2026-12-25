@@ -1,5 +1,7 @@
 package com.example.ui.screens
 
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.contentDescription
 import com.example.ui.components.Labelled
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
@@ -124,10 +126,10 @@ private fun TimerCard(viewModel: StudyViewModel, subjects: List<String>, t: (Str
                         )
                     }
                 }
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    if (timer.isStarted) OutlineButton(t("timer_reset"), Icons.Default.Refresh, "timer_reset") { viewModel.resetTimerSession() }
-                    if (timer.isRunning) PrimaryButton(t("timer_pause_btn"), Icons.Default.Pause, "timer_pause") { viewModel.pauseTimerSession() }
-                    else PrimaryButton(t(if (timer.isStarted) "timer_resume" else "timer_start"), Icons.Default.PlayArrow, "timer_start") { viewModel.startTimerSession() }
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    if (timer.isStarted) OutlineButton(t("timer_reset"), Icons.Default.Refresh, "timer_reset", Modifier.weight(1f)) { viewModel.resetTimerSession() }
+                    if (timer.isRunning) PrimaryButton(t("timer_pause_btn"), Icons.Default.Pause, "timer_pause", Modifier.weight(1f)) { viewModel.pauseTimerSession() }
+                    else PrimaryButton(t(if (timer.isStarted) "timer_resume" else "timer_start"), Icons.Default.PlayArrow, "timer_start", Modifier.weight(1f)) { viewModel.startTimerSession() }
                 }
             }
         }
@@ -148,7 +150,7 @@ private fun TaskList(tasks: List<StudyTask>, viewModel: StudyViewModel, t: (Stri
                         checked = task.isCompleted,
                         onCheckedChange = { viewModel.toggleTaskCompletion(task.id, it) },
                         colors = CheckboxDefaults.colors(checkedColor = brandFill),
-                        modifier = Modifier.testTag("task_done_${task.title}")
+                        modifier = Modifier.semantics { contentDescription = task.title }.testTag("task_done_${task.title}")
                     )
                     Column(Modifier.weight(1f)) {
                         Text(

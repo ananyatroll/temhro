@@ -64,7 +64,7 @@ fun ChooseToolScreen(viewModel: StudyViewModel) {
     fun withAd(action: () -> Unit) = AdManager.showAdThen(context, action)
 
     val bought = progress.purchasedPackageId.ifEmpty { if (progress.paymentStatus == "approved") progress.activePackageId ?: "euee_natural" else "" }
-    fun isBought(id: String) = viewModel.isPackagePurchased(bought, id) || (id == "department" && viewModel.boughtCourses(progress).isNotEmpty())
+    fun isBought(id: String) = viewModel.isPackagePurchased(bought, id) || viewModel.ownsPackage(progress, id) || (id == "department" && viewModel.boughtCourses(progress).isNotEmpty())
     fun open(id: String) {
         if (!isBought(id)) {
             viewModel.enrollmentConfirmationPackage.value = id

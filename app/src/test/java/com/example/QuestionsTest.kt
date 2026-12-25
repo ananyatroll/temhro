@@ -27,6 +27,16 @@ class QuestionsTest {
   }
 
   @Test
+  fun theLabelsOfTheBookStayOut() {
+    fun shown(text: String) = questions[0].copy(questionText = text).shownText
+    assertEquals("If 4x = 8, what is x?", shown("Q523. [Quantitative: Algebra Equations] [Easy] If 4x = 8, what is x?"))
+    assertEquals("Songs ___ next year.", shown("151. [Grammar: passive - Medium] Songs ___ next year."))
+    assertEquals("A student asks why.", shown("Q697 [Industrial Chemistry | Easy]. A student asks why."))
+    assertEquals("Which one?", shown("(Hard) Which one?"))
+    for (text in listOf("[1; 2] + [3; -1] = ?", "2. 5 is what kind of number?", "(1) First. (2) Then.", "In 1896 what happened?")) assertEquals(text, shown(text))
+  }
+
+  @Test
   fun anExamIsNeverLongerThanWhatThereIs() {
     assertEquals(listOf(20, 50, 100), examSizes(750))
     assertEquals(listOf(20), examSizes(49))

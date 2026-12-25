@@ -46,7 +46,7 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         readNotice(intent)
-        if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.TIRAMISU) {
+        if (savedInstanceState == null && android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.TIRAMISU) {
             requestPermissions(arrayOf(android.Manifest.permission.POST_NOTIFICATIONS), 101)
         }
 
@@ -104,6 +104,7 @@ class MainActivity : ComponentActivity() {
                 val showStudyOptions by viewModel.showStudyOptionsModal.collectAsState()
                 val showModeSelection by viewModel.showModeSelectionModal.collectAsState()
                 val showSavedMaterialPicker by viewModel.showSavedMaterialPickerModal.collectAsState()
+                val examMode by viewModel.activeExamMode.collectAsState()
                 val showScoreResultModal by viewModel.showScoreResultModal.collectAsState()
 
                 val showPaymentForm by viewModel.showPaymentVerificationScreen.collectAsState()
@@ -138,7 +139,7 @@ class MainActivity : ComponentActivity() {
                         !isPaymentOrVerification &&
                         activationState == null &&
                         !showScoreResultModal &&
-                        viewModel.activeExamMode.collectAsState().value != "exam" &&
+                        examMode != "exam" &&
                         !isToolsSidebarOpen
 
                 ThemeWave {
@@ -254,15 +255,17 @@ class MainActivity : ComponentActivity() {
                                             }
                                         )
                                     }
+
+                                    // Above the ad, which must never be covered
+                                    UndoBar(undoOffer, { key -> com.example.ui.TranslationManager.get(key, currentLang) }, viewModel::undo, viewModel::endUndo, Modifier.align(androidx.compose.ui.Alignment.BottomCenter))
                                 }
 
-                                                                BannerAd(isVisible = shouldShowBottomBanner)
+                                BannerAd(isVisible = shouldShowBottomBanner)
                             }
 
                             if (isCourseSelectorScreen) StreakScreen(viewModel)
                             TourGuide(viewModel)
                             if (showCelebration) CompletionParticleEffect()
-                            UndoBar(undoOffer, { key -> com.example.ui.TranslationManager.get(key, currentLang) }, viewModel::undo, viewModel::endUndo, Modifier.align(androidx.compose.ui.Alignment.BottomCenter))
                             ConfirmBar(viewModel.confirmation.collectAsState().value, currentLang, { viewModel.confirmation.value = null }, Modifier.align(androidx.compose.ui.Alignment.TopCenter))
                             SuccessMessage(successMessage, currentLang, onShown = { viewModel.successMessage.value = null })
                             ActivationOverlay(activationState, currentLang, onDone = { viewModel.activationState.value = null })

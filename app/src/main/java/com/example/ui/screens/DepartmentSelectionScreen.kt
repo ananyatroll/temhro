@@ -41,7 +41,7 @@ fun DepartmentSelectionScreen(viewModel: StudyViewModel) {
     val lang by viewModel.currentLanguage.collectAsState()
     val progress by viewModel.userProgress.collectAsState()
     fun t(key: String) = TranslationManager.get(key, lang)
-    fun goBack() = viewModel.updateProgress(viewModel.userProgress.value.copy(activePackageId = null))
+    fun goBack() = viewModel.resetEnrollment()
     BackHandler { goBack() }
 
     val shown = faculties.map { (faculty, departments) -> faculty to departments.filter { matchesSearch(it, search) } }.filter { it.second.isNotEmpty() }

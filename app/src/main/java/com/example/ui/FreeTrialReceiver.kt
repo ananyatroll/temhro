@@ -27,6 +27,11 @@ class FreeTrialReceiver : BroadcastReceiver() {
                     NotificationHelper.scheduleFreeTrialNotifications(context, activatedAt)
                 }
                 NotificationHelper.scheduleDailyStudyReminders(context)
+                val timerEndsAt = prefs.getLong("timer_ends_at", 0L)
+                if (timerEndsAt > System.currentTimeMillis()) {
+                    val t = NotificationHelper.textsFor(context)
+                    NotificationHelper.scheduleTimerEnd(context, timerEndsAt, t("timer_done"), t("timer_done_note").replace("{n}", "${prefs.getInt("timer_minutes", 25)}"))
+                }
                 return
             }
 
@@ -36,7 +41,11 @@ class FreeTrialReceiver : BroadcastReceiver() {
             if (hours > 0) {
                 val t = NotificationHelper.textsFor(context)
                 val left = t(if (hours == 1) "time_hour" else "time_hours").replace("{n}", "$hours")
-                show(context, id, t("notice_trial_title").replace("{time}", left), t(if (hours > 5) "notice_trial" else "notice_trial_last"))
+                inBackground {
+                    // Who has paid in the meantime has nothing that locks
+                    if (AppDatabase.getDatabase(context).educationDao().getUserProgressDirect()?.paymentStatus != "approved")
+                        show(context, id, t("notice_trial_title").replace("{time}", left), t(if (hours > 5) "notice_trial" else "notice_trial_last"))
+                }
                 return
             }
             val time = NoticeTime.entries.firstOrNull { it.name == intent.getStringExtra("time") }
@@ -45,20 +54,28 @@ class FreeTrialReceiver : BroadcastReceiver() {
                 return
             }
             NotificationHelper.scheduleDailyStudyReminders(context) // the next one
-            val result = goAsync()
-            CoroutineScope(Dispatchers.IO).launch {
-                try {
-                    val today = LocalDate.now().toEpochDay()
-                    val database = AppDatabase.getDatabase(context)
-                    val events = try { database.studentToolsDao().getAllCalendarEvents().first() } catch (e: Exception) { emptyList() }
-                    val facts = noticeFacts(context, today, events, database.educationDao())
-                    dailyNotice(time, today, facts, NotificationHelper.textsFor(context))?.let { show(context, id, it.title, it.text, it.subjectId) }
-                } finally {
-                    result?.finish()
-                }
+            inBackground {
+                val today = LocalDate.now().toEpochDay()
+                val database = AppDatabase.getDatabase(context)
+                val events = try { database.studentToolsDao().getAllCalendarEvents().first() } catch (e: Exception) { emptyList() }
+                val facts = noticeFacts(context, today, events, database.educationDao())
+                dailyNotice(time, today, facts, NotificationHelper.textsFor(context))?.let { show(context, id, it.title, it.text, it.subjectId) }
             }
         } catch (t: Throwable) {
             android.util.Log.e("FreeTrialReceiver", "Error in onReceive: ${t.message}", t)
+        }
+    }
+
+    private fun inBackground(work: suspend () -> Unit) {
+        val result = goAsync()
+        CoroutineScope(Dispatchers.IO).launch {
+            try {
+                work()
+            } catch (e: Exception) { // no reminder is better than "the app has stopped"
+                android.util.Log.e("FreeTrialReceiver", "Reminder not shown", e)
+            } finally {
+                result?.finish()
+            }
         }
     }
 

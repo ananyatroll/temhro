@@ -15,6 +15,7 @@ import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -84,7 +85,7 @@ fun BannerAd(isVisible: Boolean, modifier: Modifier = Modifier) {
         }
         DisposableEffect(ad) { onDispose { ad.destroy() } }
 
-        BannerStrip(isVisible && isLoaded, size.height) { AndroidView({ ad }) }
+        BannerStrip(isVisible && isLoaded, size.height) { key(ad) { AndroidView({ ad }) } }
     }
 }
 

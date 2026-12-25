@@ -1,5 +1,11 @@
 package com.example.ui.screens
 
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalConfiguration
+import com.example.ui.theme.ControlShape
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.contentDescription
 import com.example.ui.components.Labelled
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
@@ -84,7 +90,7 @@ fun AcademicCalendarScreen(viewModel: StudyViewModel, onBack: () -> Unit) {
             onBack = { if (plansWeek) plansWeek = false else onBack() },
             backLabel = t("btn_back"),
             subtitle = if (nextExam == null) personal(t("calendar_no_exam"), name)
-                else personal(t("calendar_next_exam"), name).replace("{exam}", nextExam.title).replace("{day}", dayText(nextExam.dateEpochDay - today.toEpochDay(), ::t))
+                else personal(t("calendar_next_exam"), name).replace("{exam}", nextExam.title).replace("{day}", dayText(nextExam.dateEpochDay - today.toEpochDay(), ::t).replaceFirstChar { it.lowercase() })
         )
         if (plansWeek) {
             WeekPlan(subjects, events, dayFormat, ::t, onBrowse = onBack) { plan -> viewModel.saveWeekPlan(plan); viewModel.successMessage.value = "plan_saved"; plansWeek = false }
@@ -96,9 +102,15 @@ fun AcademicCalendarScreen(viewModel: StudyViewModel, onBack: () -> Unit) {
                     MonthCard(YearMonth.from(LocalDate.ofEpochDay(monthStart)), chosenDay, events, locale, ::t, onMonth = { monthStart = it.atDay(1).toEpochDay() }) { chosenDay = it }
                 }
                 item {
-                    Row(Modifier.padding(top = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        PrimaryButton(t("event_add"), Icons.Default.Add, "event_add", Modifier.weight(1f)) { addsEvent = true }
-                        OutlineButton(t("plan_title"), Icons.Default.DateRange, "plan_week", Modifier.weight(1f)) { plansWeek = true }
+                    val add = @Composable { modifier: Modifier -> PrimaryButton(t("event_add"), Icons.Default.Add, "event_add", modifier) { addsEvent = true } }
+                    val plan = @Composable { modifier: Modifier -> OutlineButton(t("plan_title"), Icons.Default.DateRange, "plan_week", modifier) { plansWeek = true } }
+                    // Side by side the words are cut off on a small phone or with big letters
+                    if (LocalConfiguration.current.screenWidthDp / LocalDensity.current.fontScale < 350f) Column(Modifier.padding(top = 8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        add(Modifier.fillMaxWidth())
+                        plan(Modifier.fillMaxWidth())
+                    } else Row(Modifier.padding(top = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        add(Modifier.weight(1f))
+                        plan(Modifier.weight(1f))
                     }
                 }
                 item { SectionHeading(dayName(LocalDate.ofEpochDay(chosenDay), dayFormat, ::t), Modifier.padding(top = 16.dp)) }
@@ -152,25 +164,27 @@ private fun MonthCard(
             }
         }
         Spacer(Modifier.height(8.dp))
+        val dayName = remember(locale) { DateTimeFormatter.ofPattern("EEEE d MMMM", locale) }
         val before = month.atDay(1).dayOfWeek.value - 1
         for (week in 0 until (before + month.lengthOfMonth() + 6) / 7) {
             Row {
                 for (column in 0 until 7) {
                     val number = week * 7 + column - before + 1
                     if (number !in 1..month.lengthOfMonth()) {
-                        Spacer(Modifier.weight(1f).aspectRatio(1f))
+                        Spacer(Modifier.weight(1f))
                         continue
                     }
                     val day = month.atDay(number).toEpochDay()
                     val chosen = day == chosenDay
+                    val spoken = (listOf(dayName.format(month.atDay(number))) + kindsByDay[day].orEmpty().map { kindLabel(it, t) }).joinToString(", ")
                     Column(
-                        Modifier.weight(1f).aspectRatio(1f).padding(1.dp).clip(CircleShape)
+                        Modifier.weight(1f).height(48.dp).padding(1.dp).clip(ControlShape)
                             .background(if (chosen) brandFill else if (day == today) EmeraldPrimary.copy(alpha = 0.22f) else Color.Transparent)
-                            .selectable(chosen) { onDay(day) }.testTag("day_$number"),
+                            .selectable(chosen) { onDay(day) }.semantics { contentDescription = spoken }.testTag("day_$number"),
                         horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center
                     ) {
                         Text(
-                            "$number", style = MaterialTheme.typography.bodyMedium.copy(fontWeight = if (chosen || day == today) FontWeight.Bold else FontWeight.Normal),
+                            "$number", modifier = Modifier.clearAndSetSemantics { }, style = MaterialTheme.typography.bodyMedium.copy(fontWeight = if (chosen || day == today) FontWeight.Bold else FontWeight.Normal),
                             color = if (chosen) Color.White else MaterialTheme.colorScheme.onSurface
                         )
                         Row(Modifier.height(6.dp), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
@@ -226,13 +240,13 @@ private fun WeekPlan(
     onBrowse: () -> Unit, onSave: (List<StudentCalendarEvent>) -> Unit
 ) {
     if (subjects.isEmpty()) return EmptyStudyPage(t("plan_no_subjects"), Icons.Default.DateRange, action = t("browse_courses"), onAction = onBrowse)
-    var chosen by remember(subjects) { mutableStateOf(subjects.take(4).toSet()) }
-    var weak by remember(subjects) { mutableStateOf(emptySet<String>()) }
+    var chosen by rememberSaveable(subjects) { mutableStateOf(subjects.take(4)) }
+    var weak by rememberSaveable(subjects) { mutableStateOf(emptyList<String>()) }
     var showsWeak by rememberSaveable { mutableStateOf(false) }
     var hours by rememberSaveable { mutableIntStateOf(2) }
     var startHour by rememberSaveable { mutableIntStateOf(19) }
     val days: List<PlannedDay> = remember(chosen, weak, hours, startHour, events) {
-        WeeklyPlannerEngine.plan(subjects.filter { it in chosen }, weak, hours * 60, LocalTime.of(startHour, 0), events, LocalDate.now())
+        WeeklyPlannerEngine.plan(subjects.filter { it in chosen }, weak.toSet(), hours * 60, LocalTime.of(startHour, 0), events, LocalDate.now())
     }
     val time = remember { DateTimeFormatter.ofPattern("HH:mm", Locale.US) }
     fun activity(block: com.example.ui.tools.planner.StudyBlock) = t("activity_${block.activity}")

@@ -1,5 +1,10 @@
 package com.example.ui.components
 
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.ui.text.input.TextFieldValue
+import androidx.compose.ui.text.TextRange
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.ui.draw.clipToBounds
 import com.example.ui.theme.accentText
@@ -338,6 +343,7 @@ fun TextInput(
     fieldModifier: Modifier = Modifier,
     problem: String? = null,
     problemTag: String = "",
+    cursor: FieldCursor? = null,
     onFocus: () -> Unit = {},
     onDone: (() -> Unit)? = null
 ) {
@@ -353,7 +359,7 @@ fun TextInput(
                 Icon(Icons.Default.SouthEast, contentDescription = null, tint = accentText, modifier = Modifier.padding(start = 4.dp).size(16.dp))
             }
         }
-        OutlinedTextField(
+        if (cursor == null) OutlinedTextField(
             value = value,
             onValueChange = onValueChange,
             placeholder = if (example.isEmpty()) null else ({ Text(example, color = mutedText) }),
@@ -364,16 +370,47 @@ fun TextInput(
             shape = ControlShape,
             textStyle = MaterialTheme.typography.bodyLarge.let { if (isCode) it.copy(fontFamily = com.example.ui.theme.CodeFontFamily) else it },
             keyboardOptions = KeyboardOptions(capitals, keyboardType = keyboard, imeAction = ime),
-            keyboardActions = KeyboardActions(onDone = { onDone?.invoke() }, onSearch = { onDone?.invoke() }),
+            // Without an action of its own the key still closes the keyboard
+            keyboardActions = onDone?.let { act -> KeyboardActions(onDone = { act() }, onSearch = { act() }) } ?: KeyboardActions.Default,
             colors = OutlinedTextFieldDefaults.colors(
                 focusedContainerColor = controlColor, unfocusedContainerColor = controlColor, errorContainerColor = controlColor, errorBorderColor = dangerText,
                 focusedBorderColor = EmeraldPrimary, cursorColor = EmeraldPrimary,
                 unfocusedBorderColor = controlLine
             ),
-            modifier = fieldModifier.fillMaxWidth().onFocusChanged { if (it.isFocused && !hasFocus) onFocus(); hasFocus = it.isFocused }.graphicsLayer { alpha = blink.value }.testTag(tag)
+            modifier = fieldModifier.fillMaxWidth().onFocusChanged { if (it.isFocused && !hasFocus) onFocus(); hasFocus = it.isFocused }.graphicsLayer { alpha = blink.value }.semantics { contentDescription = label }.testTag(tag)
         )
+        else {
+            val field = TextFieldValue(value, cursor.selected(value))
+            OutlinedTextField(
+                value = field,
+                onValueChange = { cursor.selection = it.selection; if (it.text != value) onValueChange(it.text) },
+                placeholder = if (example.isEmpty()) null else ({ Text(example, color = mutedText) }),
+                leadingIcon = leading?.let { { Icon(it, contentDescription = null, tint = mutedText) } },
+                trailingIcon = if (clearLabel == null || value.isEmpty()) null else ({ IconAction(Icons.Default.Clear, clearLabel, tint = mutedText) { onValueChange("") } }),
+                singleLine = singleLine,
+                isError = problem != null,
+                shape = ControlShape,
+                textStyle = MaterialTheme.typography.bodyLarge.let { if (isCode) it.copy(fontFamily = com.example.ui.theme.CodeFontFamily) else it },
+                keyboardOptions = KeyboardOptions(capitals, keyboardType = keyboard, imeAction = ime),
+                // Without an action of its own the key still closes the keyboard
+                keyboardActions = onDone?.let { act -> KeyboardActions(onDone = { act() }, onSearch = { act() }) } ?: KeyboardActions.Default,
+                colors = OutlinedTextFieldDefaults.colors(
+                    focusedContainerColor = controlColor, unfocusedContainerColor = controlColor, errorContainerColor = controlColor, errorBorderColor = dangerText,
+                    focusedBorderColor = EmeraldPrimary, cursorColor = EmeraldPrimary,
+                    unfocusedBorderColor = controlLine
+                ),
+                modifier = fieldModifier.fillMaxWidth().onFocusChanged { if (it.isFocused && !hasFocus) onFocus(); hasFocus = it.isFocused }.graphicsLayer { alpha = blink.value }.semantics { contentDescription = label }.testTag(tag)
+            )
+        }
         if (problem != null) Text(problem, style = MaterialTheme.typography.bodyMedium, color = dangerText, modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite }.testTag(problemTag))
     }
+}
+
+/** Where the writing goes on in a field, for keys on the page that put in a sign there. */
+class FieldCursor {
+    var selection by mutableStateOf<TextRange?>(null)
+
+    fun selected(text: String): TextRange = (selection ?: TextRange(text.length)).let { TextRange(it.start.coerceIn(0, text.length), it.end.coerceIn(0, text.length)) }
 }
 
 /** Finds while typing. An empty field offers the last three searches made at this place. */
@@ -394,7 +431,7 @@ fun SearchBar(value: String, onValueChange: (String) -> Unit, label: String, exa
             fieldModifier = Modifier.onFocusChanged { if (!it.hasFocus) keep() }
         ) { keep(); focus.clearFocus() }
         if (value.isEmpty() && recent.isNotEmpty()) {
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) { recent.forEach { word -> ChoiceChip(word, false, "recent_$word") { onValueChange(word) } } }
+            Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) { recent.forEach { word -> ChoiceChip(word, false, "recent_$word") { onValueChange(word) } } }
         }
     }
 }
@@ -447,7 +484,7 @@ fun ValueSlider(label: String, valueText: String, value: Float, range: ClosedFlo
             colors = SliderDefaults.colors(
                 thumbColor = brandFill, activeTrackColor = brandFill, inactiveTrackColor = lineColor, activeTickColor = Color.Transparent, inactiveTickColor = Color.Transparent
             ),
-            modifier = Modifier.semantics { stateDescription = valueText }.testTag(tag)
+            modifier = Modifier.semantics { contentDescription = label; stateDescription = valueText }.testTag(tag)
         )
     }
 }

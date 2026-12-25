@@ -2,6 +2,7 @@ package com.example.data
 
 import android.content.Context
 import android.util.Log
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
@@ -62,7 +63,13 @@ class StudyRepository(
     }
 
     private fun <T> withLessons(subjectId: String, rows: Flow<List<T>>): Flow<List<T>> = flow {
-        prepareLessons(subjectId)
+        try {
+            prepareLessons(subjectId)
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) { // a full phone, for example: what is there already can still be read, and the next visit tries again
+            Log.e(TAG, "The lessons of $subjectId were not put in the database", e)
+        }
         emitAll(rows)
     }.flowOn(Dispatchers.IO)
 
@@ -75,94 +82,58 @@ class StudyRepository(
     override fun getQuestionsByIds(ids: Set<String>): Flow<List<ExamQuestion>> = queryByIds(ids, dao::getQuestionsByIds)
 
     override fun getFlashcardsBySubject(subjectId: String): Flow<List<Flashcard>> = withLessons(subjectId, dao.getFlashcardsBySubject(subjectId))
-    override fun getFlashcardTotals(): Flow<List<FlashcardTotals>> = dao.getFlashcardTotals()
+    override fun getFlashcardKeys(): Flow<List<ItemKey>> = dao.getFlashcardKeys()
+    override fun getSubjectsWithFlashcards(): Flow<List<String>> = dao.getSubjectsWithFlashcards()
     override fun getFlashcardsByIds(ids: Set<String>): Flow<List<Flashcard>> = queryByIds(ids, dao::getFlashcardsByIds)
 
     override suspend fun updateProgress(progress: UserProgress) = withContext(Dispatchers.IO) {
         dao.insertUserProgress(progress)
     }
 
-    override suspend fun enrollPackage(packageId: String) = withContext(Dispatchers.IO) {
-        val current = dao.getUserProgressDirect() ?: UserProgress()
-        val normalizedPkg = when {
-            packageId == "euee" || packageId == "euee_prep" || packageId == "grade12" -> "euee_natural"
-            else -> packageId
-        }
-        Log.d(TAG, "enrollPackage: raw=$packageId -> normalized=$normalizedPkg")
-        val updated = current.copy(activePackageId = normalizedPkg)
-        dao.insertUserProgress(updated)
-        Unit
+    private val progressLock = Mutex()
+
+    /** One change at a time and always on the newest row, so a purchase is never overwritten by an older copy of it. */
+    private suspend fun changeProgress(change: suspend (UserProgress) -> UserProgress) = withContext(Dispatchers.IO) {
+        progressLock.withLock { dao.insertUserProgress(change(dao.getUserProgressDirect() ?: UserProgress())) }
     }
 
-    override suspend fun resetEnrollment() = withContext(Dispatchers.IO) {
-        val current = dao.getUserProgressDirect() ?: UserProgress()
-        Log.d(TAG, "resetEnrollment: resetting activePackageId to null")
-        val updated = current.copy(
+    private fun mainPackage(id: String?): String = if (id == null || id == "euee" || id == "euee_prep" || id == "grade12") "euee_natural" else id
+
+    private fun listOfIds(joined: String): List<String> = joined.split(",").map { it.trim() }.filter { it.isNotEmpty() }
+
+    override suspend fun enrollPackage(packageId: String) = changeProgress { it.copy(activePackageId = mainPackage(packageId)) }
+
+    override suspend fun resetEnrollment() = changeProgress {
+        it.copy(
             activePackageId = null,
-            paymentStatus = if (current.paymentStatus == "approved") "approved" else "none",
+            paymentStatus = if (it.paymentStatus == "approved") "approved" else "none",
             paymentTxnId = "",
             paymentSenderPhone = "",
             paymentScreenshotPath = ""
         )
-        dao.insertUserProgress(updated)
     }
 
-    override suspend fun approvePayment(packageId: String?) = withContext(Dispatchers.IO) {
-        val current = dao.getUserProgressDirect() ?: UserProgress()
-        val currentPkg = packageId ?: current.activePackageId
-        val normalizedPkg = when {
-            currentPkg == null || currentPkg == "euee" || currentPkg == "euee_prep" || currentPkg == "grade12" -> "euee_natural"
-            else -> currentPkg
-        }
-
-        val existingPurchased = current.purchasedPackageId.split(",").map { it.trim() }.filter { it.isNotEmpty() }.toMutableList()
-        if (!existingPurchased.contains(normalizedPkg)) {
-            existingPurchased.add(normalizedPkg)
-        }
-        val newPurchasedStr = existingPurchased.joinToString(",")
-
-        Log.d(TAG, "approvePayment: packageId=$normalizedPkg, purchasedPackages=$newPurchasedStr")
-        val updated = current.copy(
+    override suspend fun approvePayment(packageId: String?) = changeProgress {
+        val bought = mainPackage(packageId ?: it.activePackageId)
+        it.copy(
             paymentStatus = "approved",
-            activePackageId = ProductCatalog.homePackageFor(normalizedPkg),
-            purchasedPackageId = newPurchasedStr
+            activePackageId = ProductCatalog.homePackageFor(bought),
+            purchasedPackageId = (listOfIds(it.purchasedPackageId) + bought).distinct().joinToString(",")
         )
-        dao.insertUserProgress(updated)
-        Log.d(TAG, "approvePayment: updated UserProgress successfully committed to Room DB.")
-        Unit
     }
 
-    override suspend fun unlockEverything() = withContext(Dispatchers.IO) {
-        val current = dao.getUserProgressDirect() ?: UserProgress()
-        val owned = current.purchasedPackageId.split(",").map { it.trim() }.filter { it.isNotEmpty() }
+    override suspend fun unlockEverything() {
         val everyPackage = dao.getSubjects().first { it.isNotEmpty() }.map { it.packageId }
-        dao.insertUserProgress(current.copy(paymentStatus = "approved", purchasedPackageId = (owned + everyPackage).distinct().joinToString(",")))
+        changeProgress { it.copy(paymentStatus = "approved", purchasedPackageId = (listOfIds(it.purchasedPackageId) + everyPackage).distinct().joinToString(",")) }
     }
 
-    override suspend fun updateUsername(newName: String) = withContext(Dispatchers.IO) {
-        val current = dao.getUserProgressDirect() ?: UserProgress()
-        val updated = current.copy(username = newName)
-        dao.insertUserProgress(updated)
+    override suspend fun updateUsername(newName: String) = changeProgress { it.copy(username = newName) }
+
+    override suspend fun completeSubject(subjectId: String) = changeProgress {
+        it.copy(completedSubjects = (listOfIds(it.completedSubjects) + subjectId).distinct().joinToString(","))
     }
 
-    override suspend fun completeSubject(subjectId: String) = withContext(Dispatchers.IO) {
-        val current = dao.getUserProgressDirect() ?: UserProgress()
-        val set = current.completedSubjects.split(",")
-            .filter { it.isNotEmpty() }
-            .toMutableSet()
-        set.add(subjectId)
-        val updated = current.copy(completedSubjects = set.joinToString(","))
-        dao.insertUserProgress(updated)
-    }
-
-    override suspend fun incrementExamScore(score: Int) = withContext(Dispatchers.IO) {
-        val current = dao.getUserProgressDirect() ?: UserProgress()
-        val updated = current.copy(
-            scoreCount = current.scoreCount + score,
-            examsCompleted = current.examsCompleted + 1
-        )
-        dao.insertUserProgress(updated)
-    }
+    override suspend fun incrementExamScore(score: Int) = changeProgress { it.copy(scoreCount = it.scoreCount + score, examsCompleted = it.examsCompleted + 1) }
 
     override suspend fun seedDatabaseIfEmpty() = withContext(Dispatchers.IO) {
         if (dao.getUserProgressDirect() == null) dao.insertUserProgress(UserProgress())

@@ -70,7 +70,8 @@ object AdManager {
 
     /** Called whenever the app comes to the front: without internet the first try fails, and the next one makes up for it. */
     fun start(activity: Activity) {
-        if (hasStarted || isAskingConsent) return
+        if (hasStarted) return loadInterstitial(activity.applicationContext)
+        if (isAskingConsent) return
         isAskingConsent = true
         val consent = UserMessagingPlatform.getConsentInformation(activity)
         consent.requestConsentInfoUpdate(
@@ -129,7 +130,8 @@ object AdManager {
                 Log.w(TAG, "Full-screen ad not loaded: ${error.message} (${error.code})")
                 isLoading = false
                 failures += 1
-                mainHandler.postDelayed({ loadInterstitial(context) }, retryDelay(failures))
+                // Then it waits until the app is opened again or an ad is due, instead of asking all day
+                if (failures <= 5) mainHandler.postDelayed({ loadInterstitial(context) }, retryDelay(failures))
             }
         })
     }

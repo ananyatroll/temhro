@@ -27,7 +27,8 @@ interface DataRepository {
 
     // Flashcards caching operations
     fun getFlashcardsBySubject(subjectId: String): Flow<List<Flashcard>>
-    fun getFlashcardTotals(): Flow<List<FlashcardTotals>>
+    fun getFlashcardKeys(): Flow<List<ItemKey>>
+    fun getSubjectsWithFlashcards(): Flow<List<String>>
     fun getFlashcardsByIds(ids: Set<String>): Flow<List<Flashcard>>
 
     // User Progress & Entitlement operations

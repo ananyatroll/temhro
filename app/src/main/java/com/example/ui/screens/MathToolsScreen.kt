@@ -1,5 +1,8 @@
 package com.example.ui.screens
 
+import com.example.ui.components.FieldCursor
+import androidx.compose.ui.text.TextRange
+import androidx.compose.runtime.saveable.listSaver
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.gestures.detectTransformGestures
@@ -74,16 +77,23 @@ fun CalculatorScreen(viewModel: StudyViewModel, onBack: () -> Unit) {
     var pieces by rememberSaveable { mutableStateOf(listOf<String>()) }
     var answer by rememberSaveable { mutableDoubleStateOf(0.0) }
     var isDone by rememberSaveable { mutableStateOf(false) }
+    // What "Ans" was in the line on the screen; after "=" it is already the new answer
+    var answerInLine by rememberSaveable { mutableDoubleStateOf(0.0) }
     var inDegrees by rememberSaveable { mutableStateOf(true) }
 
     val typed = pieces.joinToString("")
     val result = remember(typed, inDegrees, answer, isDone) { if (isDone) answer else formulaFrom(typed, inDegrees, answer)?.at(0.0) }
 
+    fun changeLine() {
+        if (isDone) answer = answerInLine
+        isDone = false
+    }
+
     fun press(key: String) {
         when (key) {
             "C" -> { pieces = emptyList(); isDone = false }
-            "⌫" -> { pieces = pieces.dropLast(1); isDone = false }
-            "=" -> if (!isDone && result != null && result.isFinite()) { answer = result; isDone = true }
+            "⌫" -> { pieces = pieces.dropLast(1); changeLine() }
+            "=" -> if (!isDone && result != null && result.isFinite()) { answerInLine = answer; answer = result; isDone = true }
             else -> {
                 // After "=" a sign goes on with the answer, and anything else starts again
                 val before = if (!isDone) pieces else if (key in betweenTwo) listOf("Ans") else emptyList()
@@ -116,8 +126,8 @@ fun CalculatorScreen(viewModel: StudyViewModel, onBack: () -> Unit) {
                 }
             }
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                ChoiceChip(t("calc_degrees"), inDegrees, "calc_degrees") { inDegrees = true; isDone = false }
-                ChoiceChip(t("calc_radians"), !inDegrees, "calc_radians") { inDegrees = false; isDone = false }
+                ChoiceChip(t("calc_degrees"), inDegrees, "calc_degrees") { if (!inDegrees) { inDegrees = true; changeLine() } }
+                ChoiceChip(t("calc_radians"), !inDegrees, "calc_radians") { if (inDegrees) { inDegrees = false; changeLine() } }
             }
             keyRows.forEach { row ->
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -145,6 +155,8 @@ private fun MathKey(key: String, name: String, modifier: Modifier = Modifier, is
 /** The part of the plane on the screen: the middle, and how many units fit across. */
 private data class Window(val x: Double = 0.0, val y: Double = 0.0, val width: Double = 20.0)
 
+private val windowSaver = listSaver<Window, Double>({ listOf(it.x, it.y, it.width) }, { Window(it[0], it[1], it[2]) })
+
 private const val MAX_LINES = 3
 
 @Composable
@@ -153,8 +165,9 @@ fun GraphScreen(viewModel: StudyViewModel, onBack: () -> Unit) {
     fun t(key: String) = TranslationManager.get(key, lang)
     var typed by rememberSaveable { mutableStateOf(listOf("x^2 - 4")) }
     var active by rememberSaveable { mutableIntStateOf(0) }
-    var window by remember { mutableStateOf(Window()) }
-    var marked by remember { mutableStateOf<Double?>(null) }
+    var window by rememberSaveable(stateSaver = windowSaver) { mutableStateOf(Window()) }
+    var marked by rememberSaveable { mutableStateOf<Double?>(null) }
+    val cursors = remember { List(MAX_LINES) { FieldCursor() } }
     val formulas = remember(typed) { typed.map { formulaFrom(it, inDegrees = false) } }
     val colors = if (isDarkSurface) listOf(Color(0xFF34D399), Color(0xFFFBBF24), Color(0xFF93C5FD)) else listOf(Color(0xFF047857), Color(0xFFB45309), Color(0xFF1D4ED8))
     fun change(index: Int, text: String) { typed = typed.toMutableList().also { it[index] = text } }
@@ -170,7 +183,7 @@ fun GraphScreen(viewModel: StudyViewModel, onBack: () -> Unit) {
             val grid = lineColor
             Surface(shape = CardShape, color = cardColor, border = cardBorder, modifier = Modifier.padding(horizontal = 16.dp).fillMaxWidth()) {
                 Canvas(
-                    Modifier.fillMaxWidth().heightIn(max = 420.dp).aspectRatio(1.1f).clipToBounds().testTag("graph_page").semantics { contentDescription = t("graph_hint") }
+                    Modifier.widthIn(max = 462.dp).fillMaxWidth().aspectRatio(1.1f).clipToBounds().testTag("graph_page").semantics { contentDescription = t("graph_hint") }
                         .pointerInput(Unit) {
                             detectTransformGestures { _, move, zoom, _ ->
                                 val unit = window.width / size.width
@@ -204,22 +217,28 @@ fun GraphScreen(viewModel: StudyViewModel, onBack: () -> Unit) {
                 }
             }
             typed.forEachIndexed { index, text ->
-                Row(Modifier.padding(horizontal = 16.dp), verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Box(Modifier.padding(bottom = 20.dp).size(16.dp)) { Canvas(Modifier.fillMaxSize()) { drawCircle(colors[index]) } }
+                Row(Modifier.padding(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Box(Modifier.padding(top = 48.dp).size(16.dp)) { Canvas(Modifier.fillMaxSize()) { drawCircle(colors[index]) } }
                     TextInput(
-                        text, { change(index, it) }, "y =", "graph_formula_$index", Modifier.weight(1f), example = "sin(x)", onFocus = { active = index },
+                        text, { change(index, it) }, "y =", "graph_formula_$index", Modifier.weight(1f), example = "sin(x)", onFocus = { active = index }, cursor = cursors[index],
                         problem = if (text.isNotBlank() && formulas[index] == null) t("graph_problem") else null, problemTag = "graph_problem_$index"
                     )
-                    if (typed.size > 1) IconAction(Icons.Default.DeleteOutline, t("btn_delete"), modifier = Modifier.testTag("graph_remove_$index"), tint = mutedText) {
+                    if (typed.size > 1) IconAction(Icons.Default.DeleteOutline, t("btn_delete"), modifier = Modifier.padding(top = 32.dp).testTag("graph_remove_$index"), tint = mutedText) {
                         typed = typed.filterIndexed { i, _ -> i != index }
-                        active = 0
+                        cursors.forEach { it.selection = null }
+                        active = (if (index < active) active - 1 else active).coerceIn(0, typed.lastIndex)
                     }
                 }
             }
             // Signs that are hard to find on a phone keyboard
             Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 listOf("x", "^", "(", ")", "√(", "sin(", "cos(", "tan(", "ln(", "π", "/").forEach { sign ->
-                    MathKey(sign, sign, Modifier.widthIn(min = 48.dp)) { change(active, typed[active] + sign) }
+                    MathKey(sign, sign, Modifier.widthIn(min = 48.dp)) {
+                        val cursor = cursors[active]
+                        val at = cursor.selected(typed[active])
+                        change(active, typed[active].replaceRange(at.min, at.max, sign))
+                        cursor.selection = TextRange(at.min + sign.length)
+                    }
                 }
             }
             if (typed.size < MAX_LINES) OutlineButton(t("graph_add"), Icons.Default.Add, "graph_add", Modifier.padding(horizontal = 16.dp).fillMaxWidth()) { typed = typed + ""; active = typed.lastIndex }

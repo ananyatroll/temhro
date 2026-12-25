@@ -1,5 +1,7 @@
 package com.example.ui.tools.ui
 
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.foundation.gestures.detectTapGestures
 import com.example.ads.AdManager
 import com.example.ui.components.tourSpot
 import com.example.ui.components.RowIcon
@@ -38,15 +40,14 @@ import kotlinx.coroutines.delay
 @Composable
 fun StudentToolsSidebar(viewModel: StudyViewModel, isOpen: Boolean, onClose: () -> Unit) {
     AnimatedVisibility(visible = isOpen, enter = fadeIn(), exit = fadeOut()) {
-        val noRipple = remember { MutableInteractionSource() }
-        Box(Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.55f)).clickable(noRipple, null, onClick = onClose)) {
+        val close by rememberUpdatedState(onClose)
+        Box(Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.55f)).pointerInput(Unit) { detectTapGestures { close() } }) {
             Box(
                 Modifier
                     .animateEnterExit(slideInHorizontally { -it }, slideOutHorizontally { -it })
                     .fillMaxHeight().widthIn(max = 360.dp).fillMaxWidth(0.88f)
                     .clip(RoundedCornerShape(topEnd = 28.dp, bottomEnd = 28.dp))
                     .studyPage()
-                    .clickable(noRipple, null) { }
             ) { ToolMenu(viewModel, onClose) }
         }
     }
@@ -65,10 +66,10 @@ private fun ToolMenu(viewModel: StudyViewModel, onClose: () -> Unit) {
     fun t(key: String) = TranslationManager.get(key, lang)
 
     var now by remember { mutableLongStateOf(System.currentTimeMillis()) }
-    LaunchedEffect(Unit) {
+    LaunchedEffect(timer.isRunning) {
         while (true) {
-            delay(1000L)
             now = System.currentTimeMillis()
+            delay(if (timer.isRunning) 1000L else 30_000L)
         }
     }
 

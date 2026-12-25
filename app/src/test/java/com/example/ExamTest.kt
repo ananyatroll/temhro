@@ -1,6 +1,11 @@
 package com.example
 
 import android.app.Application
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.ui.test.click
+import androidx.compose.ui.test.onRoot
+import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertTextContains
 import androidx.compose.ui.test.junit4.createComposeRule
@@ -146,6 +151,56 @@ class ExamTest {
     val later = studyViewModel(app).also { model -> rule.waitFor(20_000) { !model.isLibraryLoading.value && model.subjects.value.any { !model.isSubjectLocked(it) } } }
     repeat(2) { later.visit() }
     assertEquals(shown.size, shown.toSet().size)
+  }
+
+  private fun examsCompleted() = runBlocking { AppDatabase.getDatabase(app).educationDao().getUserProgressDirect()!!.examsCompleted }
+
+  @Test
+  fun anExamIsScoredOnceAndASavedOneWithoutQuestionsIsForgotten() {
+    val model = open()
+    rule.setContent { MyApplicationTheme { ContentPlayView(model) } }
+    model.startExam()
+    model.finishExam()
+    rule.waitFor(10_000) { examsCompleted() == 1 }
+    model.finishExam()
+    model.reviewExam()
+    model.finishExam()
+    rule.waitForIdle()
+    Thread.sleep(300)
+    rule.waitForIdle()
+    assertEquals(1, examsCompleted())
+    model.resetPlayState()
+
+    model.startExam()
+    val prefs = app.getSharedPreferences("offline_study_local_cache", 0)
+    val saved = com.example.data.SavedExam.from(prefs.getString("exam_in_progress", null)!!)!!
+    prefs.edit().putString("exam_in_progress", saved.copy(questionIds = listOf("gone")).toJson()).commit()
+    val later = studyViewModel(app)
+    rule.waitFor(20_000) { !prefs.contains("exam_in_progress") }
+    assertFalse(later.showContentPlayView.value)
+  }
+
+  @Test
+  fun aTapOnAPageDoesNotReachThePageUnderIt() {
+    val model = open()
+    var taps = 0
+    model.activeSubject.value = model.subjects.value.first { it.id == "biology" }
+    rule.setContent {
+      MyApplicationTheme {
+        androidx.compose.foundation.layout.Box(androidx.compose.ui.Modifier.fillMaxSize().clickable { taps++ })
+        ContentPlayView(model)
+      }
+    }
+    rule.waitFor(20_000) { model.activeNotes.value.isNotEmpty() }
+    model.showNotesTableOfContents.value = true
+    rule.waitForIdle()
+    rule.onRoot().performTouchInput { click(androidx.compose.ui.geometry.Offset(width - 3f, height - 3f)) }
+    model.showNotesTableOfContents.value = false
+    model.showNotesView.value = true
+    rule.waitForIdle()
+    rule.onRoot().performTouchInput { click(androidx.compose.ui.geometry.Offset(width - 3f, height / 2f)) }
+    rule.waitForIdle()
+    assertEquals(0, taps)
   }
 
   private fun StudyViewModel.watch(page: String, stops: List<String>) {

@@ -88,8 +88,13 @@ data class ExamQuestion(
     @get:Ignore
     val grade: String get() = GRADE_ID.find(id)?.let { "Grade ${it.groupValues[1]}" } ?: "EUEE"
 
+    /** Without the number and label it had in its own book, such as "Q523. [Algebra] [Easy]": the app has its own order. */
+    @get:Ignore
+    val shownText: String get() = questionText.replaceFirst(BOOK_LABEL, "")
+
     private companion object {
         val GRADE_ID = Regex("^(?:soc_)?g(9|1[0-2])_")
+        val BOOK_LABEL = Regex("""^(?:Q?\d+\.?\s*(?=[\[(]))?(?:\[[^\]]*\]\s*)*?(?:\[[^\]]*\b(?:Easy|Medium|Hard)\]|\((?:Easy|Medium|Hard)\))\.?\s*""")
     }
 }
 
