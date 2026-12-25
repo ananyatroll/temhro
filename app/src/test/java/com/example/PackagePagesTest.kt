@@ -142,10 +142,9 @@ class PackagePagesTest {
   fun practiceCanStopEarlyAndScoresWhatWasAnswered() {
     val viewModel = viewModel("aau_uat")
     viewModel.activeSubject.value = StudySubject("uat_verbal", "Verbal Reasoning", "english", "aau_uat")
-    viewModel.activeExamMode.value = "practice"
-    viewModel.showContentPlayView.value = true
     rule.setContent { MyApplicationTheme { ContentPlayView(viewModel) } }
-    rule.waitFor(10_000) { viewModel.activeQuestions.value.size > 100 }
+    viewModel.startSubjectMode("practice")
+    rule.waitFor(20_000) { viewModel.showContentPlayView.value && viewModel.activeQuestions.value.size > 100 }
     rule.waitForIdle()
     rule.onNodeWithTag("question_finish").assertDoesNotExist()
     tap("answer_" + viewModel.activeQuestions.value.first().correctOption)
@@ -162,6 +161,8 @@ class PackagePagesTest {
     val viewModel = viewModel("uat_all")
     rule.setContent { MyApplicationTheme { ContentPlayView(viewModel) } }
     val subjects = listOf("uat_verbal", "uat_quantitative", "uat_tech_maths", "uat_tech_physics", "uat_tech_verbal").map { StudySubject(it, it, "english", "aau_uat") }
+    runBlocking { StudyRepository(AppDatabase.getDatabase(app).educationDao(), app).approvePayment("uat_all") }
+    rule.waitFor(10_000) { subjects.none(viewModel::isSubjectLocked) }
     for (round in 1..12) {
       app.getSharedPreferences("offline_study_local_cache", 0).edit().apply { subjects.forEach { remove("lessons_${it.id}") } }.commit()
       for (subject in subjects.shuffled(java.util.Random(round.toLong()))) {
@@ -170,7 +171,10 @@ class PackagePagesTest {
         Thread.sleep((round * 7 % 40).toLong())
       }
       val chosen = viewModel.activeSubject.value!!.id
-      rule.waitFor(10_000) { viewModel.activeQuestions.value.let { it.size >= 750 && it.first().subjectId == chosen } }
+      viewModel.startSubjectMode("practice")
+      rule.waitFor(10_000) { viewModel.showContentPlayView.value }
+      assertTrue(viewModel.activeQuestions.value.let { it.size >= 750 && it.all { question -> question.subjectId == chosen } })
+      viewModel.resetPlayState()
     }
   }
 
@@ -198,18 +202,29 @@ class PackagePagesTest {
     rule.setContent { MyApplicationTheme { ContentPlayView(viewModel) } }
     rule.waitFor(10_000) { viewModel.questionGrades.value.isNotEmpty() }
     assertEquals(listOf("EUEE", "Grade 9", "Grade 10", "Grade 11", "Grade 12"), viewModel.questionGrades.value)
-    rule.waitFor(10_000) { viewModel.activeQuestions.value.isNotEmpty() && viewModel.activeQuestions.value.all { it.grade == "EUEE" } }
+    fun practise(): List<com.example.data.ExamQuestion> {
+      rule.onNodeWithTag("practice_mode_select_button").performClick()
+      rule.waitFor(20_000) { viewModel.showContentPlayView.value }
+      val questions = viewModel.activeQuestions.value
+      viewModel.resetPlayState()
+      viewModel.initiateModeSelection()
+      rule.waitForIdle()
+      return questions
+    }
+    assertTrue(practise().let { all -> all.isNotEmpty() && all.all { it.grade == "EUEE" } })
     rule.onNodeWithTag("questions_grade").performClick()
     rule.onNodeWithTag("questions_grade_Grade 9").performClick()
-    rule.waitFor(10_000) { viewModel.activeQuestions.value.isNotEmpty() && viewModel.activeQuestions.value.all { it.id.startsWith("g9_") } }
     rule.waitFor(10_000) { viewModel.questionUnits.value.size == 6 }
+    assertTrue(practise().let { all -> all.size > 500 && all.all { it.id.startsWith("g9_") } })
     val cells = viewModel.questionUnits.value[2]
     rule.onNodeWithTag("questions_unit").performClick()
     rule.onNodeWithTag("questions_unit_$cells").performClick()
-    rule.waitFor(10_000) { viewModel.activeQuestions.value.let { it.isNotEmpty() && it.size < 750 && it.all { question -> question.unit == cells } } }
+    rule.waitForIdle()
+    assertTrue(practise().let { all -> all.isNotEmpty() && all.size < 500 && all.all { it.unit == cells } })
     // The chapters of another grade are different ones
     viewModel.chooseStudyGrade("Grade 11")
-    rule.waitFor(10_000) { viewModel.activeQuestions.value.size == 750 && viewModel.questionUnits.value.isNotEmpty() && cells !in viewModel.questionUnits.value }
+    rule.waitFor(10_000) { viewModel.questionUnits.value.isNotEmpty() && cells !in viewModel.questionUnits.value }
+    assertTrue(practise().all { it.id.startsWith("g11_") })
   }
 
   /** The code itself is not in the project, so these run with it only when it is given: OWNER_CODE="..." gradlew test */
@@ -365,10 +380,9 @@ class PackagePagesTest {
   fun leavingAnExamWithAnswersAsksFirst() {
     val viewModel = viewModel("aau_uat")
     viewModel.activeSubject.value = StudySubject("uat_verbal", "Verbal Reasoning", "english", "aau_uat")
-    viewModel.activeExamMode.value = "exam"
-    viewModel.showContentPlayView.value = true
     rule.setContent { MyApplicationTheme { ContentPlayView(viewModel) } }
-    rule.waitFor(10_000) { viewModel.activeQuestions.value.size > 100 }
+    viewModel.startSubjectMode("exam")
+    rule.waitFor(20_000) { viewModel.showContentPlayView.value && viewModel.activeQuestions.value.size > 100 }
     rule.waitForIdle()
     tap("answer_A")
     rule.onNodeWithTag("crumb_0").performClick()

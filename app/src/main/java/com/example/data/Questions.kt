@@ -1,0 +1,43 @@
+package com.example.data
+
+import org.json.JSONArray
+import org.json.JSONObject
+import kotlin.random.Random
+
+/** Most subjects have no grades: then every question fits. */
+fun questionsOfGrade(questions: List<ExamQuestion>, grade: String): List<ExamQuestion> = questions.filter { it.grade == grade }.ifEmpty { questions }
+
+fun questionsOfUnit(questions: List<ExamQuestion>, unit: String): List<ExamQuestion> =
+    if (unit == "All") questions else unitKey(unit).let { key -> questions.filter { unitKey(it.unit) == key } }
+
+/** New questions first, so none comes back before all have had their turn. */
+fun newFirst(questions: List<ExamQuestion>, seen: Set<String>, random: Random = Random.Default): List<ExamQuestion> {
+    val (old, new) = questions.partition { it.id in seen }
+    return new.shuffled(random) + old.shuffled(random)
+}
+
+/** How long an exam can be. A chapter with fewer questions gives one exam with all of them. */
+fun examSizes(available: Int): List<Int> = listOf(20, 50, 100).filter { it <= available }.ifEmpty { listOf(available).filter { it > 0 } }
+
+/** A minute and a half for each question, on one clock. */
+fun examSeconds(questions: Int): Int = questions * 90
+
+/** An exam in progress, kept on the phone so a call or an empty battery does not end it. */
+data class SavedExam(val subjectId: String, val endsAt: Long, val questionIds: List<String>, val answers: Map<String, String>, val flags: Set<String>, val index: Int) {
+    fun toJson(): String = JSONObject()
+        .put("subject", subjectId).put("ends", endsAt).put("index", index)
+        .put("questions", JSONArray(questionIds)).put("answers", JSONObject(answers)).put("flags", JSONArray(flags))
+        .toString()
+
+    companion object {
+        fun from(json: String): SavedExam? = runCatching {
+            val saved = JSONObject(json)
+            fun list(key: String) = saved.getJSONArray(key).let { all -> List(all.length(), all::getString) }
+            val answers = saved.getJSONObject("answers")
+            SavedExam(
+                saved.getString("subject"), saved.getLong("ends"), list("questions"),
+                answers.keys().asSequence().associateWith(answers::getString), list("flags").toSet(), saved.getInt("index")
+            )
+        }.getOrNull()
+    }
+}

@@ -1,5 +1,7 @@
 package com.example.ui.screens
 
+import com.example.ui.components.PageTour
+import com.example.ui.components.tourSpot
 import com.example.ads.AdManager
 import com.example.data.unitsInOrder
 import com.example.data.unitKey
@@ -53,7 +55,6 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
-import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -135,8 +136,7 @@ private fun FlashcardSubjects(subjects: List<StudySubject>, viewModel: StudyView
                                 viewModel.activeSubject.value = subject
                                 viewModel.showFlashcardSubjectDetailId.value = subject.id
                                 viewModel.selectedFlashcardUnit.value = "All"
-                                viewModel.currentFlashcardIndex.value = 0
-                                viewModel.isFlashcardFlipped.value = false
+                                viewModel.shuffleCards()
                             }
                         },
                         start = { CourseIcon(subject.name, size = 48.dp, isLocked = locked) }
@@ -161,7 +161,8 @@ private fun FlashcardDeck(subject: StudySubject, viewModel: StudyViewModel) {
     val savedIds by viewModel.savedFlashcardsSet.collectAsState()
     val content by viewModel.subjectContent.collectAsState()
     var show by remember(subject.id) { mutableStateOf("all") }
-    var shuffle by remember(subject.id) { mutableIntStateOf(0) }
+    var tourStop by remember { mutableStateOf<String?>(null) }
+    val order by viewModel.cardOrder.collectAsState()
     fun t(key: String) = TranslationManager.get(key, lang)
     val look = packageLook(subject.packageId)
 
@@ -180,9 +181,9 @@ private fun FlashcardDeck(subject: StudySubject, viewModel: StudyViewModel) {
     val units = remember(gradeCards) { unitsInOrder(gradeCards.mapNotNullTo(HashSet(), ::unitOf)) }
     // Unit 1 means something else in every grade, so units wait until a grade is chosen
     val offersUnits = units.size > 1 && (grades.size < 2 || grade in grades)
-    val inUnit = remember(gradeCards, unit, offersUnits, shuffle) {
+    val inUnit = remember(gradeCards, unit, offersUnits, order) {
         val picked = if (!offersUnits || unit == "All") gradeCards else gradeCards.filter { card -> unitOf(card)?.let(::unitKey) == unitKey(unit) }
-        picked.shuffled(java.util.Random((subject.id.hashCode() + shuffle).toLong()))
+        picked.shuffled(java.util.Random(order.toLong()))
     }
     fun isKnown(card: Flashcard) = card.id in masteredIds || card.isKnown
     val deck = remember(inUnit, show, masteredIds, hardIds) {
@@ -206,7 +207,7 @@ private fun FlashcardDeck(subject: StudySubject, viewModel: StudyViewModel) {
             backTag = "flashcards_all_subjects",
             crumbs = listOf(Crumb(packageCrumb(subject.packageId, ::t)) { viewModel.currentTab.value = "home" }, Crumb(t("flashcards_title")) { viewModel.showAllFlashcardSubjects() })
         ) {
-            IconAction(Icons.Default.Shuffle, t("cards_shuffle")) { shuffle += 1; goTo(0) }
+            IconAction(Icons.Default.Shuffle, t("cards_shuffle"), Modifier.tourSpot("card_shuffle"), onClick = viewModel::shuffleCards)
         }
 
         if (allCards == null) {
@@ -218,7 +219,7 @@ private fun FlashcardDeck(subject: StudySubject, viewModel: StudyViewModel) {
             return@Column
         }
 
-        Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp).tourSpot("card_choose"), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             if (grades.size > 1) Picker(t("pick_grade"), (grades + "All").map { if (it == "All") PickerOption(it, t("filter_all_grades"), t("filter_grades_short")) else PickerOption(it, it) }, if (grade in grades) grade else "All", "cards_grade", Modifier.weight(1f)) {
                 viewModel.chooseStudyGrade(it)
                 goTo(0)
@@ -265,19 +266,19 @@ private fun FlashcardDeck(subject: StudySubject, viewModel: StudyViewModel) {
                 }) { Text(t("cards_open_note"), color = MaterialTheme.colorScheme.onSurface) }
             }
             val isSaved = card.id in savedIds
-            IconAction(if (isSaved) Icons.Default.Bookmark else Icons.Default.BookmarkBorder, t(if (isSaved) "btn_unsave" else "btn_save"), tint = if (isSaved) accentText else mutedText) { viewModel.toggleSaveFlashcard(card.id) }
+            IconAction(if (isSaved) Icons.Default.Bookmark else Icons.Default.BookmarkBorder, t(if (isSaved) "btn_unsave" else "btn_save"), Modifier.tourSpot("card_save"), tint = if (isSaved) accentText else mutedText) { viewModel.toggleSaveFlashcard(card.id) }
         }
 
         StepSlider(position to card, { it.first }, Modifier.weight(1f)) { (_, card) ->
-            Box(Modifier.padding(horizontal = 16.dp)) {
+            Box(Modifier.padding(horizontal = 16.dp).tourSpot("card_flip")) {
                 FlippableCard(card, isFlipped, look.color, t("cards_question"), t("cards_answer"), t("cards_tap")) {
                     viewModel.isFlashcardFlipped.value = !isFlipped
                 }
             }
         }
 
-        Row(Modifier.fillMaxWidth().padding(16.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            if (isFlipped) {
+        Row(Modifier.fillMaxWidth().padding(16.dp).tourSpot("card_rate"), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            if (isFlipped || tourStop == "card_rate") {
                 OutlineButton(t("cards_still_learning"), null, "card_hard", Modifier.weight(1f)) { rate(knows = false) }
                 PrimaryButton(t("cards_i_know_it"), null, "card_known", Modifier.weight(1f)) { rate(knows = true) }
             } else {
@@ -286,6 +287,7 @@ private fun FlashcardDeck(subject: StudySubject, viewModel: StudyViewModel) {
             }
         }
     }
+    if (deck.isNotEmpty()) PageTour(viewModel, "cards", listOf("card_choose", "card_flip", "card_rate", "card_shuffle", "card_save")) { tourStop = it }
 }
 
 @Composable

@@ -9,7 +9,7 @@ import androidx.compose.ui.platform.LocalView
 import android.view.HapticFeedbackConstants
 import android.os.Build
 import com.example.ui.Confirmation
-import com.example.ui.theme.ReaderBgDark
+import com.example.ui.theme.mutedText
 import com.example.ui.theme.CardShape
 import com.example.ui.theme.ControlShape
 import androidx.activity.compose.BackHandler
@@ -135,12 +135,13 @@ private fun CheckingRing(size: Dp = 112.dp) {
     val angle by transition.animateFloat(
         0f, 360f, infiniteRepeatable(tween(1000, easing = LinearEasing), RepeatMode.Restart), label = "angle"
     )
+    val track = lineColor
     Canvas(Modifier.size(size)) {
         val side = this.size.minDimension
         val stroke = Stroke(side * 0.06f, cap = StrokeCap.Round)
         val topLeft = Offset(side * 0.1f, side * 0.1f)
         val arc = Size(side * 0.8f, side * 0.8f)
-        drawArc(Color(0xFF3A4861), 0f, 360f, false, topLeft, arc, style = stroke)
+        drawArc(track, 0f, 360f, false, topLeft, arc, style = stroke)
         drawArc(EmeraldPrimary, angle, 90f, false, topLeft, arc, style = stroke)
     }
 }
@@ -159,8 +160,8 @@ fun ActivationOverlay(state: ActivationState?, currentLang: String, onDone: () -
     BoxWithConstraints(
         modifier = Modifier
             .fillMaxSize()
-            .background(ReaderBgDark)
-            .behindGlass(isDark = true)
+            .background(MaterialTheme.colorScheme.background)
+            .behindGlass()
             .pointerInput(Unit) { detectTapGestures { } } // nothing behind can be pressed
             .testTag("activation_overlay"),
         contentAlignment = Alignment.TopCenter
@@ -193,11 +194,11 @@ private fun OverlayTexts(title: String, message: String) {
         Text(
             title,
             style = MaterialTheme.typography.headlineSmall.copy(fontWeight = FontWeight.Bold),
-            color = Color.White,
+            color = MaterialTheme.colorScheme.onSurface,
             textAlign = TextAlign.Center
         )
         Spacer(Modifier.height(8.dp))
-        Text(message, style = MaterialTheme.typography.bodyMedium, color = Color(0xFFCBD5E1), textAlign = TextAlign.Center)
+        Text(message, style = MaterialTheme.typography.bodyMedium, color = mutedText, textAlign = TextAlign.Center)
     }
 }
 
@@ -219,7 +220,7 @@ private fun SuccessContent(state: ActivationState, t: (String) -> String, onDone
             val unlocked = state as? ActivationState.Unlocked
             if (unlocked != null) {
                 OverlayTexts(t("activation_success_title"), t("activation_success_desc"))
-                Column(Modifier.padding(top = 24.dp).fillMaxWidth().glass(CardShape, isDark = true).padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Column(Modifier.padding(top = 24.dp).fillMaxWidth().glass(CardShape).padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     unlocked.packageName?.let { ReceiptRow(t("activation_package"), it) }
                     ReceiptRow(t("phone_number_label"), unlocked.phone)
                 }
@@ -234,11 +235,11 @@ private fun SuccessContent(state: ActivationState, t: (String) -> String, onDone
 @Composable
 private fun ReceiptRow(label: String, value: String) {
     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
-        Text(label, style = MaterialTheme.typography.bodyMedium, color = Color(0xFF94A3B8), modifier = Modifier.weight(0.45f))
+        Text(label, style = MaterialTheme.typography.bodyMedium, color = mutedText, modifier = Modifier.weight(0.45f))
         Text(
             value,
             style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Bold),
-            color = Color.White,
+            color = MaterialTheme.colorScheme.onSurface,
             textAlign = TextAlign.End,
             modifier = Modifier.weight(0.55f)
         )

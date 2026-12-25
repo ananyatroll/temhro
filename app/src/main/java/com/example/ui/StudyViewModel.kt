@@ -13,6 +13,7 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.*
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
 import java.time.DayOfWeek
 import java.time.LocalDate
@@ -311,7 +312,17 @@ class StudyViewModel(application: Application) : AndroidViewModel(application) {
         closeToolsSidebar()
     }
 
+    /** The pages whose own short tour the student has had. */
+    val pageToursSeen = MutableStateFlow(sharedPrefs.getStringSet("page_tours_seen", null).orEmpty().toSet())
+
+    fun endPageTour(page: String) {
+        pageToursSeen.value += page
+        sharedPrefs.edit().putStringSet("page_tours_seen", pageToursSeen.value).apply()
+    }
+
     fun showTourAgain() {
+        pageToursSeen.value = emptySet()
+        sharedPrefs.edit().remove("page_tours_seen").apply()
         currentTab.value = "home"
         wantsTour.value = true
     }
@@ -547,27 +558,46 @@ class StudyViewModel(application: Application) : AndroidViewModel(application) {
     private fun gradeOf(classLevel: String?): String =
         listOf("EUEE", "Grade 9", "Grade 10", "Grade 11", "Grade 12").firstOrNull { it in (classLevel ?: "Grade 12 EUEE Prep") } ?: "All"
 
-    // Practice/Exam view - Shuffles questions freshly on every entry and re-entry
-    val questionShuffleTrigger = MutableStateFlow(0)
+    private val rawQuestions = activeSubject.flatMapLatest { subject ->
+        if (subject == null) flowOf(emptyList()) else repository.getQuestionsBySubject(subject.id)
+    }
 
-    private val rawQuestions = combine(
-        activeSubject,
-        questionShuffleTrigger
-    ) { subject, _ -> subject }
-        .flatMapLatest { subject ->
-            if (subject == null) flowOf(emptyList())
-            else repository.getQuestionsBySubject(subject.id)
+    private val gradeQuestions = combine(rawQuestions, studyGrade, ::questionsOfGrade)
+        .flowOn(Dispatchers.Default).shareIn(viewModelScope, SharingStarted.WhileSubscribed(5000), replay = 1)
+
+    /** The questions of this sitting. They stay as they are until the student leaves. */
+    val activeQuestions = MutableStateFlow<List<ExamQuestion>>(emptyList())
+
+    // Which questions the student has had, for each subject
+    private val roundPrefs by lazy { application.getSharedPreferences("question_rounds", Context.MODE_PRIVATE) }
+    private var seenSubject: String? = null
+    private var seenQuestions: Set<String> = emptySet()
+    private var lastSeenQuestion: String? = null
+
+    private suspend fun questionsForSitting(subject: StudySubject): List<ExamQuestion> {
+        // Nothing is called empty while the lessons are still being put in the database
+        val all = withTimeoutOrNull(60_000L) {
+            combine(repository.getQuestionsBySubject(subject.id), isLibraryLoading) { questions, isLoading -> questions.takeIf { it.isNotEmpty() || !isLoading } }.first { it != null }
+        }.orEmpty()
+        return withContext(Dispatchers.Default) {
+            val fitting = questionsOfUnit(questionsOfGrade(all, studyGrade.value), questionUnit.value)
+            var seen: Set<String> = roundPrefs.getStringSet(subject.id, null).orEmpty().toSet()
+            if (fitting.all { it.id in seen }) {
+                // All had their turn. The very last one waits, so it is not the first of the new round
+                seen = seen - fitting.map { it.id }.toSet() + listOfNotNull(lastSeenQuestion)
+            }
+            seenSubject = subject.id
+            seenQuestions = seen
+            newFirst(fitting, seen)
         }
-        
-    // Most subjects have no grades: then every question fits
-    private val gradeQuestions = combine(rawQuestions, studyGrade) { questions, grade ->
-        questions.filter { it.grade == grade }.ifEmpty { questions }
-    }.flowOn(Dispatchers.Default).shareIn(viewModelScope, SharingStarted.WhileSubscribed(5000), replay = 1)
+    }
 
-    val activeQuestions: StateFlow<List<ExamQuestion>> = combine(gradeQuestions, questionUnit, questionShuffleTrigger) { questions, unit, trigger ->
-        val filtered = if (unit == "All") questions else unitKey(unit).let { key -> questions.filter { unitKey(it.unit) == key } }
-        if (trigger > 0) filtered.shuffled(java.util.Random(trigger.toLong())) else filtered
-    }.flowOn(Dispatchers.Default).stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
+    fun questionShown(question: ExamQuestion) {
+        lastSeenQuestion = question.id
+        if (question.subjectId != seenSubject || question.id in seenQuestions) return
+        seenQuestions = seenQuestions + question.id
+        roundPrefs.edit().putStringSet(question.subjectId, seenQuestions).apply()
+    }
 
     /** Every card of the open subject; null while they load. */
     val subjectFlashcards: StateFlow<List<Flashcard>?> = activeSubject.flatMapLatest { subject ->
@@ -617,7 +647,10 @@ class StudyViewModel(application: Application) : AndroidViewModel(application) {
 
     // Practice / Exam Selection & Play
     val showModeSelectionModal = MutableStateFlow(false)
-    val activeExamMode = MutableStateFlow<String?>(null) // "practice" or "exam"
+    val activeExamMode = MutableStateFlow<String?>(null) // "practice", "exam" or "review" of the answers afterwards
+    val showExamStart = MutableStateFlow(false)
+    val examFlags = MutableStateFlow<Set<String>>(emptySet())
+    val examTimeIsUp = MutableStateFlow(false)
     val showContentPlayView = MutableStateFlow(false) // Whether notes, questions, or practice is being actively read/taken
     val contentLoading = MutableStateFlow(false)
 
@@ -625,9 +658,9 @@ class StudyViewModel(application: Application) : AndroidViewModel(application) {
     val userSelectedAnswers = MutableStateFlow<Map<String, String>>(emptyMap()) // QuestionId -> Selected Option "A", "B"...
     val revealedAnswers = MutableStateFlow<Set<String>>(emptySet()) // Revealed question IDs (for Exams / Practice modes)
 
-    // Countdown Timer logic for Exam Mode
-    val isTimerActive = MutableStateFlow(false)
-    val timerRemainingSeconds = MutableStateFlow(60) // 60 seconds for quick fun, or customizable
+    // One clock for the whole exam
+    val timerRemainingSeconds = MutableStateFlow(0)
+    private var examEndsAt = 0L
     private var timerJob: Job? = null
 
     // Score evaluation flow
@@ -934,57 +967,88 @@ class StudyViewModel(application: Application) : AndroidViewModel(application) {
         }
     }
 
-    // Timer actions
-    fun startTimer(durationSeconds: Int = 120) {
+    /** Follows the clock on the wall, so it goes on while the app is closed, as in a real exam. */
+    private fun runExamClock(endsAt: Long) {
+        examEndsAt = endsAt
+        fun left() = ((endsAt - System.currentTimeMillis() + 999) / 1000).toInt().coerceAtLeast(0)
+        timerRemainingSeconds.value = left()
         timerJob?.cancel()
-        timerRemainingSeconds.value = durationSeconds
-        isTimerActive.value = true
         timerJob = viewModelScope.launch {
-            while (isTimerActive.value && timerRemainingSeconds.value > 0) {
-                delay(1000)
-                timerRemainingSeconds.value -= 1
+            while (left() > 0) {
+                timerRemainingSeconds.value = left()
+                delay(500)
             }
-            if (timerRemainingSeconds.value == 0 && isTimerActive.value) {
-                // Auto advance to next question or finish exam
-                val curIdx = currentQuestionIndex.value
-                val total = activeQuestions.value.size
-                if (curIdx < total - 1) {
-                    currentQuestionIndex.value = curIdx + 1
-                    startTimer(120)
-                } else {
-                    finishExam()
-                }
-            }
+            timerRemainingSeconds.value = 0
+            examTimeIsUp.value = true
+            finishExam()
         }
     }
 
-    fun resetQuestionTimer(durationSeconds: Int = 120) {
-        if (activeExamMode.value == "exam") {
-            startTimer(durationSeconds)
-        }
-    }
-
-    fun togglePauseTimer() {
-        if (isTimerActive.value) {
-            isTimerActive.value = false
-            timerJob?.cancel()
-        } else {
-            startTimer(timerRemainingSeconds.value)
-        }
+    /** The explanation of the exam page does not cost the student time. */
+    fun restartExamClock() {
+        if (activeExamMode.value != "exam") return
+        runExamClock(System.currentTimeMillis() + examSeconds(activeQuestions.value.size) * 1000L)
+        saveExam()
     }
 
     fun stopTimer() {
-        isTimerActive.value = false
         timerJob?.cancel()
+    }
+
+    fun goToQuestion(index: Int) {
+        currentQuestionIndex.value = index.coerceIn(0, activeQuestions.value.lastIndex.coerceAtLeast(0))
+        saveExam()
+    }
+
+    fun toggleExamFlag(questionId: String) {
+        examFlags.value = examFlags.value.let { if (questionId in it) it - questionId else it + questionId }
+        saveExam()
+    }
+
+    private fun saveExam() {
+        val subject = activeSubject.value ?: return
+        if (activeExamMode.value != "exam" || showScoreResultModal.value) return
+        val exam = SavedExam(subject.id, examEndsAt, activeQuestions.value.map { it.id }, userSelectedAnswers.value, examFlags.value, currentQuestionIndex.value)
+        sharedPrefs.edit().putString("exam_in_progress", exam.toJson()).apply()
+    }
+
+    private fun forgetSavedExam() = sharedPrefs.edit().remove("exam_in_progress").apply()
+
+    /** The app was closed during an exam: the student goes on where they were, with the time that is left. */
+    private suspend fun continueSavedExam() {
+        val exam = SavedExam.from(sharedPrefs.getString("exam_in_progress", null) ?: return) ?: return forgetSavedExam()
+        isLibraryLoading.first { !it }
+        val questions = withTimeoutOrNull(20_000L) {
+            repository.getQuestionsBySubject(exam.subjectId).map { all -> all.associateBy { it.id }.let { byId -> exam.questionIds.mapNotNull(byId::get) } }
+                .first { it.size == exam.questionIds.size }
+        }
+        // What the student bought is read from the database first; until then every subject looks locked
+        val subject = withTimeoutOrNull(5_000L) {
+            combine(subjects, userProgress, entitlements) { all, _, _ -> all.firstOrNull { it.id == exam.subjectId && !isSubjectLocked(it) } }.first { it != null }
+        }
+        if (questions.isNullOrEmpty() || subject == null) return
+        if (activeSubject.value != null || showContentPlayView.value) return
+        activeSubject.value = subject
+        activeQuestions.value = questions
+        userSelectedAnswers.value = exam.answers
+        revealedAnswers.value = emptySet()
+        examFlags.value = exam.flags
+        currentQuestionIndex.value = exam.index
+        examTimeIsUp.value = false
+        activeExamMode.value = "exam"
+        showContentPlayView.value = true
+        runExamClock(exam.endsAt)
     }
 
     fun finishExam() {
         stopTimer()
+        forgetSavedExam()
         val answers = userSelectedAnswers.value
-        // Stopping early scores the questions the student reached, not the whole list
-        val reached = maxOf(currentQuestionIndex.value, activeQuestions.value.indexOfLast { it.id in answers })
-        val questions = activeQuestions.value.take(reached + 1)
-        val correct = questions.count { answers[it.id] == it.correctOption }
+        val all = activeQuestions.value
+        // In an exam a question without an answer is wrong. In practice only the questions the student reached count
+        val questions = if (activeExamMode.value == "exam") all
+            else all.take(maxOf(currentQuestionIndex.value, all.indexOfLast { it.id in answers }) + 1)
+        val correct = questions.count { answers[it.id].equals(it.correctOption, ignoreCase = true) }
         correctAnswersCount.value = correct
         questionsCount.value = questions.size
         calculatedScorePercent.value = if (questions.isNotEmpty()) (correct * 100) / questions.size else 0
@@ -994,6 +1058,14 @@ class StudyViewModel(application: Application) : AndroidViewModel(application) {
         }
         showScoreResultModal.value = true
         viewModelScope.launch { repository.incrementExamScore(correct * 10) }
+    }
+
+    /** After an exam: every question again, with the right answer and why. */
+    fun reviewExam() {
+        showScoreResultModal.value = false
+        revealedAnswers.value = activeQuestions.value.map { it.id }.toSet()
+        currentQuestionIndex.value = 0
+        activeExamMode.value = "review"
     }
 
     // Free Trial Limitation Checking Logic
@@ -1106,7 +1178,6 @@ class StudyViewModel(application: Application) : AndroidViewModel(application) {
             return
         }
 
-        questionShuffleTrigger.value += 1
         activeSubject.value = subject
         showStudyOptionsModal.value = true
     }
@@ -1224,6 +1295,11 @@ class StudyViewModel(application: Application) : AndroidViewModel(application) {
         .flowOn(Dispatchers.Default)
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
 
+    /** How long an exam with the chosen grade and chapter can be. */
+    val examSizeChoices: StateFlow<List<Int>> = combine(gradeQuestions, questionUnit) { questions, unit -> examSizes(questionsOfUnit(questions, unit).size) }
+        .flowOn(Dispatchers.Default)
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
+
     fun initiateModeSelection() {
         val sub = activeSubject.value ?: subjects.value.firstOrNull()
         if (sub == null) return
@@ -1239,12 +1315,22 @@ class StudyViewModel(application: Application) : AndroidViewModel(application) {
         showModeSelectionModal.value = true
     }
 
-        val showTextbookReader = MutableStateFlow(false)
+    val showTextbookReader = MutableStateFlow(false)
 
     fun startTextbook() {
         showStudyOptionsModal.value = false
         showTextbookReader.value = true
     }
+
+    /** Decides the order of the cards. A new one for every visit, so a deck does not always open on the same card. */
+    val cardOrder = MutableStateFlow(kotlin.random.Random.nextInt())
+
+    fun shuffleCards() {
+        cardOrder.value = kotlin.random.Random.nextInt()
+        currentFlashcardIndex.value = 0
+        isFlashcardFlipped.value = false
+    }
+
     fun startFlashcards() {
         val subject = activeSubject.value ?: subjects.value.firstOrNull()
         if (subject != null) {
@@ -1256,53 +1342,48 @@ class StudyViewModel(application: Application) : AndroidViewModel(application) {
             }
             showFlashcardSubjectDetailId.value = subject.id
             selectedFlashcardUnit.value = "All"
-            currentFlashcardIndex.value = 0
-            isFlashcardFlipped.value = false
+            shuffleCards()
         }
         showStudyOptionsModal.value = false
         currentTab.value = "flashcards"
     }
 
-    fun startSubjectMode(mode: String) { // "practice" or "exam"
-        val sub = activeSubject.value
-        if (sub != null && isSubjectLocked(sub)) {
-            showModeSelectionModal.value = false
+    fun startSubjectMode(mode: String, size: Int = Int.MAX_VALUE) { // "practice" or "exam"
+        val sub = activeSubject.value ?: return
+        showModeSelectionModal.value = false
+        showExamStart.value = false
+        if (isSubjectLocked(sub)) {
             paywallPackageIdForUpgrade.value = offerFor(sub)
             showFreeTrialPaywall.value = true
             return
         }
-        // Increment shuffle trigger so every entrance or re-entrance generates a freshly shuffled question set
-        questionShuffleTrigger.value += 1
         activeExamMode.value = mode
-        showModeSelectionModal.value = false
+        activeQuestions.value = emptyList()
         currentQuestionIndex.value = 0
         userSelectedAnswers.value = emptyMap()
         revealedAnswers.value = emptySet()
+        examFlags.value = emptySet()
+        examTimeIsUp.value = false
 
         viewModelScope.launch {
             contentLoading.value = true
-            // Show the loader only until the questions are ready, never longer than before
-            withTimeoutOrNull(60_000L) { combine(activeQuestions, subjectContent) { questions, content -> questions.isNotEmpty() || content != null }.first { it } }
-            withTimeoutOrNull(1200L) { activeQuestions.first { it.isNotEmpty() } }
+            activeQuestions.value = questionsForSitting(sub).take(size)
             contentLoading.value = false
             showContentPlayView.value = true
-
-            if (mode == "exam") {
-                startTimer(120) // 2 minutes countdown
-            }
+            if (mode == "exam" && activeQuestions.value.isNotEmpty()) restartExamClock()
         }
     }
 
     fun resetPlayState() {
         stopTimer()
-        // Increment shuffle trigger so closing and re-entering the exam/practice tab reshuffles questions
-        questionShuffleTrigger.value += 1
+        if (activeExamMode.value == "exam") forgetSavedExam()
         showContentPlayView.value = false
         showNotesView.value = false
         showNotesTableOfContents.value = false
         showTextbookReader.value = false
         showStudyOptionsModal.value = false
         showModeSelectionModal.value = false
+        showExamStart.value = false
         showSavedMaterialPickerModal.value = false
         showScoreResultModal.value = false
         contentLoading.value = false
@@ -1326,13 +1407,13 @@ class StudyViewModel(application: Application) : AndroidViewModel(application) {
         showTextbookReader.value = true
     }
 
-    /** In practice the first tap is the answer. In an exam it can be changed until the student goes on. */
+    /** In practice the first tap is the answer. In an exam it can be changed until the exam is handed in. */
     fun selectAnswer(questionId: String, option: String) {
         val current = userSelectedAnswers.value.toMutableMap()
         if (questionId !in current) countStudied("questions")
         current[questionId] = option
         userSelectedAnswers.value = current
-        if (activeExamMode.value != "exam") revealedAnswers.value += questionId
+        if (activeExamMode.value == "exam") saveExam() else revealedAnswers.value += questionId
         recordAnsweredQuestion(questionId)
     }
 
@@ -1528,6 +1609,7 @@ class StudyViewModel(application: Application) : AndroidViewModel(application) {
 
     // Last in the class, because it uses values from all over it
     init {
+        viewModelScope.launch { continueSavedExam() }
         viewModelScope.launch(Dispatchers.Default) {
             isLibraryLoading.first { !it }
             // Has the lessons a student can open ready before they are asked for

@@ -232,7 +232,7 @@ private fun HomeHeader(viewModel: StudyViewModel, name: String, packageId: Strin
             }
             Spacer(Modifier.weight(1f))
             if (streak > 0) {
-                HeaderPill("home_streak", { viewModel.streakPage.value = StreakPage.Look }) {
+                HeaderPill("home_streak", { viewModel.streakPage.value = StreakPage.Look }, Modifier.tourSpot("streak")) {
                     Icon(Icons.Default.LocalFireDepartment, contentDescription = t("streak_label"), tint = Color(0xFFF97316), modifier = Modifier.size(24.dp))
                     CountingText(streak, MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.Bold), color = if (isDark) GoldLight else Color(0xFF9A3412))
                 }
@@ -241,7 +241,7 @@ private fun HomeHeader(viewModel: StudyViewModel, name: String, packageId: Strin
             HeaderPill("theme_toggle", { wave(viewModel::toggleDarkTheme) }, Modifier.tourSpot("theme")) {
                 SwapIcon(if (isDark) Icons.Default.DarkMode else Icons.Default.WbSunny, contentDescription = t("profile_dark"), tint = MaterialTheme.colorScheme.onSurface, modifier = Modifier.size(24.dp))
             }
-            HeaderPill("language_button", { choosesLanguage = true }) {
+            HeaderPill("language_button", { choosesLanguage = true }, Modifier.tourSpot("language")) {
                 Icon(Icons.Default.Language, contentDescription = t("pref_lang_title"), tint = MaterialTheme.colorScheme.onSurface, modifier = Modifier.size(24.dp))
             }
         }

@@ -1,5 +1,7 @@
 package com.example.ui.screens
 
+import com.example.ui.components.PageTour
+import com.example.ui.components.tourSpot
 import com.example.ui.components.ChoiceLook
 import com.example.ui.components.ChoiceButton
 import kotlinx.coroutines.delay
@@ -97,6 +99,7 @@ fun NotesReader(
     val paperId by viewModel.readerPaper.collectAsState()
     val textScale by viewModel.readerTextScale.collectAsState()
     var showSettings by remember { mutableStateOf(false) }
+    var tourStop by remember { mutableStateOf<String?>(null) }
     fun t(key: String) = TranslationManager.get(key, lang)
 
     val paper = papers.firstOrNull { it.id == paperId } ?: papers.first { it.id == if (isDarkTheme) "dark" else "white" }
@@ -128,13 +131,13 @@ fun NotesReader(
             backLabel = t("btn_back"),
             crumbs = listOf(Crumb(packageCrumb(subject.packageId, ::t), onClose), Crumb(subject.name.withoutCourseCode) { viewModel.backToContents() })
         ) {
-            IconAction(Icons.Default.FormatSize, t("reader_settings"), modifier = Modifier.testTag("reader_settings")) { showSettings = !showSettings }
+            IconAction(Icons.Default.FormatSize, t("reader_settings"), modifier = Modifier.tourSpot("note_settings").testTag("reader_settings")) { showSettings = !showSettings }
             if (note != null) {
-                IconAction(if (isSaved) Icons.Default.Bookmark else Icons.Default.BookmarkBorder, t(if (isSaved) "btn_unsave" else "btn_save"), modifier = Modifier.testTag("note_bookmark")) { viewModel.toggleSaveNote(note.id) }
+                IconAction(if (isSaved) Icons.Default.Bookmark else Icons.Default.BookmarkBorder, t(if (isSaved) "btn_unsave" else "btn_save"), modifier = Modifier.tourSpot("note_save").testTag("note_bookmark")) { viewModel.toggleSaveNote(note.id) }
             }
         }
 
-        Reveal(showSettings) { ReaderSettings(paper, textScale, viewModel, ::t) }
+        Reveal(showSettings || tourStop == "note_size" || tourStop == "note_paper") { ReaderSettings(paper, textScale, viewModel, ::t) }
 
         if (note == null) {
             EmptyStudyPage(t("notes_empty"), Icons.Default.MenuBook, Modifier.weight(1f), t("browse_courses"), onClose)
@@ -175,10 +178,11 @@ fun NotesReader(
             }
             if (totalNotes > 0) {
                 val isLast = index == totalNotes - 1
-                PrimaryButton(t(if (isLast) "notes_finish" else "btn_next"), null, if (isLast) "mark_completed_button" else "note_next", Modifier.weight(1f), onClick = if (isLast) onMarkCompleted else onNext)
+                PrimaryButton(t(if (isLast) "notes_finish" else "btn_next"), null, if (isLast) "mark_completed_button" else "note_next", Modifier.weight(1f).tourSpot("note_next"), onClick = if (isLast) onMarkCompleted else onNext)
             }
         }
     }
+    if (note != null) PageTour(viewModel, "notes", listOf("note_settings", "note_size", "note_paper", "note_save", "note_next")) { tourStop = it }
 }
 
 @Composable
@@ -187,9 +191,9 @@ private fun ReaderSettings(paper: Paper, textScale: Float, viewModel: StudyViewM
     Surface(color = paper.background, contentColor = paper.text, border = BorderStroke(1.dp, paper.muted.copy(alpha = 0.3f)), modifier = Modifier.fillMaxWidth()) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
             ValueSlider(
-                t("reader_size"), "${Math.round(textScale * 100)}%", textScale, 0.8f..1.8f, steps = 9, tag = "reader_size", ink = paper.text
+                t("reader_size"), "${Math.round(textScale * 100)}%", textScale, 0.8f..1.8f, steps = 9, tag = "reader_size", Modifier.tourSpot("note_size"), ink = paper.text
             ) { viewModel.setReaderTextScale(it) }
-            Row(Modifier.selectableGroup(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Row(Modifier.tourSpot("note_paper").selectableGroup(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 papers.forEach { option ->
                     val selected = option.id == paper.id
                     ChoiceButton(

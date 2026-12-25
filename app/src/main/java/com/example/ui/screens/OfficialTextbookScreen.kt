@@ -1,5 +1,7 @@
 package com.example.ui.screens
 
+import com.example.ui.components.PageTour
+import com.example.ui.components.tourSpot
 import com.example.ads.AdManager
 import com.example.data.ProductCatalog
 import com.example.ui.components.ChoiceLooks
@@ -1400,20 +1402,20 @@ fun InAppPdfTextbookReader(
                 crumbs = listOf(Crumb(viewModel.activeSubject.collectAsState().value?.name?.withoutCourseCode ?: t("books_title"), ::leave))
             ) {
                 if (book != null) {
-                    IconAction(if (zoom.isZoomed) Icons.Default.ZoomOut else Icons.Default.ZoomIn, t(if (zoom.isZoomed) "book_zoom_out" else "book_zoom_in"), modifier = Modifier.testTag("book_zoom")) {
+                    IconAction(if (zoom.isZoomed) Icons.Default.ZoomOut else Icons.Default.ZoomIn, t(if (zoom.isZoomed) "book_zoom_out" else "book_zoom_in"), modifier = Modifier.tourSpot("book_zoom").testTag("book_zoom")) {
                         scope.launch { zoom.toggleAt(Offset(zoom.view.width / 2f, zoom.view.height / 2f)) }
                     }
-                    IconAction(if (isDark) Icons.Default.DarkMode else Icons.Default.WbSunny, t("profile_dark"), modifier = Modifier.testTag("book_dark")) { wave(viewModel::toggleDarkTheme) }
+                    IconAction(if (isDark) Icons.Default.DarkMode else Icons.Default.WbSunny, t("profile_dark"), modifier = Modifier.tourSpot("book_dark").testTag("book_dark")) { wave(viewModel::toggleDarkTheme) }
                 }
-                IconAction(Icons.Default.FormatListBulleted, t("book_contents")) { showTocModal = true }
-                IconAction(if (isBookmarked) Icons.Default.Bookmark else Icons.Default.BookmarkBorder, t(if (isBookmarked) "btn_unsave" else "btn_save")) { viewModel.toggleSaveTextbookBookmark(edition.fileName, currentPage) }
+                IconAction(Icons.Default.FormatListBulleted, t("book_contents"), Modifier.tourSpot("book_list")) { showTocModal = true }
+                IconAction(if (isBookmarked) Icons.Default.Bookmark else Icons.Default.BookmarkBorder, t(if (isBookmarked) "btn_unsave" else "btn_save"), Modifier.tourSpot("book_save")) { viewModel.toggleSaveTextbookBookmark(edition.fileName, currentPage) }
             } }
         },
         bottomBar = {
             // One thin row, so the page gets the rest of the screen
             Reveal(showsBars && book != null) {
                 Surface(color = barBg, border = BorderStroke(1.dp, barBorderColor)) {
-                    Row(Modifier.fillMaxWidth().navigationBarsPadding().padding(horizontal = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Row(Modifier.fillMaxWidth().navigationBarsPadding().padding(horizontal = 4.dp).tourSpot("book_turn"), verticalAlignment = Alignment.CenterVertically) {
                         IconAction(Icons.Default.ChevronLeft, t("btn_previous"), modifier = Modifier.testTag("book_previous"), enabled = currentPage > 1) { currentPage -= 1 }
                         var sliding by remember { mutableStateOf<Int?>(null) }
                         Slider(
@@ -1518,6 +1520,8 @@ fun InAppPdfTextbookReader(
             }
         }
     }
+
+    if (book != null && showsBars) PageTour(viewModel, "book", listOf("book_turn", "book_zoom", "book_dark", "book_list", "book_save"))
 
     // Jump to Page Dialog
     if (showJumpDialog) {

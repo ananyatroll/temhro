@@ -1,5 +1,20 @@
 package com.example.ui.screens
 
+import com.example.ui.components.PageTour
+import com.example.ui.components.tourSpot
+import com.example.ui.components.focusRing
+import com.example.ui.theme.tabular
+import com.example.data.examSeconds
+import com.example.ui.theme.dangerText
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.material.icons.filled.Flag
+import androidx.compose.material.icons.filled.GridView
+import androidx.compose.material.icons.filled.OutlinedFlag
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.stateDescription
 import com.example.data.shortUnitName
 import com.example.ui.components.PickerOption
 import com.example.ui.components.Picker
@@ -29,7 +44,6 @@ import com.example.ui.components.IconAction
 import com.example.ui.components.PopupCard
 import com.example.ui.components.PrimaryButton
 import com.example.ui.components.OutlineButton
-import com.example.ui.components.SwapIcon
 import androidx.compose.foundation.layout.offset
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
@@ -56,8 +70,6 @@ import androidx.compose.material.icons.filled.BookmarkBorder
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.MenuBook
-import androidx.compose.material.icons.filled.PauseCircle
-import androidx.compose.material.icons.filled.PlayCircle
 import androidx.compose.material.icons.filled.Quiz
 import androidx.compose.material.icons.filled.Timer
 import androidx.compose.material3.ButtonDefaults
@@ -110,10 +122,11 @@ fun PracticeExamModeSelectionModal(
     onUnit: (String) -> Unit,
     onDismiss: () -> Unit,
     onPracticeSelect: () -> Unit,
-    onExamSelect: () -> Unit
+    onExamSelect: () -> Unit,
+    overlay: @Composable () -> Unit = {}
 ) {
     fun t(key: String) = TranslationManager.get(key, currentLang)
-    PopupCard(onDismiss = onDismiss) {
+    PopupCard(onDismiss = onDismiss, overlay = overlay) {
         Row {
             Column(Modifier.weight(1f)) {
                 Text(t("mode_title"), style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold), modifier = Modifier.semantics { heading() })
@@ -121,20 +134,83 @@ fun PracticeExamModeSelectionModal(
             }
             IconAction(Icons.Default.Close, t("btn_cancel_back"), modifier = Modifier.offset(x = 12.dp, y = (-12).dp), tint = mutedText, onClick = onDismiss)
         }
-        if (grades.isNotEmpty() || units.isNotEmpty()) Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        if (grades.isNotEmpty() || units.isNotEmpty()) Row(Modifier.tourSpot("mode_choose"), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             if (grades.isNotEmpty()) Picker(t("pick_grade"), (grades + "All").map { if (it == "All") PickerOption(it, t("filter_all_grades"), t("filter_grades_short")) else PickerOption(it, it) }, if (grade in grades) grade else "All", "questions_grade", Modifier.weight(1f), onGrade)
             if (units.isNotEmpty()) Picker(t("pick_unit"), listOf(PickerOption("All", t("filter_all_units"), t("filter_units_short"))) + units.map { PickerOption(it, it, shortUnitName(it)) }, unit, "questions_unit", Modifier.weight(1f), onUnit)
         }
         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            ModeCard(t("mode_practice"), t("mode_practice_desc"), Icons.Default.MenuBook, "practice_mode_select_button", onPracticeSelect)
-            ModeCard(t("mode_exam"), t("mode_exam_desc"), Icons.Default.Timer, "exam_mode_select_button", onExamSelect)
+            ModeCard(t("mode_practice"), t("mode_practice_desc"), Icons.Default.MenuBook, "practice_mode_select_button", Modifier.tourSpot("mode_practice"), onPracticeSelect)
+            ModeCard(t("mode_exam"), t("mode_exam_desc"), Icons.Default.Timer, "exam_mode_select_button", Modifier.tourSpot("mode_exam"), onExamSelect)
         }
     }
 }
 
 @Composable
-private fun ModeCard(title: String, text: String, icon: ImageVector, tag: String, onClick: () -> Unit) =
-    ListRow(title, text, tag, onClick, side = 0.dp, start = { RowIcon(icon) })
+private fun ModeCard(title: String, text: String, icon: ImageVector, tag: String, modifier: Modifier, onClick: () -> Unit) =
+    ListRow(title, text, tag, onClick, modifier, side = 0.dp, start = { RowIcon(icon) })
+
+/** What the student agrees to before the clock starts, as on the first page of a real exam paper. */
+@Composable
+fun ExamStartPopup(subject: StudySubject, sizes: List<Int>, currentLang: String, onDismiss: () -> Unit, onStart: (Int) -> Unit) {
+    fun t(key: String) = TranslationManager.get(key, currentLang)
+    var chosen by rememberSaveable { mutableStateOf(0) }
+    val size = chosen.takeIf { it in sizes } ?: sizes.firstOrNull { it >= 50 } ?: sizes.lastOrNull() ?: 0
+    PopupCard(onDismiss = onDismiss, actions = {
+        PrimaryButton(t("exam_start"), null, "exam_start", Modifier.fillMaxWidth(), enabled = size > 0) { onStart(size) }
+        OutlineButton(t("btn_cancel_back"), null, "exam_start_back", Modifier.fillMaxWidth(), onClick = onDismiss)
+    }) {
+        Column {
+            Text(t("exam_start_title"), style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold), modifier = Modifier.semantics { heading() })
+            Text(subject.name.withoutCourseCode, style = MaterialTheme.typography.bodyLarge, color = mutedText)
+        }
+        if (sizes.size > 1) Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Text(t("exam_length"), style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold))
+            Row(Modifier.selectableGroup(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                sizes.forEach { option ->
+                    ChoiceButton(option == size, "exam_size_$option", { chosen = option }, Modifier.weight(1f)) {
+                        Box(Modifier.heightIn(min = 48.dp).fillMaxWidth(), contentAlignment = Alignment.Center) { Text("$option", style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold)) }
+                    }
+                }
+            }
+        }
+        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Text(
+                t("exam_rule_time").replace("{n}", "$size").replace("{minutes}", "${examSeconds(size) / 60}"),
+                style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold), modifier = Modifier.testTag("exam_rule_time")
+            )
+            for (rule in listOf("exam_rule_clock", "exam_rule_change", "exam_rule_blank")) Text(t(rule), style = MaterialTheme.typography.bodyLarge, color = mutedText)
+        }
+    }
+}
+
+/** Every question as a number: which ones have an answer, which ones to look at again. */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun ExamOverview(questions: List<ExamQuestion>, current: Int, answers: Map<String, String>, flags: Set<String>, t: (String) -> String, onDismiss: () -> Unit, onOpen: (Int) -> Unit, onHandIn: () -> Unit) {
+    PopupCard(onDismiss = onDismiss, actions = { PrimaryButton(t("exam_hand_in"), null, "exam_hand_in", Modifier.fillMaxWidth(), onClick = onHandIn) }) {
+        Column {
+            Text(t("exam_overview"), style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold), modifier = Modifier.semantics { heading() })
+            Text(t("exam_overview_note"), style = MaterialTheme.typography.bodyLarge, color = mutedText)
+        }
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            questions.forEachIndexed { index, question ->
+                val isAnswered = question.id in answers
+                val isFlagged = question.id in flags
+                val look = if (isAnswered) ChoiceLooks.picked else ChoiceLooks.idle
+                val state = listOfNotNull(t(if (isAnswered) "exam_answered" else "exam_no_answer"), t("exam_flagged").takeIf { isFlagged }).joinToString(", ")
+                Box(
+                    Modifier.size(48.dp).focusRing(LabelShape).clip(LabelShape).background(look.face)
+                        .border(if (index == current) 3.dp else 1.dp, if (index == current) accentText else look.edge, LabelShape)
+                        .clickable(role = Role.Button) { onOpen(index) }.semantics { stateDescription = state }.testTag("exam_go_${index + 1}"),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Text("${index + 1}", color = look.ink, fontWeight = FontWeight.Bold)
+                    if (isFlagged) Icon(Icons.Default.Flag, contentDescription = null, tint = dangerText, modifier = Modifier.align(Alignment.TopEnd).padding(4.dp).size(16.dp))
+                }
+            }
+        }
+    }
+}
 
 @Composable
 fun QuestionsArena(
@@ -145,11 +221,9 @@ fun QuestionsArena(
     correctSoFar: Int,
     mode: String,
     timerSeconds: Int,
-    isTimerActive: Boolean,
     selectedAnswers: Map<String, String>,
     revealedAnswers: Set<String>,
     viewModel: StudyViewModel,
-    onTimerToggle: () -> Unit,
     onSelectOption: (String, String) -> Unit,
     onPrevious: () -> Unit,
     onNext: () -> Unit,
@@ -165,47 +239,64 @@ fun QuestionsArena(
     val isExam = mode == "exam"
     val look = packageLook(subject.packageId)
     val chosen = selectedAnswers[question?.id]
+    val flags by viewModel.examFlags.collectAsState()
+    var showsOverview by rememberSaveable { mutableStateOf(false) }
+    var asksToHandIn by rememberSaveable { mutableStateOf(false) }
+
+    LaunchedEffect(question?.id) { if (question != null && mode != "review") viewModel.questionShown(question) }
+
+    fun handIn() {
+        showsOverview = false
+        if (viewModel.activeQuestions.value.all { it.id in selectedAnswers }) onSubmit() else asksToHandIn = true
+    }
+    val isOver by viewModel.showScoreResultModal.collectAsState() // the clock can run out while a popup is open
+    if (showsOverview && !isOver) ExamOverview(viewModel.activeQuestions.collectAsState().value, index, selectedAnswers, flags, ::t, { showsOverview = false }, { showsOverview = false; viewModel.goToQuestion(it) }, ::handIn)
+    if (asksToHandIn && !isOver) DangerDialog(
+        t("exam_hand_in_title"), t("exam_hand_in_note").replace("{n}", "${totalQuestions - selectedAnswers.size}"), t("exam_hand_in"), t("exam_stay"),
+        onDanger = { asksToHandIn = false; onSubmit() }
+    ) { asksToHandIn = false }
 
     // Leaving a running exam throws the answers away, so it asks first
     var asksToLeave by rememberSaveable { mutableStateOf(false) }
-    fun leave() { if (isExam && selectedAnswers.isNotEmpty()) asksToLeave = true else onExit() }
+    fun leave() { if (isExam && question != null) asksToLeave = true else onExit() }
     BackHandler(onBack = ::leave)
-    if (asksToLeave) DangerDialog(t("exam_leave_title"), t("exam_leave_note"), t("exam_leave"), t("exam_stay"), onDanger = { asksToLeave = false; onExit() }) { asksToLeave = false }
+    if (asksToLeave && !isOver) DangerDialog(t("exam_leave_title"), t("exam_leave_note"), t("exam_leave"), t("exam_stay"), onDanger = { asksToLeave = false; onExit() }) { asksToLeave = false }
 
     Column(Modifier.fillMaxSize().studyPage()) {
         TopBar(
             title = subject.name.withoutCourseCode,
             subtitle = when {
                 question == null -> null
-                !isExam && correctSoFar > 0 -> personal(t("questions_correct"), name).replace("{done}", "$correctSoFar")
-                else -> listOfNotNull(t(if (isExam) "mode_exam" else "mode_practice"), question.grade.takeIf { grades.isNotEmpty() }).joinToString(", ")
+                mode == "practice" && correctSoFar > 0 -> personal(t("questions_correct"), name).replace("{done}", "$correctSoFar")
+                else -> listOfNotNull(t(when (mode) { "exam" -> "mode_exam"; "review" -> "exam_review"; else -> "mode_practice" }), question.grade.takeIf { grades.isNotEmpty() }).joinToString(", ")
             },
             progress = if (totalQuestions > 0) (index + 1f) / totalQuestions else null,
             onBack = ::leave,
             crumbs = listOf(Crumb(packageCrumb(subject.packageId, ::t), ::leave)),
             backLabel = t("btn_back")
         ) {
-            if (isExam) {
-                TextButton(onClick = onTimerToggle, colors = ButtonDefaults.textButtonColors(contentColor = accentText)) {
-                    SwapIcon(if (isTimerActive) Icons.Default.PauseCircle else Icons.Default.PlayCircle, t("timer_pause"), accentText)
-                    Text(
-                        "%d:%02d".format(timerSeconds / 60, timerSeconds % 60),
-                        style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
-                        modifier = Modifier.padding(start = 8.dp)
-                    )
-                }
+            if (isExam && question != null) {
+                val clock = if (timerSeconds >= 3600) "%d:%02d:%02d".format(timerSeconds / 3600, timerSeconds / 60 % 60, timerSeconds % 60) else "%d:%02d".format(timerSeconds / 60, timerSeconds % 60)
+                Text(
+                    clock, style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold).tabular,
+                    color = if (timerSeconds < 300) dangerText else MaterialTheme.colorScheme.onSurface,
+                    modifier = Modifier.tourSpot("exam_clock").padding(horizontal = 8.dp).testTag("exam_clock")
+                )
+                val isFlagged = question.id in flags
+                IconAction(if (isFlagged) Icons.Default.Flag else Icons.Default.OutlinedFlag, t(if (isFlagged) "exam_unflag" else "exam_flag"), Modifier.tourSpot("exam_flag").testTag("exam_flag"), tint = if (isFlagged) dangerText else Color.Unspecified) { viewModel.toggleExamFlag(question.id) }
+                IconAction(Icons.Default.GridView, t("exam_overview"), Modifier.tourSpot("exam_overview").testTag("exam_overview")) { showsOverview = true }
             }
             // Some subjects have hundreds of questions, so a student can stop at any time
-            if (index < totalQuestions - 1 && selectedAnswers.isNotEmpty()) {
+            if (mode == "practice" && index < totalQuestions - 1 && selectedAnswers.isNotEmpty()) {
                 TextButton(
                     onClick = onSubmit,
                     colors = ButtonDefaults.textButtonColors(contentColor = accentText),
                     modifier = Modifier.testTag("question_finish")
                 ) { Text(t("btn_finish"), fontWeight = FontWeight.Bold) }
             }
-            if (question != null) {
+            if (question != null && !isExam) {
                 val isSaved = question.id in savedQuestions
-                IconAction(if (isSaved) Icons.Default.Bookmark else Icons.Default.BookmarkBorder, t(if (isSaved) "btn_unsave" else "btn_save")) { viewModel.toggleSaveQuestion(question.id) }
+                IconAction(if (isSaved) Icons.Default.Bookmark else Icons.Default.BookmarkBorder, t(if (isSaved) "btn_unsave" else "btn_save"), Modifier.tourSpot("question_save")) { viewModel.toggleSaveQuestion(question.id) }
             }
         }
 
@@ -241,7 +332,7 @@ fun QuestionsArena(
                     color = MaterialTheme.colorScheme.onSurface,
                     modifier = Modifier.padding(bottom = 16.dp)
                 )
-                Column(Modifier.selectableGroup(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Column(Modifier.tourSpot("question_answer").selectableGroup(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     listOf("A" to question.optionA, "B" to question.optionB, "C" to question.optionC, "D" to question.optionD)
                         .filter { it.second.isNotBlank() }
                         .forEach { (letter, text) ->
@@ -280,10 +371,20 @@ fun QuestionsArena(
             }
             val isLast = index == totalQuestions - 1
             PrimaryButton(
-                t(if (isLast) "btn_see_result" else if (chosen == null) "btn_skip" else "btn_next"),
-                null, if (isLast) "submit_exam_button" else "question_next", Modifier.weight(1f)
-            ) { if (isLast) onSubmit() else onNext() }
+                t(when {
+                    isLast && isExam -> "exam_hand_in"
+                    isLast && mode == "review" -> "result_done"
+                    isLast -> "btn_see_result"
+                    chosen == null && mode != "review" -> "btn_skip"
+                    else -> "btn_next"
+                }),
+                null, if (isLast) "submit_exam_button" else "question_next", Modifier.weight(1f).tourSpot("question_next")
+            ) { if (!isLast) onNext() else if (isExam) handIn() else if (mode == "review") onExit() else onSubmit() }
         }
+    }
+    if (question != null) when (mode) {
+        "practice" -> PageTour(viewModel, "practice", listOf("question_answer", "question_save", "question_next"))
+        "exam" -> PageTour(viewModel, "exam", listOf("exam_clock", "exam_flag", "exam_overview"), onEnd = viewModel::restartExamClock)
     }
 }
 
@@ -345,14 +446,18 @@ private fun AnswerVerdict(isShown: Boolean, isRight: Boolean, text: String) {
 }
 
 @Composable
-fun ScoreResultModal(percent: Int, correct: Int, total: Int, name: String = "", currentLang: String = "en", onDismiss: () -> Unit) {
+fun ScoreResultModal(percent: Int, correct: Int, total: Int, name: String = "", currentLang: String = "en", isTimeUp: Boolean = false, onReview: (() -> Unit)? = null, onDismiss: () -> Unit) {
     fun t(key: String) = TranslationManager.get(key, currentLang)
     val shownPercent = remember { Animatable(0f) }
     LaunchedEffect(Unit) { shownPercent.animateTo(percent.toFloat(), tween(1100, easing = FastOutSlowInEasing)) }
 
-    PopupCard(onDismiss = onDismiss, actions = { PrimaryButton(t("result_done"), null, "result_continue_button", Modifier.fillMaxWidth(), onClick = onDismiss) }) {
+    PopupCard(onDismiss = onDismiss, actions = {
+        PrimaryButton(t("result_done"), null, "result_continue_button", Modifier.fillMaxWidth(), onClick = onDismiss)
+        if (onReview != null) OutlineButton(t("exam_review_open"), null, "result_review", Modifier.fillMaxWidth(), onClick = onReview)
+    }) {
         // A success moment, so this one is centred
         Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(16.dp)) {
+            if (isTimeUp) Text(t("exam_time_up"), style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold), textAlign = TextAlign.Center)
             Box(Modifier.size(128.dp), contentAlignment = Alignment.Center) {
                 if (percent >= 60) CompletionParticleEffect(Modifier.matchParentSize())
                 CircularProgressIndicator(

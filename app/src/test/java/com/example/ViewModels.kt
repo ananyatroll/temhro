@@ -12,7 +12,11 @@ import org.robolectric.Shadows.shadowOf
 
 private val open = mutableListOf<StudyViewModel>()
 
-fun studyViewModel(app: Application) = StudyViewModel(app).also { open += it }
+/** The short tour of each page is seen already, unless a test is about it. */
+fun studyViewModel(app: Application, withPageTours: Boolean = false) = StudyViewModel(app).also {
+  open += it
+  if (!withPageTours) it.pageToursSeen.value = setOf("notes", "cards", "mode", "practice", "exam", "book")
+}
 
 /** Like waitUntil, but the main thread goes on as on a phone; there it stands still while the test waits. */
 fun ComposeTestRule.waitFor(millis: Long, isTrue: () -> Boolean) = waitUntil(millis) {

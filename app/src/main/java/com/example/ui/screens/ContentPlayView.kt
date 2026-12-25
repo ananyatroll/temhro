@@ -3,6 +3,7 @@ package com.example.ui.screens
 import com.example.ads.AdManager
 import com.example.ui.components.NoScreenshots
 import com.example.ui.components.tourSpot
+import com.example.ui.components.PageTour
 import com.example.ui.components.TourOverlay
 import com.example.ui.components.RowIcon
 import com.example.ui.components.ListRow
@@ -61,7 +62,6 @@ fun ContentPlayView(viewModel: StudyViewModel) {
     val userAnswers by viewModel.userSelectedAnswers.collectAsState()
     val revealedAnswers by viewModel.revealedAnswers.collectAsState()
 
-    val isTimerActive by viewModel.isTimerActive.collectAsState()
     val timerRemaining by viewModel.timerRemainingSeconds.collectAsState()
     val activeExamMode by viewModel.activeExamMode.collectAsState()
     val showResultsModal by viewModel.showScoreResultModal.collectAsState()
@@ -167,9 +167,17 @@ fun ContentPlayView(viewModel: StudyViewModel) {
                 onUnit = { viewModel.questionUnit.value = it },
                 onDismiss = { viewModel.showModeSelectionModal.value = false },
                 onPracticeSelect = { viewModel.startSubjectMode("practice") },
-                onExamSelect = { viewModel.startSubjectMode("exam") }
+                onExamSelect = { viewModel.showModeSelectionModal.value = false; viewModel.showExamStart.value = true },
+                overlay = {
+                    val hasChoices = viewModel.questionGrades.collectAsState().value.isNotEmpty() || viewModel.questionUnits.collectAsState().value.isNotEmpty()
+                    PageTour(viewModel, "mode", listOfNotNull("mode_choose".takeIf { hasChoices }, "mode_practice", "mode_exam"))
+                }
             )
         }
+
+        if (viewModel.showExamStart.collectAsState().value) ExamStartPopup(
+            subject, viewModel.examSizeChoices.collectAsState().value, currentLang, onDismiss = { viewModel.showExamStart.value = false }
+        ) { size -> viewModel.startSubjectMode("exam", size) }
 
         // 3.5 Syllabus Notes Table of Contents / Unit Navigator
         if (showNotesTOC) {
@@ -231,24 +239,12 @@ fun ContentPlayView(viewModel: StudyViewModel) {
                 totalQuestions = questions.size,
                 mode = activeExamMode ?: "practice",
                 timerSeconds = timerRemaining,
-                isTimerActive = isTimerActive,
                 selectedAnswers = userAnswers,
                 revealedAnswers = revealedAnswers,
                 viewModel = viewModel,
-                onTimerToggle = { viewModel.togglePauseTimer() },
                 onSelectOption = { qId, opt -> viewModel.selectAnswer(qId, opt) },
-                onPrevious = {
-                    if (currentQuestionIdx > 0) {
-                        viewModel.currentQuestionIndex.value = currentQuestionIdx - 1
-                        viewModel.resetQuestionTimer(120)
-                    }
-                },
-                onNext = {
-                    if (currentQuestionIdx < questions.size - 1) {
-                        viewModel.currentQuestionIndex.value = currentQuestionIdx + 1
-                        viewModel.resetQuestionTimer(120)
-                    }
-                },
+                onPrevious = { viewModel.goToQuestion(currentQuestionIdx - 1) },
+                onNext = { viewModel.goToQuestion(currentQuestionIdx + 1) },
                 onSubmit = { viewModel.finishExam() },
                 onExit = {
                     viewModel.stopTimer()
@@ -269,6 +265,8 @@ fun ContentPlayView(viewModel: StudyViewModel) {
                 total = totalCount,
                 name = viewModel.studentName.collectAsState().value,
                 currentLang = currentLang,
+                isTimeUp = viewModel.examTimeIsUp.collectAsState().value,
+                onReview = if (activeExamMode == "exam") viewModel::reviewExam else null,
                 onDismiss = {
                     viewModel.showScoreResultModal.value = false
                     AdManager.showAdThen(context) { viewModel.resetPlayState() }

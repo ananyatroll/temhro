@@ -138,6 +138,7 @@ class MainActivity : ComponentActivity() {
                         !isPaymentOrVerification &&
                         activationState == null &&
                         !showScoreResultModal &&
+                        viewModel.activeExamMode.collectAsState().value != "exam" &&
                         !isToolsSidebarOpen
 
                 ThemeWave {

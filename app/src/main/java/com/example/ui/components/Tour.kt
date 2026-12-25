@@ -37,6 +37,7 @@ import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
@@ -66,6 +67,7 @@ import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import com.example.data.ProductCatalog
+import kotlinx.coroutines.delay
 import com.example.ui.StudyViewModel
 import com.example.ui.TranslationManager
 import com.example.ui.screens.OfficialTextbookRegistry
@@ -78,7 +80,7 @@ import com.example.ui.theme.mutedText
 enum class TourPlace { Home, Course, Menu }
 
 /** One stop of the tour. The words are in tour_[id] and tour_[id]_text. */
-class TourStep(val id: String, val place: TourPlace, val spot: String? = id)
+class TourStep(val id: String, val place: TourPlace)
 
 @OptIn(ExperimentalFoundationApi::class)
 private class TourSpot(val scroller: BringIntoViewRequester, var place: LayoutCoordinates? = null)
@@ -101,11 +103,12 @@ fun Modifier.tourSpot(id: String): Modifier {
 private fun tourSteps(viewModel: StudyViewModel): List<TourStep> {
     val tour = viewModel.tour.collectAsState().value ?: return emptyList()
     val content by viewModel.subjectContent.collectAsState()
-    return remember(tour.subject.id, tour.hasUpNext, content) {
+    val hasStreak = viewModel.studyDays.collectAsState().value.streak > 0
+    return remember(tour.subject.id, tour.hasUpNext, content, hasStreak) {
         val questionsOnly = ProductCatalog.familyOf(tour.subject.packageId) in setOf("exit_exam", "coc", "uat")
         val hasBook = !questionsOnly && OfficialTextbookRegistry.booksFor(tour.subject).isNotEmpty()
         listOfNotNull(
-            TourStep("welcome", TourPlace.Home, null),
+            TourStep("welcome", TourPlace.Home),
             TourStep("next", TourPlace.Home).takeIf { tour.hasUpNext },
             TourStep("subject", TourPlace.Home),
             TourStep("notes", TourPlace.Course).takeIf { !questionsOnly && content?.notes != 0 },
@@ -114,7 +117,7 @@ private fun tourSteps(viewModel: StudyViewModel): List<TourStep> {
             TourStep("book", TourPlace.Course).takeIf { hasBook },
             TourStep("timer", TourPlace.Menu), TourStep("calendar", TourPlace.Menu), TourStep("grades", TourPlace.Menu),
             TourStep("calculator", TourPlace.Menu), TourStep("graph", TourPlace.Menu), TourStep("saved", TourPlace.Menu), TourStep("profile", TourPlace.Menu),
-            TourStep("theme", TourPlace.Home), TourStep("menu", TourPlace.Home)
+            TourStep("streak", TourPlace.Home).takeIf { hasStreak }, TourStep("theme", TourPlace.Home), TourStep("language", TourPlace.Home), TourStep("menu", TourPlace.Home)
         )
     }
 }
@@ -132,14 +135,40 @@ fun TourGuide(viewModel: StudyViewModel) {
     if (step.place != TourPlace.Course) TourOverlay(viewModel)
 }
 
-/** The page goes dark except for the thing the tour talks about, with a few words beside it. The course popup is its own window and needs its own overlay. */
-@OptIn(ExperimentalFoundationApi::class)
+/** The course popup is its own window and needs its own overlay. */
 @Composable
 fun TourOverlay(viewModel: StudyViewModel) {
     val tour = viewModel.tour.collectAsState().value ?: return
-    val steps = tourSteps(viewModel)
-    val index = steps.indexOfFirst { it.id == tour.step }
-    val step = steps.getOrNull(index) ?: return
+    val steps = tourSteps(viewModel).map { it.id }
+    SpotTour(steps, steps.indexOf(tour.step), viewModel, viewModel::goToTourStep, viewModel::endTour)
+}
+
+/** The first visit to a page shows what its buttons do. [onStop] tells the page which stop it is on, and null at the end. */
+@Composable
+fun PageTour(viewModel: StudyViewModel, page: String, stops: List<String>, onEnd: () -> Unit = {}, onStop: (String?) -> Unit = {}) {
+    val seen by viewModel.pageToursSeen.collectAsState()
+    val mainTour by viewModel.tour.collectAsState()
+    if (page in seen || mainTour != null || stops.isEmpty()) return
+    var isReady by remember { mutableStateOf(false) }
+    var stop by rememberSaveable { mutableStateOf(stops.first()) }
+    LaunchedEffect(Unit) {
+        delay(500) // the page slides in first
+        isReady = true
+    }
+    if (!isReady) return
+    LaunchedEffect(stop) { onStop(stop) }
+    SpotTour(stops, stops.indexOf(stop).coerceAtLeast(0), viewModel, { stop = it }) {
+        onStop(null)
+        viewModel.endPageTour(page)
+        onEnd()
+    }
+}
+
+/** The page goes dark except for the thing the tour talks about, with a few words beside it. */
+@OptIn(ExperimentalFoundationApi::class)
+@Composable
+private fun SpotTour(steps: List<String>, index: Int, viewModel: StudyViewModel, onStep: (String) -> Unit, onEnd: () -> Unit) {
+    val id = steps.getOrNull(index) ?: return
     val lang by viewModel.currentLanguage.collectAsState()
     val name by viewModel.studentName.collectAsState()
     fun t(key: String) = TranslationManager.get(key, lang)
@@ -149,8 +178,8 @@ fun TourOverlay(viewModel: StudyViewModel) {
     var cardHeight by remember { mutableStateOf(0) }
     var hole by remember { mutableStateOf<Rect?>(null) }
 
-    LaunchedEffect(step.id, size) {
-        if (step.spot == null) {
+    LaunchedEffect(id, size) {
+        if (id == "welcome") {
             hole = null
             return@LaunchedEffect
         }
@@ -159,7 +188,7 @@ fun TourOverlay(viewModel: StudyViewModel) {
         val start = withFrameNanos { it }
         var now = start
         while (now - start < 900_000_000L) {
-            val spot = spots[step.spot]
+            val spot = spots[id]
             val place = spot?.place?.takeIf { it.isAttached }
             val page = here[0]?.takeIf { it.isAttached }
             if (place != null && page != null) {
@@ -171,12 +200,13 @@ fun TourOverlay(viewModel: StudyViewModel) {
             }
             now = withFrameNanos { it }
         }
-        if (spots[step.spot]?.place?.isAttached != true) hole = null
+        if (spots[id]?.place?.isAttached != true) hole = null
     }
 
     fun goTo(next: Int) {
+        if (next < 0) return
         val stop = steps.getOrNull(next)
-        if (stop == null) viewModel.endTour() else viewModel.goToTourStep(stop.id)
+        if (stop == null) onEnd() else onStep(stop)
     }
     BackHandler { goTo(index - 1) }
 
@@ -231,22 +261,22 @@ fun TourOverlay(viewModel: StudyViewModel) {
                     progress = { (index + 1f) / steps.size }, color = EmeraldPrimary, trackColor = lineColor, strokeCap = StrokeCap.Round, drawStopIndicator = {},
                     modifier = Modifier.fillMaxWidth().height(4.dp)
                 )
-                key(step.id) {
+                key(id) {
                     Column(
                         Modifier.padding(vertical = 16.dp).heightIn(max = 320.dp).verticalScroll(rememberScrollState()).semantics { liveRegion = LiveRegionMode.Polite },
                         verticalArrangement = Arrangement.spacedBy(4.dp)
                     ) {
-                        Text(personal(t("tour_${step.id}"), name), style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold), modifier = Modifier.testTag("tour_title"))
-                        Text(t("tour_${step.id}_text"), style = MaterialTheme.typography.bodyLarge, color = mutedText)
+                        Text(personal(t("tour_$id"), name), style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold), modifier = Modifier.testTag("tour_title"))
+                        Text(t("tour_${id}_text"), style = MaterialTheme.typography.bodyLarge, color = mutedText)
                     }
                 }
                 val isLast = index == steps.lastIndex
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    if (!isLast) TextButton(onClick = viewModel::endTour, shape = ControlShape, modifier = Modifier.heightIn(min = 48.dp).testTag("tour_skip")) {
+                    if (!isLast) TextButton(onClick = onEnd, shape = ControlShape, modifier = Modifier.heightIn(min = 48.dp).testTag("tour_skip")) {
                         Text(t("tour_skip"), style = MaterialTheme.typography.titleMedium, color = accentText)
                     }
                     Spacer(Modifier.weight(1f))
-                    PrimaryButton(t(when { index == 0 -> "tour_start"; isLast -> "tour_done"; else -> "btn_next" }), null, "tour_next") { goTo(index + 1) }
+                    PrimaryButton(t(when { id == "welcome" -> "tour_start"; isLast -> "tour_done"; else -> "btn_next" }), null, "tour_next") { goTo(index + 1) }
                 }
             }
         }

@@ -114,7 +114,7 @@ class TourAndReaderTest {
       if (step in setOf("timer", "calendar", "grades", "calculator", "graph", "saved", "profile")) assertTrue(step, viewModel.isToolsSidebarOpen.value)
       rule.onNodeWithTag("tour_next").performClick()
     }
-    assertEquals(listOf("welcome", "next", "subject", "notes", "exams", "cards", "book", "timer", "calendar", "grades", "calculator", "graph", "saved", "profile", "theme", "menu"), visited)
+    assertEquals(listOf("welcome", "next", "subject", "notes", "exams", "cards", "book", "timer", "calendar", "grades", "calculator", "graph", "saved", "profile", "streak", "theme", "language", "menu"), visited)
     assertFalse(viewModel.showStudyOptionsModal.value || viewModel.isToolsSidebarOpen.value || viewModel.wantsTour.value)
     assertFalse("The tour comes back after a restart", studyViewModel(app).wantsTour.value)
 
