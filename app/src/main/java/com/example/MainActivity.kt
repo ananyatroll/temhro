@@ -1,5 +1,6 @@
 package com.example
 
+import androidx.core.view.WindowCompat
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
@@ -56,6 +57,14 @@ class MainActivity : ComponentActivity() {
                 viewModel.isSplashChecking.value = false
             }
 
+            // The clock and battery follow the app's own dark mode, which can differ from the phone's
+            LaunchedEffect(isDarkTheme) {
+                WindowCompat.getInsetsController(window, window.decorView).apply {
+                    isAppearanceLightStatusBars = !isDarkTheme
+                    isAppearanceLightNavigationBars = !isDarkTheme
+                }
+            }
+
             MyApplicationTheme(darkTheme = isDarkTheme) {
                 // Initialize Central ViewModel states
                 val progress by viewModel.userProgress.collectAsState()
@@ -91,6 +100,7 @@ class MainActivity : ComponentActivity() {
 
                 val currentLang by viewModel.currentLanguage.collectAsState()
                 val activationState by viewModel.activationState.collectAsState()
+                val undoOffer by viewModel.undoOffer.collectAsState()
                 val successMessage by viewModel.successMessage.collectAsState()
                 val showCelebration by viewModel.showCompletionParticles.collectAsState()
 
@@ -120,6 +130,8 @@ class MainActivity : ComponentActivity() {
                         modifier = Modifier
                             .fillMaxSize()
                             .padding(innerPadding)
+                            .consumeWindowInsets(innerPadding)
+                            .imePadding()
                     ) {
                         if (isSplashChecking) {
                             // Splash Screen while validating stored entitlement
@@ -146,11 +158,6 @@ class MainActivity : ComponentActivity() {
                                             color = EmeraldPrimary
                                         )
                                     )
-                                    Spacer(modifier = Modifier.height(8.dp))
-                                    Text(
-                                        text = "Educational Ecosystem",
-                                        style = MaterialTheme.typography.bodyMedium.copy(color = Color.Gray)
-                                    )
                                     Spacer(modifier = Modifier.height(24.dp))
                                     ListSkeleton(rows = 3, modifier = Modifier.padding(horizontal = 32.dp))
                                 }
@@ -164,6 +171,7 @@ class MainActivity : ComponentActivity() {
                                         .fillMaxWidth()
                                 ) {
                                     // Step 1: Onboarding questions (Name, Language, Theme, Class Level, Goals)
+                                    Box(Modifier.fillMaxSize().returnsFromLeft(isStudyingOrTakingExam || isPaymentOrVerification)) {
                                     if (!onboardingCompleted) {
                                         StudentOnboardingScreen(viewModel = viewModel)
                                     } else if (progress.activePackageId == null) {
@@ -182,10 +190,12 @@ class MainActivity : ComponentActivity() {
                                             }
                                         }
                                     }
+                                    }
 
                                     // Core assessment overlay (Notes reader, study choice panel, Exams mode)
                                     ContentPlayView(viewModel = viewModel)
 
+                                    androidx.activity.compose.BackHandler(enabled = isToolsSidebarOpen) { viewModel.closeToolsSidebar() }
                                     // Student Tools Slide-Out Sidebar Drawer
                                     StudentToolsSidebar(
                                         viewModel = viewModel,
@@ -206,11 +216,13 @@ class MainActivity : ComponentActivity() {
                                                 viewModel.closeToolScreen()
                                             }
                                         }
+                                        androidx.activity.compose.BackHandler(onBack = handleToolBack)
                                         when (activeToolScreen) {
                                             "timer_tasks" -> StudyTimerScreen(viewModel = viewModel, onBack = handleToolBack)
                                             "calendar" -> AcademicCalendarScreen(viewModel = viewModel, onBack = handleToolBack)
                                             "grades" -> GradePlannerScreen(viewModel = viewModel, onBack = handleToolBack)
-                                            "scanner" -> DocumentScannerScreen(viewModel = viewModel, onBack = handleToolBack)
+                                            "photo_pdf" -> PhotoPdfScreen(viewModel = viewModel, onBack = handleToolBack)
+                                            "photo_text" -> PhotoTextScreen(viewModel = viewModel, onBack = handleToolBack)
                                             else -> StudyTimerScreen(viewModel = viewModel, onBack = handleToolBack)
                                         }
                                     }
@@ -221,6 +233,7 @@ class MainActivity : ComponentActivity() {
                                     if (showFreeTrialConfirmation && pendingTrialPackageId != null) {
                                         val context = androidx.compose.ui.platform.LocalContext.current
                                         com.example.ui.screens.FreeTrialConfirmationModal(
+                                            currentLang = currentLang,
                                             onDismiss = { viewModel.showFreeTrialConfirmationDialog.value = false },
                                             onConfirm = {
                                                 pendingTrialPackageId?.let { pkg ->
@@ -238,6 +251,7 @@ class MainActivity : ComponentActivity() {
                             }
 
                             if (showCelebration) CompletionParticleEffect()
+                            UndoBar(undoOffer, { key -> com.example.ui.TranslationManager.get(key, currentLang) }, viewModel::undo, viewModel::endUndo, Modifier.align(androidx.compose.ui.Alignment.BottomCenter))
                             SuccessMessage(successMessage, currentLang, onShown = { viewModel.successMessage.value = null })
                             ActivationOverlay(activationState, currentLang, onDone = { viewModel.activationState.value = null })
                         }

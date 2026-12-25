@@ -1,460 +1,172 @@
 package com.example.ui.screens
 
-import androidx.compose.animation.AnimatedVisibility
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.*
-import androidx.compose.material3.*
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Switch
+import androidx.compose.material3.SwitchDefaults
+import androidx.compose.material3.Text
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
+import com.example.data.ProductCatalog
 import com.example.ui.StudyViewModel
+import com.example.ui.TranslationManager
 import com.example.ui.components.*
 import com.example.ui.theme.*
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ProfileScreen(viewModel: StudyViewModel) {
     val progress by viewModel.userProgress.collectAsState()
-    val isEditing by viewModel.isProfileEditing.collectAsState()
-    val usernameInput by viewModel.profileUsernameEditInput.collectAsState()
+    val lang by viewModel.currentLanguage.collectAsState()
+    val name by viewModel.studentName.collectAsState()
+    val goal by viewModel.studentGoal.collectAsState()
+    val isDark by viewModel.isDarkTheme.collectAsState()
+    val streak by viewModel.dailyStreakCount.collectAsState()
+    val points by viewModel.totalXp.collectAsState()
+    val answered by viewModel.answeredQuestionsSet.collectAsState()
+    val editsName by viewModel.isProfileEditing.collectAsState()
+    val newName by viewModel.profileUsernameEditInput.collectAsState()
+    var choosesLanguage by remember { mutableStateOf(false) }
+    fun t(key: String) = TranslationManager.get(key, lang)
 
-    val studentName by viewModel.studentName.collectAsState()
-    val studentEmail by viewModel.studentEmail.collectAsState()
-    val studentGoal by viewModel.studentGoal.collectAsState()
-    val studentClassLevel by viewModel.studentClassLevel.collectAsState()
-    val currentLang by viewModel.currentLanguage.collectAsState()
-    val isDarkTheme by viewModel.isDarkTheme.collectAsState()
+    val shownName = name.ifBlank { progress.username }
+    val packageId = progress.activePackageId ?: "euee"
+    val isPaid = progress.paymentStatus == "approved"
 
-    val headerTextColor = if (isDarkTheme) Color.White else IndigoSecondary
-    val subTextColor = if (isDarkTheme) TextMuted else Color.DarkGray
-    val cardBg = if (isDarkTheme) CardBgDark.copy(alpha = 0.65f) else Color.White.copy(alpha = 0.7f)
-    val cardBorder = if (isDarkTheme) Color.White.copy(alpha = 0.25f) else Color.White.copy(alpha = 0.5f)
+    BackHandler { viewModel.currentTab.value = "home" }
 
-    val packageDisplayName = when(progress.activePackageId) {
-        "euee" -> "EUEE Prep Ultimate"
-        "euee_natural" -> "EUEE Prep - Natural Science"
-        "euee_social" -> "EUEE Prep - Social Science"
-        "freshman_natural" -> "Natural Science Freshman"
-        "freshman_social" -> "Social Science Freshman"
-        "aau_uat" -> "AAU UAT Entrance"
-        "uat_aastu_astu" -> "AASTU & ASTU Joint Entrance"
-        "uat_all", "uat_bundle" -> "All UAT Entrance Exams Combo"
-        "department" -> "University Department"
-        "exit_exam" -> "Exit Exam Prep"
-        "grade12" -> "Freshman"
-        else -> "None Selected"
+    LazyColumn(Modifier.fillMaxSize().testTag("profile_page"), contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
+        item {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                IconAction(Icons.AutoMirrored.Filled.ArrowBack, t("btn_back"), modifier = Modifier.offset(x = (-12).dp).testTag("profile_back"), tint = MaterialTheme.colorScheme.onSurface) { viewModel.currentTab.value = "home" }
+                PageTitle(t("profile_title"), Modifier.offset(x = (-8).dp))
+            }
+        }
+        item {
+            Surface(shape = CardShape, color = glassColor, border = glassBorder, modifier = Modifier.fillMaxWidth()) {
+                Column(Modifier.padding(16.dp)) {
+                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+                        Box(Modifier.size(64.dp).clip(CircleShape).background(IndigoMedium), contentAlignment = Alignment.Center) {
+                            Text(
+                                shownName.trim().split(Regex("\\s+")).take(2).joinToString("") { it.take(1) }.uppercase(),
+                                style = MaterialTheme.typography.displayMedium, color = Color.White
+                            )
+                        }
+                        Column(Modifier.weight(1f)) {
+                            // A smaller size for long names, so no name is cut in the middle of a word
+                            Text(shownName, style = (if (shownName.split(" ").any { it.length > 9 }) MaterialTheme.typography.titleMedium else MaterialTheme.typography.titleLarge).copy(fontWeight = FontWeight.Black), color = MaterialTheme.colorScheme.onSurface)
+                            if (goal.isNotBlank()) Text(goal, style = MaterialTheme.typography.bodyMedium, color = mutedText)
+                        }
+                        IconAction(Icons.Default.Edit, t("profile_name"), modifier = Modifier.testTag("profile_edit_name"), tint = accentText) { viewModel.profileUsernameEditInput.value = shownName; viewModel.isProfileEditing.value = true }
+                    }
+                    Row(Modifier.padding(top = 16.dp).height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        StatTile(streak, t("streak_label"), Icons.Default.LocalFireDepartment, Color(0xFFF97316), if (isDark) GoldLight else Color(0xFF9A3412), Modifier.weight(1f))
+                        StatTile(points, t("points_label"), Icons.Default.Bolt, Color(0xFF3B82F6), if (isDark) Color(0xFFBFDBFE) else Color(0xFF1E40AF), Modifier.weight(1f))
+                        StatTile(answered.size, t("answered_label"), Icons.Default.CheckCircle, EmeraldPrimary, accentText, Modifier.weight(1f))
+                    }
+                }
+            }
+        }
+        item {
+            Surface(shape = CardShape, color = glassColor, border = glassBorder, modifier = Modifier.fillMaxWidth()) {
+                Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
+                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+                        IconTile(packageLook(packageId).icon)
+                        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                            Text(packageName(packageId, ::t), style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Black), color = MaterialTheme.colorScheme.onSurface)
+                            GoldBadge(t(if (isPaid) "package_yours" else "package_trial"))
+                        }
+                    }
+                    if (!isPaid) PrimaryButton(t("trial_buy"), null, "profile_package", Modifier.fillMaxWidth(), isMain = true) {
+                        viewModel.paywallPackageIdForUpgrade.value = packageId
+                        viewModel.showFreeTrialPaywall.value = true
+                    }
+                }
+            }
+        }
+        item { SectionHeading(t("settings_app"), Modifier.padding(top = 8.dp)) }
+        item {
+            Surface(shape = CardShape, color = glassColor, border = glassBorder, modifier = Modifier.fillMaxWidth()) {
+                Column {
+                    SettingRow(t("profile_language"), languageOptions.firstOrNull { it.first == lang }?.second, Icons.Default.Language, "profile_language") { choosesLanguage = true }
+                    Row(
+                        Modifier.fillMaxWidth().toggleable(isDark, role = Role.Switch) { viewModel.setDarkTheme(it) }.heightIn(min = 64.dp).padding(horizontal = 16.dp, vertical = 8.dp).testTag("profile_dark"),
+                        verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp)
+                    ) {
+                        IconTile(Icons.Default.DarkMode, size = 40.dp)
+                        Text(t("profile_dark"), style = MaterialTheme.typography.bodyLarge.copy(fontWeight = FontWeight.SemiBold), color = MaterialTheme.colorScheme.onSurface, modifier = Modifier.weight(1f))
+                        Switch(isDark, onCheckedChange = null, colors = SwitchDefaults.colors(checkedTrackColor = brandFill, checkedThumbColor = Color.White))
+                    }
+                }
+            }
+        }
+        item { SectionHeading(t("settings_study"), Modifier.padding(top = 8.dp)) }
+        item {
+            Surface(shape = CardShape, color = glassColor, border = glassBorder, modifier = Modifier.fillMaxWidth()) {
+                Column {
+                    SettingRow(t("tool_package"), null, Icons.Default.SwapHoriz, "profile_change_package") { viewModel.resetEnrollment() }
+                    SettingRow(t("profile_answers"), null, Icons.Default.Tune, "edit_onboarding_preferences_button") { viewModel.restartOnboarding() }
+                }
+            }
+        }
+        item { SectionHeading(t("settings_about"), Modifier.padding(top = 8.dp)) }
+        item { LegalLinksFooter(currentLang = lang, screenTagPrefix = "profile") }
     }
 
-    val bgModifier = Modifier.background(Color.Transparent)
+    if (choosesLanguage) LanguageDialog(viewModel) { choosesLanguage = false }
+    if (editsName) {
+        FormDialog(t("profile_name"), t("name_save"), t("btn_cancel"), canSave = newName.isNotBlank(), onSave = viewModel::submitUsername, onDismiss = { viewModel.isProfileEditing.value = false }) {
+            TextInput(newName, { viewModel.profileUsernameEditInput.value = it }, t("your_fullname"), "username_edit_field")
+        }
+    }
+}
 
-    Box(
-        modifier = Modifier
-            .fillMaxSize()
-            .then(bgModifier)
+private fun packageName(packageId: String, t: (String) -> String): String = when {
+    ProductCatalog.familyOf(packageId) == "euee" -> t("pkg_euee_title") + " (" + t(if (packageId.endsWith("social")) "stream_social" else "stream_natural") + ")"
+    else -> t(packageTitleKey(packageId))
+}
+
+@Composable
+private fun SettingRow(title: String, note: String?, icon: ImageVector, tag: String, onClick: () -> Unit) {
+    Row(
+        Modifier.fillMaxWidth().clickable(role = Role.Button, onClick = onClick).heightIn(min = 64.dp).padding(horizontal = 16.dp, vertical = 8.dp).testTag(tag),
+        verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp)
     ) {
-        LazyColumn(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(horizontal = 16.dp),
-            contentPadding = PaddingValues(top = 24.dp, bottom = 80.dp)
-        ) {
-            item {
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(bottom = 12.dp)
-                        .clickable { viewModel.currentTab.value = "home" }
-                ) {
-                    Icon(
-                        imageVector = Icons.Default.ArrowBack,
-                        contentDescription = "Back",
-                        tint = if (isDarkTheme) HolographicAqua else IndigoSecondary,
-                        modifier = Modifier.size(22.dp)
-                    )
-                    Spacer(modifier = Modifier.width(8.dp))
-                    Text(
-                        text = com.example.ui.TranslationManager.get("btn_back_to_dashboard", currentLang),
-                        style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
-                        color = if (isDarkTheme) HolographicAqua else IndigoSecondary
-                    )
-                }
+        IconTile(icon, size = 40.dp)
+        Column(Modifier.weight(1f)) {
+            Text(title, style = MaterialTheme.typography.bodyLarge.copy(fontWeight = FontWeight.SemiBold), color = MaterialTheme.colorScheme.onSurface)
+            if (note != null) Text(note, style = MaterialTheme.typography.bodyMedium, color = mutedText)
+        }
+        Icon(Icons.Default.ChevronRight, contentDescription = null, tint = mutedText)
+    }
+}
 
-                Text(
-                    text = com.example.ui.TranslationManager.get("profile_title", currentLang),
-                    style = MaterialTheme.typography.displayLarge.copy(
-                        fontWeight = FontWeight.Black,
-                        fontStyle = androidx.compose.ui.text.font.FontStyle.Italic,
-                        lineHeight = 28.sp,
-                        fontSize = 22.sp
-                    ),
-                    color = headerTextColor
-                )
-                Text(
-                    text = com.example.ui.TranslationManager.get("profile_desc", currentLang),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = subTextColor,
-                    modifier = Modifier.padding(top = 4.dp, bottom = 24.dp)
-                )
-            }
-
-            // High-end Profile Card
-            item {
-                Card(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .border(1.dp, cardBorder, SubjectCardRoundedShape),
-                    shape = SubjectCardRoundedShape,
-                    colors = CardDefaults.cardColors(containerColor = cardBg)
-                ) {
-                    Column(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(20.dp),
-                        horizontalAlignment = Alignment.CenterHorizontally
-                    ) {
-                        // Avatar
-                        Box(
-                            modifier = Modifier
-                                .size(80.dp)
-                                .clip(CircleShape)
-                                .background(IndigoMedium),
-                            contentAlignment = Alignment.Center
-                        ) {
-                            Text(
-                                text = progress.username.take(2).uppercase(),
-                                color = Color.White,
-                                style = MaterialTheme.typography.displayMedium.copy(fontWeight = FontWeight.Black)
-                            )
-                        }
-
-                        Spacer(modifier = Modifier.height(16.dp))
-
-                        // Username view/edit inline state managers
-                        if (isEditing) {
-                            OutlinedTextField(
-                                value = usernameInput,
-                                onValueChange = { viewModel.profileUsernameEditInput.value = it },
-                                label = { Text("Display Name") },
-                                singleLine = true,
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .testTag("username_edit_field"),
-                                shape = RoundedCornerShape(12.dp),
-                                trailingIcon = {
-                                    IconButton(onClick = { viewModel.submitUsername() }) {
-                                        Icon(Icons.Default.Check, contentDescription = "Save", tint = EmeraldPrimary)
-                                    }
-                                }
-                            )
-                        } else {
-                            Row(
-                                verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.Center,
-                                modifier = Modifier.clickable { viewModel.isProfileEditing.value = true }
-                            ) {
-                                Text(
-                                    text = progress.username,
-                                    style = MaterialTheme.typography.displayMedium.copy(fontWeight = FontWeight.Bold),
-                                    color = headerTextColor
-                                )
-                                Spacer(modifier = Modifier.width(8.dp))
-                                Icon(
-                                    Icons.Default.Edit,
-                                    contentDescription = "Edit name",
-                                    tint = IndigoMedium,
-                                    modifier = Modifier.size(20.dp)
-                                )
-                            }
-                        }
-
-                        Spacer(modifier = Modifier.height(8.dp))
-
-                        // Active Package label
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            Icon(Icons.Default.Inventory2, contentDescription = null, tint = EmeraldPrimary, modifier = Modifier.size(16.dp))
-                            Spacer(modifier = Modifier.width(6.dp))
-                            Text(
-                                text = "${com.example.ui.TranslationManager.get("lbl_class_pack_prefix", currentLang)}$packageDisplayName",
-                                style = MaterialTheme.typography.bodyMedium,
-                                color = subTextColor,
-                                fontWeight = FontWeight.Bold
-                            )
-                        }
-
-                        Spacer(modifier = Modifier.height(20.dp))
-
-                        // Gamified Stats Grid (Duolingo / Phantom Wallet style)
-                        val answeredQuestionsCount = viewModel.answeredQuestionsSet.collectAsState().value.size
-                        val totalXp by viewModel.totalXp.collectAsState()
-                        val streakDays by viewModel.dailyStreakCount.collectAsState()
-
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.spacedBy(10.dp)
-                        ) {
-                            // Streak Card
-                            Card(
-                                modifier = Modifier.weight(1f),
-                                shape = RoundedCornerShape(16.dp),
-                                colors = CardDefaults.cardColors(
-                                    containerColor = if (isDarkTheme) Color(0xFF1E293B) else Color(0xFFFFFBEB)
-                                ),
-                                border = BorderStroke(1.dp, Color(0xFFF97316).copy(alpha = 0.35f))
-                            ) {
-                                Column(
-                                    modifier = Modifier.padding(12.dp),
-                                    horizontalAlignment = Alignment.CenterHorizontally
-                                ) {
-                                    Icon(
-                                        imageVector = Icons.Default.LocalFireDepartment,
-                                        contentDescription = "Streak",
-                                        tint = Color(0xFFF97316),
-                                        modifier = Modifier.size(24.dp)
-                                    )
-                                    Spacer(modifier = Modifier.height(4.dp))
-                                    Text(
-                                        text = if (streakDays == 1) "1 Day" else "$streakDays Days",
-                                        style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Black),
-                                        color = if (isDarkTheme) Color.White else Color(0xFF9A3412)
-                                    )
-                                    Text(
-                                        text = "Study Streak",
-                                        style = MaterialTheme.typography.labelSmall,
-                                        color = mutedText
-                                    )
-                                }
-                            }
-
-                            // XP Card
-                            Card(
-                                modifier = Modifier.weight(1f),
-                                shape = RoundedCornerShape(16.dp),
-                                colors = CardDefaults.cardColors(
-                                    containerColor = if (isDarkTheme) Color(0xFF1E293B) else Color(0xFFEFF6FF)
-                                ),
-                                border = BorderStroke(1.dp, Color(0xFF3B82F6).copy(alpha = 0.35f))
-                            ) {
-                                Column(
-                                    modifier = Modifier.padding(12.dp),
-                                    horizontalAlignment = Alignment.CenterHorizontally
-                                ) {
-                                    Icon(
-                                        imageVector = Icons.Default.Bolt,
-                                        contentDescription = "XP",
-                                        tint = Color(0xFF3B82F6),
-                                        modifier = Modifier.size(24.dp)
-                                    )
-                                    Spacer(modifier = Modifier.height(4.dp))
-                                    Text(
-                                        text = "$totalXp XP",
-                                        style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Black),
-                                        color = if (isDarkTheme) Color.White else Color(0xFF1E40AF)
-                                    )
-                                    Text(
-                                        text = "Total Points",
-                                        style = MaterialTheme.typography.labelSmall,
-                                        color = mutedText
-                                    )
-                                }
-                            }
-
-                            // Solved Card
-                            Card(
-                                modifier = Modifier.weight(1f),
-                                shape = RoundedCornerShape(16.dp),
-                                colors = CardDefaults.cardColors(
-                                    containerColor = if (isDarkTheme) Color(0xFF1E293B) else Color(0xFFECFDF5)
-                                ),
-                                border = BorderStroke(1.dp, EmeraldPrimary.copy(alpha = 0.35f))
-                            ) {
-                                Column(
-                                    modifier = Modifier.padding(12.dp),
-                                    horizontalAlignment = Alignment.CenterHorizontally
-                                ) {
-                                    Icon(
-                                        imageVector = Icons.Default.CheckCircle,
-                                        contentDescription = "Questions Solved",
-                                        tint = EmeraldPrimary,
-                                        modifier = Modifier.size(24.dp)
-                                    )
-                                    Spacer(modifier = Modifier.height(4.dp))
-                                    Text(
-                                        text = "$answeredQuestionsCount",
-                                        style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Black),
-                                        color = if (isDarkTheme) Color.White else EmeraldDark
-                                    )
-                                    Text(
-                                        text = "Questions",
-                                        style = MaterialTheme.typography.labelSmall,
-                                        color = mutedText
-                                    )
-                                }
-                            }
-                        }
-                    }
-                }
-                Spacer(modifier = Modifier.height(24.dp))
-            }
-
-            // Student Profile & Academic Goals Display Segment
-            item {
-                Text(
-                    text = com.example.ui.TranslationManager.get("profile_controls", currentLang),
-                    style = MaterialTheme.typography.titleLarge.copy(
-                        fontWeight = FontWeight.Black,
-                        fontSize = 15.sp,
-                        letterSpacing = 0.5.sp
-                    ),
-                    color = headerTextColor,
-                    modifier = Modifier.padding(bottom = 12.dp)
-                )
-
-                Card(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .border(1.dp, if (isDarkTheme) Color(0xFF334155) else Color(0xFFE2E8F0), RoundedCornerShape(20.dp)),
-                    shape = RoundedCornerShape(20.dp),
-                    colors = CardDefaults.cardColors(containerColor = if (isDarkTheme) Color(0xFF131B2E) else Color.White),
-                    elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
-                ) {
-                    Column(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(20.dp),
-                        verticalArrangement = Arrangement.spacedBy(12.dp)
-                    ) {
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            Box(
-                                modifier = Modifier
-                                    .size(36.dp)
-                                    .background(EmeraldPrimary.copy(alpha = 0.15f), RoundedCornerShape(8.dp)),
-                                contentAlignment = Alignment.Center
-                            ) {
-                                Icon(Icons.Default.Badge, contentDescription = null, tint = EmeraldPrimary, modifier = Modifier.size(18.dp))
-                            }
-                            Spacer(modifier = Modifier.width(12.dp))
-                            Column {
-                                Text(com.example.ui.TranslationManager.get("lbl_student_name", currentLang), style = MaterialTheme.typography.labelSmall, color = mutedText)
-                                Text(text = studentName.ifEmpty { progress.username }, style = MaterialTheme.typography.bodyLarge.copy(fontWeight = FontWeight.Bold), color = if (isDarkTheme) Color.White else IndigoSecondary)
-                            }
-                        }
-
-                        HorizontalDivider(color = if (isDarkTheme) Color(0xFF334155).copy(alpha = 0.6f) else Color(0xFFE2E8F0))
-
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            Box(
-                                modifier = Modifier
-                                    .size(36.dp)
-                                    .background(EmeraldPrimary.copy(alpha = 0.15f), RoundedCornerShape(8.dp)),
-                                contentAlignment = Alignment.Center
-                            ) {
-                                Icon(Icons.Default.Email, contentDescription = null, tint = EmeraldPrimary, modifier = Modifier.size(18.dp))
-                            }
-                            Spacer(modifier = Modifier.width(12.dp))
-                            Column {
-                                Text(com.example.ui.TranslationManager.get("lbl_reg_email", currentLang), style = MaterialTheme.typography.labelSmall, color = mutedText)
-                                Text(text = studentEmail.ifEmpty { com.example.ui.TranslationManager.get("value_not_set", currentLang) }, style = MaterialTheme.typography.bodyMedium, color = if (isDarkTheme) Color.White else IndigoSecondary)
-                            }
-                        }
-
-                        HorizontalDivider(color = if (isDarkTheme) Color(0xFF334155).copy(alpha = 0.6f) else Color(0xFFE2E8F0))
-
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            Box(
-                                modifier = Modifier
-                                    .size(36.dp)
-                                    .background(EmeraldPrimary.copy(alpha = 0.15f), RoundedCornerShape(8.dp)),
-                                contentAlignment = Alignment.Center
-                            ) {
-                                Icon(Icons.Default.School, contentDescription = null, tint = EmeraldPrimary, modifier = Modifier.size(18.dp))
-                            }
-                            Spacer(modifier = Modifier.width(12.dp))
-                            Column {
-                                Text(com.example.ui.TranslationManager.get("lbl_current_class", currentLang), style = MaterialTheme.typography.labelSmall, color = mutedText)
-                                Text(text = studentClassLevel.ifEmpty { "Grade 12 (EUEE Prep)" }, style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Bold), color = if (isDarkTheme) Color.White else IndigoSecondary)
-                            }
-                        }
-
-                        HorizontalDivider(color = if (isDarkTheme) Color(0xFF334155).copy(alpha = 0.6f) else Color(0xFFE2E8F0))
-
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            Box(
-                                modifier = Modifier
-                                    .size(36.dp)
-                                    .background(GoldAccent.copy(alpha = 0.15f), RoundedCornerShape(8.dp)),
-                                contentAlignment = Alignment.Center
-                            ) {
-                                Icon(Icons.Default.EmojiEvents, contentDescription = null, tint = GoldAccent, modifier = Modifier.size(18.dp))
-                            }
-                            Spacer(modifier = Modifier.width(12.dp))
-                            Column {
-                                Text(com.example.ui.TranslationManager.get("lbl_academic_goal", currentLang), style = MaterialTheme.typography.labelSmall, color = mutedText)
-                                Text(text = studentGoal.ifEmpty { com.example.ui.TranslationManager.get("value_not_set", currentLang) }, style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Bold), color = if (isDarkTheme) GoldAccent else Color(0xFF92400E))
-                            }
-                        }
-
-                        Spacer(modifier = Modifier.height(4.dp))
-
-                        OutlinedButton(
-                            onClick = { viewModel.restartOnboarding() },
-                            colors = ButtonDefaults.outlinedButtonColors(contentColor = EmeraldPrimary),
-                            border = androidx.compose.foundation.BorderStroke(1.dp, EmeraldPrimary.copy(alpha = 0.5f)),
-                            shape = RoundedCornerShape(12.dp),
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .height(44.dp)
-                                .pressBounce(pressedScale = 0.96f)
-                                .testTag("edit_onboarding_preferences_button")
-                        ) {
-                            Icon(Icons.Default.Tune, contentDescription = null, modifier = Modifier.size(16.dp), tint = EmeraldPrimary)
-                            Spacer(modifier = Modifier.width(8.dp))
-                            Text(com.example.ui.TranslationManager.get("btn_reconfigure_onboarding", currentLang), fontWeight = FontWeight.SemiBold)
-                        }
-                    }
-                }
-                Spacer(modifier = Modifier.height(24.dp))
-            }
-
-            // Account & Subscriptions Controls
-            item {
-                Text(
-                    text = com.example.ui.TranslationManager.get("subscription_controls", currentLang),
-                    style = MaterialTheme.typography.titleLarge.copy(
-                        fontWeight = FontWeight.Black,
-                        fontSize = 15.sp,
-                        letterSpacing = (-0.2).sp
-                    ),
-                    color = headerTextColor,
-                    modifier = Modifier.padding(bottom = 12.dp)
-                )
-
-                Spacer(modifier = Modifier.height(10.dp))
-
-                // Legal Documents Footer (Privacy Policy, Terms of Service, EULA)
-                com.example.ui.components.LegalLinksFooter(
-                    currentLang = currentLang,
-                    textColor = subTextColor,
-                    screenTagPrefix = "profile"
-                )
-
-                Spacer(modifier = Modifier.height(28.dp))
-            }
+@Composable
+private fun StatTile(value: Int, label: String, icon: ImageVector, color: Color, ink: Color, modifier: Modifier) {
+    Surface(shape = ControlShape, color = color.copy(alpha = 0.1f), border = BorderStroke(1.dp, color.copy(alpha = 0.35f)), modifier = modifier.fillMaxHeight()) {
+        Column(Modifier.padding(12.dp)) {
+            Icon(icon, contentDescription = null, tint = color, modifier = Modifier.size(24.dp))
+            CountingText(value, MaterialTheme.typography.displayMedium.copy(fontWeight = FontWeight.Black), Modifier.padding(vertical = 4.dp), color = ink)
+            Text(label, style = MaterialTheme.typography.bodySmall, color = mutedText)
         }
     }
 }

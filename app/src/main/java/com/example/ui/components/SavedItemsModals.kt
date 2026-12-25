@@ -1,829 +1,374 @@
 package com.example.ui.components
 
-import androidx.compose.animation.*
-import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.background
-import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.*
+import androidx.compose.animation.animateContentSize
+import androidx.compose.animation.core.tween
+import androidx.compose.material.icons.filled.DeleteOutline
+import com.example.ui.theme.CardShape
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.*
-import androidx.compose.material3.*
-import androidx.compose.runtime.*
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
+import androidx.compose.material.icons.filled.AutoStories
+import androidx.compose.material.icons.filled.Bookmark
+import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.filled.Layers
+import androidx.compose.material.icons.filled.MenuBook
+import androidx.compose.material.icons.filled.Quiz
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
-import com.example.data.ExamQuestion
-import com.example.data.Flashcard
+import com.example.data.ProductCatalog
+import com.example.data.StudySubject
 import com.example.data.SubjectNote
 import com.example.ui.StudyViewModel
 import com.example.ui.TranslationManager
-import com.example.ui.theme.*
+import com.example.ui.screens.OfficialTextbookRegistry
+import com.example.ui.screens.TextbookEdition
+import com.example.ui.theme.accentText
+import com.example.ui.theme.mutedText
+
+private class SavedBookPage(val subject: StudySubject, val edition: TextbookEdition, val page: Int)
+
+/** Saved pages of the books that belong to the student's own subjects. */
+@Composable
+private fun savedBookPages(viewModel: StudyViewModel): List<SavedBookPage> {
+    val subjects by viewModel.subjects.collectAsState()
+    val saved by viewModel.savedTextbookBookmarksSet.collectAsState()
+    return remember(subjects, saved) {
+        if (saved.isEmpty()) emptyList()
+        else subjects.flatMap { subject ->
+            OfficialTextbookRegistry.getTextbooksForSubject(subject.name).flatMap { book ->
+                saved.filter { it.startsWith(book.fileName + "_") }
+                    .mapNotNull { it.removePrefix(book.fileName + "_").toIntOrNull() }
+                    .sorted()
+                    .map { SavedBookPage(subject, book, it) }
+            }
+        }
+    }
+}
+
+/** Items of the student's own subjects, together with their subject. */
+@Composable
+private fun <T> ofMySubjects(viewModel: StudyViewModel, items: List<T>, subjectId: (T) -> String): List<Pair<StudySubject, T>> {
+    val subjects by viewModel.subjects.collectAsState()
+    return remember(subjects, items) {
+        val byId = subjects.associateBy { it.id }
+        items.mapNotNull { item -> byId[subjectId(item)]?.let { it to item } }.sortedBy { it.first.name }
+    }
+}
 
 @Composable
-fun SavedNotesDialog(
+private fun SavedPage(
     viewModel: StudyViewModel,
-    onDismiss: () -> Unit,
-    onSelectNote: (SubjectNote) -> Unit
-) {
-    val isDarkTheme by viewModel.isDarkTheme.collectAsState()
-    val currentLang by viewModel.currentLanguage.collectAsState()
-    val savedIds by viewModel.savedNotesSet.collectAsState()
-    val allNotes by viewModel.savedNotes.collectAsState()
-    val subjectsList by viewModel.subjects.collectAsState()
-
-    val savedNotes = remember(savedIds, allNotes, subjectsList) {
-        val activeSubjectIds = subjectsList.map { it.id }.toSet()
-        allNotes.filter { savedIds.contains(it.id) && activeSubjectIds.contains(it.subjectId) }
-    }
-
-    Dialog(
-        onDismissRequest = onDismiss,
-        properties = DialogProperties(usePlatformDefaultWidth = false)
-    ) {
-        Surface(
-            modifier = Modifier
-                .fillMaxWidth(0.92f)
-                .fillMaxHeight(0.85f)
-                .testTag("saved_notes_dialog"),
-            shape = RoundedCornerShape(24.dp),
-            color = if (isDarkTheme) Color(0xFF0F172A) else Color.White,
-            tonalElevation = 6.dp,
-            border = BorderStroke(1.dp, if (isDarkTheme) EmeraldPrimary.copy(alpha = 0.3f) else Color(0xFFE2E8F0))
-        ) {
-            Column(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .padding(20.dp)
-            ) {
-                // Header
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Box(
-                            modifier = Modifier
-                                .size(36.dp)
-                                .clip(CircleShape)
-                                .background(GoldAccent.copy(alpha = 0.15f)),
-                            contentAlignment = Alignment.Center
-                        ) {
-                            Icon(Icons.Default.Bookmark, contentDescription = null, tint = GoldAccent, modifier = Modifier.size(20.dp))
-                        }
-                        Spacer(modifier = Modifier.width(10.dp))
-                        Column {
-                            Text(
-                                text = TranslationManager.get("saved_notes_title", currentLang),
-                                style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Black),
-                                color = if (isDarkTheme) Color.White else IndigoSecondary
-                            )
-                            Text(
-                                text = "${savedNotes.size} ${TranslationManager.get("saved_items_count", currentLang)}",
-                                style = MaterialTheme.typography.labelSmall,
-                                color = if (isDarkTheme) TextMuted else TextMutedOnLight
-                            )
-                        }
-                    }
-
-                    IconButton(onClick = onDismiss) {
-                        Icon(Icons.Default.Close, contentDescription = "Close", tint = if (isDarkTheme) Color.White else IndigoSecondary)
-                    }
-                }
-
-                Spacer(modifier = Modifier.height(16.dp))
-
-                if (savedNotes.isEmpty()) {
-                    Box(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .weight(1f),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                            Icon(Icons.Default.BookmarkBorder, contentDescription = null, tint = Color.Gray, modifier = Modifier.size(48.dp))
-                            Spacer(modifier = Modifier.height(12.dp))
-                            Text(
-                                text = TranslationManager.get("no_saved_notes", currentLang),
-                                style = MaterialTheme.typography.bodyMedium,
-                                color = if (isDarkTheme) TextMuted else TextMutedOnLight,
-                                textAlign = TextAlign.Center
-                            )
-                        }
-                    }
-                } else {
-                    LazyColumn(
-                        modifier = Modifier.weight(1f),
-                        verticalArrangement = Arrangement.spacedBy(10.dp)
-                    ) {
-                        items(savedNotes) { note ->
-                            Card(
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .clickable {
-                                        onSelectNote(note)
-                                        onDismiss()
-                                    },
-                                shape = RoundedCornerShape(14.dp),
-                                colors = CardDefaults.cardColors(
-                                    containerColor = if (isDarkTheme) Color(0xFF1E293B) else Color(0xFFF8FAFC)
-                                ),
-                                border = BorderStroke(1.dp, if (isDarkTheme) Color.White.copy(alpha = 0.08f) else Color(0xFFE2E8F0))
-                            ) {
-                                Row(
-                                    modifier = Modifier
-                                        .fillMaxWidth()
-                                        .padding(14.dp),
-                                    horizontalArrangement = Arrangement.SpaceBetween,
-                                    verticalAlignment = Alignment.CenterVertically
-                                ) {
-                                    Column(modifier = Modifier.weight(1f)) {
-                                        Surface(
-                                            color = EmeraldPrimary.copy(alpha = 0.15f),
-                                            shape = RoundedCornerShape(4.dp)
-                                        ) {
-                                            Text(
-                                                text = note.gradeLevel,
-                                                style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold),
-                                                color = EmeraldPrimary,
-                                                modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
-                                            )
-                                        }
-                                        Spacer(modifier = Modifier.height(4.dp))
-                                        Text(
-                                            text = note.unit,
-                                            style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold),
-                                            color = if (isDarkTheme) Color.White else IndigoSecondary
-                                        )
-                                        Text(
-                                            text = note.content.take(75) + "...",
-                                            style = MaterialTheme.typography.bodySmall,
-                                            color = if (isDarkTheme) TextMuted else TextMutedOnLight,
-                                            maxLines = 2
-                                        )
-                                    }
-
-                                    IconButton(onClick = { viewModel.toggleSaveNote(note.id) }) {
-                                        Icon(Icons.Default.Bookmark, contentDescription = "Unsave", tint = GoldAccent)
-                                    }
-                                }
-                            }
-                        }
-                    }
-                }
-            }
-        }
-    }
-}
-
-@Composable
-fun SavedFlashcardsDialog(
-    viewModel: StudyViewModel,
-    onDismiss: () -> Unit
-) {
-    val isDarkTheme by viewModel.isDarkTheme.collectAsState()
-    val currentLang by viewModel.currentLanguage.collectAsState()
-    val savedIds by viewModel.savedFlashcardsSet.collectAsState()
-    val allCards by viewModel.savedFlashcards.collectAsState()
-    val subjectsList by viewModel.subjects.collectAsState()
-
-    val savedCards = remember(savedIds, allCards, subjectsList) {
-        val activeSubjectIds = subjectsList.map { it.id }.toSet()
-        allCards.filter { savedIds.contains(it.id) && activeSubjectIds.contains(it.subjectId) }
-    }
-
-    Dialog(
-        onDismissRequest = onDismiss,
-        properties = DialogProperties(usePlatformDefaultWidth = false)
-    ) {
-        Surface(
-            modifier = Modifier
-                .fillMaxWidth(0.92f)
-                .fillMaxHeight(0.85f)
-                .testTag("saved_flashcards_dialog"),
-            shape = RoundedCornerShape(24.dp),
-            color = if (isDarkTheme) Color(0xFF0F172A) else Color.White,
-            tonalElevation = 6.dp,
-            border = BorderStroke(1.dp, if (isDarkTheme) EmeraldPrimary.copy(alpha = 0.3f) else Color(0xFFE2E8F0))
-        ) {
-            Column(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .padding(20.dp)
-            ) {
-                // Header
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Box(
-                            modifier = Modifier
-                                .size(36.dp)
-                                .clip(CircleShape)
-                                .background(GoldAccent.copy(alpha = 0.15f)),
-                            contentAlignment = Alignment.Center
-                        ) {
-                            Icon(Icons.Default.Star, contentDescription = null, tint = GoldAccent, modifier = Modifier.size(20.dp))
-                        }
-                        Spacer(modifier = Modifier.width(10.dp))
-                        Column {
-                            Text(
-                                text = TranslationManager.get("saved_flashcards_title", currentLang),
-                                style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Black),
-                                color = if (isDarkTheme) Color.White else IndigoSecondary
-                            )
-                            Text(
-                                text = "${savedCards.size} ${TranslationManager.get("saved_items_count", currentLang)}",
-                                style = MaterialTheme.typography.labelSmall,
-                                color = if (isDarkTheme) TextMuted else TextMutedOnLight
-                            )
-                        }
-                    }
-
-                    IconButton(onClick = onDismiss) {
-                        Icon(Icons.Default.Close, contentDescription = "Close", tint = if (isDarkTheme) Color.White else IndigoSecondary)
-                    }
-                }
-
-                Spacer(modifier = Modifier.height(16.dp))
-
-                if (savedCards.isEmpty()) {
-                    Box(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .weight(1f),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                            Icon(Icons.Default.StarBorder, contentDescription = null, tint = Color.Gray, modifier = Modifier.size(48.dp))
-                            Spacer(modifier = Modifier.height(12.dp))
-                            Text(
-                                text = TranslationManager.get("no_saved_flashcards", currentLang),
-                                style = MaterialTheme.typography.bodyMedium,
-                                color = if (isDarkTheme) TextMuted else TextMutedOnLight,
-                                textAlign = TextAlign.Center
-                            )
-                        }
-                    }
-                } else {
-                    LazyColumn(
-                        modifier = Modifier.weight(1f),
-                        verticalArrangement = Arrangement.spacedBy(12.dp)
-                    ) {
-                        items(savedCards) { card ->
-                            var isRevealed by remember { mutableStateOf(false) }
-
-                            Card(
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .clickable { isRevealed = !isRevealed },
-                                shape = RoundedCornerShape(14.dp),
-                                colors = CardDefaults.cardColors(
-                                    containerColor = if (isDarkTheme) Color(0xFF1E293B) else Color(0xFFF8FAFC)
-                                ),
-                                border = BorderStroke(1.dp, if (isRevealed) EmeraldPrimary.copy(alpha = 0.5f) else if (isDarkTheme) Color.White.copy(alpha = 0.08f) else Color(0xFFE2E8F0))
-                            ) {
-                                Column(
-                                    modifier = Modifier
-                                        .fillMaxWidth()
-                                        .padding(14.dp)
-                                ) {
-                                    Row(
-                                        modifier = Modifier.fillMaxWidth(),
-                                        horizontalArrangement = Arrangement.SpaceBetween,
-                                        verticalAlignment = Alignment.CenterVertically
-                                    ) {
-                                        Surface(
-                                            color = EmeraldPrimary.copy(alpha = 0.15f),
-                                            shape = RoundedCornerShape(4.dp)
-                                        ) {
-                                            Text(
-                                                text = if (isRevealed) "ANSWER" else "QUESTION",
-                                                style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold, fontSize = 9.sp),
-                                                color = EmeraldPrimary,
-                                                modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
-                                            )
-                                        }
-
-                                        IconButton(
-                                            onClick = { viewModel.toggleSaveFlashcard(card.id) },
-                                            modifier = Modifier.size(24.dp)
-                                        ) {
-                                            Icon(Icons.Default.Star, contentDescription = "Unfavorite", tint = GoldAccent, modifier = Modifier.size(18.dp))
-                                        }
-                                    }
-
-                                    Spacer(modifier = Modifier.height(8.dp))
-
-                                    Text(
-                                        text = if (isRevealed) card.back else card.front,
-                                        style = MaterialTheme.typography.bodyMedium.copy(fontWeight = if (isRevealed) FontWeight.Normal else FontWeight.SemiBold),
-                                        color = if (isDarkTheme) Color.White else IndigoSecondary
-                                    )
-
-                                    Spacer(modifier = Modifier.height(8.dp))
-
-                                    Text(
-                                        text = if (isRevealed) "Tap to see question" else "Tap to flip and see answer",
-                                        style = MaterialTheme.typography.labelSmall.copy(fontSize = 10.sp),
-                                        color = if (isDarkTheme) HolographicAqua else EmeraldPrimary
-                                    )
-                                }
-                            }
-                        }
-                    }
-                }
-            }
-        }
-    }
-}
-
-@Composable
-fun SavedQuestionsDialog(
-    viewModel: StudyViewModel,
-    onDismiss: () -> Unit
-) {
-    val isDarkTheme by viewModel.isDarkTheme.collectAsState()
-    val currentLang by viewModel.currentLanguage.collectAsState()
-    val savedIds by viewModel.savedQuestionsSet.collectAsState()
-    val allQuestions by viewModel.savedQuestions.collectAsState()
-    val subjectsList by viewModel.subjects.collectAsState()
-
-    val savedQuestions = remember(savedIds, allQuestions, subjectsList) {
-        val activeSubjectIds = subjectsList.map { it.id }.toSet()
-        allQuestions.filter { savedIds.contains(it.id) && activeSubjectIds.contains(it.subjectId) }
-    }
-
-    Dialog(
-        onDismissRequest = onDismiss,
-        properties = DialogProperties(usePlatformDefaultWidth = false)
-    ) {
-        Surface(
-            modifier = Modifier
-                .fillMaxWidth(0.92f)
-                .fillMaxHeight(0.85f)
-                .testTag("saved_questions_dialog"),
-            shape = RoundedCornerShape(24.dp),
-            color = if (isDarkTheme) Color(0xFF0F172A) else Color.White,
-            tonalElevation = 6.dp,
-            border = BorderStroke(1.dp, if (isDarkTheme) EmeraldPrimary.copy(alpha = 0.3f) else Color(0xFFE2E8F0))
-        ) {
-            Column(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .padding(20.dp)
-            ) {
-                // Header
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Box(
-                            modifier = Modifier
-                                .size(36.dp)
-                                .clip(CircleShape)
-                                .background(GoldAccent.copy(alpha = 0.15f)),
-                            contentAlignment = Alignment.Center
-                        ) {
-                            Icon(Icons.Default.Bookmark, contentDescription = null, tint = GoldAccent, modifier = Modifier.size(20.dp))
-                        }
-                        Spacer(modifier = Modifier.width(10.dp))
-                        Column {
-                            Text(
-                                text = TranslationManager.get("saved_questions_title", currentLang),
-                                style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Black),
-                                color = if (isDarkTheme) Color.White else IndigoSecondary
-                            )
-                            Text(
-                                text = "${savedQuestions.size} ${TranslationManager.get("saved_items_count", currentLang)}",
-                                style = MaterialTheme.typography.labelSmall,
-                                color = if (isDarkTheme) TextMuted else TextMutedOnLight
-                            )
-                        }
-                    }
-
-                    IconButton(onClick = onDismiss) {
-                        Icon(Icons.Default.Close, contentDescription = "Close", tint = if (isDarkTheme) Color.White else IndigoSecondary)
-                    }
-                }
-
-                Spacer(modifier = Modifier.height(16.dp))
-
-                if (savedQuestions.isEmpty()) {
-                    Box(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .weight(1f),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                            Icon(Icons.Default.BookmarkBorder, contentDescription = null, tint = Color.Gray, modifier = Modifier.size(48.dp))
-                            Spacer(modifier = Modifier.height(12.dp))
-                            Text(
-                                text = TranslationManager.get("no_saved_questions", currentLang),
-                                style = MaterialTheme.typography.bodyMedium,
-                                color = if (isDarkTheme) TextMuted else TextMutedOnLight,
-                                textAlign = TextAlign.Center
-                            )
-                        }
-                    }
-                } else {
-                    LazyColumn(
-                        modifier = Modifier.weight(1f),
-                        verticalArrangement = Arrangement.spacedBy(14.dp)
-                    ) {
-                        items(savedQuestions) { q ->
-                            var showAnswer by remember { mutableStateOf(false) }
-
-                            Card(
-                                modifier = Modifier.fillMaxWidth(),
-                                shape = RoundedCornerShape(14.dp),
-                                colors = CardDefaults.cardColors(
-                                    containerColor = if (isDarkTheme) Color(0xFF1E293B) else Color(0xFFF8FAFC)
-                                ),
-                                border = BorderStroke(1.dp, if (isDarkTheme) Color.White.copy(alpha = 0.08f) else Color(0xFFE2E8F0))
-                            ) {
-                                Column(
-                                    modifier = Modifier
-                                        .fillMaxWidth()
-                                        .padding(14.dp)
-                                ) {
-                                    Row(
-                                        modifier = Modifier.fillMaxWidth(),
-                                        horizontalArrangement = Arrangement.SpaceBetween,
-                                        verticalAlignment = Alignment.CenterVertically
-                                    ) {
-                                        Surface(
-                                            color = EmeraldPrimary.copy(alpha = 0.15f),
-                                            shape = RoundedCornerShape(4.dp)
-                                        ) {
-                                            Text(
-                                                text = q.subjectId.uppercase(),
-                                                style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold, fontSize = 9.sp),
-                                                color = EmeraldPrimary,
-                                                modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
-                                            )
-                                        }
-
-                                        IconButton(
-                                            onClick = { viewModel.toggleSaveQuestion(q.id) },
-                                            modifier = Modifier.size(24.dp)
-                                        ) {
-                                            Icon(Icons.Default.Bookmark, contentDescription = "Unsave", tint = GoldAccent, modifier = Modifier.size(18.dp))
-                                        }
-                                    }
-
-                                    Spacer(modifier = Modifier.height(8.dp))
-
-                                    Text(
-                                        text = q.questionText,
-                                        style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.SemiBold),
-                                        color = if (isDarkTheme) Color.White else IndigoSecondary
-                                    )
-
-                                    Spacer(modifier = Modifier.height(8.dp))
-
-                                    val options = listOf("A" to q.optionA, "B" to q.optionB, "C" to q.optionC, "D" to q.optionD)
-                                    options.forEach { (label, optText) ->
-                                        val isCorrect = showAnswer && q.correctOption.equals(label, ignoreCase = true)
-                                        Row(
-                                            modifier = Modifier
-                                                .fillMaxWidth()
-                                                .padding(vertical = 2.dp)
-                                                .clip(RoundedCornerShape(6.dp))
-                                                .background(if (isCorrect) EmeraldPrimary.copy(alpha = 0.15f) else Color.Transparent)
-                                                .padding(horizontal = 6.dp, vertical = 3.dp),
-                                            verticalAlignment = Alignment.CenterVertically
-                                        ) {
-                                            Text(
-                                                text = "$label. $optText",
-                                                style = MaterialTheme.typography.bodySmall,
-                                                color = if (isCorrect) EmeraldPrimary else if (isDarkTheme) TextMuted else IndigoSecondary
-                                            )
-                                        }
-                                    }
-
-                                    Spacer(modifier = Modifier.height(8.dp))
-
-                                    Button(
-                                        onClick = { showAnswer = !showAnswer },
-                                        modifier = Modifier.fillMaxWidth(),
-                                        shape = RoundedCornerShape(8.dp),
-                                        colors = ButtonDefaults.buttonColors(
-                                            containerColor = if (showAnswer) EmeraldPrimary else (if (isDarkTheme) Color(0xFF334155) else Color(0xFFE2E8F0))
-                                        )
-                                    ) {
-                                        Text(
-                                            text = if (showAnswer) "Hide Explanation" else "Show Correct Answer & Explanation",
-                                            style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold),
-                                            color = if (showAnswer) Color.White else (if (isDarkTheme) Color.White else IndigoSecondary)
-                                        )
-                                    }
-
-                                    if (showAnswer && q.explanation.isNotEmpty()) {
-                                        Spacer(modifier = Modifier.height(6.dp))
-                                        Surface(
-                                            color = if (isDarkTheme) Color(0xFF0F172A) else Color(0xFFEEF2FF),
-                                            shape = RoundedCornerShape(8.dp),
-                                            modifier = Modifier.fillMaxWidth()
-                                        ) {
-                                            Text(
-                                                text = "💡 ${q.explanation}",
-                                                style = MaterialTheme.typography.bodySmall.copy(fontSize = 11.sp),
-                                                color = if (isDarkTheme) HolographicAqua else IndigoSecondary,
-                                                modifier = Modifier.padding(8.dp)
-                                            )
-                                        }
-                                    }
-                                }
-                            }
-                        }
-                    }
-                }
-            }
-        }
-    }
-}
-
-@Composable
-fun SavedMaterialPickerModal(
-    subjectName: String?,
-    savedNotesCount: Int,
-    savedQuestionsCount: Int,
-    savedFlashcardsCount: Int,
-    currentLang: String,
-    isDarkTheme: Boolean,
-    isQuestionsOnlyPackage: Boolean = false,
-    onDismiss: () -> Unit,
-    onSelectNotes: () -> Unit,
-    onSelectExams: () -> Unit,
-    onSelectFlashcards: () -> Unit,
-    savedTextbookBookmarksCount: Int = 0,
-    onSelectTextbook: (() -> Unit)? = null
-) {
-    Dialog(
-        onDismissRequest = onDismiss,
-        properties = DialogProperties(usePlatformDefaultWidth = false)
-    ) {
-        Surface(
-            modifier = Modifier
-                .fillMaxWidth(0.92f)
-                .wrapContentHeight()
-                .testTag("saved_materials_picker_dialog"),
-            shape = RoundedCornerShape(24.dp),
-            color = if (isDarkTheme) Color(0xFF0F172A) else Color.White,
-            tonalElevation = 6.dp,
-            border = BorderStroke(1.dp, if (isDarkTheme) EmeraldPrimary.copy(alpha = 0.35f) else Color(0xFFE2E8F0))
-        ) {
-            Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(22.dp)
-            ) {
-                // Header
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(10.dp)
-                    ) {
-                        Box(
-                            modifier = Modifier
-                                .size(40.dp)
-                                .clip(CircleShape)
-                                .background(GoldAccent.copy(alpha = 0.15f)),
-                            contentAlignment = Alignment.Center
-                        ) {
-                            Icon(
-                                imageVector = Icons.Default.Bookmark,
-                                contentDescription = null,
-                                tint = GoldAccent,
-                                modifier = Modifier.size(22.dp)
-                            )
-                        }
-                        Column {
-                            Text(
-                                text = TranslationManager.get("prompt_saved_materials_title", currentLang),
-                                style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Black),
-                                color = if (isDarkTheme) Color.White else IndigoSecondary
-                            )
-                            Text(
-                                text = if (subjectName != null) {
-                                    subjectName.uppercase()
-                                } else {
-                                    TranslationManager.get("prompt_saved_materials_desc", currentLang)
-                                },
-                                style = MaterialTheme.typography.labelMedium,
-                                color = if (isDarkTheme) HolographicAqua else EmeraldDark,
-                                fontWeight = FontWeight.SemiBold
-                            )
-                        }
-                    }
-
-                    IconButton(onClick = onDismiss) {
-                        Icon(
-                            imageVector = Icons.Default.Close,
-                            contentDescription = "Close",
-                            tint = if (isDarkTheme) Color.White else IndigoSecondary
-                        )
-                    }
-                }
-
-                Spacer(modifier = Modifier.height(10.dp))
-                Text(
-                    text = if (isQuestionsOnlyPackage) "Review your bookmarked exam and practice questions:" else TranslationManager.get("prompt_saved_materials_desc", currentLang),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = if (isDarkTheme) TextMuted else TextMutedOnLight,
-                    modifier = Modifier.padding(bottom = 16.dp)
-                )
-
-                // 1. Syllabus Notes Option (Hidden for questions-only packages)
-                if (!isQuestionsOnlyPackage) {
-                    SavedCategoryOptionCard(
-                        icon = Icons.Default.MenuBook,
-                        iconTint = EmeraldPrimary,
-                        iconBg = EmeraldPrimary.copy(alpha = 0.15f),
-                        title = TranslationManager.get("saved_notes_label", currentLang),
-                        description = "Bookmarked units, summaries and formulas",
-                        count = savedNotesCount,
-                        isDarkTheme = isDarkTheme,
-                        onClick = onSelectNotes,
-                        testTag = "picker_saved_notes"
-                    )
-                    Spacer(modifier = Modifier.height(10.dp))
-                }
-
-                // 2. Exams & Practice Option (Always available)
-                SavedCategoryOptionCard(
-                    icon = Icons.Default.Timer,
-                    iconTint = Color(0xFF3B82F6),
-                    iconBg = Color(0xFF3B82F6).copy(alpha = 0.15f),
-                    title = TranslationManager.get("saved_exams_label", currentLang),
-                    description = "Bookmarked exam questions & explanations",
-                    count = savedQuestionsCount,
-                    isDarkTheme = isDarkTheme,
-                    onClick = onSelectExams,
-                    testTag = "picker_saved_exams"
-                )
-
-                // 3. Flashcards Option (Hidden for questions-only packages)
-                if (!isQuestionsOnlyPackage) {
-                    Spacer(modifier = Modifier.height(10.dp))
-                    SavedCategoryOptionCard(
-                        icon = Icons.Default.Layers,
-                        iconTint = GoldAccent,
-                        iconBg = GoldAccent.copy(alpha = 0.15f),
-                        title = TranslationManager.get("saved_flashcards_label", currentLang),
-                        description = "Starred flashcards for quick active recall",
-                        count = savedFlashcardsCount,
-                        isDarkTheme = isDarkTheme,
-                        onClick = onSelectFlashcards,
-                        testTag = "picker_saved_flashcards"
-                    )
-                }
-
-                // 4. Official Textbook Bookmarks Option (If available and not questions-only)
-                if (!isQuestionsOnlyPackage && onSelectTextbook != null) {
-                    Spacer(modifier = Modifier.height(10.dp))
-                    SavedCategoryOptionCard(
-                        icon = Icons.Default.Bookmark,
-                        iconTint = EmeraldPrimary,
-                        iconBg = EmeraldPrimary.copy(alpha = 0.15f),
-                        title = "Official Textbook Pages",
-                        description = "Saved pages & chapters from official curriculum",
-                        count = savedTextbookBookmarksCount,
-                        isDarkTheme = isDarkTheme,
-                        onClick = onSelectTextbook,
-                        testTag = "picker_saved_textbooks"
-                    )
-                }
-
-                Spacer(modifier = Modifier.height(18.dp))
-
-                OutlinedButton(
-                    onClick = onDismiss,
-                    modifier = Modifier.fillMaxWidth(),
-                    shape = RoundedCornerShape(12.dp),
-                    colors = ButtonDefaults.outlinedButtonColors(
-                        contentColor = if (isDarkTheme) Color.White else IndigoSecondary
-                    ),
-                    border = BorderStroke(1.dp, if (isDarkTheme) Color.Gray.copy(alpha = 0.5f) else Color.LightGray)
-                ) {
-                    Text(
-                        text = TranslationManager.get("btn_close_panel", currentLang),
-                        fontWeight = FontWeight.SemiBold
-                    )
-                }
-            }
-        }
-    }
-}
-
-@Composable
-private fun SavedCategoryOptionCard(
-    icon: androidx.compose.ui.graphics.vector.ImageVector,
-    iconTint: Color,
-    iconBg: Color,
+    tag: String,
     title: String,
-    description: String,
     count: Int,
-    isDarkTheme: Boolean,
-    onClick: () -> Unit,
-    testTag: String
+    icon: ImageVector,
+    onDismiss: () -> Unit,
+    content: @Composable () -> Unit
 ) {
-    Card(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clickable(onClick = onClick)
-            .testTag(testTag),
-        shape = RoundedCornerShape(16.dp),
-        colors = CardDefaults.cardColors(
-            containerColor = if (isDarkTheme) Color(0xFF1E293B) else Color(0xFFF8FAFC)
-        ),
-        border = BorderStroke(
-            1.dp,
-            if (isDarkTheme) Color.White.copy(alpha = 0.08f) else Color(0xFFE2E8F0)
-        )
-    ) {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(14.dp),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Box(
-                modifier = Modifier
-                    .size(42.dp)
-                    .clip(RoundedCornerShape(10.dp))
-                    .background(iconBg),
-                contentAlignment = Alignment.Center
-            ) {
-                Icon(
-                    imageVector = icon,
-                    contentDescription = null,
-                    tint = iconTint,
-                    modifier = Modifier.size(22.dp)
-                )
-            }
+    val lang by viewModel.currentLanguage.collectAsState()
+    val name by viewModel.studentName.collectAsState()
+    val packageId = viewModel.userProgress.collectAsState().value.activePackageId ?: "euee"
+    fun t(key: String) = TranslationManager.get(key, lang)
+    Dialog(onDismissRequest = onDismiss, properties = DialogProperties(usePlatformDefaultWidth = false)) {
+        Box {
+        Column(Modifier.fillMaxSize().glassPage().testTag(tag)) {
+            TopBar(
+                title = title,
+                subtitle = personal(t(if (count == 0) "saved_none" else "saved_count"), name).replace("{total}", "$count"),
+                packageId = packageId,
+                icon = icon,
+                onBack = onDismiss,
+                backLabel = t("btn_back")
+            )
+            content()
+        }
+        UndoBar(viewModel.undoOffer.collectAsState().value, ::t, viewModel::undo, viewModel::endUndo, Modifier.align(Alignment.BottomCenter))
+        }
+    }
+}
 
-            Spacer(modifier = Modifier.width(14.dp))
-
-            Column(modifier = Modifier.weight(1f)) {
+@Composable
+private fun <T> SavedList(rows: List<Pair<StudySubject, T>>, emptyText: String, emptyIcon: ImageVector, emptyAction: String, onEmpty: () -> Unit, key: (T) -> Any, row: @Composable (StudySubject, T) -> Unit) {
+    if (rows.isEmpty()) {
+        EmptyStudyPage(emptyText, emptyIcon, action = emptyAction, onAction = onEmpty)
+        return
+    }
+    LazyColumn(contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        rows.groupBy { it.first }.forEach { (subject, inSubject) ->
+            item(key = "title_${subject.id}") {
                 Row(
+                    Modifier.animateItem().padding(top = 16.dp),
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
+                    CourseIcon(subject.name, size = 36.dp)
                     Text(
-                        text = title,
-                        style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
-                        color = if (isDarkTheme) Color.White else IndigoSecondary
+                        subject.name.withoutCourseCode,
+                        style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Black),
+                        color = MaterialTheme.colorScheme.onSurface
                     )
-                    Surface(
-                        color = if (count > 0) EmeraldPrimary.copy(alpha = 0.15f) else Color.Gray.copy(alpha = 0.15f),
-                        shape = RoundedCornerShape(8.dp)
-                    ) {
+                }
+            }
+            items(inSubject, key = { key(it.second) }) { (_, item) -> Box(Modifier.animateItem()) { row(subject, item) } }
+        }
+    }
+}
+
+/** A saved thing: tap opens it, holding shows the same actions in words. */
+@Composable
+private fun HoldCard(t: (String) -> String, onTap: () -> Unit, onRemove: () -> Unit, content: @Composable () -> Unit) {
+    var holds by remember { mutableStateOf(false) }
+    Surface(shape = CardShape, color = glassColor, border = glassBorder, modifier = Modifier.focusRing(CardShape).clip(CardShape).tapOrHold(t("more_actions"), onHold = { holds = true }, onTap = onTap)) {
+        content()
+        ContextMenu(
+            holds, { holds = false },
+            listOf(MenuAction(Icons.Default.MenuBook, t("btn_open"), "menu_open", onClick = onTap), MenuAction(Icons.Default.DeleteOutline, t("btn_unsave"), "menu_remove", isDanger = true, onClick = onRemove))
+        )
+    }
+}
+
+@Composable
+private fun UnsaveButton(label: String, onClick: () -> Unit) {
+    IconAction(Icons.Default.Bookmark, label, tint = Color(0xFFD97706), onClick = onClick)
+}
+
+@Composable
+fun SavedNotesDialog(viewModel: StudyViewModel, onDismiss: () -> Unit, onSelectNote: (SubjectNote) -> Unit) {
+    val lang by viewModel.currentLanguage.collectAsState()
+    val notes by viewModel.savedNotes.collectAsState()
+    val rows = ofMySubjects(viewModel, notes) { it.subjectId }
+    fun t(key: String) = TranslationManager.get(key, lang)
+    SavedPage(viewModel, "saved_notes_dialog", t("saved_notes_title"), rows.size, Icons.Default.MenuBook, onDismiss) {
+        SavedList(rows, t("no_saved_notes"), Icons.Default.MenuBook, t("browse_courses"), { viewModel.browseCourses() }, { it.id }) { _, note ->
+            fun open() { onSelectNote(note); onDismiss() }
+            fun unsave() = viewModel.unsave { viewModel.toggleSaveNote(note.id) }
+            HoldCard(::t, onTap = ::open, onRemove = ::unsave) {
+                Row(Modifier.fillMaxWidth().padding(start = 16.dp, top = 12.dp, bottom = 12.dp, end = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Column(Modifier.weight(1f)) {
+                        Text(note.title, style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold), color = MaterialTheme.colorScheme.onSurface)
                         Text(
-                            text = "$count",
-                            style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.ExtraBold),
-                            color = if (count > 0) EmeraldPrimary else Color.Gray,
-                            modifier = Modifier.padding(horizontal = 7.dp, vertical = 2.dp)
+                            listOfNotNull(note.gradeLevel.takeIf { it.startsWith("Grade") }, note.unit.takeIf { !it.equals(note.title, true) }).joinToString(" · "),
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = mutedText,
+                            maxLines = 2,
+                            overflow = TextOverflow.Ellipsis
                         )
                     }
+                    UnsaveButton(t("btn_unsave")) { unsave() }
                 }
+            }
+        }
+    }
+}
+
+@Composable
+fun SavedFlashcardsDialog(viewModel: StudyViewModel, onDismiss: () -> Unit) {
+    val lang by viewModel.currentLanguage.collectAsState()
+    val cards by viewModel.savedFlashcards.collectAsState()
+    val rows = ofMySubjects(viewModel, cards) { it.subjectId }
+    fun t(key: String) = TranslationManager.get(key, lang)
+    SavedPage(viewModel, "saved_flashcards_dialog", t("saved_flashcards_title"), rows.size, Icons.Default.Layers, onDismiss) {
+        SavedList(rows, t("no_saved_flashcards"), Icons.Default.Layers, t("browse_courses"), { viewModel.browseCourses() }, { it.id }) { _, card ->
+            var showAnswer by remember(card.id) { mutableStateOf(false) }
+            SavedAnswerCard(
+                question = card.questionText,
+                isOpen = showAnswer,
+                openLabel = t("btn_show_answer"),
+                closeLabel = t("btn_hide_answer"),
+                unsaveLabel = t("btn_unsave"),
+                onToggle = { showAnswer = !showAnswer },
+                onUnsave = { viewModel.unsave { viewModel.toggleSaveFlashcard(card.id) } }
+            ) {
+                if (showAnswer) Text(card.back, style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurface, modifier = Modifier.padding(top = 8.dp))
+            }
+        }
+    }
+}
+
+@Composable
+fun SavedQuestionsDialog(viewModel: StudyViewModel, onDismiss: () -> Unit) {
+    val lang by viewModel.currentLanguage.collectAsState()
+    val questions by viewModel.savedQuestions.collectAsState()
+    val rows = ofMySubjects(viewModel, questions) { it.subjectId }
+    fun t(key: String) = TranslationManager.get(key, lang)
+    SavedPage(viewModel, "saved_questions_dialog", t("saved_questions_title"), rows.size, Icons.Default.Quiz, onDismiss) {
+        SavedList(rows, t("no_saved_questions"), Icons.Default.Quiz, t("browse_courses"), { viewModel.browseCourses() }, { it.id }) { _, question ->
+            var showAnswer by remember(question.id) { mutableStateOf(false) }
+            SavedAnswerCard(
+                question = question.questionText,
+                isOpen = showAnswer,
+                openLabel = t("btn_show_answer"),
+                closeLabel = t("btn_hide_answer"),
+                unsaveLabel = t("btn_unsave"),
+                onToggle = { showAnswer = !showAnswer },
+                onUnsave = { viewModel.unsave { viewModel.toggleSaveQuestion(question.id) } }
+            ) {
+                Column(Modifier.padding(top = 8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    listOf("A" to question.optionA, "B" to question.optionB, "C" to question.optionC, "D" to question.optionD)
+                        .filter { it.second.isNotBlank() }
+                        .forEach { (letter, text) ->
+                            val isRight = showAnswer && question.correctOption.equals(letter, ignoreCase = true)
+                            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                Text(
+                                    "$letter. $text",
+                                    style = MaterialTheme.typography.bodyLarge.copy(fontWeight = if (isRight) FontWeight.Bold else FontWeight.Normal),
+                                    color = if (isRight) accentText else MaterialTheme.colorScheme.onSurface,
+                                    modifier = Modifier.weight(1f)
+                                )
+                                if (isRight) Icon(Icons.Default.Check, contentDescription = null, tint = accentText)
+                            }
+                        }
+                    if (showAnswer && question.explanation.isNotBlank()) {
+                        Text(question.explanation, style = MaterialTheme.typography.bodyMedium, color = mutedText)
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun SavedAnswerCard(
+    question: String,
+    isOpen: Boolean,
+    openLabel: String,
+    closeLabel: String,
+    unsaveLabel: String,
+    onToggle: () -> Unit,
+    onUnsave: () -> Unit,
+    content: @Composable () -> Unit
+) {
+    Surface(onClick = onToggle, shape = CardShape, color = glassColor, border = glassBorder) {
+        Column(Modifier.fillMaxWidth().padding(start = 16.dp, top = 8.dp, bottom = 16.dp, end = 4.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(
-                    text = description,
-                    style = MaterialTheme.typography.bodySmall,
-                    color = if (isDarkTheme) TextMuted else TextMutedOnLight,
-                    maxLines = 1
+                    question,
+                    style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
+                    color = MaterialTheme.colorScheme.onSurface,
+                    modifier = Modifier.weight(1f)
+                )
+                UnsaveButton(unsaveLabel, onUnsave)
+            }
+            Column(Modifier.padding(end = 12.dp).animateContentSize(tween(200))) {
+                content()
+                Text(
+                    if (isOpen) closeLabel else openLabel,
+                    style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.Bold),
+                    color = accentText,
+                    modifier = Modifier.padding(top = 8.dp)
                 )
             }
+        }
+    }
+}
 
-            Icon(
-                imageVector = Icons.Default.ChevronRight,
-                contentDescription = null,
-                tint = if (isDarkTheme) Color.LightGray else Color.Gray,
-                modifier = Modifier.size(20.dp)
+@Composable
+fun SavedTextbookPages(viewModel: StudyViewModel, onDismiss: () -> Unit) {
+    val lang by viewModel.currentLanguage.collectAsState()
+    val pages = savedBookPages(viewModel)
+    fun t(key: String) = TranslationManager.get(key, lang)
+    SavedPage(viewModel, "saved_textbooks_dialog", t("saved_books_label"), pages.size, Icons.Default.AutoStories, onDismiss) {
+        SavedList(pages.map { it.subject to it }, t("no_saved_books"), Icons.Default.AutoStories, t("browse_courses"), { viewModel.browseCourses() }, { "${it.edition.fileName}_${it.page}" }) { subject, saved ->
+            fun open() = viewModel.openSavedTextbookPage(subject, saved.edition.fileName, saved.page)
+            fun unsave() = viewModel.unsave { viewModel.toggleSaveTextbookBookmark(saved.edition.fileName, saved.page) }
+            HoldCard(::t, onTap = ::open, onRemove = ::unsave) {
+                Row(Modifier.fillMaxWidth().padding(start = 16.dp, top = 12.dp, bottom = 12.dp, end = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Column(Modifier.weight(1f)) {
+                        Text(
+                            t("book_page").replace("{n}", "${saved.page}"),
+                            style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
+                            color = MaterialTheme.colorScheme.onSurface
+                        )
+                        Text("${saved.edition.grade} · ${saved.edition.title}", style = MaterialTheme.typography.bodyMedium, color = mutedText)
+                    }
+                    UnsaveButton(t("btn_unsave")) { unsave() }
+                }
+            }
+        }
+    }
+}
+
+/** The student's saved things, by kind. Exam packages only have questions to save. */
+@Composable
+fun SavedMaterialsPage(viewModel: StudyViewModel, onDismiss: () -> Unit) {
+    val lang by viewModel.currentLanguage.collectAsState()
+    fun t(key: String) = TranslationManager.get(key, lang)
+    val packageId = viewModel.userProgress.collectAsState().value.activePackageId ?: "euee"
+    val questionsOnly = ProductCatalog.familyOf(packageId) in setOf("exit_exam", "coc", "uat")
+
+    val notes = ofMySubjects(viewModel, viewModel.savedNotes.collectAsState().value) { it.subjectId }.size
+    val questions = ofMySubjects(viewModel, viewModel.savedQuestions.collectAsState().value) { it.subjectId }.size
+    val cards = ofMySubjects(viewModel, viewModel.savedFlashcards.collectAsState().value) { it.subjectId }.size
+    val books = savedBookPages(viewModel).size
+
+    fun open(page: kotlinx.coroutines.flow.MutableStateFlow<Boolean>) {
+        viewModel.showSavedMaterialPickerModal.value = false
+        page.value = true
+    }
+
+    val total = if (questionsOnly) questions else notes + questions + cards + books
+    SavedPage(viewModel, "saved_materials_picker_dialog", t("prompt_saved_materials_title"), total, Icons.Default.Bookmark, onDismiss) {
+        Column(Modifier.verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            if (!questionsOnly) SavedKind(t("saved_notes_label"), notes, Icons.Default.MenuBook, "picker_saved_notes") { open(viewModel.showSavedNotesModal) }
+            SavedKind(t("saved_exams_label"), questions, Icons.Default.Quiz, "picker_saved_exams") { open(viewModel.showSavedQuestionsModal) }
+            if (!questionsOnly) {
+                SavedKind(t("saved_flashcards_label"), cards, Icons.Default.Layers, "picker_saved_flashcards") { open(viewModel.showSavedFlashcardsModal) }
+                SavedKind(t("saved_books_label"), books, Icons.Default.AutoStories, "picker_saved_textbooks") { open(viewModel.showSavedTextbooksModal) }
+            }
+        }
+    }
+}
+
+@Composable
+private fun SavedKind(label: String, count: Int, icon: ImageVector, tag: String, onClick: () -> Unit) {
+    Surface(
+        onClick = onClick,
+        shape = CardShape,
+        color = glassColor,
+        border = glassBorder,
+        modifier = Modifier.testTag(tag)
+    ) {
+        Row(Modifier.fillMaxWidth().padding(16.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+            IconTile(icon)
+            Text(
+                label,
+                style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
+                color = MaterialTheme.colorScheme.onSurface,
+                modifier = Modifier.weight(1f)
             )
+            Text("$count", style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold), color = mutedText)
+            Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null, tint = mutedText)
         }
     }
 }

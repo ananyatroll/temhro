@@ -1,5 +1,7 @@
 package com.example.ui.components
 
+import com.example.ui.theme.CardShape
+import com.example.ui.theme.ControlShape
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.Animatable
@@ -28,15 +30,11 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -70,7 +68,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.example.ui.ActivationState
 import com.example.ui.TranslationManager
-import com.example.ui.theme.EmeraldButton
+import com.example.ui.theme.brandFill
 import com.example.ui.theme.EmeraldPrimary
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -81,19 +79,23 @@ fun AnimatedCheck(modifier: Modifier = Modifier, size: Dp = 112.dp) {
     val ring = remember { Animatable(0f) }
     val disc = remember { Animatable(0f) }
     val tick = remember { Animatable(0f) }
+    val pulse = remember { Animatable(0f) }
     LaunchedEffect(Unit) {
         ring.animateTo(1f, tween(350, easing = FastOutSlowInEasing))
         launch { disc.animateTo(1f, spring(dampingRatio = 0.5f, stiffness = Spring.StiffnessMediumLow)) }
         delay(120)
         tick.animateTo(1f, tween(320, easing = FastOutSlowInEasing))
+        pulse.animateTo(1f, tween(450, easing = FastOutSlowInEasing))
     }
     val path = remember { Path() }
     val drawn = remember { Path() }
     val measure = remember { PathMeasure() }
+    val fill = brandFill
     Canvas(modifier.size(size)) {
         val side = this.size.minDimension
         val line = side * 0.06f
         drawCircle(EmeraldPrimary.copy(alpha = 0.18f), radius = side / 2f * disc.value)
+        drawCircle(EmeraldPrimary.copy(alpha = 0.35f * (1f - pulse.value)), radius = side * (0.4f + 0.2f * pulse.value) * if (tick.value == 1f) 1f else 0f)
         drawArc(
             color = EmeraldPrimary,
             startAngle = -90f,
@@ -103,7 +105,7 @@ fun AnimatedCheck(modifier: Modifier = Modifier, size: Dp = 112.dp) {
             size = Size(side * 0.8f, side * 0.8f),
             style = Stroke(line, cap = StrokeCap.Round)
         )
-        drawCircle(EmeraldButton, radius = side * 0.4f * disc.value)
+        drawCircle(fill, radius = side * 0.4f * disc.value)
         if (tick.value > 0f) {
             path.reset()
             path.moveTo(side * 0.33f, side * 0.51f)
@@ -174,7 +176,7 @@ fun ActivationOverlay(state: ActivationState?, currentLang: String, onDone: () -
 @Composable
 private fun OverlayTexts(title: String, message: String) {
     Column(
-        modifier = Modifier.padding(top = 28.dp).semantics { liveRegion = LiveRegionMode.Polite },
+        modifier = Modifier.padding(top = 24.dp).semantics { liveRegion = LiveRegionMode.Polite },
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
         Text(
@@ -208,7 +210,7 @@ private fun SuccessContent(state: ActivationState, t: (String) -> String, onDone
                 OverlayTexts(t("activation_success_title"), t("activation_success_desc"))
                 Surface(
                     color = Color(0xFF1E293B),
-                    shape = RoundedCornerShape(16.dp),
+                    shape = ControlShape,
                     modifier = Modifier.fillMaxWidth().padding(top = 24.dp)
                 ) {
                     Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -219,18 +221,7 @@ private fun SuccessContent(state: ActivationState, t: (String) -> String, onDone
             } else {
                 OverlayTexts(t("trial_started_title"), t("trial_started_desc"))
             }
-            Button(
-                onClick = onDone,
-                colors = ButtonDefaults.buttonColors(containerColor = EmeraldButton, contentColor = Color.White),
-                shape = RoundedCornerShape(12.dp),
-                modifier = Modifier
-                    .padding(top = 28.dp)
-                    .fillMaxWidth()
-                    .heightIn(min = 52.dp)
-                    .testTag("activation_done")
-            ) {
-                Text(t("activation_start"), style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold))
-            }
+            PrimaryButton(t("activation_start"), null, "activation_done", Modifier.padding(top = 24.dp).fillMaxWidth(), onClick = onDone)
         }
     }
 }
@@ -268,10 +259,11 @@ fun SuccessMessage(messageKey: String?, currentLang: String, onShown: () -> Unit
             exit = fadeOut() + scaleOut(targetScale = 0.95f)
         ) {
             Surface(
-                color = Color(0xFF0F172A),
-                shape = RoundedCornerShape(20.dp),
-                shadowElevation = 12.dp,
-                modifier = Modifier.testTag("success_message")
+                color = cardColor.copy(alpha = 0.97f),
+                contentColor = MaterialTheme.colorScheme.onSurface,
+                shape = CardShape,
+                border = glassBorder,
+                modifier = Modifier.softShadow(CardShape).testTag("success_message")
             ) {
                 Column(
                     Modifier.padding(horizontal = 32.dp, vertical = 24.dp).semantics { liveRegion = LiveRegionMode.Polite },
@@ -282,7 +274,6 @@ fun SuccessMessage(messageKey: String?, currentLang: String, onShown: () -> Unit
                     Text(
                         TranslationManager.get(messageKey ?: lastKey, currentLang),
                         style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
-                        color = Color.White,
                         textAlign = TextAlign.Center
                     )
                 }

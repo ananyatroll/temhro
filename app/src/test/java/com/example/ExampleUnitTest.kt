@@ -9,6 +9,8 @@ import com.example.ui.tools.grades.GradeCalculator
 import com.example.ui.tools.planner.WeeklyPlannerEngine
 import org.junit.Assert.*
 import org.junit.Test
+import java.time.LocalDate
+import java.time.LocalTime
 
 class ExampleUnitTest {
   @Test
@@ -62,11 +64,11 @@ class ExampleUnitTest {
       GradeAssessment(courseId = "c1", assessmentName = "Midterm", weightPercent = 30.0, score = 27.0, maxScore = 30.0) // 90%
     )
 
-    val analysis = GradeCalculator.analyzeCourse(course, assessments)
-    assertEquals(88.75, analysis.currentAveragePct, 0.1) // (8.5 + 27) / 40 * 100 = 88.75%
-    assertEquals(60.0, analysis.remainingWeight, 0.01)
+    val analysis = GradeCalculator.analyze(course, assessments)
+    assertEquals(88.75, analysis.average!!, 0.1) // (8.5 + 27) / 40 * 100 = 88.75%
+    assertEquals(60.0, analysis.leftWeight, 0.01)
     // Target is 90 total out of 100. Currently has 35.5 out of 40. Needs 54.5 out of remaining 60 => 90.83%
-    assertEquals(90.83, analysis.requiredScoreOnRemaining, 0.5)
+    assertEquals(90.83, analysis.needed!!, 0.5)
 
     // Test GPA Calculation
     val courses = listOf(
@@ -79,23 +81,24 @@ class ExampleUnitTest {
       GradeAssessment(courseId = "c2", assessmentName = "Exam", weightPercent = 100.0, score = 85.0, maxScore = 100.0),
       GradeAssessment(courseId = "c3", assessmentName = "Exam", weightPercent = 100.0, score = 95.0, maxScore = 100.0)
     )
-    val gpaResult = GradeCalculator.calculateSemesterGpa(courses, allAssessments)
-    assertTrue(gpaResult.semesterGpa in 3.5..4.0)
+    val gpaResult = GradeCalculator.gpa(courses, allAssessments)
+    assertTrue(gpaResult!! in 3.5..4.0)
   }
 
   @Test
   fun testWeeklyPlannerEngineScheduleGeneration() {
     val subjects = listOf("Mathematics", "Physics", "Chemistry")
-    val plan = WeeklyPlannerEngine.generatePlan(
+    val plan = WeeklyPlannerEngine.plan(
       subjects = subjects,
       weakSubjects = setOf("Physics"),
-      dailyHours = 2.0f,
-      preferredTime = "Evening (6 PM - 9 PM)",
-      upcomingEvents = emptyList()
+      minutesPerDay = 120,
+      startsAt = LocalTime.of(18, 0),
+      events = emptyList(),
+      today = LocalDate.of(2026, 1, 5)
     )
 
-    assertEquals(7, plan.days.size)
-    plan.days.forEach { day ->
+    assertEquals(7, plan.size)
+    plan.forEach { day ->
       assertTrue(day.blocks.isNotEmpty())
       day.blocks.forEach { block ->
         assertTrue(subjects.contains(block.subject))

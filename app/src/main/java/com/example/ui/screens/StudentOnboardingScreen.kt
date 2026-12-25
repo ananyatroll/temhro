@@ -1,976 +1,411 @@
 package com.example.ui.screens
 
-import androidx.compose.animation.animateColorAsState
-import androidx.compose.foundation.background
-import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.*
+import com.example.ui.components.TextInput
+import com.example.ui.components.focusRing
+import com.example.ui.theme.onBrand
+import com.example.ui.components.IconAction
+import com.example.ui.components.legalPages
+import com.example.ui.components.PrimaryButton
+import com.example.ui.components.GlassButton
+import com.example.ui.theme.ControlShape
+import android.content.ActivityNotFoundException
+import androidx.activity.compose.BackHandler
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.slideOutHorizontally
+import androidx.compose.animation.togetherWith
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.text.KeyboardActions
-import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.*
-import androidx.compose.material3.*
-import androidx.compose.runtime.*
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.automirrored.filled.OpenInNew
+import androidx.compose.material.icons.automirrored.filled.Send
+import androidx.compose.material.icons.filled.AccountBalance
+import androidx.compose.material.icons.filled.CheckCircle
+import androidx.compose.material.icons.filled.DarkMode
+import androidx.compose.material.icons.filled.MenuBook
+import androidx.compose.material.icons.filled.School
+import androidx.compose.material.icons.filled.WbSunny
+import androidx.compose.material.icons.filled.WorkspacePremium
+import androidx.compose.material3.Checkbox
+import androidx.compose.material3.CheckboxDefaults
+import androidx.compose.material3.Icon
+import androidx.compose.material3.LinearProgressIndicator
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.collectAsState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
-import androidx.compose.ui.text.input.KeyboardType
-import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.foundation.Image
-import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
+import androidx.core.net.toUri
 import com.example.R
 import com.example.ui.StudyViewModel
 import com.example.ui.TranslationManager
-import com.example.ui.theme.*
+import com.example.ui.theme.brandFill
+import com.example.ui.theme.EmeraldPrimary
+import com.example.ui.theme.accentText
+import com.example.ui.theme.isDarkSurface
+import com.example.ui.theme.mutedText
 
+private enum class WelcomeStep { Language, Name, ClassLevel, Goal, Theme, Telegram, Terms }
+
+private const val TELEGRAM_CHANNEL = "@temhiroapp_official"
+
+val languageOptions = listOf(
+    "en" to "English",
+    "am" to "አማርኛ (Amharic)",
+    "om" to "Afaan Oromoo",
+    "so" to "Soomaali (Somali)",
+    "ti" to "ትግርኛ (Tigrigna)"
+)
+
+private class ClassOption(val value: String, val labelKey: String, val icon: ImageVector, val goalKeys: List<String>)
+
+private val classOptions = listOf(
+    ClassOption("Grade 12 (EUEE Prep)", "class_grade12", Icons.Default.School, listOf("goal_matric_500", "goal_top_placement", "goal_classes_grades")),
+    ClassOption("University Freshman", "class_freshman", Icons.Default.AccountBalance, listOf("goal_cgpa_4", "goal_top_placement", "goal_classes_grades")),
+    ClassOption("Department student", "class_department", Icons.Default.MenuBook, listOf("goal_cgpa_4", "goal_exit_exam", "goal_classes_grades")),
+    ClassOption("National Exit Exam Prep", "class_exit_exam", Icons.Default.WorkspacePremium, listOf("goal_exit_exam", "goal_cgpa_4", "goal_classes_grades"))
+)
+
+/** The welcome pages: one question on each, with the answer kept when going back. */
 @Composable
 fun StudentOnboardingScreen(viewModel: StudyViewModel) {
-    val focusManager = LocalFocusManager.current
     val currentLang by viewModel.currentLanguage.collectAsState()
     val isDarkTheme by viewModel.isDarkTheme.collectAsState()
-    val savedName by viewModel.studentName.collectAsState()
-    val savedEmail by viewModel.studentEmail.collectAsState()
-    val savedGoal by viewModel.studentGoal.collectAsState()
-    val savedLevel by viewModel.studentClassLevel.collectAsState()
+    fun t(key: String): String = TranslationManager.get(key, currentLang)
 
-    var name by remember { mutableStateOf(savedName) }
-    var email by remember { mutableStateOf(savedEmail) }
-    var selectedLang by remember { mutableStateOf(currentLang) }
-    var selectedThemeDark by remember { mutableStateOf(isDarkTheme) }
-    var selectedClassLevel by remember {
-        mutableStateOf(
-            if (savedLevel.isNotEmpty() && savedLevel != "Grade 11 Candidate") {
-                if (savedLevel == "University Department") "Department student" else savedLevel
-            } else "Grade 12 (EUEE Prep)"
-        )
+    // Someone who comes back from the profile page has already joined and agreed
+    val steps = rememberSaveable {
+        if (viewModel.studentName.value.isBlank()) WelcomeStep.entries.map { it.name }
+        else (WelcomeStep.entries - WelcomeStep.Telegram - WelcomeStep.Terms).map { it.name }
     }
-    var goal by remember { mutableStateOf(if (savedGoal.isNotEmpty()) savedGoal else "Complete classes with good grades") }
-    var agreedToConditions by remember { mutableStateOf(false) }
-    var showConditionsDialog by remember { mutableStateOf(false) }
+    var stepIndex by rememberSaveable { mutableIntStateOf(0) }
+    val step = WelcomeStep.valueOf(steps[stepIndex])
 
-    val scrollState = rememberScrollState()
+    var name by rememberSaveable { mutableStateOf(viewModel.studentName.value) }
+    var classLevel by rememberSaveable {
+        val saved = viewModel.studentClassLevel.value
+        mutableStateOf(if (steps.size < WelcomeStep.entries.size && classOptions.any { it.value == saved }) saved else "")
+    }
+    var goal by rememberSaveable { mutableStateOf(viewModel.studentGoal.value) }
+    var openedTelegram by rememberSaveable { mutableStateOf(false) }
+    var agreed by rememberSaveable { mutableStateOf(false) }
 
-    fun t(key: String): String = TranslationManager.get(key, selectedLang)
+    val canContinue = when (step) {
+        WelcomeStep.Language, WelcomeStep.Theme -> true
+        WelcomeStep.Name -> name.isNotBlank()
+        WelcomeStep.ClassLevel -> classLevel.isNotEmpty()
+        WelcomeStep.Goal -> goal.isNotBlank()
+        WelcomeStep.Telegram -> openedTelegram
+        WelcomeStep.Terms -> agreed
+    }
+    val isLast = stepIndex == steps.lastIndex
+    val focusManager = LocalFocusManager.current
 
-    val bgGradient = Brush.verticalGradient(colors = listOf(Color.Transparent, Color.Transparent))
+    fun goBack() {
+        focusManager.clearFocus()
+        stepIndex -= 1
+    }
 
-    val cardBg = if (selectedThemeDark) CardBgDark.copy(alpha = 0.65f) else Color.White.copy(alpha = 0.7f)
-    val cardBorder = if (selectedThemeDark) Color.White.copy(alpha = 0.25f) else Color(0xFFCBD5E1)
-    val textPrimary = if (selectedThemeDark) Color.White else IndigoSecondary
-    val textSecondary = if (selectedThemeDark) TextMuted else TextMutedOnLight
+    fun goOn() {
+        if (!canContinue) return
+        focusManager.clearFocus()
+        if (!isLast) {
+            stepIndex += 1
+        } else {
+            viewModel.saveStudentProfile(
+                name = name,
+                email = viewModel.studentEmail.value,
+                goal = goal,
+                language = currentLang,
+                isDark = isDarkTheme,
+                classLevel = classLevel
+            )
+        }
+    }
+
+    BackHandler(enabled = stepIndex > 0) { goBack() }
 
     Box(
-        modifier = Modifier
-            .fillMaxSize()
-            .background(bgGradient)
-            .windowInsetsPadding(WindowInsets.safeDrawing),
+        modifier = Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.safeDrawing),
         contentAlignment = Alignment.TopCenter
     ) {
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(horizontal = 20.dp, vertical = 16.dp)
-                .verticalScroll(scrollState),
-            horizontalAlignment = Alignment.CenterHorizontally
-        ) {
-            Spacer(modifier = Modifier.height(12.dp))
+        Column(modifier = Modifier.widthIn(max = 560.dp).fillMaxSize().padding(horizontal = 16.dp)) {
+            WelcomeProgress(stepIndex, steps.size, t("btn_previous_question"), ::goBack)
 
-            // Header Hero Banner
-            Image(
-                painter = painterResource(id = R.drawable.img_app_icon),
-                contentDescription = "ተምህሮ / Temhiro Logo",
-                modifier = Modifier
-                    .size(76.dp)
-                    .clip(RoundedCornerShape(18.dp))
-            )
-
-            Spacer(modifier = Modifier.height(16.dp))
-
-            Text(
-                text = t("onboarding_title"),
-                style = MaterialTheme.typography.displayLarge.copy(
-                    fontWeight = FontWeight.Black,
-                    fontSize = 24.sp,
-                    lineHeight = 30.sp
-                ),
-                color = textPrimary,
-                textAlign = TextAlign.Center
-            )
-
-            Text(
-                text = t("onboarding_desc"),
-                style = MaterialTheme.typography.bodyMedium,
-                color = textSecondary,
-                textAlign = TextAlign.Center,
-                modifier = Modifier.padding(top = 6.dp, bottom = 24.dp)
-            )
-
-            // ------------------ QUESTION 1: PREFERRED LANGUAGE ------------------
-            Card(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(bottom = 20.dp)
-                    .border(1.dp, cardBorder, RoundedCornerShape(16.dp)),
-                shape = RoundedCornerShape(16.dp),
-                colors = CardDefaults.cardColors(containerColor = cardBg)
-            ) {
-                Column(modifier = Modifier.padding(16.dp)) {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Box(
-                            modifier = Modifier
-                                .size(32.dp)
-                                .clip(CircleShape)
-                                .background(IndigoMedium),
-                            contentAlignment = Alignment.Center
-                        ) {
-                            Text(t("step1_num"), color = Color.White, fontWeight = FontWeight.Bold, fontSize = 14.sp)
-                        }
-                        Spacer(modifier = Modifier.width(12.dp))
-                        Text(
-                            text = t("pref_lang_title"),
-                            style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
-                            color = textPrimary
-                        )
-                    }
-
-                    Spacer(modifier = Modifier.height(14.dp))
-
-                    val languages = listOf(
-                        Triple("en", "🇬🇧 English", "Standard English curriculum"),
-                        Triple("am", "🇪🇹 አማርኛ (Amharic)", "ለኢትዮጵያ ተማሪዎች የቀረበ"),
-                        Triple("om", "🇪🇹 Afaan Oromoo", "Barannoowwan Oromiyaa"),
-                        Triple("so", "🇸🇴 Soomaali (Somali)", "Taageerada ardayda Soomaalida"),
-                        Triple("ti", "🇪🇹 ትግርኛ (Tigrigna)", "ትምህርታዊ ሓበሬታታት")
-                    )
-
-                    languages.forEach { (code, title, desc) ->
-                        val isSelected = selectedLang == code
-                        val bgAnim by animateColorAsState(if (isSelected) EmeraldPrimary.copy(alpha = 0.15f) else Color.Transparent)
-                        val borderAnim by animateColorAsState(if (isSelected) EmeraldPrimary else cardBorder)
-
-                        Row(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(vertical = 4.dp)
-                                .clip(RoundedCornerShape(12.dp))
-                                .background(bgAnim)
-                                .border(1.5.dp, borderAnim, RoundedCornerShape(12.dp))
-                                .clickable {
-                                    selectedLang = code
-                                    viewModel.setLanguage(code)
-                                }
-                                .padding(horizontal = 14.dp, vertical = 10.dp),
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.SpaceBetween
-                        ) {
-                            Column(modifier = Modifier.weight(1f)) {
-                                Text(
-                                    text = title,
-                                    style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold),
-                                    color = textPrimary
-                                )
-                                Text(
-                                    text = desc,
-                                    style = MaterialTheme.typography.labelSmall,
-                                    color = textSecondary
-                                )
-                            }
-                            RadioButton(
-                                selected = isSelected,
-                                onClick = {
-                                    selectedLang = code
-                                    viewModel.setLanguage(code)
-                                },
-                                colors = RadioButtonDefaults.colors(selectedColor = EmeraldPrimary)
-                            )
-                        }
-                    }
-                }
-            }
-
-            // ------------------ QUESTION 2: NAME & EMAIL ------------------
-            Card(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(bottom = 20.dp)
-                    .border(1.dp, cardBorder, RoundedCornerShape(16.dp)),
-                shape = RoundedCornerShape(16.dp),
-                colors = CardDefaults.cardColors(containerColor = cardBg)
-            ) {
-                Column(modifier = Modifier.padding(16.dp)) {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Box(
-                            modifier = Modifier
-                                .size(32.dp)
-                                .clip(CircleShape)
-                                .background(IndigoMedium),
-                            contentAlignment = Alignment.Center
-                        ) {
-                            Text(t("step2_num"), color = Color.White, fontWeight = FontWeight.Bold, fontSize = 14.sp)
-                        }
-                        Spacer(modifier = Modifier.width(12.dp))
-                        Text(
-                            text = t("pref_name_question"),
-                            style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
-                            color = textPrimary
-                        )
-                    }
-
-                    Spacer(modifier = Modifier.height(14.dp))
-
-                    OutlinedTextField(
-                        value = name,
-                        onValueChange = { name = it },
-                        label = { Text(t("your_fullname"), color = textSecondary) },
-                        placeholder = { Text(t("placeholder_fullname"), color = textSecondary.copy(alpha = 0.5f)) },
-                        singleLine = true,
-                        leadingIcon = { Icon(Icons.Default.Badge, contentDescription = null, tint = EmeraldPrimary) },
-                        colors = OutlinedTextFieldDefaults.colors(
-                            focusedTextColor = textPrimary,
-                            unfocusedTextColor = textPrimary,
-                            focusedBorderColor = EmeraldPrimary,
-                            unfocusedBorderColor = cardBorder
-                        ),
-                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Text, imeAction = ImeAction.Next),
-                        shape = RoundedCornerShape(12.dp),
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .testTag("onboarding_name_field")
-                    )
-
-                    Spacer(modifier = Modifier.height(10.dp))
-
-                    OutlinedTextField(
-                        value = email,
-                        onValueChange = { email = it },
-                        label = { Text(t("email_address"), color = textSecondary) },
-                        placeholder = { Text(t("placeholder_email"), color = textSecondary.copy(alpha = 0.5f)) },
-                        singleLine = true,
-                        leadingIcon = { Icon(Icons.Default.Email, contentDescription = null, tint = EmeraldPrimary) },
-                        colors = OutlinedTextFieldDefaults.colors(
-                            focusedTextColor = textPrimary,
-                            unfocusedTextColor = textPrimary,
-                            focusedBorderColor = EmeraldPrimary,
-                            unfocusedBorderColor = cardBorder
-                        ),
-                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email, imeAction = ImeAction.Next),
-                        shape = RoundedCornerShape(12.dp),
-                        modifier = Modifier.fillMaxWidth()
-                    )
-                }
-            }
-
-            // ------------------ TELEGRAM CHANNEL SUBSCRIPTION STEP ------------------
-            val context = androidx.compose.ui.platform.LocalContext.current
-            var hasClickedJoinTelegram by remember { mutableStateOf(false) }
-
-            Card(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(bottom = 20.dp)
-                    .border(1.5.dp, if (hasClickedJoinTelegram) EmeraldPrimary else Color(0xFF0088CC), RoundedCornerShape(16.dp)),
-                shape = RoundedCornerShape(16.dp),
-                colors = CardDefaults.cardColors(containerColor = cardBg)
-            ) {
-                Column(modifier = Modifier.padding(16.dp)) {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Box(
-                            modifier = Modifier
-                                .size(32.dp)
-                                .clip(CircleShape)
-                                .background(Color(0xFF0088CC)),
-                            contentAlignment = Alignment.Center
-                        ) {
-                            Icon(imageVector = Icons.Default.Send, contentDescription = "Telegram", tint = Color.White, modifier = Modifier.size(18.dp))
-                        }
-                        Spacer(modifier = Modifier.width(12.dp))
-                        Text(
-                            text = "JOIN OFFICIAL TELEGRAM",
-                            style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
-                            color = textPrimary
-                        )
-                    }
-
-                    Spacer(modifier = Modifier.height(10.dp))
-
-                    Text(
-                        text = "To stay updated with exam announcements, answer keys, and instant vouchers, subscribe to @temhiroapp_official on Telegram to continue.",
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = textSecondary,
-                        lineHeight = 18.sp
-                    )
-
-                    Spacer(modifier = Modifier.height(14.dp))
-
-                    Button(
-                        onClick = {
-                            hasClickedJoinTelegram = true
-                            try {
-                                val tgIntent = android.content.Intent(
-                                    android.content.Intent.ACTION_VIEW,
-                                    android.net.Uri.parse("https://t.me/temhiroapp_official")
-                                )
-                                context.startActivity(tgIntent)
-                            } catch (e: Exception) {
-                                e.printStackTrace()
-                            }
-                        },
-                        modifier = Modifier.fillMaxWidth().height(48.dp),
-                        shape = RoundedCornerShape(12.dp),
-                        colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF0088CC), contentColor = Color.White)
-                    ) {
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            Icon(imageVector = Icons.Default.Send, contentDescription = null, modifier = Modifier.size(18.dp))
-                            Spacer(modifier = Modifier.width(8.dp))
-                            Text("📢 Join @temhiroapp_official", fontWeight = FontWeight.Bold)
-                        }
-                    }
-
-                    if (hasClickedJoinTelegram) {
-                        Spacer(modifier = Modifier.height(8.dp))
-                        Row(
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.Center,
-                            modifier = Modifier.fillMaxWidth()
-                        ) {
-                            Icon(imageVector = Icons.Default.CheckCircle, contentDescription = null, tint = EmeraldPrimary, modifier = Modifier.size(16.dp))
-                            Spacer(modifier = Modifier.width(6.dp))
-                            Text("Telegram opened. Join the channel, then finish the steps below.", style = MaterialTheme.typography.labelSmall, color = if (selectedThemeDark) EmeraldPrimary else EmeraldButton, fontWeight = FontWeight.Bold)
-                        }
-                    }
-                }
-            }
-
-            // ------------------ QUESTION 3: PREFERRED THEME ------------------
-            Card(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(bottom = 20.dp)
-                    .border(1.dp, cardBorder, RoundedCornerShape(16.dp)),
-                shape = RoundedCornerShape(16.dp),
-                colors = CardDefaults.cardColors(containerColor = cardBg)
-            ) {
-                Column(modifier = Modifier.padding(16.dp)) {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Box(
-                            modifier = Modifier
-                                .size(32.dp)
-                                .clip(CircleShape)
-                                .background(IndigoMedium),
-                            contentAlignment = Alignment.Center
-                        ) {
-                            Text(t("step3_num"), color = Color.White, fontWeight = FontWeight.Bold, fontSize = 14.sp)
-                        }
-                        Spacer(modifier = Modifier.width(12.dp))
-                        Text(
-                            text = t("pref_theme_title"),
-                            style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
-                            color = textPrimary
-                        )
-                    }
-
-                    Spacer(modifier = Modifier.height(14.dp))
-
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.spacedBy(10.dp)
-                    ) {
-                        // Light Mode Box
-                        val isLight = !selectedThemeDark
-                        Box(
-                            modifier = Modifier
-                                .weight(1f)
-                                .clip(RoundedCornerShape(14.dp))
-                                .background(if (isLight) GoldLight else (if (selectedThemeDark) Color(0xFF1E293B) else BgSoftGray))
-                                .border(2.dp, if (isLight) GoldDark else cardBorder, RoundedCornerShape(14.dp))
-                                .clickable {
-                                    selectedThemeDark = false
-                                    viewModel.setDarkTheme(false)
-                                }
-                                .padding(14.dp),
-                            contentAlignment = Alignment.Center
-                        ) {
-                            Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                                Icon(Icons.Default.WbSunny, contentDescription = "Light Theme", tint = GoldDark, modifier = Modifier.size(28.dp))
-                                Spacer(modifier = Modifier.height(8.dp))
-                                Text(t("theme_light_title"), style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold), color = Color(0xFF0F172A))
-                                Text(t("theme_light_desc"), style = MaterialTheme.typography.labelSmall, color = Color.DarkGray, fontSize = 10.sp)
-                            }
-                        }
-
-                        // Dark Mode Box
-                        Box(
-                            modifier = Modifier
-                                .weight(1f)
-                                .clip(RoundedCornerShape(14.dp))
-                                .background(if (selectedThemeDark) IndigoSecondary else (if (selectedThemeDark) Color(0xFF1E293B) else BgSoftGray))
-                                .border(2.dp, if (selectedThemeDark) HolographicAqua else cardBorder, RoundedCornerShape(14.dp))
-                                .clickable {
-                                    selectedThemeDark = true
-                                    viewModel.setDarkTheme(true)
-                                }
-                                .padding(14.dp),
-                            contentAlignment = Alignment.Center
-                        ) {
-                            Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                                Icon(Icons.Default.DarkMode, contentDescription = "Dark Theme", tint = HolographicAqua, modifier = Modifier.size(28.dp))
-                                Spacer(modifier = Modifier.height(8.dp))
-                                Text(t("theme_dark_title"), style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold), color = Color.White)
-                                Text(t("theme_dark_desc"), style = MaterialTheme.typography.labelSmall, color = TextMuted, fontSize = 10.sp)
-                            }
-                        }
-                    }
-                }
-            }
-
-            // ------------------ QUESTION 4: CURRENT CLASS LEVEL ------------------
-            Card(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(bottom = 20.dp)
-                    .border(1.dp, cardBorder, RoundedCornerShape(16.dp)),
-                shape = RoundedCornerShape(16.dp),
-                colors = CardDefaults.cardColors(containerColor = cardBg)
-            ) {
-                Column(modifier = Modifier.padding(16.dp)) {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Box(
-                            modifier = Modifier
-                                .size(32.dp)
-                                .clip(CircleShape)
-                                .background(IndigoMedium),
-                            contentAlignment = Alignment.Center
-                        ) {
-                            Text(t("step4_num"), color = Color.White, fontWeight = FontWeight.Bold, fontSize = 14.sp)
-                        }
-                        Spacer(modifier = Modifier.width(12.dp))
-                        Text(
-                            text = t("pref_class_title"),
-                            style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
-                            color = textPrimary
-                        )
-                    }
-
-                    Spacer(modifier = Modifier.height(14.dp))
-
-                    val levels = listOf(
-                        "Grade 12 (EUEE Prep)" to "class_grade12",
-                        "University Freshman" to "class_freshman",
-                        "Department student" to "class_department",
-                        "National Exit Exam Prep" to "class_exit_exam"
-                    )
-
-                    levels.forEach { (lvlValue, lvlKey) ->
-                        val isSelected = selectedClassLevel == lvlValue
-                        val bgAnim by animateColorAsState(if (isSelected) EmeraldPrimary.copy(alpha = 0.15f) else Color.Transparent)
-                        val borderAnim by animateColorAsState(if (isSelected) EmeraldPrimary else cardBorder)
-
-                        Row(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(vertical = 4.dp)
-                                .clip(RoundedCornerShape(12.dp))
-                                .background(bgAnim)
-                                .border(1.5.dp, borderAnim, RoundedCornerShape(12.dp))
-                                .clickable { selectedClassLevel = lvlValue }
-                                .padding(horizontal = 14.dp, vertical = 12.dp),
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.SpaceBetween
-                        ) {
-                            Row(verticalAlignment = Alignment.CenterVertically) {
-                                Icon(
-                                    imageVector = if (lvlValue.contains("Exit")) Icons.Default.WorkspacePremium
-                                    else if (lvlValue.contains("Freshman") || lvlValue.contains("Dept")) Icons.Default.AccountBalance
-                                    else Icons.Default.School,
-                                    contentDescription = null,
-                                    tint = if (isSelected) EmeraldPrimary else textSecondary,
-                                    modifier = Modifier.size(20.dp)
-                                )
-                                Spacer(modifier = Modifier.width(12.dp))
-                                Text(
-                                    text = t(lvlKey),
-                                    style = MaterialTheme.typography.bodyMedium.copy(fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Normal),
-                                    color = textPrimary
-                                )
-                            }
-                            RadioButton(
-                                selected = isSelected,
-                                onClick = { selectedClassLevel = lvlValue },
-                                colors = RadioButtonDefaults.colors(selectedColor = EmeraldPrimary)
-                            )
-                        }
-                    }
-                }
-            }
-
-            // ------------------ QUESTION 5: ACADEMIC GOALS ------------------
-            Card(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(bottom = 24.dp)
-                    .border(1.dp, cardBorder, RoundedCornerShape(16.dp)),
-                shape = RoundedCornerShape(16.dp),
-                colors = CardDefaults.cardColors(containerColor = cardBg)
-            ) {
-                Column(modifier = Modifier.padding(16.dp)) {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Box(
-                            modifier = Modifier
-                                .size(32.dp)
-                                .clip(CircleShape)
-                                .background(IndigoMedium),
-                            contentAlignment = Alignment.Center
-                        ) {
-                            Text(t("step5_num"), color = Color.White, fontWeight = FontWeight.Bold, fontSize = 14.sp)
-                        }
-                        Spacer(modifier = Modifier.width(12.dp))
-                        Text(
-                            text = t("pref_goal_title"),
-                            style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
-                            color = textPrimary
-                        )
-                    }
-
-                    Spacer(modifier = Modifier.height(14.dp))
-
-                    OutlinedTextField(
-                        value = goal,
-                        onValueChange = { goal = it },
-                        label = { Text(t("matric_target"), color = textSecondary) },
-                        placeholder = { Text(t("placeholder_goal"), color = textSecondary.copy(alpha = 0.5f)) },
-                        singleLine = true,
-                        leadingIcon = { Icon(Icons.Default.EmojiEvents, contentDescription = null, tint = GoldAccent) },
-                        colors = OutlinedTextFieldDefaults.colors(
-                            focusedTextColor = textPrimary,
-                            unfocusedTextColor = textPrimary,
-                            focusedBorderColor = EmeraldPrimary,
-                            unfocusedBorderColor = cardBorder
-                        ),
-                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Text, imeAction = ImeAction.Done),
-                        keyboardActions = KeyboardActions(onDone = { focusManager.clearFocus() }),
-                        shape = RoundedCornerShape(12.dp),
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .testTag("onboarding_goal_field")
-                    )
-
-                    Spacer(modifier = Modifier.height(12.dp))
-
-                    Text(t("goal_suggestions_title"), style = MaterialTheme.typography.labelSmall, color = textSecondary)
-                    Spacer(modifier = Modifier.height(8.dp))
-
-                    val quickGoals = listOf(
-                        "Complete classes with good grades" to "goal_classes_grades",
-                        "Score 500+ Matric Result" to "goal_matric_500",
-                        "Pass National Exit Exam" to "goal_exit_exam",
-                        "CGPA 4.0 First Class Honors" to "goal_cgpa_4",
-                        "Top Department Placement" to "goal_top_placement"
-                    )
-
-                    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                        quickGoals.forEach { (gValue, gKey) ->
-                            val gDisplay = t(gKey)
-                            val isChosen = goal == gValue || goal == gDisplay
-                            Box(
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .clip(RoundedCornerShape(8.dp))
-                                    .background(if (isChosen) EmeraldPrimary.copy(alpha = 0.15f) else (if (selectedThemeDark) Color(0xFF1E293B) else BgSoftGray))
-                                    .border(1.dp, if (isChosen) EmeraldPrimary else cardBorder, RoundedCornerShape(8.dp))
-                                    .clickable { goal = gDisplay }
-                                    .padding(horizontal = 12.dp, vertical = 8.dp)
-                            ) {
-                                Text(
-                                    text = gDisplay,
-                                    style = MaterialTheme.typography.bodySmall.copy(fontWeight = if (isChosen) FontWeight.Bold else FontWeight.Normal),
-                                    color = if (isChosen) if (selectedThemeDark) EmeraldPrimary else EmeraldButton else textPrimary
-                                )
-                            }
-                        }
-                    }
-                }
-            }
-
-            // ------------------ STEP 6: LEGAL COMPLIANCE & POLICIES ------------------
-            val uriHandler = androidx.compose.ui.platform.LocalUriHandler.current
-            fun openLegalUrl(url: String) {
-                try {
-                    uriHandler.openUri(url)
-                } catch (_: Exception) {}
-            }
-
-            Card(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(bottom = 24.dp)
-                    .border(
-                        1.5.dp,
-                        if (agreedToConditions) EmeraldPrimary else cardBorder,
-                        RoundedCornerShape(18.dp)
-                    )
-                    .testTag("legal_compliance_card"),
-                shape = RoundedCornerShape(18.dp),
-                colors = CardDefaults.cardColors(containerColor = cardBg)
-            ) {
-                Column(modifier = Modifier.padding(18.dp)) {
-                    // Header with Icon Badge and Status Pill
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically,
-                        modifier = Modifier.fillMaxWidth()
-                    ) {
-                        Box(
-                            modifier = Modifier
-                                .size(38.dp)
-                                .clip(RoundedCornerShape(10.dp))
-                                .background(if (agreedToConditions) EmeraldPrimary.copy(alpha = 0.15f) else IndigoMedium.copy(alpha = 0.15f)),
-                            contentAlignment = Alignment.Center
-                        ) {
-                            Icon(
-                                imageVector = if (agreedToConditions) Icons.Default.CheckCircle else Icons.Default.Gavel,
-                                contentDescription = null,
-                                tint = if (agreedToConditions) EmeraldPrimary else IndigoMedium,
-                                modifier = Modifier.size(20.dp)
-                            )
-                        }
-                        Spacer(modifier = Modifier.width(12.dp))
-                        Column(modifier = Modifier.weight(1f)) {
-                            Text(
-                                text = "Legal Agreements & Policies",
-                                style = MaterialTheme.typography.titleMedium.copy(
-                                    fontWeight = FontWeight.Bold,
-                                    fontSize = 16.sp
-                                ),
-                                color = textPrimary
-                            )
-                            Text(
-                                text = "Review our policies prior to proceeding",
-                                style = MaterialTheme.typography.bodySmall.copy(fontSize = 11.5.sp),
-                                color = textSecondary
-                            )
-                        }
-                        // Status indicator pill
-                        Surface(
-                            shape = RoundedCornerShape(20.dp),
-                            color = if (agreedToConditions) EmeraldPrimary.copy(alpha = 0.12f) else (if (selectedThemeDark) Color(0xFF334155) else Color(0xFFF1F5F9)),
-                            border = androidx.compose.foundation.BorderStroke(
-                                1.dp,
-                                if (agreedToConditions) EmeraldPrimary.copy(alpha = 0.4f) else Color.Transparent
-                            )
-                        ) {
-                            Row(
-                                modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
-                                verticalAlignment = Alignment.CenterVertically
-                            ) {
-                                if (agreedToConditions) {
-                                    Icon(
-                                        Icons.Default.Check,
-                                        contentDescription = null,
-                                        tint = EmeraldPrimary,
-                                        modifier = Modifier.size(12.dp)
-                                    )
-                                    Spacer(modifier = Modifier.width(3.dp))
-                                    Text(
-                                        text = "Agreed",
-                                        style = MaterialTheme.typography.labelSmall.copy(
-                                            fontWeight = FontWeight.Bold,
-                                            fontSize = 10.sp
-                                        ),
-                                        color = if (selectedThemeDark) EmeraldPrimary else EmeraldButton
-                                    )
-                                } else {
-                                    Text(
-                                        text = "Required",
-                                        style = MaterialTheme.typography.labelSmall.copy(
-                                            fontWeight = FontWeight.SemiBold,
-                                            fontSize = 10.sp
-                                        ),
-                                        color = if (selectedThemeDark) TextMuted else Color(0xFF64748B)
-                                    )
-                                }
-                            }
-                        }
-                    }
-
-                    Spacer(modifier = Modifier.height(16.dp))
-
-                    // Grouped Legal Documents List (No awkward truncation, accessible touch targets)
-                    Surface(
-                        shape = RoundedCornerShape(14.dp),
-                        color = if (selectedThemeDark) Color(0xFF1E293B).copy(alpha = 0.65f) else Color(0xFFF8FAFC),
-                        border = androidx.compose.foundation.BorderStroke(
-                            1.dp,
-                            if (selectedThemeDark) Color(0xFF334155) else Color(0xFFE2E8F0)
-                        ),
-                        modifier = Modifier.fillMaxWidth()
-                    ) {
-                        Column {
-                            // 1. EULA Item
-                            Row(
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .clickable { openLegalUrl(com.example.ui.components.URL_EULA) }
-                                    .padding(horizontal = 14.dp, vertical = 11.dp)
-                                    .testTag("onboarding_eula_button"),
-                                verticalAlignment = Alignment.CenterVertically
-                            ) {
-                                Box(
-                                    modifier = Modifier
-                                        .size(32.dp)
-                                        .clip(RoundedCornerShape(8.dp))
-                                        .background(EmeraldPrimary.copy(alpha = 0.12f)),
-                                    contentAlignment = Alignment.Center
-                                ) {
-                                    Icon(
-                                        Icons.Default.Article,
-                                        contentDescription = null,
-                                        tint = EmeraldPrimary,
-                                        modifier = Modifier.size(16.dp)
-                                    )
-                                }
-                                Spacer(modifier = Modifier.width(12.dp))
-                                Column(modifier = Modifier.weight(1f)) {
-                                    Text(
-                                        text = "End User License Agreement",
-                                        style = MaterialTheme.typography.bodyMedium.copy(
-                                            fontWeight = FontWeight.SemiBold,
-                                            fontSize = 13.sp
-                                        ),
-                                        color = textPrimary
-                                    )
-                                    Text(
-                                        text = "EULA · Software usage guidelines",
-                                        style = MaterialTheme.typography.bodySmall.copy(fontSize = 10.5.sp),
-                                        color = textSecondary
-                                    )
-                                }
-                                Icon(
-                                    Icons.Default.OpenInNew,
-                                    contentDescription = "Open EULA link",
-                                    tint = EmeraldPrimary,
-                                    modifier = Modifier.size(16.dp)
-                                )
-                            }
-
-                            HorizontalDivider(
-                                color = if (selectedThemeDark) Color(0xFF334155).copy(alpha = 0.6f) else Color(0xFFE2E8F0),
-                                thickness = 0.8.dp
-                            )
-
-                            // 2. Terms & Conditions Item
-                            Row(
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .clickable { openLegalUrl(com.example.ui.components.URL_TERMS_OF_SERVICE) }
-                                    .padding(horizontal = 14.dp, vertical = 11.dp)
-                                    .testTag("onboarding_terms_button"),
-                                verticalAlignment = Alignment.CenterVertically
-                            ) {
-                                Box(
-                                    modifier = Modifier
-                                        .size(32.dp)
-                                        .clip(RoundedCornerShape(8.dp))
-                                        .background(Color(0xFF6366F1).copy(alpha = 0.12f)),
-                                    contentAlignment = Alignment.Center
-                                ) {
-                                    Icon(
-                                        Icons.Default.Gavel,
-                                        contentDescription = null,
-                                        tint = Color(0xFF6366F1),
-                                        modifier = Modifier.size(16.dp)
-                                    )
-                                }
-                                Spacer(modifier = Modifier.width(12.dp))
-                                Column(modifier = Modifier.weight(1f)) {
-                                    Text(
-                                        text = "Terms and Conditions",
-                                        style = MaterialTheme.typography.bodyMedium.copy(
-                                            fontWeight = FontWeight.SemiBold,
-                                            fontSize = 13.sp
-                                        ),
-                                        color = textPrimary
-                                    )
-                                    Text(
-                                        text = "Accounts, subscriptions & service terms",
-                                        style = MaterialTheme.typography.bodySmall.copy(fontSize = 10.5.sp),
-                                        color = textSecondary
-                                    )
-                                }
-                                Icon(
-                                    Icons.Default.OpenInNew,
-                                    contentDescription = "Open Terms link",
-                                    tint = Color(0xFF6366F1),
-                                    modifier = Modifier.size(16.dp)
-                                )
-                            }
-
-                            HorizontalDivider(
-                                color = if (selectedThemeDark) Color(0xFF334155).copy(alpha = 0.6f) else Color(0xFFE2E8F0),
-                                thickness = 0.8.dp
-                            )
-
-                            // 3. Privacy Policy Item
-                            Row(
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .clickable { openLegalUrl(com.example.ui.components.URL_PRIVACY_POLICY) }
-                                    .padding(horizontal = 14.dp, vertical = 11.dp)
-                                    .testTag("onboarding_privacy_button"),
-                                verticalAlignment = Alignment.CenterVertically
-                            ) {
-                                Box(
-                                    modifier = Modifier
-                                        .size(32.dp)
-                                        .clip(RoundedCornerShape(8.dp))
-                                        .background(Color(0xFF0EA5E9).copy(alpha = 0.12f)),
-                                    contentAlignment = Alignment.Center
-                                ) {
-                                    Icon(
-                                        Icons.Default.PrivacyTip,
-                                        contentDescription = null,
-                                        tint = Color(0xFF0EA5E9),
-                                        modifier = Modifier.size(16.dp)
-                                    )
-                                }
-                                Spacer(modifier = Modifier.width(12.dp))
-                                Column(modifier = Modifier.weight(1f)) {
-                                    Text(
-                                        text = "Privacy Policy",
-                                        style = MaterialTheme.typography.bodyMedium.copy(
-                                            fontWeight = FontWeight.SemiBold,
-                                            fontSize = 13.sp
-                                        ),
-                                        color = textPrimary
-                                    )
-                                    Text(
-                                        text = "Student data safety & offline encryption",
-                                        style = MaterialTheme.typography.bodySmall.copy(fontSize = 10.5.sp),
-                                        color = textSecondary
-                                    )
-                                }
-                                Icon(
-                                    Icons.Default.OpenInNew,
-                                    contentDescription = "Open Privacy Policy link",
-                                    tint = Color(0xFF0EA5E9),
-                                    modifier = Modifier.size(16.dp)
-                                )
-                            }
-                        }
-                    }
-
-                    Spacer(modifier = Modifier.height(14.dp))
-
-                    // Agreement Checkbox Container
-                    Surface(
-                        shape = RoundedCornerShape(14.dp),
-                        color = if (agreedToConditions) EmeraldPrimary.copy(alpha = 0.10f) else (if (selectedThemeDark) Color(0xFF1E293B).copy(alpha = 0.8f) else Color(0xFFF8FAFC)),
-                        border = androidx.compose.foundation.BorderStroke(
-                            1.5.dp,
-                            if (agreedToConditions) EmeraldPrimary else (if (selectedThemeDark) Color(0xFF334155) else Color(0xFFE2E8F0))
-                        ),
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .clickable { agreedToConditions = !agreedToConditions }
-                            .testTag("onboarding_agree_checkbox_card")
-                    ) {
-                        Row(
-                            modifier = Modifier.padding(14.dp),
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            Checkbox(
-                                checked = agreedToConditions,
-                                onCheckedChange = { agreedToConditions = it },
-                                colors = CheckboxDefaults.colors(
-                                    checkedColor = EmeraldPrimary,
-                                    checkmarkColor = Color.White
-                                )
-                            )
-                            Spacer(modifier = Modifier.width(10.dp))
-                            Text(
-                                text = "I have read, understood, and agree to the EULA Agreement, Terms and Conditions, and Privacy Policy.",
-                                style = MaterialTheme.typography.bodySmall.copy(
-                                    fontWeight = if (agreedToConditions) FontWeight.SemiBold else FontWeight.Normal,
-                                    fontSize = 12.sp,
-                                    lineHeight = 17.5.sp
-                                ),
-                                color = textPrimary,
-                                modifier = Modifier.weight(1f)
-                            )
-                        }
-                    }
-                }
-            }
-
-            val isValid = name.trim().isNotEmpty() &&
-                    goal.trim().isNotEmpty() &&
-                    selectedClassLevel.trim().isNotEmpty() &&
-                    selectedLang.trim().isNotEmpty() &&
-                    hasClickedJoinTelegram &&
-                    agreedToConditions
-
-            if (!isValid) {
-                val errorMsg = when {
-                    name.isBlank() -> t("onboarding_validation_error")
-                    !hasClickedJoinTelegram -> "Please click 'Join @temhiroapp_official' above to continue."
-                    !agreedToConditions -> "Please agree to the EULA Agreement, Terms and Conditions, and Privacy Policy above to continue to packages."
-                    else -> t("onboarding_validation_error")
-                }
-                Text(
-                    text = errorMsg,
-                    style = MaterialTheme.typography.labelSmall,
-                    color = if (selectedThemeDark) Color(0xFFFCA5A5) else Color(0xFFDC2626),
-                    modifier = Modifier.padding(bottom = 8.dp)
-                )
-            }
-
-            // Save & Continue Button
-            Button(
-                onClick = {
-                    if (isValid) {
-                        viewModel.saveStudentProfile(
-                            name = name,
-                            email = email,
-                            goal = goal,
-                            language = selectedLang,
-                            isDark = selectedThemeDark,
-                            classLevel = selectedClassLevel
-                        )
-                    }
+            AnimatedContent(
+                targetState = stepIndex,
+                transitionSpec = {
+                    val direction = if (targetState > initialState) 1 else -1
+                    (slideInHorizontally(tween(200)) { direction * it / 4 } + fadeIn(tween(200))) togetherWith
+                        (slideOutHorizontally(tween(160)) { -direction * it / 4 } + fadeOut(tween(160)))
                 },
-                enabled = isValid,
-                colors = ButtonDefaults.buttonColors(
-                    containerColor = EmeraldButton,
-                    disabledContainerColor = Color.Gray.copy(alpha = 0.3f),
-                    contentColor = Color.White
-                ),
-                shape = RoundedCornerShape(14.dp),
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(54.dp)
-                    .testTag("onboarding_submit_button")
-            ) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text(
-                        text = t("continue_to_tools"),
-                        style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold)
-                    )
-                    Spacer(modifier = Modifier.width(8.dp))
-                    Icon(Icons.Default.ArrowForward, contentDescription = null)
+                label = "welcomeStep",
+                modifier = Modifier.weight(1f).fillMaxWidth()
+            ) { shownIndex ->
+                Column(modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(vertical = 16.dp)) {
+                    when (WelcomeStep.valueOf(steps[shownIndex])) {
+                        WelcomeStep.Language -> LanguageStep(currentLang, ::t) { viewModel.setLanguage(it) }
+                        WelcomeStep.Name -> NameStep(name, ::t, onChange = { name = it }, onDone = ::goOn)
+                        WelcomeStep.ClassLevel -> ClassStep(classLevel, ::t) {
+                            if (it != classLevel) goal = "" // the suggested goals depend on the class
+                            classLevel = it
+                        }
+                        WelcomeStep.Goal -> GoalStep(classLevel, goal, ::t, onChange = { goal = it }, onDone = ::goOn)
+                        WelcomeStep.Theme -> ThemeStep(isDarkTheme, ::t) { viewModel.setDarkTheme(it) }
+                        WelcomeStep.Telegram -> TelegramStep(openedTelegram, ::t) { openedTelegram = true }
+                        WelcomeStep.Terms -> TermsStep(agreed, ::t) { agreed = it }
+                    }
                 }
             }
 
-            Spacer(modifier = Modifier.height(28.dp))
+            PrimaryButton(t(if (isLast) "welcome_start" else "btn_continue"), null, "onboarding_continue", Modifier.fillMaxWidth().padding(top = 8.dp, bottom = 16.dp), enabled = canContinue, isMain = true, onClick = ::goOn)
         }
+    }
+}
+
+@Composable
+private fun WelcomeProgress(index: Int, total: Int, backLabel: String, onBack: () -> Unit) {
+    val progress by animateFloatAsState((index + 1f) / total, tween(300), label = "welcomeProgress")
+    Row(
+        modifier = Modifier.fillMaxWidth().height(56.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(12.dp)
+    ) {
+        if (index > 0) {
+            IconAction(Icons.AutoMirrored.Filled.ArrowBack, backLabel, modifier = Modifier.testTag("onboarding_back"), tint = primaryText, onClick = onBack)
+        }
+        LinearProgressIndicator(
+            progress = { progress },
+            modifier = Modifier.weight(1f).height(8.dp),
+            color = EmeraldPrimary,
+            trackColor = if (isDarkSurface) Color(0xFF334155) else Color(0xFFCBD5E1),
+            strokeCap = StrokeCap.Round,
+            drawStopIndicator = {}
+        )
+        Text("${index + 1}/$total", style = MaterialTheme.typography.labelLarge, color = mutedText)
+    }
+}
+
+private val primaryText: Color
+    @Composable get() = MaterialTheme.colorScheme.onBackground
+
+@Composable
+private fun Question(title: String, hint: String? = null) {
+    Text(
+        title,
+        style = MaterialTheme.typography.headlineSmall.copy(fontWeight = FontWeight.Black),
+        color = primaryText,
+        modifier = Modifier.semantics { heading() }
+    )
+    if (hint != null) {
+        Text(hint, style = MaterialTheme.typography.bodyLarge, color = mutedText, modifier = Modifier.padding(top = 8.dp))
+    }
+    Spacer(Modifier.height(24.dp))
+}
+
+@Composable
+private fun Options(content: @Composable ColumnScope.() -> Unit) {
+    Column(Modifier.fillMaxWidth().selectableGroup(), verticalArrangement = Arrangement.spacedBy(8.dp), content = content)
+}
+
+@Composable
+fun OptionRow(label: String, selected: Boolean, tag: String, icon: ImageVector? = null, onClick: () -> Unit) {
+    val dark = isDarkSurface
+    Surface(
+        shape = ControlShape,
+        color = when {
+            selected && dark -> Color(0xFF0B3B32)
+            selected -> Color(0xFFD1FAE5)
+            dark -> Color(0xFF131926)
+            else -> Color.White
+        },
+        border = BorderStroke(2.dp, if (selected) EmeraldPrimary else if (dark) Color(0xFF334155) else Color(0xFFCBD5E1)),
+        modifier = Modifier
+            .fillMaxWidth()
+            .focusRing()
+            .clip(ControlShape)
+            .selectable(selected = selected, role = Role.RadioButton, onClick = onClick)
+            .testTag(tag)
+    ) {
+        Row(
+            modifier = Modifier.heightIn(min = 60.dp).padding(horizontal = 16.dp, vertical = 12.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(16.dp)
+        ) {
+            if (icon != null) Icon(icon, contentDescription = null, tint = accentText, modifier = Modifier.size(24.dp))
+            Text(
+                label,
+                style = MaterialTheme.typography.titleMedium.copy(fontWeight = if (selected) FontWeight.Bold else FontWeight.Normal),
+                color = primaryText,
+                modifier = Modifier.weight(1f)
+            )
+            if (selected) Icon(Icons.Default.CheckCircle, contentDescription = null, tint = accentText)
+        }
+    }
+}
+
+@Composable
+private fun LanguageStep(selected: String, t: (String) -> String, onSelect: (String) -> Unit) {
+    Image(
+        painter = painterResource(R.drawable.img_app_icon),
+        contentDescription = null,
+        modifier = Modifier.size(64.dp).clip(ControlShape)
+    )
+    Spacer(Modifier.height(16.dp))
+    Question(t("onboarding_title"), t("pref_lang_title"))
+    Options {
+        languageOptions.forEach { (code, label) ->
+            OptionRow(label, selected == code, "onboarding_lang_$code") { onSelect(code) }
+        }
+    }
+}
+
+@Composable
+private fun NameStep(name: String, t: (String) -> String, onChange: (String) -> Unit, onDone: () -> Unit) {
+    val focus = remember { FocusRequester() }
+    LaunchedEffect(Unit) { focus.requestFocus() }
+    Question(t("pref_name_question"))
+    TextInput(name, onChange, t("your_fullname"), "onboarding_name_field", example = t("name_example"), capitals = KeyboardCapitalization.Words, ime = ImeAction.Done, fieldModifier = Modifier.focusRequester(focus), onDone = onDone)
+}
+
+@Composable
+private fun ClassStep(selected: String, t: (String) -> String, onSelect: (String) -> Unit) {
+    Question(t("pref_class_title"))
+    Options {
+        classOptions.forEachIndexed { index, option ->
+            OptionRow(t(option.labelKey), selected == option.value, "onboarding_class_$index", option.icon) { onSelect(option.value) }
+        }
+    }
+}
+
+@Composable
+private fun GoalStep(classLevel: String, goal: String, t: (String) -> String, onChange: (String) -> Unit, onDone: () -> Unit) {
+    val suggestions = (classOptions.firstOrNull { it.value == classLevel } ?: classOptions.first()).goalKeys.map(t)
+    Question(t("pref_goal_title"))
+    Options {
+        suggestions.forEachIndexed { index, suggestion ->
+            OptionRow(suggestion, goal == suggestion, "onboarding_goal_$index") { onChange(suggestion) }
+        }
+    }
+    Spacer(Modifier.height(24.dp))
+    TextInput(
+        if (goal in suggestions) "" else goal, onChange, t("goal_own"), "onboarding_goal_field", example = t("matric_target"),
+        capitals = KeyboardCapitalization.Sentences, ime = ImeAction.Done, onDone = onDone
+    )
+}
+
+@Composable
+private fun ThemeStep(isDark: Boolean, t: (String) -> String, onSelect: (Boolean) -> Unit) {
+    Question(t("pref_theme_title"))
+    Options {
+        OptionRow(t("theme_light_title"), !isDark, "onboarding_theme_light", Icons.Default.WbSunny) { onSelect(false) }
+        OptionRow(t("theme_dark_title"), isDark, "onboarding_theme_dark", Icons.Default.DarkMode) { onSelect(true) }
+    }
+}
+
+@Composable
+private fun TelegramStep(opened: Boolean, t: (String) -> String, onOpened: () -> Unit) {
+    val context = LocalContext.current
+    Question(t("telegram_title"), t("telegram_desc"))
+    GlassButton(TELEGRAM_CHANNEL, Icons.AutoMirrored.Filled.Send, "onboarding_telegram", Modifier.fillMaxWidth()) {
+        onOpened()
+        try {
+            context.startActivity(android.content.Intent(android.content.Intent.ACTION_VIEW, "https://t.me/${TELEGRAM_CHANNEL.drop(1)}".toUri()))
+        } catch (_: ActivityNotFoundException) {
+            // No Telegram and no browser: the student can still go on
+        }
+    }
+    if (opened) {
+        Row(
+            modifier = Modifier.padding(top = 16.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            Icon(Icons.Default.CheckCircle, contentDescription = null, tint = accentText, modifier = Modifier.size(24.dp))
+            Text(t("telegram_opened"), style = MaterialTheme.typography.bodyMedium, color = primaryText)
+        }
+    }
+}
+
+@Composable
+private fun TermsStep(agreed: Boolean, t: (String) -> String, onChange: (Boolean) -> Unit) {
+    val uriHandler = LocalUriHandler.current
+    Question(t("terms_title"))
+    legalPages.forEach { (labelKey, _, url) ->
+        TextButton(
+            onClick = { runCatching { uriHandler.openUri(url) } },
+            modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)
+        ) {
+            Text(t(labelKey), color = accentText, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
+            Icon(Icons.AutoMirrored.Filled.OpenInNew, contentDescription = null, tint = accentText, modifier = Modifier.size(16.dp))
+        }
+    }
+    Spacer(Modifier.height(16.dp))
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(ControlShape)
+            .toggleable(value = agreed, role = Role.Checkbox, onValueChange = onChange)
+            .padding(vertical = 12.dp)
+            .testTag("onboarding_agree"),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(12.dp)
+    ) {
+        Checkbox(checked = agreed, onCheckedChange = null, colors = CheckboxDefaults.colors(checkedColor = brandFill, checkmarkColor = onBrand))
+        Text(t("terms_agree"), style = MaterialTheme.typography.bodyLarge, color = primaryText)
     }
 }

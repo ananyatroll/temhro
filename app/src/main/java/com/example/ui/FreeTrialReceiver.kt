@@ -23,7 +23,7 @@ class FreeTrialReceiver : BroadcastReceiver() {
             }
 
             val msg = intent.getStringExtra("msg") ?: return
-            val title = intent.getStringExtra("title") ?: "⏰ Temhiro Study Alert"
+            val title = intent.getStringExtra("title") ?: "Temhiro"
             val id = intent.getIntExtra("id", 5000)
 
             // Reschedule daily reminders when triggered

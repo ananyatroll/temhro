@@ -11,8 +11,10 @@ private class NoteKey(val note: SubjectNote, val unit: Int, val section: Float)
 /** Orders notes by unit, then section. Numbers are parsed once per note, not once per comparison. */
 fun sortNotesByUnitAndSection(notes: List<SubjectNote>): List<SubjectNote> =
     notes.map { NoteKey(it, unitNumber(it), sectionNumber(it)) }
-        .sortedWith(compareBy<NoteKey> { it.unit }.thenBy { it.section })
+        .sortedWith(compareBy<NoteKey> { gradeNumber(it.note) }.thenBy { it.unit }.thenBy { it.section })
         .map { it.note }
+
+private fun gradeNumber(note: SubjectNote): Int = note.gradeLevel.filter(Char::isDigit).toIntOrNull() ?: 0
 
 private fun unitNumber(note: SubjectNote): Int {
     UNIT.find(note.unit)?.groupValues?.get(1)?.toIntOrNull()?.let { return it }

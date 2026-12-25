@@ -1,5 +1,8 @@
 package com.example.ui.components
 
+import com.example.ui.theme.LabelShape
+import com.example.ui.theme.CardShape
+import com.example.ui.theme.ControlShape
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloat
@@ -15,7 +18,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
@@ -36,7 +38,7 @@ import com.example.ui.theme.isDarkSurface
 
 /** A grey placeholder with a light band moving across it, shown while the real content loads. */
 fun Modifier.skeleton(
-    shape: Shape = RoundedCornerShape(8.dp),
+    shape: Shape = LabelShape,
     dark: Boolean? = null
 ): Modifier = composed {
     val onDark = dark ?: isDarkSurface
@@ -72,7 +74,7 @@ private fun SkeletonLine(fraction: Float, height: Dp = 12.dp, dark: Boolean? = n
 /** Same shape as a subject card on the dashboard. */
 @Composable
 fun SubjectCardSkeleton(modifier: Modifier = Modifier) {
-    Spacer(modifier.fillMaxWidth().aspectRatio(0.85f).loadingLabel().skeleton(RoundedCornerShape(24.dp)))
+    Spacer(modifier.fillMaxWidth().aspectRatio(0.85f).loadingLabel().skeleton(CardShape))
 }
 
 /** Rows with an icon and two lines: subject lists and lesson lists. */
@@ -80,11 +82,11 @@ fun SubjectCardSkeleton(modifier: Modifier = Modifier) {
 fun ListSkeleton(rows: Int, modifier: Modifier = Modifier) {
     Column(
         modifier = modifier.fillMaxWidth().loadingLabel().testTag("list_skeleton"),
-        verticalArrangement = Arrangement.spacedBy(20.dp)
+        verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
         repeat(rows) {
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.dp)) {
-                Spacer(Modifier.size(44.dp).skeleton(RoundedCornerShape(12.dp)))
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+                Spacer(Modifier.size(44.dp).skeleton(ControlShape))
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     SkeletonLine(0.75f, 14.dp)
                     SkeletonLine(0.45f)
@@ -109,7 +111,7 @@ fun QuestionSkeleton(modifier: Modifier = Modifier) {
         SkeletonLine(0.6f, 16.dp, dark = true)
         Spacer(Modifier.height(12.dp))
         repeat(4) {
-            Spacer(Modifier.fillMaxWidth().height(56.dp).skeleton(RoundedCornerShape(12.dp), dark = true))
+            Spacer(Modifier.fillMaxWidth().height(56.dp).skeleton(ControlShape, dark = true))
         }
     }
 }

@@ -3,149 +3,50 @@ package com.example.ui.tools.grades
 import com.example.data.GradeAssessment
 import com.example.data.GradeCourse
 
-data class CourseGradeAnalysis(
-    val course: GradeCourse,
-    val completedWeight: Double,
-    val remainingWeight: Double,
-    val currentWeightedPoints: Double,
-    val currentAveragePct: Double,
-    val requiredScoreOnRemaining: Double, // % needed on remaining weight to hit target
-    val projectedLetter: String,
-    val projectedGpaPoints: Double
-)
+data class CourseGrades(
+    val doneWeight: Double,
+    val points: Double,
+    /** Average of the work that has a score; null when there is none yet. */
+    val average: Double?,
+    /** What the student must score on the rest to reach the target; null when nothing is left. */
+    val needed: Double?
+) {
+    val leftWeight: Double get() = (100.0 - doneWeight).coerceAtLeast(0.0)
 
-data class SemesterGpaResult(
-    val totalCredits: Int,
-    val semesterGpa: Double,
-    val overallLetter: String,
-    val courseAnalyses: List<CourseGradeAnalysis>
-)
+    /** The final result if the student scores [pct] on everything that is left. */
+    fun finalWith(pct: Double): Double = (points + leftWeight * pct / 100.0).coerceIn(0.0, 100.0)
+}
 
 object GradeCalculator {
+    /** The grading scale of Ethiopian universities: lowest percentage, letter, grade points. */
+    val scale = listOf(
+        Triple(90.0, "A+", 4.0), Triple(85.0, "A", 4.0), Triple(80.0, "A-", 3.75),
+        Triple(75.0, "B+", 3.5), Triple(70.0, "B", 3.0), Triple(65.0, "B-", 2.75),
+        Triple(60.0, "C+", 2.5), Triple(50.0, "C", 2.0), Triple(45.0, "C-", 1.75),
+        Triple(40.0, "D", 1.0), Triple(0.0, "F", 0.0)
+    )
 
-    fun analyzeCourse(course: GradeCourse, assessments: List<GradeAssessment>): CourseGradeAnalysis {
-        var completedWeight = 0.0
-        var weightedPoints = 0.0
+    private fun row(pct: Double) = scale.first { pct >= it.first || it.first == 0.0 }
+    fun letter(pct: Double): String = row(pct).second
+    fun gradePoints(pct: Double): Double = row(pct).third
 
-        assessments.forEach { a ->
-            if (a.maxScore > 0) {
-                val ratio = (a.score / a.maxScore).coerceIn(0.0, 1.0)
-                completedWeight += a.weightPercent
-                weightedPoints += ratio * a.weightPercent
-            }
-        }
-
-        val currentAveragePct = if (completedWeight > 0) {
-            (weightedPoints / completedWeight) * 100.0
-        } else {
-            0.0
-        }
-
-        val remainingWeight = (100.0 - completedWeight).coerceAtLeast(0.0)
-
-        // Required score on remaining assessments to achieve targetGradePct:
-        // (weightedPoints + remainingWeight * (req / 100)) = targetGradePct
-        // remainingWeight * (req / 100) = targetGradePct - weightedPoints
-        // req = (targetGradePct - weightedPoints) / remainingWeight * 100
-        val requiredScoreOnRemaining = if (remainingWeight > 0) {
-            val req = ((course.targetGradePct - weightedPoints) / remainingWeight) * 100.0
-            req
-        } else {
-            0.0
-        }
-
-        val projectedOverall = if (remainingWeight > 0) {
-            // Assume student performs at their current average on the remaining portion
-            weightedPoints + (remainingWeight * (currentAveragePct / 100.0))
-        } else {
-            weightedPoints
-        }
-
-        val letter = getLetterGrade(projectedOverall)
-        val gpaPoints = getGpaPoints(letter)
-
-        return CourseGradeAnalysis(
-            course = course,
-            completedWeight = completedWeight,
-            remainingWeight = remainingWeight,
-            currentWeightedPoints = weightedPoints,
-            currentAveragePct = currentAveragePct,
-            requiredScoreOnRemaining = requiredScoreOnRemaining,
-            projectedLetter = letter,
-            projectedGpaPoints = gpaPoints
+    fun analyze(course: GradeCourse, assessments: List<GradeAssessment>): CourseGrades {
+        val scored = assessments.filter { it.courseId == course.id && it.maxScore > 0 && it.weightPercent > 0 }
+        val done = scored.sumOf { it.weightPercent }
+        val points = scored.sumOf { (it.score / it.maxScore).coerceIn(0.0, 1.0) * it.weightPercent }
+        val left = (100.0 - done).coerceAtLeast(0.0)
+        return CourseGrades(
+            doneWeight = done,
+            points = points,
+            average = if (done > 0) points / done * 100.0 else null,
+            needed = if (left > 0.001) (course.targetGradePct - points) / left * 100.0 else null
         )
     }
 
-    fun calculateWhatIf(
-        currentWeightedPoints: Double,
-        remainingWeight: Double,
-        hypotheticalFinalScorePct: Double
-    ): Double {
-        val additionalPoints = remainingWeight * (hypotheticalFinalScorePct / 100.0)
-        return (currentWeightedPoints + additionalPoints).coerceIn(0.0, 100.0)
-    }
-
-    fun calculateSemesterGpa(
-        courses: List<GradeCourse>,
-        allAssessments: List<GradeAssessment>
-    ): SemesterGpaResult {
-        val analyses = courses.map { course ->
-            val courseAssessments = allAssessments.filter { it.courseId == course.id }
-            analyzeCourse(course, courseAssessments)
-        }
-
-        var totalCredits = 0
-        var totalQualityPoints = 0.0
-
-        analyses.forEach { analysis ->
-            val credits = analysis.course.creditHours.coerceAtLeast(1)
-            totalCredits += credits
-            totalQualityPoints += analysis.projectedGpaPoints * credits
-        }
-
-        val gpa = if (totalCredits > 0) totalQualityPoints / totalCredits else 0.0
-        val overallLetter = getLetterGradeFromGpa(gpa)
-
-        return SemesterGpaResult(
-            totalCredits = totalCredits,
-            semesterGpa = gpa,
-            overallLetter = overallLetter,
-            courseAnalyses = analyses
-        )
-    }
-
-    fun getLetterGrade(pct: Double): String = when {
-        pct >= 90.0 -> "A+"
-        pct >= 85.0 -> "A"
-        pct >= 80.0 -> "A-"
-        pct >= 75.0 -> "B+"
-        pct >= 70.0 -> "B"
-        pct >= 65.0 -> "B-"
-        pct >= 60.0 -> "C+"
-        pct >= 50.0 -> "C"
-        pct >= 40.0 -> "D"
-        else -> "F"
-    }
-
-    fun getGpaPoints(letter: String): Double = when (letter) {
-        "A+", "A" -> 4.0
-        "A-" -> 3.75
-        "B+" -> 3.5
-        "B" -> 3.0
-        "B-" -> 2.75
-        "C+" -> 2.5
-        "C" -> 2.0
-        "D" -> 1.0
-        else -> 0.0
-    }
-
-    fun getLetterGradeFromGpa(gpa: Double): String = when {
-        gpa >= 3.85 -> "A"
-        gpa >= 3.5 -> "B+"
-        gpa >= 3.0 -> "B"
-        gpa >= 2.5 -> "C+"
-        gpa >= 2.0 -> "C"
-        gpa >= 1.0 -> "D"
-        else -> "F"
+    /** GPA of the courses that have at least one score, or null. A course without scores is not an F. */
+    fun gpa(courses: List<GradeCourse>, assessments: List<GradeAssessment>): Double? {
+        val graded = courses.mapNotNull { course -> analyze(course, assessments).average?.let { course.creditHours.coerceAtLeast(1) to gradePoints(it) } }
+        if (graded.isEmpty()) return null
+        return graded.sumOf { (credits, points) -> credits * points } / graded.sumOf { it.first }
     }
 }

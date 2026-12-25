@@ -4,7 +4,6 @@ import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.pdf.PdfRenderer
 import android.os.ParcelFileDescriptor
-import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -18,7 +17,6 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.*
@@ -27,22 +25,22 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.ads.AdsManager
+import com.example.data.StudySubject
 import com.example.ui.StudyViewModel
+import com.example.ui.TranslationManager
 import com.example.ui.components.*
 import com.example.ui.theme.*
 import java.io.File
@@ -1151,846 +1149,193 @@ suspend fun downloadTextbookToCache(
     }
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
+/** The government books of one subject: choose a grade, download the book, read it. */
 @Composable
-fun OfficialTextbookScreen(
-    subjectName: String,
-    onClose: () -> Unit,
-    viewModel: StudyViewModel? = null
-) {
-    val editions = remember(subjectName) { OfficialTextbookRegistry.getTextbooksForSubject(subjectName) }
-    var selectedGrade by remember { mutableStateOf(viewModel?.selectedGradeFilter?.value ?: editions.firstOrNull()?.grade ?: "Grade 12") }
-    var selectedUnitIndex by remember { mutableStateOf<Int?>(null) }
-    var searchQuery by remember { mutableStateOf("") }
-    var activeReaderUnitPage by remember { mutableStateOf<Int?>(null) }
+fun OfficialTextbookScreen(subject: StudySubject, onClose: () -> Unit, viewModel: StudyViewModel) {
+    val lang by viewModel.currentLanguage.collectAsState()
+    val name by viewModel.studentName.collectAsState()
+    val savedPages by viewModel.savedTextbookBookmarksSet.collectAsState()
     val context = LocalContext.current
-
-    val currentEdition = editions.firstOrNull { it.grade == selectedGrade } ?: editions.firstOrNull()
-
-    var reloadTrigger by remember { mutableStateOf(0) }
-    val isCurrentBookCached = remember(currentEdition, reloadTrigger) {
-        if (currentEdition == null) false
-        else {
-            val f = getOrCreateTextbookPdfFile(context, currentEdition)
-            f != null && f.exists() && f.length() > 0
-        }
-    }
-    var showDownloadPromptModal by remember { mutableStateOf(!isCurrentBookCached) }
-    var modalDownloadProgress by remember { mutableStateOf<Int?>(null) }
-    var modalDownloadError by remember { mutableStateOf<String?>(null) }
-    var showDownloadAllPromptModal by remember { mutableStateOf(false) }
-    var downloadAllOverallProgress by remember { mutableStateOf<Float?>(null) }
-    var downloadAllStatusText by remember { mutableStateOf("") }
     val scope = rememberCoroutineScope()
+    fun t(key: String) = TranslationManager.get(key, lang)
 
-    LaunchedEffect(selectedGrade) {
-        val f = if (currentEdition != null) getOrCreateTextbookPdfFile(context, currentEdition) else null
-        val cached = f != null && f.exists() && f.length() > 0
-        if (!cached) {
-            showDownloadPromptModal = true
+    val editions = remember(subject.name) { OfficialTextbookRegistry.getTextbooksForSubject(subject.name) }
+    val savedPage = remember { viewModel.textbookPageToOpen.value.also { viewModel.textbookPageToOpen.value = null } }
+    val firstEdition = editions.firstOrNull { it.fileName == savedPage?.first }
+        ?: editions.firstOrNull { it.grade in viewModel.studentClassLevel.value }
+        ?: editions.firstOrNull()
+    var edition by remember(subject.id) { mutableStateOf(firstEdition) }
+    var readerPage by remember(subject.id) { mutableStateOf(savedPage?.second) }
+    var openUnit by remember(edition) { mutableStateOf<TextbookUnit?>(null) }
+    var search by remember(edition) { mutableStateOf("") }
+    var filesChanged by remember { mutableIntStateOf(0) }
+    val downloaded = remember(editions, filesChanged) { editions.filter { getOrCreateTextbookPdfFile(context, it) != null } }
+    var downloading by remember { mutableStateOf<TextbookEdition?>(null) }
+    var progress by remember { mutableIntStateOf(0) }
+    var failed by remember { mutableStateOf(false) }
+
+    val book = edition
+    if (book == null) {
+        Column(Modifier.fillMaxSize().glassPage()) {
+            TopBar(subject.name.withoutCourseCode, subject.packageId, onClose, t("btn_back"), courseName = subject.name)
+            EmptyStudyPage(t("books_none"), Icons.Default.AutoStories, action = t("btn_back"), onAction = onClose)
         }
+        return
     }
-
-    val startDownload: (TextbookEdition) -> Unit = { edition ->
-        val bookDownloadUrl = edition.downloadUrl ?: OfficialBookLinks.urls[edition.fileName]
-        if (bookDownloadUrl != null) {
-            scope.launch {
-                modalDownloadProgress = 0
-                modalDownloadError = null
-                val dir = File(context.filesDir, "official_textbooks")
-                if (!dir.exists()) dir.mkdirs()
-                val dest = File(dir, edition.fileName)
-                val ok = downloadTextbookToCache(bookDownloadUrl, dest) { modalDownloadProgress = it }
-                if (ok) {
-                    modalDownloadProgress = 100
-                    kotlinx.coroutines.delay(1200) // time to see the tick
-                    modalDownloadProgress = null
-                    reloadTrigger++
-                    showDownloadPromptModal = false
-                } else {
-                    modalDownloadError = "Unable to download. Please check your network connection."
-                    modalDownloadProgress = null
-                }
-            }
-        } else {
-            modalDownloadError = "Curriculum textbook will be available in the next sync."
-        }
-    }
-
-    val startDownloadAll: () -> Unit = {
-        scope.launch {
-            // "Download All" specifically downloads the textbooks for the current subject (e.g. English, Mathematics, etc.)
-            val subjectBooks = editions
-
-            val toDownload = subjectBooks.filter { 
-                val f = getOrCreateTextbookPdfFile(context, it)
-                f == null || !f.exists() || f.length() == 0L
-            }
-            if (toDownload.isEmpty()) {
-                downloadAllStatusText = "All $subjectName textbooks are already downloaded!"
-                kotlinx.coroutines.delay(2000)
-                showDownloadAllPromptModal = false
-                return@launch
-            }
-            
-            var completedCount = 0
-            val totalCount = toDownload.size
-            val dir = File(context.filesDir, "official_textbooks")
-            if (!dir.exists()) dir.mkdirs()
-            
-            for (book in toDownload) {
-                val cleanTitle = "${book.grade} ${book.title.replace("Student Textbook", "").trim()}"
-                downloadAllStatusText = "Downloading $cleanTitle..."
-                val bookDownloadUrl = book.downloadUrl ?: OfficialBookLinks.urls[book.fileName]
-                if (bookDownloadUrl != null) {
-                    val dest = File(dir, book.fileName)
-                    downloadTextbookToCache(bookDownloadUrl, dest) { currentBookProgress ->
-                        downloadAllOverallProgress = (completedCount.toFloat() + (currentBookProgress / 100f)) / totalCount
-                    }
-                }
-                completedCount++
-                downloadAllOverallProgress = completedCount.toFloat() / totalCount
-                reloadTrigger++
-            }
-            downloadAllStatusText = "All $subjectName downloads complete!"
-            kotlinx.coroutines.delay(1500)
-            showDownloadAllPromptModal = false
-            downloadAllOverallProgress = null
-        }
-    }
-
-    // Modal popup to prompt downloading official textbook with visible percentages
-    if (showDownloadPromptModal && currentEdition != null && !isCurrentBookCached) {
-        AlertDialog(
-            onDismissRequest = {
-                if (modalDownloadProgress == null) {
-                    showDownloadPromptModal = false
-                }
-            },
-            containerColor = Color(0xFF131C2E),
-            icon = {
-                Box(
-                    modifier = Modifier
-                        .size(52.dp)
-                        .clip(CircleShape)
-                        .background(EmeraldPrimary.copy(alpha = 0.2f)),
-                    contentAlignment = Alignment.Center
-                ) {
-                    Icon(
-                        imageVector = Icons.Default.Download,
-                        contentDescription = null,
-                        tint = EmeraldPrimary,
-                        modifier = Modifier.size(28.dp)
-                    )
-                }
-            },
-            title = {
-                Text(
-                    text = "Download Official Textbook",
-                    fontWeight = FontWeight.Black,
-                    fontSize = 18.sp,
-                    color = Color.White,
-                    textAlign = TextAlign.Center
-                )
-            },
-            text = {
-                Column(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalAlignment = Alignment.CenterHorizontally
-                ) {
-                    Text(
-                        text = "${currentEdition.grade} • ${currentEdition.title}",
-                        fontWeight = FontWeight.Bold,
-                        fontSize = 14.sp,
-                        color = HolographicAqua,
-                        textAlign = TextAlign.Center
-                    )
-                    Spacer(modifier = Modifier.height(6.dp))
-                    Text(
-                        text = "Official Ministry of Education curriculum textbook. Download to your device for high-speed offline access with complete diagrams, exercises, and chapters.",
-                        fontSize = 12.sp,
-                        lineHeight = 18.sp,
-                        color = Color(0xFFCBD5E1),
-                        textAlign = TextAlign.Center
-                    )
-
-                    if (modalDownloadProgress == 100) {
-                        Spacer(modifier = Modifier.height(24.dp))
-                        com.example.ui.components.AnimatedCheck(size = 100.dp)
-                    } else if (modalDownloadProgress != null) {
-                        Spacer(modifier = Modifier.height(24.dp))
-                        Box(
-                            contentAlignment = Alignment.Center,
-                            modifier = Modifier.size(100.dp)
-                        ) {
-                            CircularProgressIndicator(
-                                progress = { 1f },
-                                modifier = Modifier.fillMaxSize(),
-                                color = Color(0xFF334155),
-                                strokeWidth = 8.dp
-                            )
-                            CircularProgressIndicator(
-                                progress = { (modalDownloadProgress ?: 0) / 100f },
-                                modifier = Modifier.fillMaxSize(),
-                                color = EmeraldPrimary,
-                                strokeWidth = 8.dp,
-                                strokeCap = StrokeCap.Round
-                            )
-                            Text(
-                                text = "${modalDownloadProgress ?: 0}%",
-                                style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Black),
-                                color = EmeraldPrimary
-                            )
-                        }
-                        Spacer(modifier = Modifier.height(16.dp))
-                        Text(
-                            text = "Downloading Official Textbook...",
-                            style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Bold),
-                            color = Color.LightGray
-                        )
-                    }
-
-                    if (modalDownloadError != null) {
-                        Spacer(modifier = Modifier.height(10.dp))
-                        Text(
-                            text = modalDownloadError!!,
-                            style = MaterialTheme.typography.labelSmall,
-                            color = Color(0xFFEF4444),
-                            textAlign = TextAlign.Center
-                        )
-                    }
-                }
-            },
-            confirmButton = {
-                if (modalDownloadProgress != null) {
-                    Button(
-                        onClick = {},
-                        enabled = false,
-                        colors = ButtonDefaults.buttonColors(disabledContainerColor = EmeraldPrimary.copy(alpha = 0.5f)),
-                        shape = RoundedCornerShape(10.dp)
-                    ) {
-                        Text("Downloading (${modalDownloadProgress}%)...", color = Color.White, fontWeight = FontWeight.Bold)
-                    }
-                } else {
-                    Button(
-                        onClick = { startDownload(currentEdition) },
-                        colors = ButtonDefaults.buttonColors(containerColor = EmeraldButton),
-                        shape = RoundedCornerShape(10.dp)
-                    ) {
-                        Icon(Icons.Default.Download, contentDescription = null, modifier = Modifier.size(16.dp))
-                        Spacer(modifier = Modifier.width(6.dp))
-                        Text("Download Official PDF", fontWeight = FontWeight.Bold)
-                    }
-                }
-            },
-            dismissButton = {
-                if (modalDownloadProgress == null) {
-                    TextButton(onClick = { showDownloadPromptModal = false }) {
-                        Text("Later / Browse Units", color = TextMuted)
-                    }
-                }
-            }
-        )
-    }
-
-    if (showDownloadAllPromptModal) {
-        AlertDialog(
-            onDismissRequest = {
-                if (downloadAllOverallProgress == null) showDownloadAllPromptModal = false
-            },
-            containerColor = Color(0xFF131C2E),
-            icon = {
-                Box(
-                    modifier = Modifier.size(52.dp).clip(CircleShape).background(EmeraldPrimary.copy(alpha = 0.2f)),
-                    contentAlignment = Alignment.Center
-                ) {
-                    Icon(Icons.Default.CloudDownload, contentDescription = null, tint = EmeraldPrimary, modifier = Modifier.size(28.dp))
-                }
-            },
-            title = {
-                Text(
-                    text = "Download $subjectName Textbooks",
-                    fontWeight = FontWeight.Black,
-                    fontSize = 18.sp,
-                    color = Color.White,
-                    textAlign = TextAlign.Center
-                )
-            },
-            text = {
-                Column(modifier = Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
-                    Text(
-                        text = "Download all official textbooks for $subjectName across grades for offline study.",
-                        fontSize = 12.sp,
-                        color = Color(0xFFCBD5E1),
-                        textAlign = TextAlign.Center
-                    )
-                    Spacer(modifier = Modifier.height(16.dp))
-                    if (downloadAllOverallProgress != null) {
-                        Box(contentAlignment = Alignment.Center, modifier = Modifier.size(100.dp)) {
-                            CircularProgressIndicator(progress = { 1f }, modifier = Modifier.fillMaxSize(), color = Color(0xFF334155), strokeWidth = 8.dp)
-                            CircularProgressIndicator(
-                                progress = { downloadAllOverallProgress ?: 0f },
-                                modifier = Modifier.fillMaxSize(),
-                                color = EmeraldPrimary,
-                                strokeWidth = 8.dp,
-                                strokeCap = StrokeCap.Round
-                            )
-                            Text(
-                                text = "${((downloadAllOverallProgress ?: 0f) * 100).toInt()}%",
-                                style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Black),
-                                color = EmeraldPrimary
-                            )
-                        }
-                        Spacer(modifier = Modifier.height(16.dp))
-                        Text(
-                            text = downloadAllStatusText,
-                            style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Bold),
-                            color = Color.LightGray
-                        )
-                    } else if (downloadAllStatusText.isNotEmpty()) {
-                        Text(text = downloadAllStatusText, color = EmeraldPrimary, fontWeight = FontWeight.Bold)
-                    }
-                }
-            },
-            confirmButton = {
-                if (downloadAllOverallProgress != null) {
-                    Button(
-                        onClick = {},
-                        enabled = false,
-                        colors = ButtonDefaults.buttonColors(disabledContainerColor = EmeraldPrimary.copy(alpha = 0.5f))
-                    ) {
-                        Text("Downloading...", color = Color.White)
-                    }
-                } else if (downloadAllStatusText.isEmpty()) {
-                    Button(
-                        onClick = { startDownloadAll() },
-                        colors = ButtonDefaults.buttonColors(containerColor = EmeraldButton)
-                    ) {
-                        Text("Start Download", color = Color.White, fontWeight = FontWeight.Bold)
-                    }
-                }
-            },
-            dismissButton = {
-                if (downloadAllOverallProgress == null) {
-                    TextButton(onClick = { showDownloadAllPromptModal = false }) {
-                        Text("Cancel", color = TextMuted)
-                    }
-                }
-            }
-        )
-    }
-
-    // If in-app reader is opened, render it directly full-screen
-    if (activeReaderUnitPage != null && currentEdition != null) {
-        InAppPdfTextbookReader(
-            edition = currentEdition,
-            initialPage = activeReaderUnitPage!!,
-            onClose = { activeReaderUnitPage = null },
-            viewModel = viewModel
-        )
+    readerPage?.let { page ->
+        InAppPdfTextbookReader(edition = book, initialPage = page, onClose = { readerPage = null; filesChanged++ }, viewModel = viewModel)
         return
     }
 
-    val filteredUnits = remember(currentEdition, searchQuery) {
-        val allUnits = currentEdition?.units ?: emptyList()
-        if (searchQuery.isBlank()) allUnits
-        else allUnits.filter {
-            it.title.contains(searchQuery, ignoreCase = true) ||
-            it.unitNumber.contains(searchQuery, ignoreCase = true) ||
-            it.summary.contains(searchQuery, ignoreCase = true) ||
-            it.keyTopics.any { topic -> topic.contains(searchQuery, ignoreCase = true) }
+    fun close() {
+        val activity = AdsManager.findActivity(context)
+        if (activity != null) AdsManager.showInterstitialIfAllowed(activity) { onClose() } else onClose()
+    }
+    fun read(page: Int) {
+        val activity = AdsManager.findActivity(context)
+        if (activity != null) AdsManager.showInterstitialIfAllowed(activity) { readerPage = page } else readerPage = page
+    }
+    fun download(books: List<TextbookEdition>) {
+        if (downloading != null) return
+        scope.launch {
+            failed = false
+            val folder = File(context.filesDir, "official_textbooks").apply { mkdirs() }
+            for (next in books) {
+                downloading = next
+                progress = 0
+                val url = next.downloadUrl ?: OfficialBookLinks.urls[next.fileName]
+                if (url == null || !downloadTextbookToCache(url, File(folder, next.fileName)) { progress = it }) failed = true
+                filesChanged++
+            }
+            downloading = null
         }
     }
 
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .background(Color(0xFF0A0F1D))
-            .windowInsetsPadding(WindowInsets.statusBars)
-    ) {
-        // 1. Premium Top Navigation Bar
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .background(Color(0xFF0F172A))
-                .padding(horizontal = 16.dp, vertical = 12.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.SpaceBetween
+    val look = packageLook(subject.packageId)
+    val isDownloaded = book in downloaded
+    val missing = editions - downloaded.toSet()
+    val units = remember(book, search) {
+        if (search.isBlank()) book.units
+        else book.units.filter { unit -> (unit.keyTopics + listOf(unit.unitNumber, unit.title, unit.summary)).any { it.contains(search.trim(), ignoreCase = true) } }
+    }
+
+    Column(Modifier.fillMaxSize().glassPage()) {
+        TopBar(
+            title = subject.name.withoutCourseCode,
+            subtitle = if (downloaded.isEmpty()) t("books_title")
+                else personal(t("books_on_phone"), name).replace("{done}", "${downloaded.size}").replace("{total}", "${editions.size}"),
+            packageId = subject.packageId,
+            courseName = subject.name,
+            onBack = ::close,
+            backLabel = t("btn_back")
         ) {
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                modifier = Modifier.weight(1f)
-            ) {
-                Box(
-                    modifier = Modifier
-                        .size(40.dp)
-                        .clip(RoundedCornerShape(10.dp))
-                        .background(EmeraldPrimary.copy(alpha = 0.15f))
-                        .border(1.dp, EmeraldPrimary.copy(alpha = 0.3f), RoundedCornerShape(10.dp)),
-                    contentAlignment = Alignment.Center
+            if (missing.size > 1) {
+                TextButton(
+                    onClick = { download(missing) },
+                    enabled = downloading == null,
+                    colors = ButtonDefaults.textButtonColors(contentColor = Color.White, disabledContentColor = Color.White.copy(alpha = 0.6f)),
+                    modifier = Modifier.testTag("books_download_all")
                 ) {
-                    Icon(
-                        imageVector = Icons.Default.MenuBook,
-                        contentDescription = null,
-                        tint = EmeraldPrimary,
-                        modifier = Modifier.size(22.dp)
-                    )
-                }
-                Spacer(modifier = Modifier.width(12.dp))
-                Column {
-                    Text(
-                        text = "OFFICIAL TEXTBOOK",
-                        style = MaterialTheme.typography.labelSmall.copy(
-                            fontWeight = FontWeight.Black,
-                            letterSpacing = 1.2.sp
-                        ),
-                        color = GoldAccent
-                    )
-                    Text(
-                        text = subjectName,
-                        style = MaterialTheme.typography.titleMedium.copy(
-                            fontWeight = FontWeight.Black,
-                            fontSize = 17.sp
-                        ),
-                        color = Color.White,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis
-                    )
-                }
-            }
-
-            val activePkg = viewModel?.userProgress?.collectAsState()?.value?.activePackageId ?: ""
-            val isEuee = activePkg.startsWith("euee")
-
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                if (isEuee) {
-                    // Download All button on top bar (Exclusive to EUEE Prep Plan)
-                    TextButton(
-                        onClick = {
-                            if (downloadAllOverallProgress == null) {
-                                showDownloadAllPromptModal = true
-                            }
-                        },
-                        modifier = Modifier
-                            .clip(RoundedCornerShape(8.dp))
-                            .background(Color(0xFF1E293B)),
-                        contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp)
-                    ) {
-                        if (downloadAllOverallProgress != null) {
-                            CircularProgressIndicator(
-                                progress = { downloadAllOverallProgress ?: 0f },
-                                modifier = Modifier.size(16.dp),
-                                color = EmeraldPrimary,
-                                strokeWidth = 2.dp
-                            )
-                            Spacer(modifier = Modifier.width(6.dp))
-                            Text(
-                                "${((downloadAllOverallProgress ?: 0f) * 100).toInt()}%",
-                                color = EmeraldPrimary,
-                                style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold)
-                            )
-                        } else {
-                            Icon(
-                                imageVector = Icons.Default.CloudDownload,
-                                contentDescription = "Download All",
-                                tint = Color.White,
-                                modifier = Modifier.size(16.dp)
-                            )
-                            Spacer(modifier = Modifier.width(6.dp))
-                            Text(
-                                "Download All",
-                                color = Color.White,
-                                style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold)
-                            )
-                        }
-                    }
-
-                    Spacer(modifier = Modifier.width(8.dp))
-                }
-
-                IconButton(
-                    onClick = {
-                        val activity = AdsManager.findActivity(context)
-                        if (activity != null) {
-                            AdsManager.showInterstitialIfAllowed(activity) {
-                                onClose()
-                            }
-                        } else {
-                            onClose()
-                        }
-                    },
-                    modifier = Modifier
-                        .clip(CircleShape)
-                        .background(Color(0xFF1E293B))
-                ) {
-                    Icon(Icons.Default.Close, contentDescription = "Close", tint = Color.White)
+                    Icon(Icons.Default.Download, contentDescription = null, modifier = Modifier.size(24.dp))
+                    Text(t("books_download_all"), fontWeight = FontWeight.Bold, modifier = Modifier.padding(start = 8.dp))
                 }
             }
         }
-
-        // 2. Grade Level Selector Tabs
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .background(Color(0xFF0F172A).copy(alpha = 0.8f))
-                .padding(horizontal = 16.dp, vertical = 8.dp),
-            horizontalArrangement = Arrangement.spacedBy(8.dp)
-        ) {
-            editions.forEach { edition ->
-                val isSelected = edition.grade == selectedGrade
-                Surface(
-                    modifier = Modifier
-                        .weight(1f)
-                        .clip(RoundedCornerShape(10.dp))
-                        .clickable {
-                            selectedGrade = edition.grade
-                            selectedUnitIndex = null
-                        },
-                    shape = RoundedCornerShape(10.dp),
-                    color = if (isSelected) EmeraldPrimary else Color(0xFF1E293B),
-                    border = BorderStroke(
-                        1.dp,
-                        if (isSelected) EmeraldPrimary else Color.White.copy(alpha = 0.1f)
-                    )
-                ) {
-                    Column(
-                        modifier = Modifier.padding(vertical = 8.dp, horizontal = 4.dp),
-                        horizontalAlignment = Alignment.CenterHorizontally
-                    ) {
+        if (editions.size > 1) {
+            ChipRow(Modifier.padding(top = 12.dp)) {
+                editions.forEach { option -> ChoiceChip(option.grade, option == book, look.color) { edition = option } }
+            }
+        }
+        LazyColumn(contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            item {
+                StudyCard {
+                    Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+                        // Drawn as the book's cover
+                        Box(
+                            Modifier.size(width = 64.dp, height = 86.dp).clip(RoundedCornerShape(topStart = 4.dp, bottomStart = 4.dp, topEnd = 10.dp, bottomEnd = 10.dp)).background(look.color),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Text(
+                                book.grade.filter(Char::isDigit).ifEmpty { "1" },
+                                style = MaterialTheme.typography.headlineMedium.copy(fontWeight = FontWeight.Black),
+                                color = Color.White
+                            )
+                        }
+                        Column(Modifier.weight(1f)) {
+                            Text(book.title, style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Black), color = MaterialTheme.colorScheme.onSurface)
+                            Text(book.publisher, style = MaterialTheme.typography.bodyMedium, color = mutedText, modifier = Modifier.padding(top = 4.dp))
+                            val marks = savedPages.count { it.startsWith(book.fileName + "_") }
+                            if (marks > 0) Text(t("books_saved_pages").replace("{total}", "$marks"), style = MaterialTheme.typography.bodyMedium, color = accentText)
+                        }
+                    }
+                    val current = downloading
+                    if (current != null) {
                         Text(
-                            text = edition.grade,
-                            style = MaterialTheme.typography.labelMedium.copy(
-                                fontWeight = if (isSelected) FontWeight.Black else FontWeight.Bold
-                            ),
-                            color = if (isSelected) Color.White else Color.LightGray
+                            t("books_downloading").replace("{book}", current.grade).replace("{percent}", "$progress"),
+                            style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Bold),
+                            color = MaterialTheme.colorScheme.onSurface,
+                            modifier = Modifier.padding(top = 16.dp, bottom = 8.dp)
+                        )
+                        LinearProgressIndicator(
+                            progress = { progress / 100f },
+                            color = look.color,
+                            trackColor = lineColor,
+                            strokeCap = StrokeCap.Round,
+                            drawStopIndicator = {},
+                            modifier = Modifier.fillMaxWidth().height(8.dp)
                         )
                     }
-                }
-            }
-        }
-
-        // 3. Search Bar for Units and Topics
-        OutlinedTextField(
-            value = searchQuery,
-            onValueChange = { searchQuery = it },
-            placeholder = { Text("Search unit, chapter, or key topic...", color = TextMuted, fontSize = 13.sp) },
-            leadingIcon = { Icon(Icons.Default.Search, contentDescription = null, tint = EmeraldPrimary, modifier = Modifier.size(20.dp)) },
-            trailingIcon = {
-                if (searchQuery.isNotEmpty()) {
-                    IconButton(onClick = { searchQuery = "" }) {
-                        Icon(Icons.Default.Clear, contentDescription = "Clear", tint = Color.Gray)
-                    }
-                }
-            },
-            singleLine = true,
-            shape = RoundedCornerShape(12.dp),
-            colors = OutlinedTextFieldDefaults.colors(
-                focusedContainerColor = Color(0xFF131C2E),
-                unfocusedContainerColor = Color(0xFF131C2E),
-                focusedBorderColor = EmeraldPrimary,
-                unfocusedBorderColor = Color(0xFF334155),
-                focusedTextColor = Color.White,
-                unfocusedTextColor = Color.White
-            ),
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 16.dp, vertical = 10.dp)
-        )
-
-        // 4. Main Content: Book Overview & Unit Breakdown
-        LazyColumn(
-            modifier = Modifier
-                .weight(1f)
-                .padding(horizontal = 16.dp),
-            contentPadding = PaddingValues(bottom = 32.dp),
-            verticalArrangement = Arrangement.spacedBy(14.dp)
-        ) {
-            // Book Information Card
-            if (currentEdition != null) {
-                item {
-                    Card(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .border(1.dp, Brush.linearGradient(listOf(Color.White.copy(alpha = 0.3f), EmeraldPrimary.copy(alpha = 0.4f))), RoundedCornerShape(16.dp)),
-                        shape = RoundedCornerShape(16.dp),
-                        colors = CardDefaults.cardColors(containerColor = Color(0xFF131C2E))
-                    ) {
-                        Column(modifier = Modifier.padding(16.dp)) {
-                            Row(
-                                modifier = Modifier.fillMaxWidth(),
-                                horizontalArrangement = Arrangement.SpaceBetween,
-                                verticalAlignment = Alignment.CenterVertically
-                            ) {
-                                Column(modifier = Modifier.weight(1f)) {
-                                    Text(
-                                        text = currentEdition.title,
-                                        style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Black),
-                                        color = Color.White
-                                    )
-                                    Spacer(modifier = Modifier.height(2.dp))
-                                    Text(
-                                        text = "${currentEdition.publisher} • ${currentEdition.curriculumVersion}",
-                                        style = MaterialTheme.typography.labelSmall,
-                                        color = TextMuted
-                                    )
-                                }
-                                Surface(
-                                    shape = RoundedCornerShape(8.dp),
-                                    color = EmeraldPrimary.copy(alpha = 0.2f),
-                                    border = BorderStroke(1.dp, EmeraldPrimary)
-                                ) {
-                                    Row(
-                                        modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
-                                        verticalAlignment = Alignment.CenterVertically
-                                    ) {
-                                        Icon(Icons.Default.Verified, contentDescription = null, tint = EmeraldPrimary, modifier = Modifier.size(14.dp))
-                                        Spacer(modifier = Modifier.width(4.dp))
-                                        Text("MoE Verified", color = Color.White, style = MaterialTheme.typography.labelSmall.copy(fontSize = 10.sp, fontWeight = FontWeight.Bold))
-                                    }
-                                }
-                            }
-
-                            Spacer(modifier = Modifier.height(14.dp))
-
-                            // Action: Open in In-App PDF Reader
-                            Button(
-                                onClick = {
-                                    if (!isCurrentBookCached) {
-                                        showDownloadPromptModal = true
-                                    } else {
-                                        val activity = AdsManager.findActivity(context)
-                                        if (activity != null) {
-                                            AdsManager.showInterstitialIfAllowed(activity) {
-                                                activeReaderUnitPage = 1
-                                            }
-                                        } else {
-                                            activeReaderUnitPage = 1
-                                        }
-                                    }
-                                },
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .height(44.dp)
-                                    .pressBounce(),
-                                shape = RoundedCornerShape(12.dp),
-                                colors = ButtonDefaults.buttonColors(containerColor = EmeraldButton)
-                            ) {
-                                Icon(
-                                    imageVector = if (isCurrentBookCached) Icons.Default.PictureAsPdf else Icons.Default.Download,
-                                    contentDescription = null,
-                                    tint = Color.White,
-                                    modifier = Modifier.size(18.dp)
-                                )
-                                Spacer(modifier = Modifier.width(8.dp))
-                                Text(
-                                    text = if (isCurrentBookCached) "Read Official ${currentEdition.grade} PDF In-App"
-                                           else "Download & Read Official ${currentEdition.grade} PDF",
-                                    style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Bold),
-                                    color = Color.White
-                                )
-                            }
+                    if (isDownloaded || current == null) {
+                        if (!isDownloaded) {
+                            Text(
+                                t(if (failed) "books_failed" else "books_why_download"),
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = if (failed) (if (isDarkSurface) Color(0xFFFCA5A5) else Color(0xFFB91C1C)) else mutedText,
+                                modifier = Modifier.padding(top = 16.dp)
+                            )
                         }
+                        PrimaryButton(
+                            t(if (isDownloaded) "books_read" else if (failed) "btn_try_again" else "books_download"),
+                            if (isDownloaded) Icons.Default.AutoStories else Icons.Default.Download, "book_open", Modifier.fillMaxWidth().padding(top = 16.dp)
+                        ) { if (isDownloaded) read(1) else download(listOf(book)) }
                     }
                 }
             }
-
-            // Section Header: Chapters & Units Breakdown
             item {
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(top = 8.dp, bottom = 4.dp),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Text(
-                        text = "OFFICIAL CHAPTERS & UNITS",
-                        style = MaterialTheme.typography.titleSmall.copy(
-                            fontWeight = FontWeight.Black,
-                            letterSpacing = 1.sp
-                        ),
-                        color = HolographicAqua
-                    )
-                    Text(
-                        text = "${filteredUnits.size} Units",
-                        style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold),
-                        color = TextMuted
-                    )
-                }
+                SearchBar(search, { search = it }, t("books_search"), t("notes_search_example"), t("btn_clear_search"), "books_search")
             }
-
-            // List of Official Units
-            items(filteredUnits) { unit ->
-                val isExpanded = selectedUnitIndex == filteredUnits.indexOf(unit)
-                Card(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .clip(RoundedCornerShape(14.dp))
-                        .clickable {
-                            selectedUnitIndex = if (isExpanded) null else filteredUnits.indexOf(unit)
-                        }
-                        .border(
-                            1.dp,
-                            if (isExpanded) EmeraldPrimary else Color(0xFF334155),
-                            RoundedCornerShape(14.dp)
-                        ),
-                    shape = RoundedCornerShape(14.dp),
-                    colors = CardDefaults.cardColors(
-                        containerColor = if (isExpanded) Color(0xFF1E293B) else Color(0xFF131C2E)
-                    )
-                ) {
-                    Column(modifier = Modifier.padding(16.dp)) {
+            if (units.isEmpty()) item { EmptyStudyPage(t("books_no_match"), Icons.Default.Search, action = t("btn_clear_search")) { search = "" } }
+            items(units) { unit ->
+                val isOpen = openUnit == unit
+                Surface(shape = CardShape, color = glassColor, border = if (isOpen) BorderStroke(1.dp, look.color) else glassBorder) {
+                    Column {
                         Row(
-                            modifier = Modifier.fillMaxWidth(),
+                            Modifier.fillMaxWidth().clickable { openUnit = if (isOpen) null else unit }.padding(16.dp),
                             verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.SpaceBetween
+                            horizontalArrangement = Arrangement.spacedBy(16.dp)
                         ) {
-                            Row(
-                                verticalAlignment = Alignment.CenterVertically,
+                            Box(Modifier.size(44.dp).clip(CircleShape).background(look.color), contentAlignment = Alignment.Center) {
+                                Text(unit.unitNumber.filter(Char::isDigit), style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Black), color = Color.White)
+                            }
+                            Text(
+                                unit.title,
+                                style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
+                                color = MaterialTheme.colorScheme.onSurface,
                                 modifier = Modifier.weight(1f)
-                            ) {
-                                Surface(
-                                    shape = RoundedCornerShape(8.dp),
-                                    color = EmeraldPrimary.copy(alpha = 0.2f),
-                                    modifier = Modifier.size(36.dp),
-                                    border = BorderStroke(1.dp, EmeraldPrimary.copy(alpha = 0.5f))
-                                ) {
-                                    Box(contentAlignment = Alignment.Center) {
-                                        Text(
-                                            text = unit.unitNumber.filter { it.isDigit() }.ifEmpty { "1" },
-                                            style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Black),
-                                            color = EmeraldPrimary
-                                        )
-                                    }
-                                }
-                                Spacer(modifier = Modifier.width(12.dp))
-                                Column {
-                                    Text(
-                                        text = unit.unitNumber.uppercase(),
-                                        style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold, letterSpacing = 1.sp),
-                                        color = GoldAccent
-                                    )
-                                    Text(
-                                        text = unit.title,
-                                        style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
-                                        color = Color.White,
-                                        maxLines = 1,
-                                        overflow = TextOverflow.Ellipsis
-                                    )
-                                }
-                            }
-
-                            Row(verticalAlignment = Alignment.CenterVertically) {
-                                Icon(
-                                    imageVector = if (isExpanded) Icons.Default.ExpandLess else Icons.Default.ExpandMore,
-                                    contentDescription = null,
-                                    tint = Color.LightGray
-                                )
-                            }
+                            )
+                            Icon(if (isOpen) Icons.Default.ExpandLess else Icons.Default.ExpandMore, contentDescription = null, tint = mutedText)
                         }
-
-                        // Expanded unit details
-                        AnimatedVisibility(visible = isExpanded) {
-                            Column(modifier = Modifier.padding(top = 14.dp)) {
-                                HorizontalDivider(color = Color(0xFF334155).copy(alpha = 0.6f))
-                                Spacer(modifier = Modifier.height(10.dp))
-                                Text(
-                                    text = "CHAPTER SUMMARY",
-                                    style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Black),
-                                    color = HolographicAqua
-                                )
-                                Spacer(modifier = Modifier.height(4.dp))
-                                Text(
-                                    text = unit.summary,
-                                    style = MaterialTheme.typography.bodyMedium.copy(fontSize = 13.sp, lineHeight = 20.sp),
-                                    color = Color(0xFFCBD5E1)
-                                )
-
-                                Spacer(modifier = Modifier.height(12.dp))
-                                Text(
-                                    text = "CORE EUEE EXAMINATION TOPICS",
-                                    style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Black),
-                                    color = GoldAccent
-                                )
-                                Spacer(modifier = Modifier.height(6.dp))
+                        if (isOpen) {
+                            Column(Modifier.padding(start = 16.dp, end = 16.dp, bottom = 16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                                Text(unit.summary, style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurface)
                                 unit.keyTopics.forEach { topic ->
-                                    Row(
-                                        modifier = Modifier.padding(vertical = 2.dp),
-                                        verticalAlignment = Alignment.CenterVertically
-                                    ) {
-                                        Icon(
-                                            Icons.Default.CheckCircle,
-                                            contentDescription = null,
-                                            tint = EmeraldPrimary,
-                                            modifier = Modifier.size(14.dp)
-                                        )
-                                        Spacer(modifier = Modifier.width(8.dp))
-                                        Text(
-                                            text = topic,
-                                            style = MaterialTheme.typography.bodySmall.copy(fontWeight = FontWeight.Medium),
-                                            color = Color.White
-                                        )
+                                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                        Icon(Icons.Default.Check, contentDescription = null, tint = accentText, modifier = Modifier.size(24.dp))
+                                        Text(topic, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurface)
                                     }
                                 }
-
-                                Spacer(modifier = Modifier.height(14.dp))
-                                Row(
-                                    modifier = Modifier.fillMaxWidth(),
-                                    horizontalArrangement = Arrangement.spacedBy(8.dp)
-                                ) {
-                                    Button(
-                                        onClick = {
-                                            if (!isCurrentBookCached) {
-                                                showDownloadPromptModal = true
-                                            } else {
-                                                val activity = AdsManager.findActivity(context)
-                                                if (activity != null) {
-                                                    AdsManager.showInterstitialIfAllowed(activity) {
-                                                        activeReaderUnitPage = unit.pageStart
-                                                    }
-                                                } else {
-                                                    activeReaderUnitPage = unit.pageStart
-                                                }
-                                            }
-                                        },
-                                        modifier = Modifier
-                                            .weight(1f)
-                                            .pressBounce(),
-                                        shape = RoundedCornerShape(10.dp),
-                                        colors = ButtonDefaults.buttonColors(containerColor = EmeraldButton)
-                                    ) {
-                                        Icon(
-                                            imageVector = if (isCurrentBookCached) Icons.Default.MenuBook else Icons.Default.Download,
-                                            contentDescription = null,
-                                            modifier = Modifier.size(16.dp)
-                                        )
-                                        Spacer(modifier = Modifier.width(6.dp))
-                                        Text(
-                                            text = if (isCurrentBookCached) "Read In-App PDF" else "Download & Read",
-                                            fontWeight = FontWeight.Bold,
-                                            fontSize = 11.sp
-                                        )
-                                    }
-
-                                    OutlinedButton(
-                                        onClick = {
-                                            if (viewModel != null) {
-                                                viewModel.selectedGradeFilter.value = currentEdition?.grade ?: "Grade 12"
-                                                viewModel.startNotes()
-                                            }
-                                            onClose()
-                                        },
-                                        modifier = Modifier
-                                            .weight(1f)
-                                            .pressBounce(),
-                                        shape = RoundedCornerShape(10.dp),
-                                        colors = ButtonDefaults.outlinedButtonColors(contentColor = Color.White),
-                                        border = BorderStroke(1.dp, Color(0xFF475569))
-                                    ) {
-                                        Icon(Icons.Default.Description, contentDescription = null, modifier = Modifier.size(16.dp))
-                                        Spacer(modifier = Modifier.width(6.dp))
-                                        Text("Syllabus Notes", fontWeight = FontWeight.Bold, fontSize = 11.sp)
-                                    }
+                                if (isDownloaded) {
+                                    TextButton(onClick = { read(unit.pageStart) }) { Text(t("books_open_unit"), color = accentText, fontWeight = FontWeight.Bold) }
                                 }
                             }
                         }
@@ -2014,8 +1359,11 @@ fun InAppPdfTextbookReader(
     edition: TextbookEdition,
     initialPage: Int,
     onClose: () -> Unit,
-    viewModel: StudyViewModel? = null
+    viewModel: StudyViewModel
 ) {
+    val lang by viewModel.currentLanguage.collectAsState()
+    fun t(key: String) = TranslationManager.get(key, lang)
+    val barColor = packageLook(viewModel.activeSubject.collectAsState().value?.packageId ?: "euee").color
     var totalPages by remember { mutableStateOf(edition.pageCount) }
     var currentPage by remember { mutableStateOf(initialPage.coerceIn(1, totalPages)) }
     var scale by remember { mutableStateOf(1f) }
@@ -2023,7 +1371,6 @@ fun InAppPdfTextbookReader(
     var showJumpDialog by remember { mutableStateOf(false) }
     var showTocModal by remember { mutableStateOf(false) }
     var selectedTocTab by remember { mutableStateOf("units") } // "units", "bookmarks"
-    var fallbackBookmarks by remember { mutableStateOf(setOf<Int>()) }
     var downloadProgress by remember { mutableStateOf<Int?>(null) }
     var downloadError by remember { mutableStateOf<String?>(null) }
     var reloadTrigger by remember { mutableStateOf(0) }
@@ -2052,21 +1399,12 @@ fun InAppPdfTextbookReader(
     }
 
     // Reactively observe saved textbook bookmarks so bookmark state updates instantly in UI
-    val bookmarkedPagesSet = viewModel?.savedTextbookBookmarksSet?.collectAsState()?.value ?: emptySet()
-    val isBookmarked = if (viewModel != null) {
-        bookmarkedPagesSet.contains("${edition.fileName}_$currentPage")
-    } else {
-        fallbackBookmarks.contains(currentPage)
-    }
-    val editionBookmarks = if (viewModel != null) {
-        val prefix = "${edition.fileName}_"
-        bookmarkedPagesSet
-            .filter { it.startsWith(prefix) }
-            .mapNotNull { it.removePrefix(prefix).toIntOrNull() }
-            .sorted()
-    } else {
-        fallbackBookmarks.toList().sorted()
-    }
+    val bookmarkedPagesSet by viewModel.savedTextbookBookmarksSet.collectAsState()
+    val isBookmarked = "${edition.fileName}_$currentPage" in bookmarkedPagesSet
+    val editionBookmarks = bookmarkedPagesSet
+        .filter { it.startsWith("${edition.fileName}_") }
+        .mapNotNull { it.removePrefix("${edition.fileName}_").toIntOrNull() }
+        .sorted()
 
     val currentUnit = remember(currentPage, edition) {
         edition.units.findLast { it.pageStart <= currentPage } ?: edition.units.firstOrNull()
@@ -2117,7 +1455,7 @@ fun InAppPdfTextbookReader(
                     downloadError = null
                     val ok = downloadTextbookToCache(bookDownloadUrl, dest) { downloadProgress = it }
                     if (ok) reloadTrigger++
-                    else downloadError = "Offline file not ready yet. Check your connection."
+                    else downloadError = t("books_failed")
                     downloadProgress = null
                 }
             }
@@ -2125,12 +1463,12 @@ fun InAppPdfTextbookReader(
     }
 
     // Reader UI Theme Tokens (Adapts to app light/dark theme while document retains original white-paper appearance)
-    val isDarkTheme = viewModel?.isDarkTheme?.collectAsState()?.value ?: androidx.compose.foundation.isSystemInDarkTheme()
-    val viewerBg = if (isDarkTheme) Color(0xFF1E1F22) else Color(0xFFF1F5F9)
-    val barBg = if (isDarkTheme) Color(0xFF2B2D30) else Color(0xFFFFFFFF)
-    val textColor = if (isDarkTheme) Color(0xFFE6EDF3) else Color(0xFF0F172A)
-    val textMuted = if (isDarkTheme) Color(0xFF9DA5B4) else Color(0xFF64748B)
-    val barBorderColor = if (isDarkTheme) Color(0xFF3C3F41) else Color(0xFFE2E8F0)
+    val isDarkTheme = viewModel.isDarkTheme.collectAsState().value
+    val viewerBg = if (isDarkTheme) Color(0xFF0F172A) else Color(0xFFF1F5F9)
+    val barBg = if (isDarkTheme) Color(0xFF1E293B) else Color(0xFFFFFFFF)
+    val textColor = if (isDarkTheme) Color(0xFFF8FAFC) else Color(0xFF0F172A)
+    val textMuted = if (isDarkTheme) Color(0xFF94A3B8) else Color(0xFF64748B)
+    val barBorderColor = if (isDarkTheme) Color(0xFF334155) else Color(0xFFE2E8F0)
 
     val transformState = rememberTransformableState { zoomChange, offsetChange, _ ->
         scale = (scale * zoomChange).coerceIn(0.8f, 3.5f)
@@ -2140,73 +1478,22 @@ fun InAppPdfTextbookReader(
     Scaffold(
         containerColor = viewerBg,
         topBar = {
-            TopAppBar(
-                navigationIcon = {
-                    IconButton(onClick = {
-                        val activity = AdsManager.findActivity(context)
-                        if (activity != null) {
-                            AdsManager.showInterstitialIfAllowed(activity) {
-                                onClose()
-                            }
-                        } else {
-                            onClose()
-                        }
-                    }) {
-                        Icon(Icons.Default.ArrowBack, contentDescription = "Back", tint = textColor)
-                    }
+            TopBar(
+                title = currentUnit?.title ?: edition.title,
+                subtitle = "${edition.grade} · " + t("book_page").replace("{n}", "$currentPage"),
+                packageId = viewModel.activeSubject.collectAsState().value?.packageId ?: "euee",
+                icon = Icons.Default.AutoStories,
+                onBack = {
+                    val activity = AdsManager.findActivity(context)
+                    if (activity != null) AdsManager.showInterstitialIfAllowed(activity) { onClose() } else onClose()
                 },
-                title = {
-                    Text(
-                        text = "$currentPage / $totalPages",
-                        style = MaterialTheme.typography.titleMedium.copy(fontWeight = androidx.compose.ui.text.font.FontWeight.Bold),
-                        color = textColor
-                    )
-                },
-                actions = {
-
-                    // Zoom Out
-                    IconButton(onClick = { scale = (scale - 0.25f).coerceAtLeast(0.8f) }) {
-                        Icon(Icons.Default.ZoomOut, contentDescription = "Zoom Out", tint = textColor)
-                    }
-                    // Zoom In
-                    IconButton(onClick = { scale = (scale + 0.25f).coerceAtMost(3.5f) }) {
-                        Icon(Icons.Default.ZoomIn, contentDescription = "Zoom In", tint = textColor)
-                    }
-                    // Jump to page
-                    IconButton(onClick = { showJumpDialog = true }) {
-                        Icon(Icons.Default.FindInPage, contentDescription = "Jump to Page", tint = textColor)
-                    }
-                    // Table of Contents & Bookmarks
-                    IconButton(onClick = { showTocModal = true }) {
-                        Icon(Icons.Default.FormatListBulleted, contentDescription = "Table of Contents", tint = textColor)
-                    }
-                    // Companion Syllabus Notes
-                    if (viewModel != null) {
-                        IconButton(onClick = { viewModel.startNotes() }) {
-                            Icon(Icons.Default.Description, contentDescription = "Study Notes", tint = EmeraldPrimary)
-                        }
-                    }
-                    // Bookmark Page
-                    IconButton(onClick = {
-                        if (viewModel != null) {
-                            viewModel.toggleSaveTextbookBookmark(edition.fileName, currentPage)
-                        } else {
-                            fallbackBookmarks = if (isBookmarked) {
-                                fallbackBookmarks - currentPage
-                            } else {
-                                fallbackBookmarks + currentPage
-                            }
-                        }
-                    }) {
-                        Icon(
-                            imageVector = if (isBookmarked) Icons.Default.Bookmark else Icons.Default.BookmarkBorder,
-                            contentDescription = "Bookmark",
-                            tint = if (isBookmarked) GoldAccent else textColor
-                        )
-                    }
-                },
-                colors = TopAppBarDefaults.topAppBarColors(containerColor = barBg)
-            )
+                backLabel = t("btn_back")
+            ) {
+                IconAction(Icons.Default.ZoomOut, t("book_zoom_out")) { scale = (scale - 0.25f).coerceAtLeast(0.8f) }
+                IconAction(Icons.Default.ZoomIn, t("book_zoom_in")) { scale = (scale + 0.25f).coerceAtMost(3.5f) }
+                IconAction(Icons.Default.FormatListBulleted, t("book_contents")) { showTocModal = true }
+                IconAction(if (isBookmarked) Icons.Default.Bookmark else Icons.Default.BookmarkBorder, t(if (isBookmarked) "btn_unsave" else "btn_save")) { viewModel.toggleSaveTextbookBookmark(edition.fileName, currentPage) }
+            }
         },
         bottomBar = {
             Surface(
@@ -2232,9 +1519,9 @@ fun InAppPdfTextbookReader(
                             valueRange = 1f..totalPages.toFloat(),
                             modifier = Modifier.weight(1f).padding(horizontal = 8.dp),
                             colors = SliderDefaults.colors(
-                                thumbColor = EmeraldPrimary,
-                                activeTrackColor = EmeraldPrimary,
-                                inactiveTrackColor = if (isDarkTheme) Color(0xFF4E5157) else Color(0xFFCBD5E1)
+                                thumbColor = barColor,
+                                activeTrackColor = barColor,
+                                inactiveTrackColor = if (isDarkTheme) Color(0xFF475569) else Color(0xFFCBD5E1)
                             )
                         )
                         Text("$totalPages", style = MaterialTheme.typography.labelSmall, color = textMuted)
@@ -2246,41 +1533,23 @@ fun InAppPdfTextbookReader(
                         horizontalArrangement = Arrangement.SpaceBetween,
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        Button(
-                            onClick = { if (currentPage > 1) currentPage -= 1 },
-                            enabled = currentPage > 1,
-                            shape = RoundedCornerShape(8.dp),
-                            colors = ButtonDefaults.buttonColors(containerColor = EmeraldButton)
-                        ) {
-                            Icon(Icons.Default.ArrowBack, contentDescription = "Prev", modifier = Modifier.size(16.dp))
-                            Spacer(modifier = Modifier.width(4.dp))
-                            Text("Previous", fontSize = 12.sp, fontWeight = FontWeight.Bold)
-                        }
+                        GlassButton(t("btn_previous"), null, "book_previous", enabled = currentPage > 1) { currentPage -= 1 }
 
                         Surface(
-                            shape = RoundedCornerShape(6.dp),
-                            color = if (isDarkTheme) Color(0xFF1E1F22) else Color(0xFFF8FAFC),
+                            shape = LabelShape,
+                            color = if (isDarkTheme) Color(0xFF0F172A) else Color(0xFFF8FAFC),
                             border = BorderStroke(1.dp, barBorderColor),
-                            modifier = Modifier.clickable { showJumpDialog = true }
+                            modifier = Modifier.clip(LabelShape).clickable { showJumpDialog = true }
                         ) {
                             Text(
-                                text = "Page $currentPage / $totalPages",
+                                text = "$currentPage / $totalPages",
                                 style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Black),
                                 color = textColor,
-                                modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp)
+                                modifier = Modifier.padding(horizontal = 16.dp, vertical = 16.dp)
                             )
                         }
 
-                        Button(
-                            onClick = { if (currentPage < totalPages) currentPage += 1 },
-                            enabled = currentPage < totalPages,
-                            shape = RoundedCornerShape(8.dp),
-                            colors = ButtonDefaults.buttonColors(containerColor = EmeraldButton)
-                        ) {
-                            Text("Next", fontSize = 12.sp, fontWeight = FontWeight.Bold)
-                            Spacer(modifier = Modifier.width(4.dp))
-                            Icon(Icons.Default.ArrowForward, contentDescription = "Next", modifier = Modifier.size(16.dp))
-                        }
+                        PrimaryButton(t("btn_next"), null, "book_next", enabled = currentPage < totalPages) { currentPage += 1 }
                     }
                 }
             }
@@ -2305,10 +1574,10 @@ fun InAppPdfTextbookReader(
                 ) {
                     Image(
                         bitmap = pdfBitmap!!.asImageBitmap(),
-                        contentDescription = "PDF Page $currentPage",
+                        contentDescription = t("book_page").replace("{n}", "$currentPage"),
                         modifier = Modifier
                             .fillMaxWidth()
-                            .shadow(8.dp, RoundedCornerShape(2.dp))
+                            .softShadow(RoundedCornerShape(2.dp), Color(0xFF1E293B))
                             .clip(RoundedCornerShape(2.dp))
                             .background(Color.White)
                             .graphicsLayer(
@@ -2338,22 +1607,22 @@ fun InAppPdfTextbookReader(
                         modifier = Modifier.padding(24.dp)
                     ) {
                         if (downloadProgress != null) {
-                            CircularProgressIndicator(color = EmeraldPrimary, strokeWidth = 3.dp)
+                            CircularProgressIndicator(color = accentText, strokeWidth = 3.dp)
                             Text(
-                                text = "Downloading Official Textbook ($downloadProgress%)...",
+                                text = t("books_downloading").replace("{book}", edition.grade).replace("{percent}", "$downloadProgress"),
                                 style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Bold),
                                 color = textColor
                             )
                             LinearProgressIndicator(
                                 progress = { (downloadProgress ?: 0) / 100f },
                                 modifier = Modifier.fillMaxWidth(0.75f),
-                                color = EmeraldPrimary
+                                color = accentText
                             )
                         } else {
                             Icon(
                                 Icons.Default.MenuBook,
                                 contentDescription = null,
-                                tint = EmeraldPrimary,
+                                tint = accentText,
                                 modifier = Modifier.size(48.dp)
                             )
                             Text(
@@ -2363,7 +1632,7 @@ fun InAppPdfTextbookReader(
                                 textAlign = TextAlign.Center
                             )
                             Text(
-                                text = "Ministry of Education Official PDF",
+                                text = edition.publisher,
                                 style = MaterialTheme.typography.bodySmall,
                                 color = textMuted
                             )
@@ -2371,31 +1640,24 @@ fun InAppPdfTextbookReader(
                                 Text(
                                     text = downloadError!!,
                                     style = MaterialTheme.typography.labelSmall,
-                                    color = Color(0xFFEF4444),
+                                    color = Color(0xFFB91C1C),
                                     textAlign = TextAlign.Center
                                 )
                             }
                             Spacer(modifier = Modifier.height(4.dp))
                             if (bookDownloadUrl != null) {
-                                Button(
-                                    onClick = {
-                                        scope.launch {
-                                            downloadProgress = 0
-                                            downloadError = null
-                                            val dir = File(context.filesDir, "official_textbooks")
-                                            if (!dir.exists()) dir.mkdirs()
-                                            val dest = File(dir, edition.fileName)
-                                            val ok = downloadTextbookToCache(bookDownloadUrl, dest) { downloadProgress = it }
-                                            if (ok) reloadTrigger++
-                                            else downloadError = "Download failed. Please check your connection."
-                                            downloadProgress = null
-                                        }
-                                    },
-                                    colors = ButtonDefaults.buttonColors(containerColor = EmeraldButton)
-                                ) {
-                                    Icon(Icons.Default.Download, contentDescription = null, modifier = Modifier.size(18.dp))
-                                    Spacer(modifier = Modifier.width(6.dp))
-                                    Text("Download Official PDF", fontWeight = FontWeight.Bold)
+                                PrimaryButton(t("books_download"), Icons.Default.Download, "reader_download") {
+                                    scope.launch {
+                                        downloadProgress = 0
+                                        downloadError = null
+                                        val dir = File(context.filesDir, "official_textbooks")
+                                        if (!dir.exists()) dir.mkdirs()
+                                        val dest = File(dir, edition.fileName)
+                                        val ok = downloadTextbookToCache(bookDownloadUrl, dest) { downloadProgress = it }
+                                        if (ok) reloadTrigger++
+                                        else downloadError = t("books_failed")
+                                        downloadProgress = null
+                                    }
                                 }
                             }
                         }
@@ -2408,114 +1670,31 @@ fun InAppPdfTextbookReader(
     // Jump to Page Dialog
     if (showJumpDialog) {
         var inputPage by remember { mutableStateOf(currentPage.toString()) }
-        AlertDialog(
-            onDismissRequest = { showJumpDialog = false },
-            containerColor = barBg,
-            title = {
-                Text("Jump to Page", style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold), color = textColor)
-            },
-            text = {
-                Column {
-                    Text("Enter page number (1 to $totalPages):", style = MaterialTheme.typography.bodySmall, color = textMuted)
-                    Spacer(modifier = Modifier.height(10.dp))
-                    OutlinedTextField(
-                        value = inputPage,
-                        onValueChange = { inputPage = it.filter { ch -> ch.isDigit() } },
-                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-                        singleLine = true,
-                        colors = OutlinedTextFieldDefaults.colors(
-                            focusedTextColor = textColor,
-                            unfocusedTextColor = textColor,
-                            focusedBorderColor = EmeraldPrimary,
-                            unfocusedBorderColor = barBorderColor
-                        ),
-                        modifier = Modifier.fillMaxWidth()
-                    )
-                }
-            },
-            confirmButton = {
-                Button(
-                    onClick = {
-                        val pageNum = inputPage.toIntOrNull()
-                        if (pageNum != null && pageNum in 1..totalPages) {
-                            currentPage = pageNum
-                        }
-                        showJumpDialog = false
-                    },
-                    colors = ButtonDefaults.buttonColors(containerColor = EmeraldButton)
-                ) {
-                    Text("Go", fontWeight = FontWeight.Bold)
-                }
-            },
-            dismissButton = {
-                TextButton(onClick = { showJumpDialog = false }) {
-                    Text("Cancel", color = textMuted)
-                }
-            }
-        )
+        val page = inputPage.toIntOrNull()?.takeIf { it in 1..totalPages }
+        FormDialog(
+            t("book_go_to_page"), t("btn_open"), t("btn_cancel_back"), canSave = page != null,
+            onSave = { if (page != null) currentPage = page; showJumpDialog = false }, onDismiss = { showJumpDialog = false }
+        ) { TextInput(inputPage, { typed -> inputPage = typed.filter(Char::isDigit) }, t("book_page_number").replace("{total}", "$totalPages"), "book_page_field", number = true) }
     }
 
     // Table of Contents and Bookmarks Modal
     if (showTocModal) {
-        AlertDialog(
-            onDismissRequest = { showTocModal = false },
-            containerColor = barBg,
-            title = {
+        GlassDialog({ showTocModal = false }) {
                 Column {
                     Row(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.SpaceBetween,
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        Text("Document Outline", style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold), color = textColor)
-                        IconButton(onClick = { showTocModal = false }) {
-                            Icon(Icons.Default.Close, contentDescription = "Close", tint = textMuted)
-                        }
+                        Text(t("book_contents"), style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold), color = textColor)
+                        IconAction(Icons.Default.Close, t("btn_close_panel"), tint = textMuted) { showTocModal = false }
                     }
                     Spacer(modifier = Modifier.height(8.dp))
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.spacedBy(8.dp)
-                    ) {
-                        Surface(
-                            modifier = Modifier
-                                .weight(1f)
-                                .clip(RoundedCornerShape(8.dp))
-                                .clickable { selectedTocTab = "units" },
-                            shape = RoundedCornerShape(8.dp),
-                            color = if (selectedTocTab == "units") EmeraldPrimary else viewerBg,
-                            border = BorderStroke(1.dp, if (selectedTocTab == "units") EmeraldPrimary else barBorderColor)
-                        ) {
-                            Text(
-                                text = "Units (${edition.units.size})",
-                                style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold),
-                                color = if (selectedTocTab == "units") Color.White else textColor,
-                                textAlign = TextAlign.Center,
-                                modifier = Modifier.padding(vertical = 6.dp)
-                            )
-                        }
-
-                        Surface(
-                            modifier = Modifier
-                                .weight(1f)
-                                .clip(RoundedCornerShape(8.dp))
-                                .clickable { selectedTocTab = "bookmarks" },
-                            shape = RoundedCornerShape(8.dp),
-                            color = if (selectedTocTab == "bookmarks") GoldAccent else viewerBg,
-                            border = BorderStroke(1.dp, if (selectedTocTab == "bookmarks") GoldAccent else barBorderColor)
-                        ) {
-                            Text(
-                                text = "Bookmarks (${editionBookmarks.size})",
-                                style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold),
-                                color = if (selectedTocTab == "bookmarks") Color.Black else textColor,
-                                textAlign = TextAlign.Center,
-                                modifier = Modifier.padding(vertical = 6.dp)
-                            )
-                        }
-                    }
+                    SlidingTabs(
+                        listOf(t("book_units").replace("{total}", "${edition.units.size}") to "toc_units", t("books_saved_pages").replace("{total}", "${editionBookmarks.size}") to "toc_saved"),
+                        if (selectedTocTab == "units") 0 else 1
+                    ) { selectedTocTab = if (it == 0) "units" else "bookmarks" }
                 }
-            },
-            text = {
                 if (selectedTocTab == "units") {
                     LazyColumn(
                         modifier = Modifier
@@ -2527,14 +1706,14 @@ fun InAppPdfTextbookReader(
                             Surface(
                                 modifier = Modifier
                                     .fillMaxWidth()
-                                    .clip(RoundedCornerShape(10.dp))
+                                    .clip(ControlShape)
                                     .clickable {
                                         currentPage = unit.pageStart
                                         showTocModal = false
                                     },
-                                shape = RoundedCornerShape(10.dp),
-                                color = if (currentUnit?.unitNumber == unit.unitNumber) EmeraldPrimary.copy(alpha = 0.2f) else viewerBg,
-                                border = BorderStroke(1.dp, if (currentUnit?.unitNumber == unit.unitNumber) EmeraldPrimary else barBorderColor)
+                                shape = ControlShape,
+                                color = if (currentUnit?.unitNumber == unit.unitNumber) accentText.copy(alpha = 0.2f) else viewerBg,
+                                border = BorderStroke(1.dp, if (currentUnit?.unitNumber == unit.unitNumber) accentText else barBorderColor)
                             ) {
                                 Row(
                                     modifier = Modifier
@@ -2545,9 +1724,9 @@ fun InAppPdfTextbookReader(
                                 ) {
                                     Column(modifier = Modifier.weight(1f)) {
                                         Text(
-                                            text = unit.unitNumber.uppercase(),
+                                            text = unit.unitNumber,
                                             style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold),
-                                            color = GoldAccent
+                                            color = accentText
                                         )
                                         Text(
                                             text = unit.title,
@@ -2570,7 +1749,7 @@ fun InAppPdfTextbookReader(
                             contentAlignment = Alignment.Center
                         ) {
                             Text(
-                                text = "No bookmarks saved for this edition yet. Tap the bookmark icon on any page to save it here!",
+                                text = t("no_saved_books"),
                                 style = MaterialTheme.typography.bodySmall,
                                 color = textMuted,
                                 textAlign = TextAlign.Center
@@ -2588,14 +1767,14 @@ fun InAppPdfTextbookReader(
                                 Surface(
                                     modifier = Modifier
                                         .fillMaxWidth()
-                                        .clip(RoundedCornerShape(10.dp))
+                                        .clip(ControlShape)
                                         .clickable {
                                             currentPage = pageNum
                                             showTocModal = false
                                         },
-                                    shape = RoundedCornerShape(10.dp),
-                                    color = if (currentPage == pageNum) GoldAccent.copy(alpha = 0.15f) else viewerBg,
-                                    border = BorderStroke(1.dp, if (currentPage == pageNum) GoldAccent else barBorderColor)
+                                    shape = ControlShape,
+                                    color = if (currentPage == pageNum) barColor.copy(alpha = 0.15f) else viewerBg,
+                                    border = BorderStroke(1.dp, if (currentPage == pageNum) accentText else barBorderColor)
                                 ) {
                                     Row(
                                         modifier = Modifier
@@ -2608,16 +1787,16 @@ fun InAppPdfTextbookReader(
                                             verticalAlignment = Alignment.CenterVertically,
                                             modifier = Modifier.weight(1f)
                                         ) {
-                                            Icon(Icons.Default.Bookmark, contentDescription = null, tint = GoldAccent, modifier = Modifier.size(18.dp))
+                                            Icon(Icons.Default.Bookmark, contentDescription = null, tint = accentText, modifier = Modifier.size(16.dp))
                                             Spacer(modifier = Modifier.width(8.dp))
                                             Column {
                                                 Text(
-                                                    text = "Page $pageNum",
+                                                    text = t("book_page").replace("{n}", "$pageNum"),
                                                     style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold),
                                                     color = textColor
                                                 )
                                                 Text(
-                                                    text = "${pageUnit?.unitNumber ?: "Chapter"}: ${pageUnit?.title ?: ""}",
+                                                    text = pageUnit?.title.orEmpty(),
                                                     style = MaterialTheme.typography.labelSmall,
                                                     color = textMuted,
                                                     maxLines = 1,
@@ -2626,26 +1805,15 @@ fun InAppPdfTextbookReader(
                                             }
                                         }
 
-                                        IconButton(
-                                            onClick = {
-                                                if (viewModel != null) {
-                                                    viewModel.toggleSaveTextbookBookmark(edition.fileName, pageNum)
-                                                } else {
-                                                    fallbackBookmarks = fallbackBookmarks - pageNum
-                                                }
-                                            },
-                                            modifier = Modifier.size(24.dp)
-                                        ) {
-                                            Icon(Icons.Default.Close, contentDescription = "Delete", tint = textMuted, modifier = Modifier.size(16.dp))
-                                        }
+                                        IconAction(Icons.Default.Close, t("btn_unsave"), tint = textMuted) {
+                                                viewModel.toggleSaveTextbookBookmark(edition.fileName, pageNum)
+                                            }
                                     }
                                 }
                             }
                         }
                     }
                 }
-            },
-            confirmButton = {}
-        )
+        }
     }
 }

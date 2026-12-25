@@ -1,7 +1,13 @@
 package com.example.ui.theme
 
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.material.ripple.RippleAlpha
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.LocalRippleConfiguration
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.RippleConfiguration
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
@@ -17,7 +23,8 @@ private val DarkColorScheme = darkColorScheme(
     onPrimary = Color.White,
     onSecondary = Color.White,
     onBackground = TextLight,
-    onSurface = TextLight
+    onSurface = TextLight,
+    error = Color(0xFFFCA5A5)
 )
 
 private val LightColorScheme = lightColorScheme(
@@ -29,10 +36,12 @@ private val LightColorScheme = lightColorScheme(
     onPrimary = Color.White,
     onSecondary = Color.White,
     onTertiary = Color.Black,
-    onBackground = Color(0xFF111827),
-    onSurface = Color(0xFF111827)
+    onBackground = Color(0xFF0F172A),
+    onSurface = Color(0xFF0F172A),
+    error = Color(0xFFB91C1C)
 )
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun MyApplicationTheme(
     darkTheme: Boolean = isSystemInDarkTheme(),
@@ -44,9 +53,13 @@ fun MyApplicationTheme(
 
     MaterialTheme(
         colorScheme = colorScheme,
-        typography = Typography,
-        content = content
-    )
+        typography = Typography
+    ) {
+        // Stronger than the default, so a tap and the keyboard's place are easy to see
+        val ripple = RippleConfiguration(rippleAlpha = RippleAlpha(draggedAlpha = 0.16f, focusedAlpha = 0.24f, hoveredAlpha = 0.1f, pressedAlpha = 0.18f))
+        // Glass surfaces are see-through, so they can not work out their own text colour
+        CompositionLocalProvider(LocalRippleConfiguration provides ripple, LocalContentColor provides MaterialTheme.colorScheme.onSurface, content = content)
+    }
 }
 
 val isDarkSurface: Boolean
@@ -54,7 +67,7 @@ val isDarkSurface: Boolean
 
 /** Green text that stays readable on the current theme's surfaces. */
 val accentText: Color
-    @Composable get() = if (isDarkSurface) EmeraldPrimary else EmeraldButton
+    @Composable get() = if (isDarkSurface) Color(0xFF5CC9A0) else EmeraldButton
 
 /** Secondary text that stays readable on the current theme's surfaces. */
 val mutedText: Color

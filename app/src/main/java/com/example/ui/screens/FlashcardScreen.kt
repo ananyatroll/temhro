@@ -1,209 +1,177 @@
 package com.example.ui.screens
 
-import androidx.compose.animation.*
-import androidx.compose.animation.core.*
+import com.example.ui.components.StepSlider
+import com.example.ui.components.Crumb
+import com.example.ui.theme.onBrand
+import com.example.ui.components.IconAction
+import com.example.ui.components.PrimaryButton
+import com.example.ui.components.GlassButton
+import androidx.compose.material.icons.filled.Bookmark
+import androidx.compose.material.icons.filled.BookmarkBorder
+import com.example.ui.theme.accentText
+import com.example.ui.theme.CardShape
+import androidx.activity.compose.BackHandler
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.spring
 import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.horizontalScroll
-import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.automirrored.filled.ArrowForward
-import androidx.compose.material.icons.filled.*
-import androidx.compose.material3.*
-import androidx.compose.runtime.*
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
+import androidx.compose.material.icons.filled.Layers
+import androidx.compose.material.icons.filled.Lock
+import androidx.compose.material.icons.filled.Shuffle
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.example.ads.AdsManager
-import com.example.ads.AdsManager.findActivity
 import com.example.data.Flashcard
 import com.example.data.StudySubject
+import com.example.ui.components.glassBorder
+import com.example.ui.components.glassColor
+import com.example.ui.components.glassPage
 import com.example.ui.StudyViewModel
 import com.example.ui.TranslationManager
-import com.example.ui.components.*
-import com.example.ui.theme.*
+import com.example.ui.components.ChipRow
+import com.example.ui.components.CourseIcon
+import com.example.ui.components.EmptyStudyPage
+import com.example.ui.components.ListSkeleton
+import com.example.ui.components.ChoiceChip
+import com.example.ui.components.TopBar
+import com.example.ui.components.cardColor
+import com.example.ui.components.personal
+import com.example.ui.components.withoutCourseCode
+import com.example.ui.theme.mutedText
+
+private val unitPattern = Regex("""(?:Unit|Chapter)\s+\d+(?:\s*:\s*[^,)\]]+)?""", RegexOption.IGNORE_CASE)
+private val unitNumberPattern = Regex("""(?:Unit|Chapter)\s+(\d+)""", RegexOption.IGNORE_CASE)
+
+/** The card's unit, e.g. "Unit 3: Cells", or null when the card names none. */
+internal fun unitOf(card: Flashcard): String? {
+    val raw = card.unit.trim().takeIf { it.isNotEmpty() && !it.startsWith("All", ignoreCase = true) }
+        ?: (unitPattern.find(card.front) ?: unitPattern.find(card.back))?.value?.trim()
+    // Some units end in " - Card 12", which would give every card its own unit
+    return raw?.replace(Regex("""\s*[-,]?\s*Card \d+.*$"""), "")
+}
+
+private fun unitKey(unit: String): String = unitNumberPattern.find(unit)?.groupValues?.get(1) ?: unit.lowercase()
 
 @Composable
 fun FlashcardScreen(viewModel: StudyViewModel) {
-    val progress by viewModel.userProgress.collectAsState()
-    val subjectsList by viewModel.subjects.collectAsState()
-    val isLibraryLoading by viewModel.isLibraryLoading.collectAsState()
-    val expandedSubjectId by viewModel.showFlashcardSubjectDetailId.collectAsState()
-    val activeSubject by viewModel.activeSubject.collectAsState()
-    val currentLang by viewModel.currentLanguage.collectAsState()
+    val subjects by viewModel.subjects.collectAsState()
+    val openId by viewModel.showFlashcardSubjectDetailId.collectAsState()
+    val active by viewModel.activeSubject.collectAsState()
+    val open = subjects.firstOrNull { it.id == (openId ?: active?.id) }?.takeUnless(viewModel::isSubjectLocked)
+    if (open != null) FlashcardDeck(open, viewModel) else FlashcardSubjects(subjects, viewModel)
+}
 
-    val isDarkTheme by viewModel.isDarkTheme.collectAsState()
-
-    val targetSubjectId = expandedSubjectId ?: activeSubject?.id
-    val displaySubjects = if (targetSubjectId != null) {
-        subjectsList.filter { it.id == targetSubjectId }
-    } else {
-        subjectsList.sortedBy { viewModel.isSubjectLocked(it) }
-    }
-
+@Composable
+private fun FlashcardSubjects(subjects: List<StudySubject>, viewModel: StudyViewModel) {
+    val lang by viewModel.currentLanguage.collectAsState()
+    val name by viewModel.studentName.collectAsState()
+    val known by viewModel.cardMasteredSet.collectAsState()
+    val totals by viewModel.flashcardTotals.collectAsState()
+    val isLoading by viewModel.isLibraryLoading.collectAsState()
+    val packageId = viewModel.userProgress.collectAsState().value.activePackageId ?: "euee"
     val context = LocalContext.current
-    val bgModifier = Modifier.background(Color.Transparent)
-    val showSavedCards by viewModel.showSavedFlashcardsModal.collectAsState()
-    val savedFlashcardsSet by viewModel.savedFlashcardsSet.collectAsState()
+    fun t(key: String) = TranslationManager.get(key, lang)
+    fun goHome() {
+        val activity = AdsManager.findActivity(context)
+        if (activity != null) AdsManager.showInterstitialIfAllowed(activity) { viewModel.currentTab.value = "home" }
+        else viewModel.currentTab.value = "home"
+    }
+    BackHandler { goHome() }
 
-    Box(
-        modifier = Modifier
-            .fillMaxSize()
-            .then(bgModifier)
-    ) {
-        if (showSavedCards) {
-            SavedFlashcardsDialog(
-                viewModel = viewModel,
-                onDismiss = { viewModel.showSavedFlashcardsModal.value = false }
-            )
-        }
-
-        LazyColumn(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(horizontal = 16.dp),
-            contentPadding = PaddingValues(top = 24.dp, bottom = 80.dp)
-        ) {
-            item {
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(bottom = 12.dp)
-                ) {
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically,
-                        modifier = Modifier.clickable {
-                            val activity = AdsManager.findActivity(context)
-                            if (activity != null) {
-                                AdsManager.showInterstitialIfAllowed(activity) {
-                                    viewModel.currentTab.value = "home"
-                                }
-                            } else {
-                                viewModel.currentTab.value = "home"
-                            }
-                        }
-                    ) {
-                        Icon(
-                            imageVector = Icons.Default.ArrowBack,
-                            contentDescription = "Back",
-                            tint = if (isDarkTheme) Color.White else IndigoSecondary,
-                            modifier = Modifier.size(22.dp)
-                        )
-                        Spacer(modifier = Modifier.width(8.dp))
-                        Text(
-                            text = TranslationManager.get("btn_back_to_dashboard", currentLang),
-                            style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
-                            color = if (isDarkTheme) Color.White else IndigoSecondary
-                        )
-                    }
-                }
-
-                Text(
-                    text = TranslationManager.get("flashcards_title", currentLang),
-                    style = MaterialTheme.typography.displayLarge.copy(
-                        fontWeight = FontWeight.Black,
-                        fontStyle = androidx.compose.ui.text.font.FontStyle.Italic,
-                        lineHeight = 28.sp,
-                        fontSize = 22.sp
-                    ),
-                    color = if (isDarkTheme) Color.White else IndigoSecondary
-                )
-                Text(
-                    text = TranslationManager.get("flashcards_subtitle", currentLang),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = if (isDarkTheme) TextMuted else TextMutedOnLight,
-                    modifier = Modifier.padding(top = 4.dp, bottom = 12.dp)
-                )
-
-                if (targetSubjectId != null && subjectsList.isNotEmpty()) {
-                    Text(
-                        text = "${TranslationManager.get("flashcards_course_prefix", currentLang)}${displaySubjects.firstOrNull()?.name ?: ""}",
-                        style = MaterialTheme.typography.titleSmall,
-                        color = accentText,
-                        fontWeight = FontWeight.Bold
-                    )
-                    TextButton(
-                        onClick = { viewModel.showAllFlashcardSubjects() },
-                        contentPadding = PaddingValues(0.dp),
-                        modifier = Modifier.padding(bottom = 8.dp).testTag("flashcards_all_subjects")
-                    ) {
-                        Text(TranslationManager.get("flashcards_all_subjects", currentLang), color = accentText, fontWeight = FontWeight.Bold)
-                    }
-                }
-            }
-
-            if (subjectsList.isEmpty() && isLibraryLoading) {
-                item { ListSkeleton(rows = 6, modifier = Modifier.padding(top = 12.dp)) }
-            } else if (subjectsList.isEmpty()) {
-                item {
-                    Card(
-                        shape = RoundedCornerShape(12.dp),
-                        colors = CardDefaults.cardColors(
-                            containerColor = if (isDarkTheme) Color(0xFF1E293B) else Color.White
-                        ),
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(vertical = 12.dp)
-                    ) {
-                        Column(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(20.dp),
-                            horizontalAlignment = Alignment.CenterHorizontally
-                        ) {
-                            Text(
-                                text = "No flashcards found for current package.",
-                                style = MaterialTheme.typography.bodyMedium,
-                                color = if (isDarkTheme) TextMuted else TextMutedOnLight
-                            )
-                            Spacer(modifier = Modifier.height(12.dp))
-                            Button(
-                                onClick = { viewModel.enrollInPackage("euee_natural") },
-                                colors = ButtonDefaults.buttonColors(containerColor = EmeraldButton)
-                            ) {
-                                Text("Load EUEE Flashcards", color = Color.White)
-                            }
-                        }
-                    }
-                }
-            } else {
-                items(displaySubjects) { subject ->
-                    val isExpanded = targetSubjectId == subject.id && !viewModel.isSubjectLocked(subject)
-                    SubjectFlashcardRow(
-                        subject = subject,
-                        isExpanded = isExpanded,
-                        onRowClick = {
-                            if (!isExpanded) {
-                                if (viewModel.checkFreeTrialAccess(subject)) {
-                                    viewModel.activeSubject.value = subject
-                                    viewModel.showFlashcardSubjectDetailId.value = subject.id
-                                    viewModel.currentFlashcardIndex.value = 0
-                                    viewModel.isFlashcardFlipped.value = false
-                                }
+    Column(Modifier.fillMaxSize().glassPage()) {
+        TopBar(
+            title = t("flashcards_title"),
+            subtitle = personal(t("cards_known"), name).replace("{done}", "${known.size}"),
+            packageId = packageId,
+            icon = Icons.Default.Layers,
+            onBack = ::goHome,
+            backLabel = t("btn_back")
+        )
+        when {
+            subjects.isEmpty() && isLoading -> ListSkeleton(rows = 6, modifier = Modifier.padding(16.dp))
+            subjects.isEmpty() -> EmptyStudyPage(t("cards_empty"), Icons.Default.Layers, action = t("browse_courses"), onAction = ::goHome)
+            else -> LazyColumn(contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                items(subjects.sortedBy(viewModel::isSubjectLocked), key = { it.id }) { subject ->
+                    val count = totals?.let { it[subject.id] ?: 0 }
+                    val locked = viewModel.isSubjectLocked(subject)
+                    Surface(
+                        onClick = {
+                            if (viewModel.checkFreeTrialAccess(subject)) {
+                                viewModel.activeSubject.value = subject
+                                viewModel.showFlashcardSubjectDetailId.value = subject.id
+                                viewModel.selectedGradeFilter.value = "All"
+                                viewModel.selectedFlashcardUnit.value = "All"
+                                viewModel.currentFlashcardIndex.value = 0
+                                viewModel.isFlashcardFlipped.value = false
                             }
                         },
-                        viewModel = viewModel
-                    )
-                    Spacer(modifier = Modifier.height(16.dp))
+                        enabled = count != 0,
+                        shape = CardShape,
+                        color = glassColor,
+                        border = glassBorder
+                    ) {
+                        Row(Modifier.fillMaxWidth().padding(16.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+                            CourseIcon(subject.name, size = 48.dp, isLocked = locked)
+                            Column(Modifier.weight(1f)) {
+                                Text(
+                                    subject.name.withoutCourseCode,
+                                    style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
+                                    color = MaterialTheme.colorScheme.onSurface
+                                )
+                                if (count != null) {
+                                    Text(
+                                        if (count == 0) t("status_coming_soon") else t("cards_count").replace("{total}", "$count"),
+                                        style = MaterialTheme.typography.bodyMedium,
+                                        color = mutedText
+                                    )
+                                }
+                            }
+                            if (count != 0) {
+                                Icon(
+                                    if (locked) Icons.Default.Lock else Icons.AutoMirrored.Filled.KeyboardArrowRight,
+                                    contentDescription = if (locked) t("badge_premium_locked") else null,
+                                    tint = mutedText
+                                )
+                            }
+                        }
+                    }
                 }
             }
         }
@@ -211,964 +179,199 @@ fun FlashcardScreen(viewModel: StudyViewModel) {
 }
 
 @Composable
-fun SubjectFlashcardRow(
-    subject: StudySubject,
-    isExpanded: Boolean,
-    onRowClick: () -> Unit,
-    viewModel: StudyViewModel
-) {
-    val isDarkTheme by viewModel.isDarkTheme.collectAsState()
-    val currentLang by viewModel.currentLanguage.collectAsState()
-    val flashcards by viewModel.activeFlashcards.collectAsState()
-    val cardIndex by viewModel.currentFlashcardIndex.collectAsState()
+private fun FlashcardDeck(subject: StudySubject, viewModel: StudyViewModel) {
+    val lang by viewModel.currentLanguage.collectAsState()
+    val name by viewModel.studentName.collectAsState()
+    val allCards by viewModel.subjectFlashcards.collectAsState()
+    val grade by viewModel.selectedGradeFilter.collectAsState()
+    val unit by viewModel.selectedFlashcardUnit.collectAsState()
+    val index by viewModel.currentFlashcardIndex.collectAsState()
     val isFlipped by viewModel.isFlashcardFlipped.collectAsState()
-    val isLocked = viewModel.isSubjectLocked(subject)
-    val savedFlashcardsSet by viewModel.savedFlashcardsSet.collectAsState()
+    val masteredIds by viewModel.cardMasteredSet.collectAsState()
+    val hardIds by viewModel.cardDifficultSet.collectAsState()
+    val savedIds by viewModel.savedFlashcardsSet.collectAsState()
+    val content by viewModel.subjectContent.collectAsState()
+    var show by remember(subject.id) { mutableStateOf("all") }
+    var shuffle by remember(subject.id) { mutableIntStateOf(0) }
+    fun t(key: String) = TranslationManager.get(key, lang)
+    val look = packageLook(subject.packageId)
 
-    LaunchedEffect(subject.id, isExpanded) {
-        if (isExpanded && viewModel.activeSubject.value?.id != subject.id) {
-            viewModel.activeSubject.value = subject
+    LaunchedEffect(subject.id) {
+        if (viewModel.activeSubject.value?.id != subject.id) viewModel.activeSubject.value = subject
+    }
+    fun goTo(position: Int) {
+        viewModel.currentFlashcardIndex.value = position
+        viewModel.isFlashcardFlipped.value = false
+    }
+    BackHandler { viewModel.showAllFlashcardSubjects() }
+
+    val cards = remember(allCards, subject.id) { allCards.orEmpty().filter { it.subjectId == subject.id } }
+    val grades = remember(cards) { cards.map { it.gradeLevel }.filter { it.startsWith("Grade") }.distinct().sortedBy { it.filter(Char::isDigit).toIntOrNull() ?: 0 } }
+    val gradeCards = remember(cards, grade) { if (grade in grades) cards.filter { it.gradeLevel == grade || it.gradeLevel == "General" } else cards }
+    val units = remember(gradeCards) { gradeCards.mapNotNull(::unitOf).distinctBy(::unitKey).sortedBy { unitKey(it).toIntOrNull() ?: 999 } }
+    // Unit 1 means something else in every grade, so units wait until a grade is chosen
+    val offersUnits = units.size > 1 && (grades.size < 2 || grade in grades)
+    val inUnit = remember(gradeCards, unit, offersUnits, shuffle) {
+        val picked = if (!offersUnits || unit == "All") gradeCards else gradeCards.filter { card -> unitOf(card)?.let(::unitKey) == unitKey(unit) }
+        picked.shuffled(java.util.Random((subject.id.hashCode() + shuffle).toLong()))
+    }
+    fun isKnown(card: Flashcard) = card.id in masteredIds || card.isKnown
+    val deck = remember(inUnit, show, masteredIds, hardIds) {
+        when (show) {
+            "learn" -> inUnit.filterNot(::isKnown)
+            "hard" -> inUnit.filter { it.id in hardIds }
+            "known" -> inUnit.filter(::isKnown)
+            else -> inUnit
         }
     }
+    val knownCount = remember(inUnit, masteredIds) { inUnit.count(::isKnown) }
 
-    val containerBg = if (isLocked) {
-        if (isDarkTheme) Color(0xFF1E293B) else Color(0xFFFAF9F9)
-    } else if (isExpanded) {
-        IndigoSecondary
-    } else {
-        if (isDarkTheme) CardBgDark else Color.White
-    }
+    Column(Modifier.fillMaxSize().glassPage()) {
+        TopBar(
+            title = subject.name.withoutCourseCode,
+            subtitle = if (inUnit.isEmpty()) null
+                else personal(t("cards_progress"), name).replace("{done}", "$knownCount").replace("{total}", "${inUnit.size}"),
+            packageId = subject.packageId,
+            courseName = subject.name,
+            progress = if (inUnit.isEmpty()) null else knownCount.toFloat() / inUnit.size,
+            onBack = { viewModel.showAllFlashcardSubjects() },
+            backLabel = t("flashcards_all_subjects"),
+            backTag = "flashcards_all_subjects",
+            crumbs = listOf(Crumb(packageCrumb(subject.packageId, ::t)) { viewModel.currentTab.value = "home" }, Crumb(t("flashcards_title")) { viewModel.showAllFlashcardSubjects() })
+        ) {
+            IconAction(Icons.Default.Shuffle, t("cards_shuffle")) { shuffle += 1; goTo(0) }
+        }
 
-    val borderCol = if (isLocked) {
-        Color(0xFFEF4444).copy(alpha = 0.3f)
-    } else if (isExpanded) {
-        EmeraldPrimary.copy(alpha = 0.5f)
-    } else if (isDarkTheme) {
-        Color.White.copy(alpha = 0.12f)
-    } else {
-        Color(0xFFF1F5F9)
-    }
+        if (allCards == null) {
+            ListSkeleton(rows = 5, modifier = Modifier.padding(16.dp))
+            return@Column
+        }
+        if (cards.isEmpty()) {
+            EmptyStudyPage(t("cards_empty"), Icons.Default.Layers, action = t("flashcards_all_subjects")) { viewModel.showAllFlashcardSubjects() }
+            return@Column
+        }
 
-    Card(
-        modifier = Modifier
-            .fillMaxWidth()
-            .border(
-                1.dp,
-                borderCol,
-                ChamferedCardShape
-            ),
-        shape = ChamferedCardShape,
-        colors = CardDefaults.cardColors(
-            containerColor = containerBg
-        )
-    ) {
-        Column(modifier = Modifier.fillMaxWidth()) {
-            // Main clickable Header row
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .clickable(onClick = onRowClick)
-                    .padding(16.dp),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.SpaceBetween
-            ) {
-                Row(
-                    modifier = Modifier.weight(1f),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Box(
-                        modifier = Modifier
-                            .size(40.dp)
-                            .clip(RoundedCornerShape(10.dp))
-                            .background(
-                                if (isLocked) (if (isDarkTheme) Color(0xFF7F1D1D).copy(alpha = 0.3f) else Color(0xFFFEF2F2))
-                                else if (isExpanded) EmeraldPrimary.copy(alpha = 0.20f)
-                                else (if (isDarkTheme) Color(0xFF1E293B) else Color(0xFFEEF2FF))
-                            ),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        DuotoneIcon(
-                            name = if (isLocked) "lock" else subject.icon,
-                            isActive = !isLocked && isExpanded,
-                            modifier = Modifier.size(20.dp)
-                        )
-                    }
-                    Spacer(modifier = Modifier.width(16.dp))
-                    Column {
-                        Text(
-                            text = subject.name,
-                            style = MaterialTheme.typography.displaySmall.copy(
-                                fontWeight = FontWeight.Bold,
-                                fontSize = 16.sp
-                            ),
-                            color = if (isLocked) mutedText
-                                    else if (isExpanded) Color.White
-                                    else if (isDarkTheme) Color.White
-                                    else IndigoSecondary
-                        )
-                        if (isLocked) {
-                            Text(
-                                text = TranslationManager.get("badge_premium_locked", currentLang),
-                                style = MaterialTheme.typography.labelSmall.copy(
-                                    fontWeight = FontWeight.Black,
-                                    color = if (isDarkTheme) Color(0xFFFCA5A5) else Color(0xFFB91C1C),
-                                    fontSize = 10.sp
-                                ),
-                                maxLines = 1,
-                                overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
-                                modifier = Modifier.padding(top = 2.dp)
-                            )
-                        }
-                    }
-                }
-
-                if (isLocked) {
-                    Icon(
-                        imageVector = Icons.Default.Lock,
-                        contentDescription = "Premium Locked",
-                        tint = Color(0xFFEF4444),
-                        modifier = Modifier.size(20.dp)
-                    )
-                } else {
-                    // Chevron icon
-                    Icon(
-                        imageVector = Icons.Default.ChevronRight,
-                        contentDescription = "Expand cards",
-                        tint = if (isExpanded) EmeraldPrimary else if (isDarkTheme) Color.White else IndigoSecondary,
-                        modifier = Modifier
-                            .size(28.dp)
-                            .graphicsLayer {
-                                rotationZ = if (isExpanded) 90f else 0f
-                            }
-                    )
-                }
-            }
-
-            // Expanded Interactive Flashcard Arena
-            AnimatedVisibility(
-                visible = isExpanded,
-                enter = expandVertically() + fadeIn(),
-                exit = shrinkVertically() + fadeOut()
-            ) {
-                val selectedGrade by viewModel.selectedGradeFilter.collectAsState()
-                val selectedUnit by viewModel.selectedFlashcardUnit.collectAsState()
-                val cardMasteredSet by viewModel.cardMasteredSet.collectAsState()
-                val cardDifficultSet by viewModel.cardDifficultSet.collectAsState()
-                val isSatCourse = subject.name.contains("SAT", ignoreCase = true) || subject.name.contains("Aptitude", ignoreCase = true)
-
-                var smartFilter by remember { mutableStateOf("all") } // "all", "review", "difficult", "mastered"
-                var shuffleSeed by remember { mutableStateOf(0) }
-
-                Column(modifier = Modifier.fillMaxWidth()) {
-                    val isFreshmanCourse = subject.packageId == "freshman_natural" ||
-                                           subject.packageId == "freshman_social" ||
-                                           subject.id.startsWith("freshman_") ||
-                                           subject.name.contains("Freshman", ignoreCase = true) ||
-                                           subject.name.contains("1011", ignoreCase = true) ||
-                                           subject.name.contains("1012", ignoreCase = true) ||
-                                           subject.name.contains("1111", ignoreCase = true) ||
-                                           subject.name.contains("1122", ignoreCase = true) ||
-                                           subject.name.contains("1112", ignoreCase = true)
-
-                    val filterOptions = when {
-                        isSatCourse -> emptyList()
-                        isFreshmanCourse -> listOf("All", "Chapter 1", "Chapter 2", "Chapter 3", "Chapter 4")
-                        else -> listOf("All", "Grade 9", "Grade 10", "Grade 11", "Grade 12")
-                    }
-
-                    // 1. Grade / Chapter Filter Chips
-                    if (filterOptions.isNotEmpty()) {
-                        Row(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .horizontalScroll(rememberScrollState())
-                                .padding(horizontal = 16.dp, vertical = 6.dp),
-                            horizontalArrangement = Arrangement.spacedBy(8.dp)
-                        ) {
-                            filterOptions.forEach { grade ->
-                                val isSelected = selectedGrade.equals(grade, ignoreCase = true)
-                                Surface(
-                                    shape = RoundedCornerShape(12.dp),
-                                    color = if (isSelected) EmeraldPrimary else CardBgDark,
-                                    border = androidx.compose.foundation.BorderStroke(
-                                        1.dp,
-                                        if (isSelected) EmeraldPrimary else Color.White.copy(alpha = 0.15f)
-                                    ),
-                                    modifier = Modifier
-                                        .clickable {
-                                            viewModel.selectedGradeFilter.value = grade
-                                            viewModel.selectedFlashcardUnit.value = "All"
-                                            viewModel.currentFlashcardIndex.value = 0
-                                            viewModel.isFlashcardFlipped.value = false
-                                        }
-                                ) {
-                                    Text(
-                                        text = grade,
-                                        style = MaterialTheme.typography.labelSmall.copy(
-                                            fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Normal,
-                                            fontSize = 12.sp
-                                        ),
-                                        maxLines = 1,
-                                        color = if (isSelected) IndigoSecondary else Color.White,
-                                        modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp)
-                                    )
-                                }
-                            }
-                        }
-                    }
-
-                    // Helper function to extract unit/chapter from a flashcard's front, back, or unit field
-                    fun extractCardUnit(card: Flashcard): String {
-                        if (card.unit.isNotBlank() && !card.unit.equals("All", ignoreCase = true) && !card.unit.equals("All Units", ignoreCase = true)) {
-                            return card.unit.trim()
-                        }
-                        // 1. Check front text for (Grade X Subject, Unit Y...) or (Unit Y...) or [Unit Y...]
-                        val unitPattern = Regex("""(?:Unit|Chapter)\s+\d+(?:\s*:\s*[^,\)\]]+)?""", RegexOption.IGNORE_CASE)
-                        val matchFront = unitPattern.find(card.front)
-                        if (matchFront != null) return matchFront.value.trim()
-
-                        // 2. Check back text for [Unit Y...] or [Grade X Subject, Unit Y...]
-                        val matchBack = unitPattern.find(card.back)
-                        if (matchBack != null) return matchBack.value.trim()
-
-                        return "All Units"
-                    }
-
-                    // Helper to get normalized unit key for matching (e.g. "Unit 1" or "Chapter 1")
-                    fun getUnitKey(unitStr: String): String {
-                        val numMatch = Regex("""(?:Unit|Chapter)\s+(\d+)""", RegexOption.IGNORE_CASE).find(unitStr)
-                        return if (numMatch != null) "Unit ${numMatch.groupValues[1]}".lowercase() else unitStr.trim().lowercase()
-                    }
-
-                    // 2. Unit Selector Row (Grade → Unit → Flashcards)
-                    val availableUnits = remember(flashcards) {
-                        val units = flashcards.map { extractCardUnit(it) }
-                            .filter { it != "All Units" }
-                            .distinct()
-                            .sortedBy { unitStr ->
-                                val numMatch = Regex("""\d+""").find(unitStr)
-                                numMatch?.value?.toIntOrNull() ?: 999
-                            }
-                        if (units.isNotEmpty()) listOf("All Units") + units else emptyList()
-                    }
-
-                    if (!selectedGrade.equals("All", ignoreCase = true) && availableUnits.size > 1) {
-                        Row(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .horizontalScroll(rememberScrollState())
-                                .padding(horizontal = 16.dp, vertical = 4.dp),
-                            horizontalArrangement = Arrangement.spacedBy(6.dp)
-                        ) {
-                            availableUnits.forEach { unitItem ->
-                                val isUnitSelected = selectedUnit.equals(unitItem, ignoreCase = true) ||
-                                        (selectedUnit == "All" && unitItem == "All Units")
-                                Surface(
-                                    shape = RoundedCornerShape(10.dp),
-                                    color = if (isUnitSelected) IndigoSecondary else (CardBgDark.copy(alpha = 0.8f)),
-                                    border = androidx.compose.foundation.BorderStroke(
-                                        1.dp,
-                                        if (isUnitSelected) EmeraldPrimary else Color.White.copy(alpha = 0.12f)
-                                    ),
-                                    modifier = Modifier.clickable {
-                                        viewModel.selectedFlashcardUnit.value = if (unitItem == "All Units") "All" else unitItem
-                                        viewModel.currentFlashcardIndex.value = 0
-                                        viewModel.isFlashcardFlipped.value = false
-                                    }
-                                ) {
-                                    Text(
-                                        text = unitItem,
-                                        style = MaterialTheme.typography.labelSmall.copy(
-                                             fontWeight = if (isUnitSelected) FontWeight.Bold else FontWeight.Normal,
-                                             fontSize = 11.sp
-                                        ),
-                                        maxLines = 1,
-                                        color = if (isUnitSelected) EmeraldLight else Color.LightGray,
-                                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp)
-                                    )
-                                }
-                            }
-                        }
-                    }
-
-                    // 3. Filter Flashcards strictly by Unit and Learning State
-                    val filteredByUnit = remember(flashcards, selectedUnit) {
-                        if (selectedUnit == "All" || selectedUnit == "All Units") {
-                            flashcards
-                        } else {
-                            val selectedKey = getUnitKey(selectedUnit)
-                            flashcards.filter { card ->
-                                val cardUnitExtracted = extractCardUnit(card)
-                                val cardKey = getUnitKey(cardUnitExtracted)
-                                cardKey == selectedKey
-                            }
-                        }
-                    }
-
-                    var isAutoShuffleEnabled by remember { mutableStateOf(true) }
-
-                    val activeDeckCards = remember(filteredByUnit, smartFilter, cardMasteredSet, cardDifficultSet, shuffleSeed, isAutoShuffleEnabled) {
-                        val filtered = when (smartFilter) {
-                            "difficult" -> filteredByUnit.filter { cardDifficultSet.contains(it.id) }
-                            "mastered" -> filteredByUnit.filter { cardMasteredSet.contains(it.id) || it.isKnown }
-                            "review" -> filteredByUnit.filter { !cardMasteredSet.contains(it.id) && !it.isKnown }
-                            else -> filteredByUnit
-                        }
-                        if (isAutoShuffleEnabled || shuffleSeed > 0) {
-                            // Seed based on subject name + unit + shuffleSeed to get deterministic auto-shuffled experience without requiring manual button press
-                            val seed = (subject.id.hashCode() + selectedUnit.hashCode() + shuffleSeed + 777).toLong()
-                            filtered.shuffled(java.util.Random(seed))
-                        } else {
-                            filtered
-                        }
-                    }
-
-                    // 4. Smart Mastery Progress & Spaced Repetition Bar
-                    val masteredCount = filteredByUnit.count { cardMasteredSet.contains(it.id) || it.isKnown }
-                    val difficultCount = filteredByUnit.count { cardDifficultSet.contains(it.id) }
-                    val totalDeckSize = filteredByUnit.size
-
-                    Surface(
-                        color = Color(0xFF0F172A),
-                        shape = RoundedCornerShape(10.dp),
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(horizontal = 16.dp, vertical = 6.dp)
-                    ) {
-                        Row(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(horizontal = 12.dp, vertical = 8.dp),
-                            horizontalArrangement = Arrangement.SpaceBetween,
-                            verticalAlignment = Alignment.CenterVertically
-                        ) {
-                            Column {
-                                Text(
-                                    text = "MASTERY: $masteredCount / $totalDeckSize CARDS",
-                                    style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold, fontSize = 10.sp),
-                                    color = EmeraldPrimary
-                                )
-                                Text(
-                                    text = "$difficultCount marked difficult • ${totalDeckSize - masteredCount} to review",
-                                    style = MaterialTheme.typography.bodySmall.copy(fontSize = 11.sp),
-                                    color = Color.Gray
-                                )
-                            }
-
-                            Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
-                                // Smart filter mode: All vs Difficult vs Review
-                                IconButton(
-                                    onClick = {
-                                        smartFilter = when (smartFilter) {
-                                            "all" -> "difficult"
-                                            "difficult" -> "review"
-                                            "review" -> "mastered"
-                                            else -> "all"
-                                        }
-                                        viewModel.currentFlashcardIndex.value = 0
-                                    },
-                                    modifier = Modifier
-                                        .size(32.dp)
-                                        .clip(CircleShape)
-                                        .background(if (smartFilter != "all") EmeraldPrimary.copy(alpha = 0.2f) else Color(0xFF1E293B))
-                                ) {
-                                    Icon(
-                                        imageVector = when (smartFilter) {
-                                            "difficult" -> Icons.Default.Flag
-                                            "mastered" -> Icons.Default.CheckCircle
-                                            "review" -> Icons.Default.Schedule
-                                            else -> Icons.Default.FilterList
-                                        },
-                                        contentDescription = "Filter status",
-                                        tint = if (smartFilter != "all") EmeraldLight else Color.LightGray,
-                                        modifier = Modifier.size(16.dp)
-                                    )
-                                }
-
-                                // Shuffle Deck Button
-                                IconButton(
-                                    onClick = {
-                                        shuffleSeed += 1
-                                        viewModel.currentFlashcardIndex.value = 0
-                                        viewModel.isFlashcardFlipped.value = false
-                                    },
-                                    modifier = Modifier
-                                        .size(32.dp)
-                                        .clip(CircleShape)
-                                        .background(Color(0xFF1E293B))
-                                ) {
-                                    Icon(
-                                        imageVector = Icons.Default.Shuffle,
-                                        contentDescription = "Shuffle cards",
-                                        tint = Color.LightGray,
-                                        modifier = Modifier.size(16.dp)
-                                    )
-                                }
-                            }
-                        }
-                    }
-
-                    if (activeDeckCards.isEmpty()) {
-                        Box(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(24.dp),
-                            contentAlignment = Alignment.Center
-                        ) {
-                            Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                                Text(
-                                    text = if (smartFilter != "all") "No $smartFilter cards found in this unit."
-                                    else if (selectedGrade != "All") "No flashcards found for $selectedGrade."
-                                    else "No flashcards found.",
-                                    color = Color.Gray,
-                                    style = MaterialTheme.typography.bodyMedium
-                                )
-                                if (smartFilter != "all") {
-                                    Spacer(modifier = Modifier.height(8.dp))
-                                    TextButton(onClick = { smartFilter = "all" }) {
-                                        Text("Show All Cards", color = EmeraldPrimary)
-                                    }
-                                }
-                                
-                                if (selectedUnit != "All" && selectedUnit != "All Units" && smartFilter == "all") {
-                                    Spacer(modifier = Modifier.height(16.dp))
-                                    Button(
-                                        onClick = { viewModel.openStudentTools("scanner") },
-                                        colors = ButtonDefaults.buttonColors(containerColor = EmeraldButton),
-                                        shape = RoundedCornerShape(8.dp)
-                                    ) {
-                                        Icon(Icons.Default.AutoAwesome, contentDescription = null, modifier = Modifier.size(16.dp))
-                                        Spacer(modifier = Modifier.width(8.dp))
-                                        Text("Scan or Add Notes for $selectedUnit")
-                                    }
-                                    Spacer(modifier = Modifier.height(8.dp))
-                                    OutlinedButton(
-                                        onClick = { viewModel.selectedFlashcardUnit.value = "All" },
-                                        shape = RoundedCornerShape(8.dp)
-                                    ) {
-                                        Text("View All Units", color = EmeraldPrimary)
-                                    }
-                                }
-                            }
-                        }
-                    } else {
-                        val currentCard = activeDeckCards.getOrNull(cardIndex.coerceIn(0, activeDeckCards.size - 1))
-                        if (currentCard != null) {
-                            val isCardMastered = cardMasteredSet.contains(currentCard.id) || currentCard.isKnown
-                            val isCardDifficult = cardDifficultSet.contains(currentCard.id)
-                            var popupMessage by remember { mutableStateOf("") }
-                            LaunchedEffect(popupMessage) {
-                                if (popupMessage.isNotEmpty()) {
-                                    kotlinx.coroutines.delay(1500)
-                                    popupMessage = ""
-                                }
-                            }
-
-                            Column(
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .padding(start = 16.dp, end = 16.dp, bottom = 20.dp),
-                                horizontalAlignment = Alignment.CenterHorizontally
-                            ) {
-                                // Deck progress tracker and status badges
-                                Row(
-                                    modifier = Modifier
-                                        .fillMaxWidth()
-                                        .padding(bottom = 8.dp),
-                                    horizontalArrangement = Arrangement.SpaceBetween,
-                                    verticalAlignment = Alignment.CenterVertically
-                                ) {
-                                    Text(
-                                        text = "CARD ${cardIndex.coerceIn(0, activeDeckCards.size - 1) + 1} OF ${activeDeckCards.size}",
-                                        style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold),
-                                        color = EmeraldPrimary
-                                    )
-
-                                    Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                                        if (isCardMastered) {
-                                            Surface(
-                                                color = EmeraldPrimary.copy(alpha = 0.2f),
-                                                shape = RoundedCornerShape(4.dp)
-                                            ) {
-                                                Text(
-                                                    text = "MASTERED",
-                                                    style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold, fontSize = 9.sp),
-                                                    color = EmeraldPrimary,
-                                                    modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
-                                                )
-                                            }
-                                        }
-                                        if (isCardDifficult) {
-                                            Surface(
-                                                color = Color(0xFFEF4444).copy(alpha = 0.2f),
-                                                shape = RoundedCornerShape(4.dp)
-                                            ) {
-                                                Text(
-                                                    text = "DIFFICULT",
-                                                    style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold, fontSize = 9.sp),
-                                                    color = Color(0xFFF87171),
-                                                    modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
-                                                )
-                                            }
-                                        }
-                                    }
-                                }
-
-                                // Interactive Flippable Card Frame
-                                Box(
-                                    modifier = Modifier
-                                        .fillMaxWidth()
-                                        .padding(vertical = 4.dp),
-                                    contentAlignment = Alignment.Center
-                                ) {
-                                    FlippableCard(
-                                        card = currentCard,
-                                        isFlipped = isFlipped,
-                                        onFlipClick = { viewModel.isFlashcardFlipped.value = !isFlipped }
-                                    )
-                                }
-
-                                Spacer(modifier = Modifier.height(16.dp))
-
-                                // Impeccable Quick Toggles Row (Difficult / Mastered / Star)
-                                Row(
-                                    modifier = Modifier.fillMaxWidth(),
-                                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                                    verticalAlignment = Alignment.CenterVertically
-                                ) {
-                                    // Difficult Pill Chip
-                                    Surface(
-                                        modifier = Modifier
-                                            .weight(1f)
-                                            .height(40.dp)
-                                            .pressBounce(pressedScale = 0.94f)
-                                            .clickable {
-                                                viewModel.markFlashcardDifficult(currentCard.id)
-                                                popupMessage = if (isCardDifficult) "Flag removed" else "Marked as difficult"
-                                            },
-                                        shape = RoundedCornerShape(10.dp),
-                                        color = if (isCardDifficult) Color(0xFFEF4444).copy(alpha = 0.18f) else Color(0xFF1E293B),
-                                        border = BorderStroke(
-                                            1.dp,
-                                            if (isCardDifficult) Color(0xFFEF4444) else Color.White.copy(alpha = 0.08f)
-                                        )
-                                    ) {
-                                        Row(
-                                            modifier = Modifier.fillMaxSize(),
-                                            verticalAlignment = Alignment.CenterVertically,
-                                            horizontalArrangement = Arrangement.Center
-                                        ) {
-                                            Icon(
-                                                imageVector = if (isCardDifficult) Icons.Default.Flag else Icons.Default.OutlinedFlag,
-                                                contentDescription = "Difficult",
-                                                tint = if (isCardDifficult) Color(0xFFF87171) else Color.LightGray,
-                                                modifier = Modifier.size(16.dp)
-                                            )
-                                            Spacer(modifier = Modifier.width(6.dp))
-                                            Text(
-                                                 text = "Difficult",
-                                                 style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold),
-                                                 color = if (isCardDifficult) Color(0xFFF87171) else Color.LightGray
-                                            )
-                                        }
-                                    }
-
-                                    // Mastered Pill Chip
-                                    Surface(
-                                        modifier = Modifier
-                                            .weight(1.1f)
-                                            .height(40.dp)
-                                            .pressBounce(pressedScale = 0.94f)
-                                            .clickable {
-                                                viewModel.markFlashcardMastered(currentCard.id)
-                                                if (!isCardMastered) {
-                                                    if (cardIndex == activeDeckCards.size - 1) {
-                                                        viewModel.triggerCompletionCelebration()
-                                                    }
-                                                    popupMessage = "Mastered!"
-                                                } else {
-                                                    popupMessage = "Mastered removed"
-                                                }
-                                            },
-                                        shape = RoundedCornerShape(10.dp),
-                                        color = if (isCardMastered) EmeraldPrimary.copy(alpha = 0.2f) else Color(0xFF1E293B),
-                                        border = BorderStroke(
-                                            1.dp,
-                                            if (isCardMastered) EmeraldPrimary else Color.White.copy(alpha = 0.08f)
-                                        )
-                                    ) {
-                                        Row(
-                                            modifier = Modifier.fillMaxSize(),
-                                            verticalAlignment = Alignment.CenterVertically,
-                                            horizontalArrangement = Arrangement.Center
-                                        ) {
-                                            Icon(
-                                                imageVector = if (isCardMastered) Icons.Default.CheckCircle else Icons.Default.RadioButtonUnchecked,
-                                                contentDescription = "Mastered",
-                                                tint = if (isCardMastered) EmeraldPrimary else Color.LightGray,
-                                                modifier = Modifier.size(16.dp)
-                                            )
-                                            Spacer(modifier = Modifier.width(6.dp))
-                                            Text(
-                                                text = "Mastered",
-                                                style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold),
-                                                color = if (isCardMastered) EmeraldPrimary else Color.LightGray
-                                            )
-                                        }
-                                    }
-
-                                    // Star / Save Icon Button
-                                    val isCardSaved = savedFlashcardsSet.contains(currentCard.id) || currentCard.isStarred
-                                    Surface(
-                                        modifier = Modifier
-                                            .size(40.dp)
-                                            .clickable {
-                                                viewModel.toggleFlashcardStarred(
-                                                    currentCard.id,
-                                                    currentCard.isKnown,
-                                                    currentCard.isStarred
-                                                )
-                                                viewModel.toggleSaveFlashcard(currentCard.id)
-                                                popupMessage = if (!isCardSaved) "Saved to bookmarks" else "Removed from bookmarks"
-                                            },
-                                        shape = RoundedCornerShape(10.dp),
-                                        color = if (isCardSaved) GoldAccent.copy(alpha = 0.18f) else Color(0xFF1E293B),
-                                        border = BorderStroke(
-                                            1.dp,
-                                            if (isCardSaved) GoldAccent else Color.White.copy(alpha = 0.08f)
-                                        )
-                                    ) {
-                                        Box(
-                                            modifier = Modifier.fillMaxSize(),
-                                            contentAlignment = Alignment.Center
-                                        ) {
-                                            Icon(
-                                                imageVector = if (isCardSaved) Icons.Default.Star else Icons.Default.StarBorder,
-                                                contentDescription = "Save card",
-                                                tint = if (isCardSaved) GoldAccent else Color.LightGray,
-                                                modifier = Modifier.size(20.dp)
-                                            )
-                                        }
-                                    }
-                                }
-
-                                Spacer(modifier = Modifier.height(14.dp))
-
-                                // Navigation & Source Control Bar
-                                Row(
-                                    modifier = Modifier
-                                        .fillMaxWidth()
-                                        .background(Color(0xFF0F172A), RoundedCornerShape(12.dp))
-                                        .border(1.dp, Color.White.copy(alpha = 0.08f), RoundedCornerShape(12.dp))
-                                        .padding(horizontal = 8.dp, vertical = 6.dp),
-                                    horizontalArrangement = Arrangement.SpaceBetween,
-                                    verticalAlignment = Alignment.CenterVertically
-                                ) {
-                                    // Previous Button
-                                    TextButton(
-                                        onClick = {
-                                            if (cardIndex > 0) {
-                                                viewModel.currentFlashcardIndex.value = cardIndex - 1
-                                                viewModel.isFlashcardFlipped.value = false
-                                            }
-                                        },
-                                        enabled = cardIndex > 0,
-                                        colors = ButtonDefaults.textButtonColors(
-                                            contentColor = if (cardIndex > 0) Color.White else Color(0xFF475569),
-                                            disabledContentColor = Color(0xFF475569)
-                                        )
-                                    ) {
-                                        Icon(
-                                            Icons.AutoMirrored.Filled.ArrowBack,
-                                            contentDescription = "Previous",
-                                            modifier = Modifier.size(16.dp)
-                                        )
-                                        Spacer(modifier = Modifier.width(4.dp))
-                                        Text("Previous", fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
-                                    }
-
-                                    // View Source Button (Bridge to Syllabus Notes)
-                                    OutlinedButton(
-                                        onClick = {
-                                            val regex = Regex("""\[(Unit\s+\d+[^,\]]*)[,\]]""", RegexOption.IGNORE_CASE)
-                                            val match = regex.find(currentCard.front)
-                                            val unitSnippet = match?.groupValues?.getOrNull(1)?.trim() ?: run {
-                                                val uMatch = Regex("""(Unit\s+\d+)""", RegexOption.IGNORE_CASE).find(currentCard.front)
-                                                uMatch?.groupValues?.getOrNull(1)?.trim() ?: ""
-                                            }
-                                            viewModel.navigateToSourceNote(
-                                                subjectId = subject.id,
-                                                grade = currentCard.gradeLevel,
-                                                unitSnippet = unitSnippet
-                                            )
-                                        },
-                                        shape = RoundedCornerShape(8.dp),
-                                        contentPadding = PaddingValues(horizontal = 10.dp, vertical = 4.dp),
-                                        border = BorderStroke(1.dp, EmeraldPrimary.copy(alpha = 0.5f))
-                                    ) {
-                                        Icon(Icons.Default.MenuBook, contentDescription = null, modifier = Modifier.size(14.dp), tint = EmeraldPrimary)
-                                        Spacer(modifier = Modifier.width(4.dp))
-                                        Text("Source", fontSize = 11.sp, color = EmeraldPrimary, fontWeight = FontWeight.Bold)
-                                    }
-
-                                    // Next Button
-                                    TextButton(
-                                        onClick = {
-                                            if (cardIndex < activeDeckCards.size - 1) {
-                                                viewModel.currentFlashcardIndex.value = cardIndex + 1
-                                                viewModel.isFlashcardFlipped.value = false
-                                            }
-                                        },
-                                        enabled = cardIndex < activeDeckCards.size - 1,
-                                        colors = ButtonDefaults.textButtonColors(
-                                            contentColor = if (cardIndex < activeDeckCards.size - 1) Color.White else Color(0xFF475569),
-                                            disabledContentColor = Color(0xFF475569)
-                                        )
-                                    ) {
-                                        Text("Next", fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
-                                        Spacer(modifier = Modifier.width(4.dp))
-                                        Icon(
-                                             Icons.AutoMirrored.Filled.ArrowForward,
-                                             contentDescription = "Next",
-                                             modifier = Modifier.size(16.dp)
-                                        )
-                                    }
-                                }
+        Column(Modifier.padding(top = 12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            if (grades.size > 1) {
+                ChipRow {
+                    (listOf("All") + grades).forEach { option ->
+                        ChoiceChip(if (option == "All") t("filter_all_grades") else option, option == grade || (option == "All" && grade !in grades), look.color) {
+                            viewModel.selectedGradeFilter.value = option
+                            viewModel.selectedFlashcardUnit.value = "All"
+                            goTo(0)
                         }
                     }
                 }
             }
+            if (offersUnits) {
+                ChipRow {
+                    ChoiceChip(t("filter_all_units"), unit == "All", look.color) { viewModel.selectedFlashcardUnit.value = "All"; goTo(0) }
+                    units.forEach { option ->
+                        ChoiceChip(option, unit != "All" && unitKey(option) == unitKey(unit), look.color) { viewModel.selectedFlashcardUnit.value = option; goTo(0) }
+                    }
+                }
+            }
+            ChipRow {
+                listOf("all" to "cards_all", "learn" to "cards_to_learn", "hard" to "cards_hard", "known" to "cards_i_know").forEach { (id, label) ->
+                    ChoiceChip(t(label), show == id, look.color, "cards_$id") { show = id; goTo(0) }
+                }
+            }
+        }
+
+        val position = index.coerceIn(0, (deck.size - 1).coerceAtLeast(0))
+        val card = deck.getOrNull(position)
+        if (card == null) {
+            EmptyStudyPage(t("cards_none_here"), Icons.Default.Layers, Modifier.weight(1f), t("cards_show_all")) { show = "all"; goTo(0) }
+            return@Column
+        }
+
+        fun rate(knows: Boolean) {
+            if (knows && card.id !in masteredIds) viewModel.markFlashcardMastered(card.id)
+            if (!knows && card.id !in hardIds) viewModel.markFlashcardDifficult(card.id)
+            val isLast = position == deck.lastIndex
+            if (knows && isLast) viewModel.triggerCompletionCelebration()
+            // A card that leaves this list makes room for the next one at the same place
+            val staysHere = when (show) {
+                "all" -> true
+                "known" -> knows
+                else -> !knows
+            }
+            goTo(if (staysHere && !isLast) position + 1 else position)
+        }
+
+        Row(Modifier.fillMaxWidth().padding(start = 16.dp, end = 4.dp, top = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+            Text(
+                t("card_position").replace("{n}", "${position + 1}").replace("{total}", "${deck.size}"),
+                style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold),
+                color = mutedText,
+                modifier = Modifier.weight(1f)
+            )
+            if ((content?.notes ?: 0) > 0) {
+                TextButton(onClick = {
+                    viewModel.navigateToSourceNote(subject.id, card.gradeLevel, unitPattern.find(unitOf(card).orEmpty())?.value?.substringBefore(":").orEmpty())
+                }) { Text(t("cards_open_note"), color = MaterialTheme.colorScheme.onSurface) }
+            }
+            val isSaved = card.id in savedIds
+            IconAction(if (isSaved) Icons.Default.Bookmark else Icons.Default.BookmarkBorder, t(if (isSaved) "btn_unsave" else "btn_save"), tint = if (isSaved) accentText else mutedText) { viewModel.toggleSaveFlashcard(card.id) }
+        }
+
+        StepSlider(position to card, { it.first }, Modifier.weight(1f)) { (_, card) ->
+            Box(Modifier.padding(horizontal = 16.dp)) {
+                FlippableCard(card, isFlipped, look.color, t("cards_question"), t("cards_answer"), t("cards_tap")) {
+                    viewModel.isFlashcardFlipped.value = !isFlipped
+                }
+            }
+        }
+
+        Row(Modifier.fillMaxWidth().padding(16.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            if (isFlipped) {
+                GlassButton(t("cards_still_learning"), null, "card_hard", Modifier.weight(1f)) { rate(knows = false) }
+                PrimaryButton(t("cards_i_know_it"), null, "card_known", Modifier.weight(1f)) { rate(knows = true) }
+            } else {
+                GlassButton(t("btn_previous"), null, "card_previous", Modifier.weight(1f), enabled = position > 0) { goTo(position - 1) }
+                PrimaryButton(t("btn_next"), null, "card_next", Modifier.weight(1f), enabled = position < deck.lastIndex) { goTo(position + 1) }
+            }
         }
     }
-}
 }
 
 @Composable
-fun FlippableCard(
-    card: Flashcard,
-    isFlipped: Boolean,
-    onFlipClick: () -> Unit
-) {
-    // Apple Fluid Interfaces: Interruptible critically damped spring rotation
+private fun FlippableCard(card: Flashcard, isFlipped: Boolean, color: Color, questionLabel: String, answerLabel: String, tapLabel: String, onFlip: () -> Unit) {
     val rotation by animateFloatAsState(
-        targetValue = if (isFlipped) 180f else 0f,
-        animationSpec = spring(
-            dampingRatio = 0.82f,
-            stiffness = Spring.StiffnessMediumLow
-        ),
-        label = "rotate"
+        if (isFlipped) 180f else 0f,
+        spring(dampingRatio = 0.82f, stiffness = Spring.StiffnessMediumLow),
+        label = "flip"
     )
-
-    Card(
+    val showsBack = rotation > 90f
+    Surface(
+        shape = CardShape,
+        color = if (showsBack) cardColor else color,
+        contentColor = if (showsBack) MaterialTheme.colorScheme.onSurface else onBrand,
+        border = BorderStroke(2.dp, color),
         modifier = Modifier
-            .fillMaxWidth()
-            .height(250.dp)
-            .pressBounce()
-            .clickable(onClick = onFlipClick)
+            .fillMaxSize()
             .graphicsLayer {
                 rotationY = rotation
                 cameraDistance = 14f * density
             }
-            .border(
-                width = 1.2.dp,
-                color = if (isFlipped) EmeraldPrimary.copy(alpha = 0.6f) else Color.White.copy(alpha = 0.12f),
-                shape = RoundedCornerShape(20.dp)
-            ),
-        shape = RoundedCornerShape(20.dp),
-        colors = CardDefaults.cardColors(containerColor = Color(0xFF131B2E)),
-        elevation = CardDefaults.cardElevation(defaultElevation = 6.dp)
+            .clickable(remember { MutableInteractionSource() }, indication = null, onClick = onFlip)
+            .testTag("flashcard")
     ) {
-        Box(
-            modifier = Modifier
-                .fillMaxSize()
-                .background(
-                    Brush.verticalGradient(
-                        colors = if (isFlipped) listOf(Color(0xFF131B2E), Color(0xFF0F172A))
-                        else listOf(Color(0xFF1A233A), Color(0xFF111827))
-                    )
-                )
-                .padding(22.dp),
-            contentAlignment = Alignment.Center
+        Column(
+            Modifier.graphicsLayer { if (showsBack) rotationY = 180f }.padding(16.dp),
         ) {
-            if (rotation <= 90f) {
-                // Front Side (Question / Term)
-                Column(
-                    modifier = Modifier.fillMaxSize(),
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                    verticalArrangement = Arrangement.SpaceBetween
-                ) {
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        if (card.gradeLevel != "General") {
-                            Surface(
-                                color = EmeraldPrimary.copy(alpha = 0.18f),
-                                shape = RoundedCornerShape(8.dp),
-                                border = BorderStroke(1.dp, EmeraldPrimary.copy(alpha = 0.35f))
-                            ) {
-                                Text(
-                                    text = card.gradeLevel,
-                                    style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold, fontSize = 11.sp),
-                                    color = EmeraldPrimary,
-                                    modifier = Modifier.padding(horizontal = 10.dp, vertical = 3.dp)
-                                )
-                            }
-                        } else {
-                            Spacer(modifier = Modifier.width(1.dp))
-                        }
-
-                        Surface(
-                            color = HolographicAqua.copy(alpha = 0.12f),
-                            shape = RoundedCornerShape(6.dp)
-                        ) {
-                            Text(
-                                text = "QUESTION / TERM",
-                                style = MaterialTheme.typography.labelSmall.copy(
-                                    fontWeight = FontWeight.Black,
-                                    letterSpacing = 1.sp,
-                                    fontSize = 9.5.sp
-                                ),
-                                color = HolographicAqua,
-                                modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp)
-                            )
-                        }
-                    }
-
-                    Box(
-                        modifier = Modifier
-                            .weight(1f)
-                            .fillMaxWidth()
-                            .padding(vertical = 12.dp),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        Text(
-                            text = card.front,
-                            style = MaterialTheme.typography.titleMedium.copy(
-                                fontWeight = FontWeight.Bold,
-                                fontSize = if (card.front.length > 80) 16.sp else 19.sp,
-                                lineHeight = if (card.front.length > 80) 24.sp else 28.sp,
-                                letterSpacing = 0.2.sp
-                            ),
-                            color = Color.White,
-                            textAlign = TextAlign.Center,
-                            modifier = Modifier.padding(horizontal = 6.dp)
-                        )
-                    }
-
-                    Surface(
-                        color = Color.White.copy(alpha = 0.06f),
-                        shape = RoundedCornerShape(12.dp)
-                    ) {
-                        Row(
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(6.dp),
-                            modifier = Modifier.padding(horizontal = 12.dp, vertical = 4.dp)
-                        ) {
-                            Icon(
-                                imageVector = Icons.Default.TouchApp,
-                                contentDescription = null,
-                                tint = Color.LightGray,
-                                modifier = Modifier.size(13.dp)
-                            )
-                            Text(
-                                text = "Tap to reveal answer",
-                                style = MaterialTheme.typography.labelSmall.copy(fontSize = 10.5.sp, fontWeight = FontWeight.Medium),
-                                color = Color.LightGray
-                            )
-                        }
-                    }
-                }
-            } else {
-                // Back Side (Answer & Explanation)
-                Column(
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .graphicsLayer { rotationY = 180f },
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                    verticalArrangement = Arrangement.SpaceBetween
-                ) {
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Surface(
-                            color = EmeraldPrimary.copy(alpha = 0.15f),
-                            shape = RoundedCornerShape(6.dp)
-                        ) {
-                            Text(
-                                text = "ANSWER & EXPLANATION",
-                                style = MaterialTheme.typography.labelSmall.copy(
-                                    fontWeight = FontWeight.Black,
-                                    letterSpacing = 1.sp,
-                                    fontSize = 9.5.sp
-                                ),
-                                color = EmeraldPrimary,
-                                modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp)
-                            )
-                        }
-
-                        if (card.gradeLevel != "General") {
-                            Surface(
-                                color = EmeraldPrimary.copy(alpha = 0.15f),
-                                shape = RoundedCornerShape(8.dp)
-                            ) {
-                                Text(
-                                    text = card.gradeLevel,
-                                    style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold, fontSize = 11.sp),
-                                    color = EmeraldPrimary,
-                                    modifier = Modifier.padding(horizontal = 10.dp, vertical = 3.dp)
-                                )
-                            }
-                        }
-                    }
-
-                    Box(
-                        modifier = Modifier
-                            .weight(1f)
-                            .fillMaxWidth()
-                            .padding(vertical = 10.dp),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        Text(
-                            text = card.back,
-                            style = MaterialTheme.typography.bodyMedium.copy(
-                                fontSize = if (card.back.length > 150) 13.5.sp else 15.sp,
-                                lineHeight = if (card.back.length > 150) 20.sp else 23.sp,
-                                letterSpacing = 0.2.sp
-                            ),
-                            color = Color.White,
-                            textAlign = TextAlign.Start,
-                            modifier = Modifier.padding(horizontal = 6.dp)
-                        )
-                    }
-
-                    Surface(
-                        color = Color.White.copy(alpha = 0.06f),
-                        shape = RoundedCornerShape(12.dp)
-                    ) {
-                        Row(
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(6.dp),
-                            modifier = Modifier.padding(horizontal = 12.dp, vertical = 4.dp)
-                        ) {
-                            Icon(
-                                imageVector = Icons.Default.Replay,
-                                contentDescription = null,
-                                tint = Color.LightGray,
-                                modifier = Modifier.size(13.dp)
-                            )
-                            Text(
-                                text = "Tap to flip back",
-                                style = MaterialTheme.typography.labelSmall.copy(fontSize = 10.5.sp, fontWeight = FontWeight.Medium),
-                                color = Color.LightGray
-                            )
-                        }
-                    }
-                }
+            Row(Modifier.fillMaxWidth()) {
+                Text(if (showsBack) answerLabel else questionLabel, style = MaterialTheme.typography.labelLarge, modifier = Modifier.weight(1f))
+                if (card.gradeLevel.startsWith("Grade")) Text(card.gradeLevel, style = MaterialTheme.typography.labelLarge)
             }
+            Box(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.CenterStart) {
+                Text(
+                    if (showsBack) card.back else card.questionText,
+                    style = if (showsBack) MaterialTheme.typography.bodyLarge else MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold),
+                    modifier = Modifier.verticalScroll(rememberScrollState()).padding(vertical = 12.dp)
+                )
+            }
+            if (!showsBack) Text(tapLabel, style = MaterialTheme.typography.bodyMedium)
         }
     }
 }

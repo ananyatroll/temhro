@@ -1,0 +1,116 @@
+package com.example.ui.components
+
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.expandVertically
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.shrinkVertically
+import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.slideOutHorizontally
+import androidx.compose.animation.slideOutVertically
+import androidx.compose.animation.togetherWith
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import com.example.ui.UndoOffer
+import com.example.ui.theme.ControlShape
+import com.example.ui.theme.TextLight
+import kotlinx.coroutines.delay
+
+/** A new page comes in from the right. */
+@Composable
+fun Modifier.pageEnters(): Modifier {
+    val shown = remember { Animatable(0f) }
+    LaunchedEffect(Unit) { shown.animateTo(1f, tween(200, easing = FastOutSlowInEasing)) }
+    return graphicsLayer {
+        translationX = (1f - shown.value) * size.width * 0.2f
+        alpha = shown.value
+    }
+}
+
+/** Going back: the page that was covered comes in from the left. */
+@Composable
+fun Modifier.returnsFromLeft(isCovered: Boolean): Modifier {
+    val shift = remember { Animatable(0f) }
+    var wasCovered by remember { mutableStateOf(false) }
+    LaunchedEffect(isCovered) {
+        if (wasCovered && !isCovered) {
+            shift.snapTo(-0.12f)
+            shift.animateTo(0f, tween(200, easing = FastOutSlowInEasing))
+        }
+        wasCovered = isCovered
+    }
+    return graphicsLayer { translationX = shift.value * size.width }
+}
+
+/** Steps inside a page: the next one comes from the right, the one before from the left. */
+@Composable
+fun <T> StepSlider(step: T, position: (T) -> Int, modifier: Modifier = Modifier, content: @Composable (T) -> Unit) {
+    AnimatedContent(
+        targetState = step,
+        contentKey = position,
+        transitionSpec = {
+            val direction = if (position(targetState) >= position(initialState)) 1 else -1
+            (slideInHorizontally(tween(180)) { direction * it / 5 } + fadeIn(tween(180))) togetherWith (slideOutHorizontally(tween(140)) { -direction * it / 5 } + fadeOut(tween(100)))
+        },
+        label = "step", modifier = modifier
+    ) { content(it) }
+}
+
+/** Opens like a blind, from the top down, and pushes what is below it aside. */
+@Composable
+fun Reveal(isOpen: Boolean, modifier: Modifier = Modifier, content: @Composable () -> Unit) {
+    AnimatedVisibility(isOpen, modifier, enter = expandVertically(tween(200)), exit = shrinkVertically(tween(140))) { content() }
+}
+
+/** Something was removed. For five seconds it can still come back to its place. */
+@Composable
+fun UndoBar(offer: UndoOffer?, t: (String) -> String, onUndo: () -> Unit, onExpire: (UndoOffer) -> Unit, modifier: Modifier = Modifier) {
+    var last by remember { mutableStateOf(offer) }
+    LaunchedEffect(offer) {
+        if (offer != null) {
+            last = offer
+            delay(5000)
+            onExpire(offer)
+        }
+    }
+    AnimatedVisibility(offer != null, modifier, enter = slideInVertically { it } + fadeIn(), exit = slideOutVertically { it } + fadeOut()) {
+        Surface(shape = ControlShape, color = Color(0xFF1E293B), contentColor = TextLight, modifier = Modifier.padding(16.dp).fillMaxWidth().testTag("undo_bar")) {
+            Row(Modifier.heightIn(min = 56.dp).padding(start = 16.dp, end = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+                Text(
+                    t(last?.messageKey ?: "undo_deleted"), style = MaterialTheme.typography.bodyLarge,
+                    modifier = Modifier.weight(1f).semantics { liveRegion = LiveRegionMode.Polite }
+                )
+                TextButton(onClick = onUndo, modifier = Modifier.heightIn(min = 48.dp).testTag("undo")) {
+                    Text(t("btn_undo"), style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold), color = Color(0xFF6EE7B7))
+                }
+            }
+        }
+    }
+}

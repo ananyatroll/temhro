@@ -1,0 +1,390 @@
+package com.example.ui.screens
+
+import com.example.ui.components.OneLineText
+import com.example.ui.components.QuietButton
+import com.example.ui.components.focusRing
+import com.example.ui.theme.tabular
+import com.example.ui.components.IconAction
+import com.example.ui.theme.ControlShape
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.AccountBalance
+import androidx.compose.material.icons.filled.ArrowDropDown
+import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.MedicalServices
+import androidx.compose.material.icons.filled.MenuBook
+import androidx.compose.material.icons.filled.Psychology
+import androidx.compose.material.icons.filled.School
+import androidx.compose.material.icons.filled.WorkspacePremium
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import com.example.data.Product
+import com.example.data.ProductCatalog
+import com.example.ui.StudyViewModel
+import com.example.ui.TranslationManager
+import com.example.ui.components.cardColor
+import com.example.ui.components.GlassDialog
+import com.example.ui.components.IconTile
+import com.example.ui.components.PrimaryButton
+import com.example.ui.components.GlassButton
+import com.example.ui.components.glassColor
+import com.example.ui.components.personal
+import com.example.ui.theme.brandFill
+import com.example.ui.theme.EmeraldPrimary
+import com.example.ui.theme.accentText
+import com.example.ui.theme.isDarkSurface
+import com.example.ui.theme.mutedText
+
+/** Every package has its own icon; the colour is always the app's emerald. */
+class PackageLook(val icon: ImageVector) {
+    val color: Color @Composable get() = brandFill
+}
+
+fun packageLook(packageId: String): PackageLook = PackageLook(
+    when (ProductCatalog.familyOf(packageId)) {
+        "freshman" -> Icons.Default.AccountBalance
+        "uat" -> Icons.Default.Psychology
+        "university" -> Icons.Default.MenuBook
+        "exit_exam" -> Icons.Default.WorkspacePremium
+        "coc" -> Icons.Default.MedicalServices
+        else -> Icons.Default.School
+    }
+)
+
+/** The package name, short enough for the trail in the header. */
+fun packageCrumb(packageId: String, t: (String) -> String): String = t(packageTitleKey(packageId)).substringBefore(" (")
+
+private fun uatLabel(product: Product, t: (String) -> String) = if (product.id == "uat_all") t("pkg_uat_all_title") else product.shortLabel
+
+/** What the student is buying, e.g. "Natural Science Freshman" or "Economics". */
+fun orderTitle(product: Product, t: (String) -> String): String = when (product.category) {
+    "freshman" -> t(if (product.stream == "social_science") "pkg_freshman_social_title" else "pkg_freshman_natural_title")
+    "euee" -> t("pkg_euee_title")
+    "university" -> ProductCatalog.departmentNames[product.department] ?: t("pkg_dept_title")
+    "exit_exam" -> t("pkg_exit_title")
+    else -> uatLabel(product, t)
+}
+
+/** The rest of the choice, e.g. "Year 3 · Semester 1". Empty when there was nothing to choose. */
+fun orderDetails(product: Product, t: (String) -> String): String = listOfNotNull(
+    product.academicYear?.takeIf { product.category == "university" }?.let { t("year_n").replace("{n}", "$it") },
+    if (product.category == "euee") t(if (product.stream == "social_science") "stream_social" else "stream_natural") else null,
+    planLabel(product.plan, t)
+).joinToString(" · ")
+
+private fun planLabel(plan: String, t: (String) -> String): String? = when (plan) {
+    "sem1" -> t("plan_sem1")
+    "sem2" -> t("plan_sem2")
+    "full_year" -> t("plan_full_year")
+    else -> null
+}
+
+private class OrderChoice(private val packageId: String, savedDepartment: String, savedYear: String) {
+    val family = ProductCatalog.familyOf(packageId)
+    val asksStream = packageId == "euee" || packageId == "freshman"
+    var stream by mutableStateOf(if (packageId.endsWith("social")) "social" else "natural")
+    var plan by mutableStateOf("full_year")
+    var track by mutableStateOf(
+        when {
+            family == "coc" -> ProductCatalog.cocProducts.firstOrNull { it.id == packageId }?.id ?: "coc_medicine"
+            ProductCatalog.uatProducts.any { it.id == packageId } -> packageId
+            else -> "aau_uat"
+        }
+    )
+    var department by mutableStateOf(ProductCatalog.departmentNames.values.firstOrNull { it == savedDepartment } ?: "")
+    var year by mutableStateOf(ProductCatalog.yearNumberFor(savedYear).coerceIn(2, 5))
+
+    val product: Product? get() = product(plan)
+
+    fun product(plan: String): Product? = when (family) {
+        "freshman" -> ProductCatalog.get("freshman_${stream}_science_y1_$plan")
+        "euee" -> ProductCatalog.get("euee_$stream")
+        "uat", "coc" -> ProductCatalog.get(track)
+        // Without a department there is no product, so the buy button waits for one
+        "university" -> ProductCatalog.get("university_${ProductCatalog.departmentKeyFor(department)}_y${year}_$plan")
+        else -> ProductCatalog.get(packageId)
+    }
+
+    val trialPackageId: String get() = when (family) {
+        "freshman", "euee" -> "${family}_$stream"
+        "uat", "coc" -> track
+        else -> packageId
+    }
+}
+
+/** Opens from a package in the list: pick the options, then buy or start the free trial. */
+@Composable
+fun EnrollmentConfirmationModal(packageId: String, viewModel: StudyViewModel, onDismiss: () -> Unit, onConfirm: (String) -> Unit) {
+    val context = LocalContext.current
+    PackageDialog(packageId, viewModel, locked = false, buyTag = "modal_upgrade_premium_button", onDismiss = onDismiss) { trialPackageId ->
+        if (viewModel.freeTrialActivatedAtMillis.value == 0L) {
+            viewModel.requestFreeTrialActivation(trialPackageId)
+            onDismiss()
+        } else {
+            viewModel.activateFreeTrialConfirmed(trialPackageId, context)
+            onConfirm(trialPackageId)
+        }
+    }
+}
+
+/** Opens when a student taps something the free trial does not include. */
+@Composable
+fun FreeTrialPaywallDialog(packageId: String, viewModel: StudyViewModel, onDismiss: () -> Unit) {
+    PackageDialog(packageId, viewModel, locked = true, buyTag = "paywall_ultimate_premium_upgrade", onDismiss = onDismiss, onTrial = null)
+}
+
+@Composable
+private fun PackageDialog(
+    packageId: String,
+    viewModel: StudyViewModel,
+    locked: Boolean,
+    buyTag: String,
+    onDismiss: () -> Unit,
+    onTrial: ((String) -> Unit)?
+) {
+    val lang by viewModel.currentLanguage.collectAsState()
+    val name by viewModel.studentName.collectAsState()
+    fun t(key: String) = TranslationManager.get(key, lang)
+    val choice = remember(packageId) { OrderChoice(packageId, viewModel.academicDepartment.value, viewModel.academicYear.value) }
+    val look = packageLook(packageId)
+    val product = choice.product
+
+    GlassDialog(
+        onDismiss = onDismiss,
+        actions = {
+            if (product == null) {
+                Text(t("choose_department_first"), style = MaterialTheme.typography.bodyMedium, color = mutedText)
+            } else {
+                Row {
+                    Text(t("pay_total"), style = MaterialTheme.typography.bodyLarge, color = mutedText, modifier = Modifier.weight(1f).alignByBaseline())
+                    Text(
+                        "${product.amount} ${product.currency}", style = MaterialTheme.typography.displayLarge.tabular,
+                        modifier = Modifier.alignByBaseline().testTag("package_price")
+                    )
+                }
+            }
+            PrimaryButton(t("buy_${choice.family}"), null, buyTag, Modifier.fillMaxWidth(), enabled = product != null, isMain = true) { product?.let(viewModel::placeOrder) }
+            if (onTrial != null) {
+                GlassButton(t("btn_activate_trial"), null, "modal_confirm_button", Modifier.fillMaxWidth()) {
+                    if (choice.family == "university" || choice.family == "exit_exam") viewModel.saveDepartmentSetup(choice.department, "Year ${choice.year}")
+                    onTrial(choice.trialPackageId)
+                }
+            }
+        }
+    ) {
+        Row(verticalAlignment = Alignment.Top, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            IconTile(look.icon, size = 52.dp)
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                OneLineText(packageTitle(choice, ::t), MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Black), modifier = Modifier.semantics { heading() })
+                if (!locked) Text(offerText(choice, ::t), style = MaterialTheme.typography.bodyMedium, color = mutedText, modifier = Modifier.testTag("package_offer"))
+            }
+            IconAction(Icons.Default.Close, t("btn_cancel_back"), modifier = Modifier.offset(x = 12.dp, y = (-12).dp).testTag("package_close"), tint = mutedText, onClick = onDismiss)
+        }
+        if (locked) {
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text(personal(t("locked_${choice.family}"), name), style = MaterialTheme.typography.titleMedium, modifier = Modifier.testTag("package_locked"))
+                Text(offerText(choice, ::t), style = MaterialTheme.typography.bodyMedium, color = mutedText, modifier = Modifier.testTag("package_offer"))
+            }
+        }
+        OrderOptions(choice, ::t)
+    }
+}
+
+/** The three UAT packages hold different lessons, so each has its own text. */
+private fun offerText(choice: OrderChoice, t: (String) -> String): String =
+    t(if (choice.family == "uat") "offer_${choice.track}" else "offer_${choice.family}")
+
+private fun packageTitle(choice: OrderChoice, t: (String) -> String): String = when (choice.family) {
+    "freshman" -> t("pkg_freshman_title")
+    "uat" -> t("pkg_uat_title")
+    "university" -> t("pkg_dept_title")
+    "exit_exam" -> t("pkg_exit_title")
+    "coc" -> "COC"
+    else -> t("pkg_euee_title")
+}
+
+@Composable
+private fun OrderOptions(choice: OrderChoice, t: (String) -> String) {
+    if (choice.asksStream) {
+        Choices(t("modal_choose_stream")) {
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                ChoiceRow(t("stream_natural"), null, choice.stream == "natural", "order_natural", Modifier.weight(1f)) { choice.stream = "natural" }
+                ChoiceRow(t("stream_social"), null, choice.stream == "social", "order_social", Modifier.weight(1f)) { choice.stream = "social" }
+            }
+        }
+    }
+    if (choice.family == "uat" || choice.family == "coc") {
+        Choices(t("choose_exam")) {
+            (if (choice.family == "uat") ProductCatalog.uatProducts else ProductCatalog.cocProducts).forEach {
+                ChoiceRow(uatLabel(it, t), "${it.amount} ETB", choice.track == it.id, "order_${it.id}") { choice.track = it.id }
+            }
+        }
+    }
+    if (choice.family == "university" || choice.family == "exit_exam") {
+        DepartmentPicker(choice, t)
+    }
+    if (choice.family == "university") {
+        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            SmallTitle(t("choose_year"))
+            Row(Modifier.fillMaxWidth().selectableGroup(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                (2..5).forEach { year ->
+                    val selected = choice.year == year
+                    Surface(
+                        shape = ControlShape,
+                        color = choiceColor(selected),
+                        border = choiceBorder(selected),
+                        modifier = Modifier
+                            .weight(1f)
+                            .clip(ControlShape)
+                            .selectable(selected, role = Role.RadioButton) { choice.year = year }
+                            .testTag("order_year_$year")
+                    ) {
+                        Box(Modifier.heightIn(min = 48.dp), contentAlignment = Alignment.Center) {
+                            Text("$year", fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface)
+                        }
+                    }
+                }
+            }
+        }
+    }
+    if (choice.family == "university" || choice.family == "freshman") {
+        Choices(t("choose_plan")) {
+            ChoiceRow(t("plan_sem1"), "${ProductCatalog.PRICE_SEMESTER_ETB} ETB", choice.plan == "sem1", "order_sem1") { choice.plan = "sem1" }
+            ChoiceRow(t("plan_sem2"), "${ProductCatalog.PRICE_SEMESTER_ETB} ETB", choice.plan == "sem2", "order_sem2") { choice.plan = "sem2" }
+            ChoiceRow(
+                t("plan_full_year"), "${ProductCatalog.PRICE_FULL_YEAR_ETB} ETB", choice.plan == "full_year", "order_full_year", Modifier,
+                note = t("plan_saving").replace("{amount}", "${ProductCatalog.FULL_YEAR_SAVINGS_ETB} ETB")
+            ) { choice.plan = "full_year" }
+        }
+    }
+}
+
+@Composable
+private fun DepartmentPicker(choice: OrderChoice, t: (String) -> String) {
+    var open by remember { mutableStateOf(false) }
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        SmallTitle(t("choose_department"))
+        Box {
+            OutlinedButton(
+                onClick = { open = true },
+                shape = ControlShape,
+                modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp).testTag("order_department")
+            ) {
+                Text(
+                    choice.department.ifEmpty { t("choose_department") },
+                    color = if (choice.department.isEmpty()) mutedText else MaterialTheme.colorScheme.onSurface,
+                    modifier = Modifier.weight(1f)
+                )
+                Icon(Icons.Default.ArrowDropDown, contentDescription = null, tint = mutedText)
+            }
+            DropdownMenu(expanded = open, onDismissRequest = { open = false }, containerColor = cardColor) {
+                ProductCatalog.departmentNames.values.forEach { name ->
+                    DropdownMenuItem(
+                        text = { Text(name, color = MaterialTheme.colorScheme.onSurface) },
+                        onClick = { choice.department = name; open = false }
+                    )
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun SmallTitle(text: String) =
+    Text(text, style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold), color = MaterialTheme.colorScheme.onSurface)
+
+@Composable
+private fun Choices(title: String, rows: @Composable () -> Unit) {
+    Column(Modifier.selectableGroup(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        SmallTitle(title)
+        rows()
+    }
+}
+
+@Composable
+private fun ChoiceRow(label: String, price: String?, selected: Boolean, tag: String, modifier: Modifier = Modifier, note: String? = null, onClick: () -> Unit) {
+    Surface(
+        shape = ControlShape,
+        color = choiceColor(selected),
+        border = choiceBorder(selected),
+        modifier = modifier
+            .fillMaxWidth()
+            .focusRing()
+            .clip(ControlShape)
+            .selectable(selected, role = Role.RadioButton, onClick = onClick)
+            .testTag(tag)
+    ) {
+        Row(
+            Modifier.heightIn(min = 48.dp).padding(horizontal = 16.dp, vertical = 8.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            Column(Modifier.weight(1f)) {
+                Text(label, color = MaterialTheme.colorScheme.onSurface)
+                if (note != null) Text(note, style = MaterialTheme.typography.bodySmall, color = accentText)
+            }
+            if (price != null) Text(price, style = MaterialTheme.typography.bodyLarge.copy(fontWeight = FontWeight.Bold).tabular, color = MaterialTheme.colorScheme.onSurface)
+        }
+    }
+}
+
+@Composable
+private fun choiceColor(selected: Boolean): Color = when {
+    !selected -> glassColor
+    isDarkSurface -> Color(0xFF0B3B32)
+    else -> Color(0xFFD1FAE5)
+}
+
+@Composable
+private fun choiceBorder(selected: Boolean) =
+    BorderStroke(2.dp, if (selected) EmeraldPrimary else if (isDarkSurface) Color(0xFF334155) else Color(0xFFCBD5E1))
+
+/** Asked once, before the 72 hours start. */
+@Composable
+fun FreeTrialConfirmationModal(currentLang: String, onDismiss: () -> Unit, onConfirm: () -> Unit) {
+    fun t(key: String) = TranslationManager.get(key, currentLang)
+    GlassDialog(
+        onDismiss = onDismiss,
+        actions = {
+            PrimaryButton(t("btn_activate_trial"), null, "trial_confirm_button", Modifier.fillMaxWidth(), isMain = true, onClick = onConfirm)
+            QuietButton(t("btn_cancel_back"), "trial_cancel", Modifier.fillMaxWidth(), onClick = onDismiss)
+        }
+    ) {
+        Text(t("trial_confirm_title"), style = MaterialTheme.typography.titleLarge, modifier = Modifier.semantics { heading() })
+        Text(t("trial_confirm_desc"), style = MaterialTheme.typography.bodyLarge, color = mutedText)
+    }
+}

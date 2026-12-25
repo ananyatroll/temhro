@@ -1,6 +1,7 @@
 package com.example.data
 
 import androidx.room.Entity
+import androidx.room.Ignore
 import androidx.room.PrimaryKey
 
 @Entity(tableName = "entitlements")
@@ -90,7 +91,15 @@ data class Flashcard(
     val isKnown: Boolean = false,
     val gradeLevel: String = "Grade 9",
     val unit: String = "All"
-)
+) {
+    /** The question without its label, e.g. "(Grade 9 Biology, Unit 1 - Card 50)"; the card shows the grade anyway. */
+    @get:Ignore
+    val questionText: String get() = front.replace(CARD_LABEL, "")
+
+    private companion object {
+        val CARD_LABEL = Regex("""^[\[(].*?Card \d+[\])]\s*""")
+    }
+}
 
 @Entity(tableName = "analyzed_videos")
 data class AnalyzedVideo(

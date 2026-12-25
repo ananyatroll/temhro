@@ -1,479 +1,238 @@
 package com.example.ui.screens
 
-import androidx.compose.foundation.background
-import androidx.compose.foundation.border
+import com.example.ui.components.TextInput
+import com.example.ui.components.Reveal
+import com.example.ui.theme.CodeFontFamily
+import com.example.ui.theme.tabular
+import com.example.ui.theme.dangerText
+import androidx.compose.ui.text.input.KeyboardCapitalization
+import com.example.ui.components.IconAction
+import com.example.ui.components.TopBar
+import com.example.ui.components.PrimaryButton
+import com.example.ui.components.GlassButton
+import com.example.ui.components.SwapIcon
+import com.example.ui.components.CourseIcon
+import com.example.ui.components.withoutCourseCode
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.height
+import androidx.compose.material.icons.filled.ExpandLess
+import androidx.compose.material.icons.filled.ExpandMore
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.semantics.Role
+import com.example.data.phoneNumberOrNull
+import com.example.ui.theme.CardShape
+import com.example.ui.theme.ControlShape
+import androidx.activity.compose.BackHandler
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.*
-import androidx.compose.material3.*
-import androidx.compose.runtime.*
+import androidx.compose.material.icons.automirrored.filled.Send
+import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.filled.ContentCopy
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Brush
-import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalClipboardManager
+import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
-import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
+import com.example.data.ProductCatalog
+import com.example.ui.components.glassBorder
+import com.example.ui.components.glassColor
+import com.example.ui.components.glassPage
 import com.example.ui.StudyViewModel
-import com.example.ui.theme.*
+import com.example.ui.TranslationManager
+import com.example.ui.components.LegalLinksFooter
+import com.example.ui.components.personal
+import com.example.ui.theme.accentText
+import com.example.ui.theme.mutedText
 
+private const val PAYMENT_BOT = "https://t.me/tinatapp_bot"
+private const val CBE_ACCOUNT = "1000721803477"
+private const val TELEBIRR_PHONE = "+251932176773"
+private const val ACCOUNT_NAME = "Ananya Bayable Balew"
+
+/** Everything on this page comes from the order the student just made. */
 @Composable
-fun SleekPaymentVerificationScreen(
-    packageId: String,
-    packageName: String,
-    viewModel: StudyViewModel,
-    onClose: () -> Unit
-) {
-    var phoneNumber by remember { mutableStateOf("") }
-    var redeemCode by remember { mutableStateOf("") }
-    val years = listOf("Year 2", "Year 3", "Year 4", "Year 5")
-    var selectedYear by remember { mutableStateOf("Year 2") }
-    val uriHandler = androidx.compose.ui.platform.LocalUriHandler.current
-    val clipboardManager = androidx.compose.ui.platform.LocalClipboardManager.current
-    val context = androidx.compose.ui.platform.LocalContext.current
-    val currentLang by viewModel.currentLanguage.collectAsState()
-    val activationError by viewModel.activationErrorMessage.collectAsState()
+fun SleekPaymentVerificationScreen(viewModel: StudyViewModel, onClose: () -> Unit) {
+    val lang by viewModel.currentLanguage.collectAsState()
+    val name by viewModel.studentName.collectAsState()
+    val error by viewModel.activationErrorMessage.collectAsState()
     val isActivating = viewModel.activationState.collectAsState().value != null
+    val order = viewModel.purchaseRequest.collectAsState().value ?: return
+    val product = ProductCatalog.get(order.productId) ?: return
+    val included by remember(product.id) { viewModel.subjectsWithLessons(product) }.collectAsState(emptyList())
+    fun t(key: String) = TranslationManager.get(key, lang)
 
-    var copiedCbe by remember { mutableStateOf(false) }
-    var copiedTelebirr by remember { mutableStateOf(false) }
+    val uriHandler = LocalUriHandler.current
+    val family = ProductCatalog.familyOf(product.id)
+    val packageName = listOf(orderTitle(product, ::t), orderDetails(product, ::t)).filter { it.isNotEmpty() }.joinToString(", ")
+    val price = "${order.amount} ${order.currency}"
+    var phone by rememberSaveable { mutableStateOf("") }
+    var code by rememberSaveable { mutableStateOf("") }
 
-    LaunchedEffect(copiedCbe) {
-        if (copiedCbe) {
-            kotlinx.coroutines.delay(2000)
-            copiedCbe = false
-        }
-    }
+    BackHandler(onBack = onClose)
 
-    LaunchedEffect(copiedTelebirr) {
-        if (copiedTelebirr) {
-            kotlinx.coroutines.delay(2000)
-            copiedTelebirr = false
-        }
-    }
-
-    val scrollState = rememberScrollState()
-
-    Box(
+    Column(
         modifier = Modifier
             .fillMaxSize()
-            .background(Color(0xFF0F172A).copy(alpha = 0.96f)) // Frosted dark backdrop overlay to block underlying text bleed-through
+            .glassPage()
+            .verticalScroll(rememberScrollState())
     ) {
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .verticalScroll(scrollState)
-        ) {
-            // Header
-            val purchaseReq by viewModel.purchaseRequest.collectAsState()
-            val reqAmount = purchaseReq?.amount ?: 300
+        TopBar(
+            title = orderTitle(product, ::t),
+            packageId = product.id,
+            onBack = onClose,
+            backLabel = t("btn_cancel_back"),
+            subtitle = orderDetails(product, ::t).ifEmpty { null },
+            backTag = "payment_close"
+        )
 
-            Surface(
-                color = Color(0xFF0F172A),
-                modifier = Modifier.fillMaxWidth()
-            ) {
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(16.dp),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    IconButton(onClick = onClose) {
-                        Icon(imageVector = Icons.Default.Close, contentDescription = "Close", tint = Color.White)
+        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
+            PaymentCard(personal(t("order_$family"), name).replace("{department}", orderTitle(product, ::t)), t(if (family == "uat") "offer_${product.id}" else "offer_$family")) {
+                Row(verticalAlignment = Alignment.Bottom) {
+                    Column(Modifier.weight(1f)) {
+                        Text(t("pay_total"), style = MaterialTheme.typography.bodyMedium, color = mutedText)
+                        Text(price, style = MaterialTheme.typography.displayLarge.tabular, color = MaterialTheme.colorScheme.onSurface, modifier = Modifier.testTag("payment_total"))
                     }
-                    Spacer(modifier = Modifier.width(8.dp))
-                    Column(modifier = Modifier.weight(1f)) {
-                        Text(
-                            text = com.example.ui.TranslationManager.get("upgrade_premium", currentLang) + " ($reqAmount ETB)",
-                            style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold),
-                            color = Color.White
-                        )
-                        Text(
-                            text = packageName,
-                            style = MaterialTheme.typography.bodySmall,
-                            color = GoldAccent
-                        )
+                    Column {
+                        Text(t("pay_order_number"), style = MaterialTheme.typography.bodyMedium, color = mutedText)
+                        Text(order.reference, style = MaterialTheme.typography.titleMedium.copy(fontFamily = CodeFontFamily), color = MaterialTheme.colorScheme.onSurface)
                     }
+                }
+                if (included.isNotEmpty()) IncludedCourses(included, ::t)
+            }
+
+            PaymentCard("1. " + t("pay_step_pay").replace("{amount}", price), t("pay_step_pay_hint")) {
+                AccountRow(t("cbe_bank"), CBE_ACCOUNT, "copy_cbe_account_button", ::t)
+                Spacer(Modifier.height(16.dp))
+                AccountRow("Telebirr", TELEBIRR_PHONE, "copy_telebirr_phone_button", ::t)
+            }
+
+            PaymentCard("2. " + t("pay_step_receipt"), t("pay_step_receipt_hint").replace("{order}", order.reference).replace("{package}", packageName)) {
+                GlassButton(t("pay_open_bot"), Icons.AutoMirrored.Filled.Send, "telegram_contact_button", Modifier.fillMaxWidth()) {
+                    viewModel.sendOrderAgainIfNeeded()
+                    runCatching { uriHandler.openUri("$PAYMENT_BOT?start=${order.reference}") }
                 }
             }
 
-            Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(20.dp),
-                horizontalAlignment = Alignment.CenterHorizontally
-            ) {
-
-
-                // Section 2: Clear Bank & Telebirr Manual Payment Instructions
-                Text(
-                    text = com.example.ui.TranslationManager.get("manual_pay_instr", currentLang),
-                    style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Black, letterSpacing = 1.5.sp),
-                    color = EmeraldPrimary,
-                    modifier = Modifier.align(Alignment.Start).padding(bottom = 8.dp)
+            PaymentCard("3. " + t("pay_step_code"), t("pay_code_hint").replace("{package}", packageName)) {
+                TextInput(phone, { phone = it }, t("phone_number_label"), "activation_phone_field", Modifier.padding(bottom = 16.dp), example = "09 12 34 56 78", keyboard = KeyboardType.Phone, ime = ImeAction.Next)
+                TextInput(
+                    code, { code = it }, t("redeem_code_label"), "activation_code_field", Modifier.padding(bottom = 16.dp), example = t("redeem_code_example"),
+                    capitals = KeyboardCapitalization.Characters, ime = ImeAction.Done, isCode = true
                 )
 
-                Card(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(bottom = 24.dp)
-                        .border(
-                            width = 1.dp,
-                            brush = Brush.linearGradient(listOf(Color.White.copy(alpha = 0.35f), Color.White.copy(alpha = 0.05f))),
-                            shape = RoundedCornerShape(12.dp)
-                        ),
-                    shape = RoundedCornerShape(12.dp),
-                    colors = CardDefaults.cardColors(containerColor = Color(0xFF0F172A).copy(alpha = 0.92f))
-                ) {
-                    Column(
-                        modifier = Modifier.padding(16.dp),
-                        verticalArrangement = Arrangement.spacedBy(16.dp)
-                    ) {
-                        // CBE instructions
-                        Row(
-                            verticalAlignment = Alignment.CenterVertically,
-                            modifier = Modifier.fillMaxWidth()
-                        ) {
-                            Icon(
-                                imageVector = Icons.Default.AccountBalance,
-                                contentDescription = null,
-                                tint = GoldAccent,
-                                modifier = Modifier.size(24.dp)
-                            )
-                            Spacer(modifier = Modifier.width(12.dp))
-                            Column(modifier = Modifier.weight(1f)) {
-                                Text(
-                                    text = com.example.ui.TranslationManager.get("cbe_bank", currentLang),
-                                    style = MaterialTheme.typography.bodyLarge.copy(fontWeight = FontWeight.Bold),
-                                    color = Color.White
-                                )
-                                Text(
-                                    text = "Account: 1000721803477\nName: Ananya Bayable Balew",
-                                    style = MaterialTheme.typography.bodyMedium,
-                                    color = Color.LightGray,
-                                    lineHeight = 20.sp
-                                )
-                            }
-                            IconButton(
-                                onClick = {
-                                    clipboardManager.setText(androidx.compose.ui.text.AnnotatedString("1000721803477"))
-                                    copiedCbe = true
-                                    
-                                },
-                                modifier = Modifier.testTag("copy_cbe_account_button")
-                            ) {
-                                Icon(
-                                    imageVector = if (copiedCbe) Icons.Default.Check else Icons.Default.ContentCopy,
-                                    contentDescription = "Copy Account Number",
-                                    tint = if (copiedCbe) EmeraldPrimary else GoldAccent
-                                )
-                            }
-                        }
-
-                        Divider(color = Color(0xFF334155))
-
-                        // Telebirr instructions
-                        Row(
-                            verticalAlignment = Alignment.CenterVertically,
-                            modifier = Modifier.fillMaxWidth()
-                        ) {
-                            Icon(
-                                imageVector = Icons.Default.PhoneAndroid,
-                                contentDescription = null,
-                                tint = EmeraldPrimary,
-                                modifier = Modifier.size(24.dp)
-                            )
-                            Spacer(modifier = Modifier.width(12.dp))
-                            Column(modifier = Modifier.weight(1f)) {
-                                Text(
-                                    text = com.example.ui.TranslationManager.get("telebirr", currentLang),
-                                    style = MaterialTheme.typography.bodyLarge.copy(fontWeight = FontWeight.Bold),
-                                    color = Color.White
-                                )
-                                Text(
-                                    text = "Phone: +251932176773\nName: Ananya Bayable Balew",
-                                    style = MaterialTheme.typography.bodyMedium,
-                                    color = Color.LightGray,
-                                    lineHeight = 20.sp
-                                )
-                            }
-                            IconButton(
-                                onClick = {
-                                    clipboardManager.setText(androidx.compose.ui.text.AnnotatedString("+251932176773"))
-                                    copiedTelebirr = true
-                                    
-                                },
-                                modifier = Modifier.testTag("copy_telebirr_phone_button")
-                            ) {
-                                Icon(
-                                    imageVector = if (copiedTelebirr) Icons.Default.Check else Icons.Default.ContentCopy,
-                                    contentDescription = "Copy Phone Number",
-                                    tint = if (copiedTelebirr) EmeraldPrimary else GoldAccent
-                                )
-                            }
-                        }
-
-                        Divider(color = Color(0xFF334155))
-
-                        val manualPayText = com.example.ui.TranslationManager.get("manual_pay_p1", currentLang)
-                            .replace(Regex("""300\s*ETB""", RegexOption.IGNORE_CASE), "$reqAmount ETB")
-                            .replace(Regex("""Birrii\s*300""", RegexOption.IGNORE_CASE), "Birrii $reqAmount")
-                            .replace(Regex("""300\s*ብር""", RegexOption.IGNORE_CASE), "$reqAmount ብር")
-                        Text(
-                            text = manualPayText,
-                            style = MaterialTheme.typography.bodySmall.copy(fontStyle = androidx.compose.ui.text.font.FontStyle.Italic),
-                            color = Color.Gray
-                        )
-                    }
-                }
-
-                // Section 3: Telegram Proof & Instantly receive credentials
-                Text(
-                    text = com.example.ui.TranslationManager.get("step1_send_proof", currentLang),
-                    style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Black, letterSpacing = 1.5.sp),
-                    color = GoldAccent,
-                    modifier = Modifier.align(Alignment.Start).padding(bottom = 8.dp)
-                )
-
-                Card(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(bottom = 20.dp)
-                        .border(
-                            width = 1.dp,
-                            brush = Brush.linearGradient(listOf(Color.White.copy(alpha = 0.35f), Color.White.copy(alpha = 0.05f))),
-                            shape = RoundedCornerShape(12.dp)
-                        ),
-                    shape = RoundedCornerShape(12.dp),
-                    colors = CardDefaults.cardColors(containerColor = Color(0xFF1E293B).copy(alpha = 0.90f))
-                ) {
-                    Column(
-                        modifier = Modifier.padding(16.dp),
-                        horizontalAlignment = Alignment.CenterHorizontally
-                    ) {
-                        val step1Text = com.example.ui.TranslationManager.get("step1_p1", currentLang)
-                            .replace(Regex("""300\s*ETB""", RegexOption.IGNORE_CASE), "$reqAmount ETB")
-                            .replace(Regex("""Birrii\s*300""", RegexOption.IGNORE_CASE), "Birrii $reqAmount")
-                            .replace(Regex("""300\s*ብር""", RegexOption.IGNORE_CASE), "$reqAmount ብር")
-                        Text(
-                            text = step1Text,
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = Color.White.copy(alpha = 0.9f),
-                            textAlign = TextAlign.Center,
-                            lineHeight = 20.sp
-                        )
-                        Spacer(modifier = Modifier.height(16.dp))
-
-                        Button(
-                            onClick = {
-                                try {
-                                    val refParam = purchaseReq?.reference ?: ""
-                                    val tgUri = if (refParam.isNotEmpty()) "https://t.me/tinatapp_bot?start=$refParam" else "https://t.me/tinatapp_bot"
-                                    uriHandler.openUri(tgUri)
-                                } catch (e: Exception) {
-                                    // Failback
-                                }
-                            },
-                            colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF0088CC)),
-                            shape = RoundedCornerShape(10.dp),
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .testTag("telegram_contact_button")
-                        ) {
-                            Icon(
-                                imageVector = Icons.Default.Send,
-                                contentDescription = "Telegram Link",
-                                tint = Color.White,
-                                modifier = Modifier.size(20.dp)
-                            )
-                            Spacer(modifier = Modifier.width(8.dp))
-                            Text(
-                                text = "Send Proof ($reqAmount ETB) on Telegram",
-                                style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
-                                color = Color.White
-                            )
-                        }
-                    }
-                }
-
-                // Section 4: Activation portal
-                if (packageId == "department") {
-                    Text(
-                        text = "SELECT YOUR CURRENT STUDY YEAR",
-                        style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Black, letterSpacing = 1.5.sp),
-                        color = GoldAccent,
-                        modifier = Modifier.align(Alignment.Start).padding(bottom = 8.dp)
-                    )
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(bottom = 16.dp),
-                        horizontalArrangement = Arrangement.spacedBy(8.dp)
-                    ) {
-                        years.forEach { yr ->
-                            val isSelected = selectedYear == yr
-                            Surface(
-                                modifier = Modifier
-                                    .weight(1f)
-                                    .clickable {
-                                        selectedYear = yr
-                                        viewModel.saveDepartmentSetup("", yr)
-                                    },
-                                shape = RoundedCornerShape(10.dp),
-                                color = if (isSelected) EmeraldPrimary.copy(alpha = 0.2f) else Color(0xFF1E293B),
-                                border = androidx.compose.foundation.BorderStroke(1.dp, if (isSelected) EmeraldPrimary else Color(0xFF334155))
-                            ) {
-                                Column(
-                                    modifier = Modifier.padding(vertical = 12.dp, horizontal = 4.dp),
-                                    horizontalAlignment = Alignment.CenterHorizontally
-                                ) {
-                                    Icon(
-                                        imageVector = if (isSelected) Icons.Default.CheckCircle else Icons.Default.RadioButtonUnchecked,
-                                        contentDescription = null,
-                                        tint = if (isSelected) EmeraldPrimary else Color.Gray,
-                                        modifier = Modifier.size(16.dp)
-                                    )
-                                    Spacer(modifier = Modifier.height(4.dp))
-                                    Text(
-                                        text = yr,
-                                        style = MaterialTheme.typography.bodySmall.copy(fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Normal),
-                                        color = Color.White
-                                    )
-                                }
-                            }
-                        }
-                    }
-                }
-
-                Text(
-                    text = com.example.ui.TranslationManager.get("step2_portal", currentLang),
-                    style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Black, letterSpacing = 1.5.sp),
-                    color = EmeraldPrimary,
-                    modifier = Modifier.align(Alignment.Start).padding(bottom = 6.dp)
-                )
-
-                Text(
-                    text = com.example.ui.TranslationManager.get("step2_instruction", currentLang),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = Color.LightGray,
-                    modifier = Modifier.align(Alignment.Start).padding(bottom = 12.dp)
-                )
-
-                OutlinedTextField(
-                    value = phoneNumber,
-                    onValueChange = { phoneNumber = it },
-                    label = { Text(com.example.ui.TranslationManager.get("phone_number_label", currentLang), color = Color.Gray) },
-                    placeholder = { Text(com.example.ui.TranslationManager.get("phone_number_placeholder", currentLang), color = Color.Gray.copy(alpha = 0.5f), style = MaterialTheme.typography.bodySmall) },
-                    singleLine = true,
-                    colors = OutlinedTextFieldDefaults.colors(
-                        focusedTextColor = Color.White,
-                        unfocusedTextColor = Color.White,
-                        focusedBorderColor = EmeraldPrimary,
-                        unfocusedBorderColor = Color(0xFF334155)
-                    ),
-                    keyboardOptions = KeyboardOptions(
-                        keyboardType = KeyboardType.Phone,
-                        imeAction = ImeAction.Next
-                    ),
-                    leadingIcon = { Icon(Icons.Default.Phone, contentDescription = "Phone Number", tint = EmeraldPrimary) },
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(bottom = 12.dp)
-                        .testTag("activation_phone_field")
-                )
-
-                OutlinedTextField(
-                    value = redeemCode,
-                    onValueChange = { redeemCode = it },
-                    label = { Text(com.example.ui.TranslationManager.get("redeem_code_label", currentLang), color = Color.Gray) },
-                    placeholder = { Text(com.example.ui.TranslationManager.get("redeem_code_placeholder", currentLang), color = Color.Gray.copy(alpha = 0.5f), style = MaterialTheme.typography.bodySmall) },
-                    singleLine = true,
-                    colors = OutlinedTextFieldDefaults.colors(
-                        focusedTextColor = Color.White,
-                        unfocusedTextColor = Color.White,
-                        focusedBorderColor = EmeraldPrimary,
-                        unfocusedBorderColor = Color(0xFF334155)
-                    ),
-                    keyboardOptions = KeyboardOptions(
-                        keyboardType = KeyboardType.Text,
-                        imeAction = ImeAction.Done
-                    ),
-                    leadingIcon = { Icon(Icons.Default.VpnKey, contentDescription = "Redeem Code", tint = EmeraldPrimary) },
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(bottom = 20.dp)
-                        .testTag("activation_code_field")
-                )
-
-                if (activationError != null) {
+                error?.let { message ->
                     // A small shake, so the student looks at what went wrong
-                    val shake = remember { androidx.compose.animation.core.Animatable(0f) }
-                    LaunchedEffect(activationError) {
-                        for (x in listOf(-8f, 8f, -5f, 5f, 0f)) shake.animateTo(x, androidx.compose.animation.core.tween(60))
+                    val shake = remember { Animatable(0f) }
+                    LaunchedEffect(message) {
+                        for (x in listOf(-8f, 8f, -5f, 5f, 0f)) shake.animateTo(x, tween(60))
                     }
                     Text(
-                        text = activationError ?: "",
-                        color = Color(0xFFFCA5A5),
-                        style = MaterialTheme.typography.bodySmall.copy(fontWeight = FontWeight.Bold),
-                        modifier = Modifier.offset { androidx.compose.ui.unit.IntOffset(shake.value.dp.roundToPx(), 0) }.padding(bottom = 16.dp),
-                        textAlign = TextAlign.Center
+                        message,
+                        color = dangerText,
+                        style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Bold),
+                        modifier = Modifier.padding(bottom = 12.dp).offset { IntOffset(shake.value.dp.roundToPx(), 0) }
                     )
                 }
 
-                val cleanPhoneDigits = phoneNumber.filter { it.isDigit() }
-                val isValidActivation = cleanPhoneDigits.length in 9..15 && redeemCode.trim().isNotEmpty()
+                PrimaryButton(
+                    t("unlock_$family"), null, "payment_submit_button", Modifier.fillMaxWidth(), isMain = true,
+                    enabled = phoneNumberOrNull(phone) != null && code.isNotBlank() && !isActivating
+                ) { viewModel.activatePremiumWithRedeemCode(phone, code, product.id) }
+            }
 
-                Button(
-                    onClick = {
-                        if (packageId == "department") {
-                            viewModel.saveDepartmentSetup("", selectedYear)
-                        }
-                        if (isValidActivation && !isActivating) {
-                            viewModel.activatePremiumWithRedeemCode(
-                                phoneNumber = phoneNumber.trim(),
-                                redeemCode = redeemCode.trim(),
-                                packageId = packageId
-                            )
-                        }
-                    },
-                    enabled = isValidActivation && !isActivating,
-                    colors = ButtonDefaults.buttonColors(
-                        containerColor = EmeraldButton,
-                        disabledContainerColor = Color.Gray.copy(alpha = 0.3f),
-                        contentColor = Color.White
-                    ),
-                    shape = RoundedCornerShape(12.dp),
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(52.dp)
-                        .testTag("payment_submit_button")
-                ) {
-                    Text(
-                        text = com.example.ui.TranslationManager.get("activate_package", currentLang),
-                        style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold)
-                    )
+            LegalLinksFooter(currentLang = lang, screenTagPrefix = "payment")
+        }
+    }
+}
+
+/** The courses in the package, folded away until the student asks for them. */
+@Composable
+private fun IncludedCourses(courses: List<String>, t: (String) -> String) {
+    var isOpen by rememberSaveable { mutableStateOf(false) }
+    Column(Modifier.padding(top = 8.dp)) {
+        Row(
+            Modifier.fillMaxWidth().clip(ControlShape).clickable(role = Role.Button) { isOpen = !isOpen }.heightIn(min = 48.dp).testTag("payment_included"),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Text(
+                t("pay_included").replace("{n}", "${courses.size}"), style = MaterialTheme.typography.bodyLarge.copy(fontWeight = FontWeight.SemiBold),
+                color = accentText, modifier = Modifier.weight(1f)
+            )
+            SwapIcon(if (isOpen) Icons.Default.ExpandLess else Icons.Default.ExpandMore, t(if (isOpen) "fold_open" else "fold_closed"), accentText)
+        }
+        Reveal(isOpen) {
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                courses.forEach { course ->
+                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                        CourseIcon(course, size = 36.dp)
+                        Text(course.withoutCourseCode, style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurface)
+                    }
                 }
-
-                Spacer(modifier = Modifier.height(16.dp))
-
-                // Legal compliance footer
-                com.example.ui.components.LegalLinksFooter(
-                    currentLang = currentLang,
-                    textColor = Color.LightGray.copy(alpha = 0.7f),
-                    screenTagPrefix = "payment"
-                )
-
-                Spacer(modifier = Modifier.height(24.dp))
             }
         }
+    }
+}
+
+@Composable
+private fun PaymentCard(title: String, hint: String? = null, content: @Composable ColumnScope.() -> Unit) {
+    Surface(shape = CardShape, color = glassColor, border = glassBorder, modifier = Modifier.fillMaxWidth()) {
+        Column(Modifier.padding(16.dp)) {
+            Text(title, style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Black), color = MaterialTheme.colorScheme.onSurface)
+            if (hint != null) {
+                Text(hint, style = MaterialTheme.typography.bodyMedium, color = mutedText, modifier = Modifier.padding(top = 4.dp))
+            }
+            Column(Modifier.padding(top = 12.dp), content = content)
+        }
+    }
+}
+
+@Composable
+private fun AccountRow(bank: String, number: String, tag: String, t: (String) -> String) {
+    val clipboard = LocalClipboardManager.current
+    var copied by remember { mutableStateOf(false) }
+    LaunchedEffect(copied) {
+        if (copied) {
+            kotlinx.coroutines.delay(2000)
+            copied = false
+        }
+    }
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        Column(Modifier.weight(1f)) {
+            Text(bank, style = MaterialTheme.typography.bodyMedium, color = mutedText)
+            Text(number, style = MaterialTheme.typography.titleMedium.copy(fontFamily = CodeFontFamily, fontWeight = FontWeight.Bold), color = MaterialTheme.colorScheme.onSurface)
+            Text(ACCOUNT_NAME, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurface)
+        }
+        IconAction(if (copied) Icons.Default.Check else Icons.Default.ContentCopy, t(if (copied) "pay_copied" else "pay_copy"), modifier = Modifier.testTag(tag), tint = accentText) { clipboard.setText(AnnotatedString(number)); copied = true }
     }
 }

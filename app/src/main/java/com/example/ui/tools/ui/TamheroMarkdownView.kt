@@ -12,7 +12,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.*
 import androidx.compose.ui.text.font.FontFamily
@@ -46,22 +45,8 @@ sealed interface MarkdownBlock {
 fun TamheroMarkdownView(
     text: String,
     isDark: Boolean,
-    isUser: Boolean = false,
     modifier: Modifier = Modifier
 ) {
-    if (isUser) {
-        // User messages are concise questions/prompts
-        Text(
-            text = text,
-            style = MaterialTheme.typography.bodyMedium.copy(
-                color = Color.White,
-                lineHeight = 20.sp
-            ),
-            modifier = modifier
-        )
-        return
-    }
-
     val blocks = remember(text) { parseMarkdownBlocks(text) }
 
     val baseColor = if (isDark) TextLight else Color(0xFF0F172A)
@@ -70,15 +55,15 @@ fun TamheroMarkdownView(
 
     Column(
         modifier = modifier.fillMaxWidth(),
-        verticalArrangement = Arrangement.spacedBy(6.dp)
+        verticalArrangement = Arrangement.spacedBy(8.dp)
     ) {
         blocks.forEach { block ->
             when (block) {
                 is MarkdownBlock.Header -> {
                     val fontSize = when (block.level) {
-                        1 -> 16.sp
-                        2 -> 15.sp
-                        else -> 14.sp
+                        1 -> 19.sp
+                        2 -> 17.sp
+                        else -> 16.sp
                     }
                     val headerColor = if (block.level <= 2) {
                         if (isDark) EmeraldLight else EmeraldDark
@@ -90,15 +75,15 @@ fun TamheroMarkdownView(
                         fontSize = fontSize,
                         fontWeight = FontWeight.Bold,
                         color = headerColor,
-                        modifier = Modifier.padding(top = 4.dp, bottom = 2.dp)
+                        modifier = Modifier.padding(top = 4.dp, bottom = 4.dp)
                     )
                 }
 
                 is MarkdownBlock.Paragraph -> {
                     Text(
                         text = parseMarkdownInline(block.text, baseColor, accentColor, isDark),
-                        fontSize = 13.sp,
-                        lineHeight = 19.sp,
+                        fontSize = 16.sp,
+                        lineHeight = 25.sp,
                         color = baseColor
                     )
                 }
@@ -107,20 +92,20 @@ fun TamheroMarkdownView(
                     Row(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .padding(start = 2.dp),
+                            .padding(start = 4.dp),
                         verticalAlignment = Alignment.Top
                     ) {
                         Box(
                             modifier = Modifier
-                                .padding(top = 7.dp)
+                                .padding(top = 8.dp)
                                 .size(5.dp)
                                 .background(accentColor, CircleShape)
                         )
                         Spacer(modifier = Modifier.width(8.dp))
                         Text(
                             text = parseMarkdownInline(block.text, baseColor, accentColor, isDark),
-                            fontSize = 13.sp,
-                            lineHeight = 19.sp,
+                            fontSize = 16.sp,
+                            lineHeight = 25.sp,
                             color = baseColor,
                             modifier = Modifier.weight(1f)
                         )
@@ -131,20 +116,20 @@ fun TamheroMarkdownView(
                     Row(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .padding(start = 2.dp),
+                            .padding(start = 4.dp),
                         verticalAlignment = Alignment.Top
                     ) {
                         Text(
                             text = "${block.number}.",
-                            fontSize = 12.sp,
+                            fontSize = 14.sp,
                             fontWeight = FontWeight.Bold,
                             color = accentColor,
-                            modifier = Modifier.width(22.dp)
+                            modifier = Modifier.width(26.dp)
                         )
                         Text(
                             text = parseMarkdownInline(block.text, baseColor, accentColor, isDark),
-                            fontSize = 13.sp,
-                            lineHeight = 19.sp,
+                            fontSize = 16.sp,
+                            lineHeight = 25.sp,
                             color = baseColor,
                             modifier = Modifier.weight(1f)
                         )
@@ -155,7 +140,7 @@ fun TamheroMarkdownView(
                     Row(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .padding(vertical = 2.dp)
+                            .padding(vertical = 4.dp)
                     ) {
                         Box(
                             modifier = Modifier
@@ -165,17 +150,17 @@ fun TamheroMarkdownView(
                         )
                         Spacer(modifier = Modifier.width(8.dp))
                         Surface(
-                            shape = RoundedCornerShape(6.dp),
+                            shape = LabelShape,
                             color = quoteBg,
                             modifier = Modifier.weight(1f)
                         ) {
                             Text(
                                 text = parseMarkdownInline(block.text, baseColor, accentColor, isDark),
                                 fontStyle = FontStyle.Italic,
-                                fontSize = 12.5.sp,
-                                lineHeight = 18.sp,
+                                fontSize = 15.sp,
+                                lineHeight = 23.sp,
                                 color = if (isDark) Color(0xFFCBD5E1) else Color(0xFF334155),
-                                modifier = Modifier.padding(horizontal = 8.dp, vertical = 6.dp)
+                                modifier = Modifier.padding(horizontal = 8.dp, vertical = 8.dp)
                             )
                         }
                     }
@@ -183,7 +168,7 @@ fun TamheroMarkdownView(
 
                 is MarkdownBlock.ExamTip -> {
                     Surface(
-                        shape = RoundedCornerShape(8.dp),
+                        shape = LabelShape,
                         color = if (isDark) Color(0xFF78350F).copy(alpha = 0.25f) else Color(0xFFFEF3C7),
                         border = androidx.compose.foundation.BorderStroke(
                             1.dp,
@@ -194,28 +179,28 @@ fun TamheroMarkdownView(
                             .padding(vertical = 4.dp)
                     ) {
                         Row(
-                            modifier = Modifier.padding(10.dp),
+                            modifier = Modifier.padding(8.dp),
                             verticalAlignment = Alignment.Top
                         ) {
                             Icon(
                                 imageVector = Icons.Default.Lightbulb,
-                                contentDescription = "Exam Tip",
+                                contentDescription = null,
                                 tint = if (isDark) Color(0xFFFBBF24) else Color(0xFFD97706),
                                 modifier = Modifier.size(16.dp)
                             )
                             Spacer(modifier = Modifier.width(8.dp))
                             Column(modifier = Modifier.weight(1f)) {
                                 Text(
-                                    text = "HIGH-YIELD EXAM TIP",
-                                    fontSize = 11.sp,
+                                    text = "Exam tip",
+                                    fontSize = 14.sp,
                                     fontWeight = FontWeight.Bold,
                                     color = if (isDark) Color(0xFFFBBF24) else Color(0xFFB45309)
                                 )
-                                Spacer(modifier = Modifier.height(2.dp))
+                                Spacer(modifier = Modifier.height(4.dp))
                                 Text(
                                     text = parseMarkdownInline(block.text, baseColor, accentColor, isDark),
-                                    fontSize = 12.sp,
-                                    lineHeight = 17.sp,
+                                    fontSize = 14.sp,
+                                    lineHeight = 21.sp,
                                     color = if (isDark) TextLight else Color(0xFF78350F)
                                 )
                             }
@@ -225,17 +210,17 @@ fun TamheroMarkdownView(
 
                 is MarkdownBlock.CodeBlock -> {
                     Surface(
-                        shape = RoundedCornerShape(8.dp),
+                        shape = LabelShape,
                         color = if (isDark) Color(0xFF0F172A) else Color(0xFF1E293B),
                         modifier = Modifier
                             .fillMaxWidth()
                             .padding(vertical = 4.dp)
                     ) {
-                        Column(modifier = Modifier.padding(10.dp)) {
+                        Column(modifier = Modifier.padding(8.dp)) {
                             if (block.language.isNotBlank()) {
                                 Text(
-                                    text = block.language.uppercase(),
-                                    fontSize = 10.sp,
+                                    text = block.language,
+                                    fontSize = 12.sp,
                                     fontWeight = FontWeight.Bold,
                                     color = HolographicAqua
                                 )
@@ -244,8 +229,8 @@ fun TamheroMarkdownView(
                             Text(
                                 text = block.code,
                                 fontFamily = FontFamily.Monospace,
-                                fontSize = 12.sp,
-                                lineHeight = 16.sp,
+                                fontSize = 14.sp,
+                                lineHeight = 20.sp,
                                 color = Color(0xFFE2E8F0)
                             )
                         }
@@ -253,21 +238,17 @@ fun TamheroMarkdownView(
                 }
 
                 MarkdownBlock.Divider -> {
-                    HorizontalDivider(
-                        thickness = 0.8.dp,
-                        color = if (isDark) Color(0xFF334155) else Color(0xFFE2E8F0),
-                        modifier = Modifier.padding(vertical = 4.dp)
-                    )
+                    Spacer(Modifier.height(8.dp))
                 }
 
                 is MarkdownBlock.Table -> {
                     Surface(
-                        shape = RoundedCornerShape(8.dp),
+                        shape = LabelShape,
                         color = if (isDark) Color(0xFF1E293B).copy(alpha = 0.6f) else Color(0xFFF8FAFC),
                         border = BorderStroke(1.dp, if (isDark) Color(0xFF334155) else Color(0xFFE2E8F0)),
                         modifier = Modifier
                             .fillMaxWidth()
-                            .padding(vertical = 6.dp)
+                            .padding(vertical = 8.dp)
                     ) {
                         Column(
                             modifier = Modifier
@@ -284,7 +265,7 @@ fun TamheroMarkdownView(
                                         Text(
                                             text = parseMarkdownInline(header, accentColor, accentColor, isDark),
                                             fontWeight = FontWeight.Bold,
-                                            fontSize = 12.sp,
+                                            fontSize = 14.sp,
                                             color = if (isDark) EmeraldLight else EmeraldDark,
                                             modifier = Modifier
                                                 .widthIn(min = 90.dp)
@@ -301,13 +282,13 @@ fun TamheroMarkdownView(
                                 Row(
                                     modifier = Modifier
                                         .background(rowBg)
-                                        .padding(horizontal = 12.dp, vertical = 6.dp)
+                                        .padding(horizontal = 12.dp, vertical = 8.dp)
                                 ) {
                                     row.forEach { cell ->
                                         Text(
                                             text = parseMarkdownInline(cell, baseColor, accentColor, isDark),
-                                            fontSize = 12.sp,
-                                            lineHeight = 16.sp,
+                                            fontSize = 14.sp,
+                                            lineHeight = 20.sp,
                                             color = baseColor,
                                             modifier = Modifier
                                                 .widthIn(min = 90.dp)

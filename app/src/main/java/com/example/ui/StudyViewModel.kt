@@ -7,13 +7,18 @@ import androidx.lifecycle.viewModelScope
 import com.example.data.*
 import com.example.ui.api.ActivateRequest
 import com.example.ui.api.TinatApiClient
-import com.example.ui.tools.ai.LearningContext
+import com.example.ui.tools.FocusTimer
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.*
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeoutOrNull
+import java.io.File
+import java.time.DayOfWeek
+import java.time.LocalDate
+import java.time.ZoneId
+import java.time.temporal.TemporalAdjusters
 
 private const val DAILY_BONUS_XP = 50
 
@@ -25,9 +30,11 @@ sealed interface ActivationState {
 }
 
 // Long enough to see that the code is being checked, even on a very fast connection
-private const val MIN_CHECKING_MS = 900L
+private const val MIN_CHECKING_MS = 400L
 
 data class SubjectContent(val notes: Int, val questions: Int, val flashcards: Int)
+
+class UndoOffer(val messageKey: String, val onExpire: () -> Unit, val restore: () -> Unit)
 
 class StudyViewModel(application: Application) : AndroidViewModel(application) {
 
@@ -41,8 +48,7 @@ class StudyViewModel(application: Application) : AndroidViewModel(application) {
 
     // Student Tools UI State
     val isToolsSidebarOpen = MutableStateFlow(false)
-    val activeToolScreen = MutableStateFlow<String?>(null) // "timer_tasks", "calendar", "grades", "scanner"
-    val activeLearningContext = MutableStateFlow<LearningContext?>(null)
+    val activeToolScreen = MutableStateFlow<String?>(null) // "timer_tasks", "calendar", "grades", "photo_pdf", "photo_text"
 
     // Student Tools Reactive Flows
     val calendarEvents = studentToolsRepo.allCalendarEvents.stateIn(
@@ -51,26 +57,43 @@ class StudyViewModel(application: Application) : AndroidViewModel(application) {
     val studyTasks = studentToolsRepo.allTasks.stateIn(
         viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList()
     )
-    val studyGoals = studentToolsRepo.allGoals.stateIn(
-        viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList()
-    )
     val gradeCourses = studentToolsRepo.allGradeCourses.stateIn(
         viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList()
     )
     val gradeAssessments = studentToolsRepo.allAssessments.stateIn(
         viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList()
     )
-    val scannedDocs = studentToolsRepo.allScannedDocuments.stateIn(
+    val savedTexts = studentToolsRepo.allScannedDocuments.stateIn(
         viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList()
     )
 
+    /** Minutes studied with the timer since Monday. */
+    val weekMinutes = studentToolsRepo.allStudySessions.map { sessions ->
+        val monday = LocalDate.now().with(TemporalAdjusters.previousOrSame(DayOfWeek.MONDAY))
+            .atStartOfDay(ZoneId.systemDefault()).toInstant().toEpochMilli()
+        sessions.filter { it.timestamp >= monday }.sumOf { it.durationMinutes }
+    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), 0)
+    val weekGoalHours = MutableStateFlow(sharedPrefs.getInt("week_goal_hours", 7))
+
+    val focusTimer = MutableStateFlow(
+        FocusTimer(
+            subject = sharedPrefs.getString("timer_subject", "") ?: "",
+            minutes = sharedPrefs.getInt("timer_minutes", 25),
+            leftMs = sharedPrefs.getLong("timer_left", 25 * 60_000L),
+            endsAt = sharedPrefs.getLong("timer_ends_at", 0L).takeIf { it > 0L }
+        )
+    )
+    private var focusTimerJob: Job? = null
+
+    /** Photos waiting to become a PDF. */
+    val pdfPhotos = MutableStateFlow<List<File>>(emptyList())
+
     init {
+        watchTimer()
         viewModelScope.launch {
-            try {
-                val currentEpochDay = System.currentTimeMillis() / (1000 * 60 * 60 * 24)
-                studentToolsRepo.seedInitialDataIfEmpty(currentEpochDay)
-            } catch (t: Throwable) {
-                android.util.Log.e("StudyViewModel", "Error seeding initial tools data: ${t.message}", t)
+            if (!sharedPrefs.getBoolean("tool_samples_removed", false)) {
+                studentToolsRepo.removeSampleData()
+                sharedPrefs.edit().putBoolean("tool_samples_removed", true).apply()
             }
         }
         try {
@@ -82,75 +105,6 @@ class StudyViewModel(application: Application) : AndroidViewModel(application) {
             NotificationHelper.scheduleDailyStudyReminders(application)
         } catch (t: Throwable) {
             android.util.Log.e("StudyViewModel", "Error initializing streak/reminders: ${t.message}", t)
-        }
-    }
-
-    fun deriveActiveLearningContext(): LearningContext {
-        val existing = activeLearningContext.value
-        if (existing != null) return existing
-
-        val sub = activeSubject.value
-        val currentCourseName = sub?.name ?: ""
-        val currentCourseId = sub?.id ?: ""
-
-        return when {
-            showNotesView.value -> {
-                val currentNote = activeNotes.value.getOrNull(activeNoteIndex.value)
-                LearningContext(
-                    courseId = currentCourseId,
-                    courseName = currentCourseName,
-                    topicId = currentNote?.id ?: "",
-                    topicName = currentNote?.title ?: currentCourseName,
-                    contentId = currentNote?.id ?: "",
-                    contentText = currentNote?.content ?: "",
-                    contentType = "notes",
-                    gradeLevel = currentNote?.gradeLevel ?: "Grade 9-12"
-                )
-            }
-            showContentPlayView.value && activeExamMode.value == "practice" -> {
-                val currentQ = activeQuestions.value.getOrNull(currentQuestionIndex.value)
-                val options = listOfNotNull(
-                    currentQ?.optionA?.let { "A) $it" },
-                    currentQ?.optionB?.let { "B) $it" },
-                    currentQ?.optionC?.let { "C) $it" },
-                    currentQ?.optionD?.let { "D) $it" }
-                )
-                LearningContext(
-                    courseId = currentCourseId,
-                    courseName = currentCourseName,
-                    topicId = currentQ?.id ?: "",
-                    topicName = "${currentCourseName} Practice Question #${currentQuestionIndex.value + 1}",
-                    contentId = currentQ?.id ?: "",
-                    contentType = "practice",
-                    question = currentQ?.questionText ?: "",
-                    questionOptions = options,
-                    correctAnswer = currentQ?.correctOption ?: "",
-                    explanation = currentQ?.explanation ?: "",
-                    gradeLevel = "Grade 9-12"
-                )
-            }
-            currentTab.value == "flashcards" || showFlashcardSubjectDetailId.value != null -> {
-                val currentCard = activeFlashcards.value.getOrNull(currentFlashcardIndex.value)
-                LearningContext(
-                    courseId = currentCourseId,
-                    courseName = currentCourseName,
-                    topicId = currentCard?.id ?: "",
-                    topicName = "${currentCourseName} Flashcard #${currentFlashcardIndex.value + 1}",
-                    contentId = currentCard?.id ?: "",
-                    contentType = "flashcard",
-                    flashcardFront = currentCard?.front ?: "",
-                    flashcardBack = currentCard?.back ?: "",
-                    gradeLevel = currentCard?.gradeLevel ?: "Grade 9-12"
-                )
-            }
-            else -> {
-                LearningContext(
-                    courseId = currentCourseId,
-                    courseName = currentCourseName,
-                    topicName = currentCourseName,
-                    contentType = "general"
-                )
-            }
         }
     }
 
@@ -171,35 +125,15 @@ class StudyViewModel(application: Application) : AndroidViewModel(application) {
         activeToolScreen.value = null
     }
 
-    fun openStudentTools(tab: String) {
-        activeLearningContext.value = deriveActiveLearningContext()
-        isToolsSidebarOpen.value = false
-        openToolScreen(tab)
-    }
-
-    fun updateActiveCourseInContext(newCourseName: String) {
-        val current = activeLearningContext.value ?: deriveActiveLearningContext()
-        val matchedSub = subjects.value.firstOrNull { it.name.equals(newCourseName, ignoreCase = true) }
-        activeLearningContext.value = current.copy(
-            courseName = newCourseName,
-            courseId = matchedSub?.id ?: current.courseId,
-            topicName = if (current.topicName == current.courseName || current.contentType == "general") newCourseName else current.topicName
-        )
-        if (matchedSub != null) {
-            activeSubject.value = matchedSub
-        }
-    }
-
     fun addCalendarEvent(event: StudentCalendarEvent) {
         viewModelScope.launch {
             studentToolsRepo.insertCalendarEvent(event)
         }
     }
 
-    fun deleteCalendarEvent(id: String) {
-        viewModelScope.launch {
-            studentToolsRepo.deleteCalendarEvent(id)
-        }
+    fun deleteCalendarEvent(event: StudentCalendarEvent) {
+        viewModelScope.launch { studentToolsRepo.deleteCalendarEvent(event.id) }
+        offerUndo { addCalendarEvent(event) }
     }
 
     fun addTask(task: StudyTask) {
@@ -214,10 +148,9 @@ class StudyViewModel(application: Application) : AndroidViewModel(application) {
         }
     }
 
-    fun deleteTask(id: String) {
-        viewModelScope.launch {
-            studentToolsRepo.deleteTask(id)
-        }
+    fun deleteTask(task: StudyTask) {
+        viewModelScope.launch { studentToolsRepo.deleteTask(task.id) }
+        offerUndo { addTask(task) }
     }
 
     fun addGradeCourse(course: GradeCourse) {
@@ -238,35 +171,122 @@ class StudyViewModel(application: Application) : AndroidViewModel(application) {
         }
     }
 
-    fun deleteGradeAssessment(assessmentId: String) {
-        viewModelScope.launch {
-            studentToolsRepo.deleteAssessment(assessmentId)
-        }
+    fun deleteGradeAssessment(assessment: GradeAssessment) {
+        viewModelScope.launch { studentToolsRepo.deleteAssessment(assessment.id) }
+        offerUndo { addGradeAssessment(assessment) }
     }
 
-    fun logCompletedStudySession(subject: String, minutes: Int) {
-        viewModelScope.launch {
-            studentToolsRepo.logStudySession(subject, minutes)
-            // Also increment weekly goal hours
-            val goals = studyGoals.value
-            val hourGoal = goals.firstOrNull { it.period == "Weekly" && it.targetHours > 0 }
-            if (hourGoal != null) {
-                val updatedHours = hourGoal.currentHours + (minutes / 60.0f)
-                studentToolsRepo.updateGoalProgress(hourGoal.id, updatedHours, hourGoal.currentQuestions)
+    fun setWeekGoal(hours: Int) {
+        weekGoalHours.value = hours.coerceIn(1, 60)
+        sharedPrefs.edit().putInt("week_goal_hours", weekGoalHours.value).apply()
+    }
+
+    private fun setTimer(timer: FocusTimer) {
+        focusTimer.value = timer
+        sharedPrefs.edit()
+            .putString("timer_subject", timer.subject)
+            .putInt("timer_minutes", timer.minutes)
+            .putLong("timer_left", timer.leftMs)
+            .putLong("timer_ends_at", timer.endsAt ?: 0L)
+            .apply()
+        watchTimer()
+    }
+
+    fun chooseTimer(minutes: Int) = setTimer(FocusTimer(focusTimer.value.subject, minutes)).also { NotificationHelper.cancelTimerEnd(getApplication()) }
+
+    fun chooseTimerSubject(subject: String) = setTimer(focusTimer.value.copy(subject = subject))
+
+    fun startTimerSession() {
+        val timer = focusTimer.value.start(System.currentTimeMillis())
+        setTimer(timer)
+        fun t(key: String) = TranslationManager.get(key, currentLanguage.value)
+        NotificationHelper.scheduleTimerEnd(getApplication(), timer.endsAt!!, t("timer_done"), t("timer_done_note").replace("{n}", "${timer.minutes}"))
+    }
+
+    fun pauseTimerSession() {
+        NotificationHelper.cancelTimerEnd(getApplication())
+        setTimer(focusTimer.value.pause(System.currentTimeMillis()))
+    }
+
+    fun resetTimerSession() {
+        NotificationHelper.cancelTimerEnd(getApplication())
+        setTimer(focusTimer.value.reset())
+    }
+
+    /** Waits for a running timer, also one that was started before the app was closed. */
+    private fun watchTimer() {
+        focusTimerJob?.cancel()
+        val timer = focusTimer.value
+        val endsAt = timer.endsAt ?: return
+        // Not Main.immediate: this can be called while the view model is still being built
+        focusTimerJob = viewModelScope.launch(Dispatchers.Main) {
+            while (!timer.isDone(System.currentTimeMillis())) delay(timer.leftAt(System.currentTimeMillis()).coerceIn(1L, 1000L))
+            studentToolsRepo.logStudySession(timer.subject, timer.minutes, endsAt)
+            // When the app was asleep the phone's alarm has already told the student
+            if (System.currentTimeMillis() - endsAt < 5_000L) {
+                NotificationHelper.endTimerNow(getApplication())
+                successMessage.value = "timer_done"
             }
+            focusTimerJob = null
+            setTimer(timer.reset())
         }
     }
 
-    fun saveScannedDoc(title: String, pageCount: Int, text: String) {
-        viewModelScope.launch {
-            studentToolsRepo.saveScannedDocument(title, pageCount, text)
-        }
+    fun saveText(title: String, text: String) {
+        viewModelScope.launch { studentToolsRepo.saveScannedDocument(title, 1, text) }
     }
 
-    fun deleteScannedDoc(id: String) {
-        viewModelScope.launch {
-            studentToolsRepo.deleteScannedDocument(id)
-        }
+    fun deleteSavedText(document: ScannedDocument) {
+        viewModelScope.launch { studentToolsRepo.deleteScannedDocument(document.id) }
+        offerUndo { viewModelScope.launch { studentToolsRepo.restoreScannedDocument(document) } }
+    }
+
+    fun removePdfPhoto(photo: File) {
+        val index = pdfPhotos.value.indexOf(photo)
+        if (index < 0) return
+        pdfPhotos.value -= photo
+        offerUndo(onExpire = { photo.delete() }) { pdfPhotos.value = pdfPhotos.value.toMutableList().apply { add(index.coerceAtMost(size), photo) } }
+    }
+
+    /** What was just removed and can still come back. */
+    val undoOffer = MutableStateFlow<UndoOffer?>(null)
+
+    fun offerUndo(messageKey: String = "undo_deleted", onExpire: () -> Unit = {}, restore: () -> Unit) {
+        undoOffer.value?.onExpire?.invoke()
+        undoOffer.value = UndoOffer(messageKey, onExpire, restore)
+    }
+
+    /** Takes something off the saved list, and puts it back when the student changes their mind. */
+    fun unsave(toggle: () -> Unit) {
+        toggle()
+        offerUndo("undo_unsaved") { toggle() }
+    }
+
+    /** From an empty saved page straight to the courses. */
+    fun browseCourses() {
+        listOf(showSavedMaterialPickerModal, showSavedNotesModal, showSavedQuestionsModal, showSavedFlashcardsModal, showSavedTextbooksModal).forEach { it.value = false }
+        currentTab.value = "home"
+    }
+
+    /** One level up from a note: the contents of its course. */
+    fun backToContents() {
+        showNotesView.value = false
+        showNotesTableOfContents.value = true
+    }
+
+    fun undo() {
+        val offer = undoOffer.value ?: return
+        undoOffer.value = null
+        offer.restore()
+    }
+
+    fun endUndo(offer: UndoOffer) {
+        if (undoOffer.compareAndSet(offer, null)) offer.onExpire()
+    }
+
+    /** Puts a week plan in the calendar in place of the plan that was there. */
+    fun saveWeekPlan(events: List<StudentCalendarEvent>) {
+        viewModelScope.launch { studentToolsRepo.replaceWeekPlan(events, LocalDate.now().toEpochDay()) }
     }
 
     // Translation Language state flow ("en", "am", "om", "so", "ti")
@@ -442,7 +462,6 @@ class StudyViewModel(application: Application) : AndroidViewModel(application) {
 
     // Tool package picker
     val searchQuery = MutableStateFlow("")
-    val packageAccordionExpanded = MutableStateFlow(false)
     val enrollmentConfirmationPackage = MutableStateFlow<String?>(null) // Contains package ID like "euee", "grade12"
 
     // Subject operations
@@ -455,7 +474,7 @@ class StudyViewModel(application: Application) : AndroidViewModel(application) {
         else repository.getAnalyzedVideos(subject.id)
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
 
-    val selectedGradeFilter = MutableStateFlow("Grade 9") // "Grade 9", "Grade 10", "Grade 11", "Grade 12"
+    val selectedGradeFilter = MutableStateFlow("All") // "All", "Grade 9", "Grade 10", "Grade 11", "Grade 12"
 
     // Notes reading view
     private val rawNotes = activeSubject.flatMapLatest { subject ->
@@ -477,6 +496,20 @@ class StudyViewModel(application: Application) : AndroidViewModel(application) {
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
 
     val activeNoteIndex = MutableStateFlow(0)
+
+    /** "white", "sepia" or "dark"; empty follows the app theme. */
+    val readerPaper = MutableStateFlow(sharedPrefs.getString("reader_paper", "") ?: "")
+    val readerTextScale = MutableStateFlow(sharedPrefs.getFloat("reader_text_scale", 1f))
+
+    fun setReaderPaper(paper: String) {
+        readerPaper.value = paper
+        sharedPrefs.edit().putString("reader_paper", paper).apply()
+    }
+
+    fun setReaderTextScale(scale: Float) {
+        readerTextScale.value = (Math.round(scale * 10) / 10f).coerceIn(0.8f, 1.8f)
+        sharedPrefs.edit().putFloat("reader_text_scale", readerTextScale.value).apply()
+    }
     val showNotesView = MutableStateFlow(false)
     val showNotesTableOfContents = MutableStateFlow(false)
 
@@ -517,6 +550,17 @@ class StudyViewModel(application: Application) : AndroidViewModel(application) {
         if (grade == "All") cardsList
         else cardsList.filter { it.gradeLevel.equals(grade, ignoreCase = true) || it.gradeLevel == "General" }
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
+
+    /** Every card of the open subject; null while they load. */
+    val subjectFlashcards: StateFlow<List<Flashcard>?> = activeSubject.flatMapLatest { subject ->
+        if (subject == null) flowOf(null)
+        else repository.getFlashcardsBySubject(subject.id).map<List<Flashcard>, List<Flashcard>?> { it }.onStart { emit(null) }
+    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), null)
+
+    /** Number of cards per subject; null while they are counted. */
+    val flashcardTotals: StateFlow<Map<String, Int>?> = repository.getFlashcardTotals()
+        .map<List<FlashcardTotals>, Map<String, Int>?> { rows -> rows.associate { it.subjectId to it.total } }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), null)
 
     /** What the chosen subject really contains; null while it is being counted. */
     val subjectContent: StateFlow<SubjectContent?> = activeSubject.flatMapLatest { subject ->
@@ -579,6 +623,7 @@ class StudyViewModel(application: Application) : AndroidViewModel(application) {
     val showSavedFlashcardsModal = MutableStateFlow(false)
     val showSavedQuestionsModal = MutableStateFlow(false)
     val showSavedMaterialPickerModal = MutableStateFlow(false)
+    val showSavedTextbooksModal = MutableStateFlow(false)
 
     // Full content of the items the student saved, across all subjects
     val savedNotes: StateFlow<List<SubjectNote>> = savedNotesSet
@@ -684,46 +729,97 @@ class StudyViewModel(application: Application) : AndroidViewModel(application) {
         return "TH-$randomChars"
     }
 
-    fun createPurchaseRequest(product: Product, payerName: String = "") {
-        viewModelScope.launch(Dispatchers.IO) {
-            val ref = generatePurchaseReference()
-            val req = PurchaseRequest(
-                reference = ref,
-                productId = product.id,
-                category = product.category,
-                stream = product.stream,
-                academicYear = product.academicYear,
-                department = product.department,
-                plan = product.plan,
-                amount = product.amount ?: 0,
-                currency = product.currency,
-                language = currentLanguage.value,
-                status = "pending",
-                payerName = payerName,
-                createdAtMillis = System.currentTimeMillis()
-            )
-            repository.savePurchaseRequest(req)
-            purchaseRequest.value = req
+    private var isOrderOnServer = false
 
+    /** Makes the order for exactly this product and opens its payment page. */
+    fun placeOrder(product: Product) {
+        val amount = product.amount ?: return
+        if (product.category == "university") {
+            saveDepartmentSetup(ProductCatalog.departmentNames[product.department].orEmpty(), "Year ${product.academicYear}")
+        }
+        when (product.plan) {
+            "sem1", "sem2" -> setSemesterFilter(product.plan)
+            "full_year" -> setSemesterFilter("all")
+        }
+        val order = PurchaseRequest(
+            reference = generatePurchaseReference(),
+            productId = product.id,
+            category = product.category,
+            stream = product.stream,
+            academicYear = product.academicYear,
+            department = product.department,
+            plan = product.plan,
+            amount = amount,
+            currency = product.currency,
+            language = currentLanguage.value
+        )
+        isOrderOnServer = false
+        // Set right away, so the page can never show the price of an earlier order
+        purchaseRequest.value = order
+        activationErrorMessage.value = null
+        showFreeTrialPaywall.value = false
+        enrollmentConfirmationPackage.value = null
+        showPaymentVerificationScreen.value = true
+        sendOrder(order)
+    }
+
+    /** The order may have been made offline; the payment bot has to know it before it opens. */
+    fun sendOrderAgainIfNeeded() {
+        if (!isOrderOnServer) purchaseRequest.value?.let(::sendOrder)
+    }
+
+    private fun sendOrder(order: PurchaseRequest) {
+        viewModelScope.launch(Dispatchers.IO) {
+            repository.savePurchaseRequest(order)
             try {
-                val dto = com.example.ui.api.PurchaseRequestDto(
-                    reference = req.reference,
-                    productId = req.productId,
-                    category = req.category,
-                    stream = req.stream,
-                    academicYear = req.academicYear,
-                    department = req.department,
-                    plan = req.plan,
-                    amount = req.amount,
-                    currency = req.currency,
-                    language = req.language
+                val response = TinatApiClient.apiService.createPurchaseRequest(
+                    com.example.ui.api.PurchaseRequestDto(
+                        reference = order.reference,
+                        productId = order.productId,
+                        category = order.category,
+                        stream = order.stream,
+                        academicYear = order.academicYear,
+                        department = order.department,
+                        plan = order.plan,
+                        amount = order.amount,
+                        currency = order.currency,
+                        language = order.language
+                    )
                 )
-                TinatApiClient.apiService.createPurchaseRequest(dto)
+                val body = response.body()
+                if (response.isSuccessful && body?.success == true && purchaseRequest.value?.reference == order.reference) {
+                    isOrderOnServer = true
+                    val serverPrice = body.amount
+                    if (serverPrice != null && serverPrice != order.amount) {
+                        val updated = order.copy(amount = serverPrice)
+                        purchaseRequest.value = updated
+                        repository.savePurchaseRequest(updated)
+                    }
+                }
+            } catch (e: kotlinx.coroutines.CancellationException) {
+                throw e
             } catch (e: Exception) {
-                // Ignore network failure when sending purchase request to backend; request saved locally
+                android.util.Log.w("StudyViewModel", "Order not sent yet: ${e.message}")
             }
         }
     }
+
+    /** The subjects [product] opens, leaving out those that have no notes or questions yet. */
+    fun subjectsWithLessons(product: Product): kotlinx.coroutines.flow.Flow<List<String>> =
+        combine(repository.subjects, repository.getNoteKeys(), repository.getQuestionKeys()) { subjects, notes, questions ->
+            val filled = notes.mapTo(HashSet()) { it.subjectId }.apply { questions.mapTo(this) { it.subjectId } }
+            // EUEE opens both streams, but the student ordered one of them
+            val packages = if (product.category == "euee") setOf(product.id)
+                else product.entitlementIds().flatMapTo(HashSet()) { ProductCatalog.packagesUnlockedBy(it) }
+            subjects.filter { subject ->
+                val opened = when (product.category) {
+                    "freshman" -> ProductCatalog.requiredProductForSubject(subject.id, subject.packageId) in product.entitlementIds()
+                    "university" -> false // its courses are not separate subjects in the database
+                    else -> subject.packageId in packages
+                }
+                opened && subject.id in filled
+            }.map { it.name.substringBefore(" – ") }
+        }
 
     val isSplashChecking = MutableStateFlow(true)
 
@@ -852,23 +948,16 @@ class StudyViewModel(application: Application) : AndroidViewModel(application) {
 
     fun finishExam() {
         stopTimer()
-        viewModelScope.launch {
-            val questions = activeQuestions.value
-            var correct = 0
-            val answers = userSelectedAnswers.value
-            questions.forEach { q ->
-                if (answers[q.id] == q.correctOption) {
-                    correct++
-                }
-            }
-            correctAnswersCount.value = correct
-            questionsCount.value = questions.size
-            val pct = if (questions.isNotEmpty()) (correct * 100) / questions.size else 0
-            calculatedScorePercent.value = pct
-
-            repository.incrementExamScore(correct * 10)
-            showScoreResultModal.value = true
-        }
+        val answers = userSelectedAnswers.value
+        // Stopping early scores the questions the student reached, not the whole list
+        val reached = maxOf(currentQuestionIndex.value, activeQuestions.value.indexOfLast { it.id in answers })
+        val questions = activeQuestions.value.take(reached + 1)
+        val correct = questions.count { answers[it.id] == it.correctOption }
+        correctAnswersCount.value = correct
+        questionsCount.value = questions.size
+        calculatedScorePercent.value = if (questions.isNotEmpty()) (correct * 100) / questions.size else 0
+        showScoreResultModal.value = true
+        viewModelScope.launch { repository.incrementExamScore(correct * 10) }
     }
 
     // Free Trial Limitation Checking Logic
@@ -876,7 +965,7 @@ class StudyViewModel(application: Application) : AndroidViewModel(application) {
         if (isSubjectLocked(subject)) {
             val pkgId = subject.packageId
             // Block access and show custom upgrade premium dialogue!
-            paywallPackageIdForUpgrade.value = if (pkgId.startsWith("euee")) "euee" else pkgId
+            paywallPackageIdForUpgrade.value = pkgId
             showFreeTrialPaywall.value = true
             return false
         }
@@ -982,7 +1071,7 @@ class StudyViewModel(application: Application) : AndroidViewModel(application) {
         if (sub == null) return
         if (isSubjectLocked(sub)) {
             showStudyOptionsModal.value = false
-            paywallPackageIdForUpgrade.value = if (sub.packageId.startsWith("euee")) "euee" else sub.packageId
+            paywallPackageIdForUpgrade.value = sub.packageId
             showFreeTrialPaywall.value = true
             return
         }
@@ -1047,25 +1136,26 @@ class StudyViewModel(application: Application) : AndroidViewModel(application) {
             .apply()
     }
 
-    fun navigateToSourceNote(subjectId: String, grade: String, unitSnippet: String) {
+    fun navigateToSourceNote(subjectId: String, grade: String, unit: String) {
         viewModelScope.launch {
-            val sub = subjects.value.find { it.id == subjectId } ?: activeSubject.value
-            if (sub != null) {
-                activeSubject.value = sub
-                if (grade.isNotBlank()) {
-                    selectedGradeFilter.value = grade
-                }
-                val notes = repository.getNotesBySubject(sub.id).firstOrNull() ?: emptyList()
-                val targetIndex = notes.indexOfFirst {
-                    it.unit.contains(unitSnippet, ignoreCase = true) ||
-                    it.title.contains(unitSnippet, ignoreCase = true) ||
-                    unitSnippet.contains(it.unit, ignoreCase = true)
-                }.coerceAtLeast(0)
-                activeNoteIndex.value = targetIndex
-                showNotesTableOfContents.value = false
-                showNotesView.value = true
+            val sub = subjects.value.find { it.id == subjectId } ?: activeSubject.value ?: return@launch
+            val unitNumber = unit.filter(Char::isDigit)
+            openNote(sub) { note ->
+                (!grade.startsWith("Grade") || note.gradeLevel == grade) &&
+                    Regex("""(?:Unit|Chapter)\s*(\d+)""", RegexOption.IGNORE_CASE).find("${note.unit} ${note.title}")?.groupValues?.get(1) == unitNumber
             }
         }
+    }
+
+    /** Opens the first note that matches, counted in the same order as the reader shows them. */
+    private suspend fun openNote(subject: StudySubject, matches: (SubjectNote) -> Boolean) {
+        activeSubject.value = subject
+        selectedGradeFilter.value = "All"
+        val notes = sortNotesByUnitAndSection(repository.getNotesBySubject(subject.id).firstOrNull() ?: emptyList())
+        activeNoteIndex.value = notes.indexOfFirst(matches).coerceAtLeast(0)
+        showNotesTableOfContents.value = false
+        showStudyOptionsModal.value = false
+        showNotesView.value = true
     }
 
     fun initiateModeSelection(unitName: String = "All") {
@@ -1074,7 +1164,7 @@ class StudyViewModel(application: Application) : AndroidViewModel(application) {
         if (sub == null) return
         if (isSubjectLocked(sub)) {
             showStudyOptionsModal.value = false
-            paywallPackageIdForUpgrade.value = if (sub.packageId.startsWith("euee")) "euee" else sub.packageId
+            paywallPackageIdForUpgrade.value = sub.packageId
             showFreeTrialPaywall.value = true
             return
         }
@@ -1094,7 +1184,7 @@ class StudyViewModel(application: Application) : AndroidViewModel(application) {
         if (subject != null) {
             if (isSubjectLocked(subject)) {
                 showStudyOptionsModal.value = false
-                paywallPackageIdForUpgrade.value = if (subject.packageId.startsWith("euee")) "euee" else subject.packageId
+                paywallPackageIdForUpgrade.value = subject.packageId
                 showFreeTrialPaywall.value = true
                 return
             }
@@ -1110,7 +1200,7 @@ class StudyViewModel(application: Application) : AndroidViewModel(application) {
         val sub = activeSubject.value
         if (sub != null && isSubjectLocked(sub)) {
             showModeSelectionModal.value = false
-            paywallPackageIdForUpgrade.value = if (sub.packageId.startsWith("euee")) "euee" else sub.packageId
+            paywallPackageIdForUpgrade.value = sub.packageId
             showFreeTrialPaywall.value = true
             return
         }
@@ -1152,20 +1242,20 @@ class StudyViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     fun openSavedNote(note: SubjectNote) {
-        val sub = subjects.value.find { it.id == note.subjectId } ?: activeSubject.value
-        if (sub != null) {
-            activeSubject.value = sub
-            selectedGradeFilter.value = "All"
-            viewModelScope.launch {
-                val subNotes = repository.getNotesBySubject(sub.id).firstOrNull() ?: emptyList()
-                val idx = subNotes.indexOfFirst { it.id == note.id }
-                activeNoteIndex.value = if (idx >= 0) idx else 0
-                showSavedNotesModal.value = false
-                showSavedMaterialPickerModal.value = false
-                showStudyOptionsModal.value = false
-                showNotesView.value = true
-            }
-        }
+        val sub = subjects.value.find { it.id == note.subjectId } ?: activeSubject.value ?: return
+        showSavedNotesModal.value = false
+        showSavedMaterialPickerModal.value = false
+        viewModelScope.launch { openNote(sub) { it.id == note.id } }
+    }
+
+    /** A saved book page to open first, as file name and page. */
+    val textbookPageToOpen = MutableStateFlow<Pair<String, Int>?>(null)
+
+    fun openSavedTextbookPage(subject: StudySubject, fileName: String, page: Int) {
+        activeSubject.value = subject
+        textbookPageToOpen.value = fileName to page
+        showSavedTextbooksModal.value = false
+        showTextbookReader.value = true
     }
 
     fun selectAnswer(questionId: String, option: String) {
@@ -1247,20 +1337,12 @@ class StudyViewModel(application: Application) : AndroidViewModel(application) {
 
     fun activatePremiumWithRedeemCode(phoneNumber: String, redeemCode: String, packageId: String): Boolean {
         activationErrorMessage.value = null
-        val rawPhone = phoneNumber.trim()
-        val code = redeemCode.trim()
-
-        val cleanDigits = rawPhone.filter { it.isDigit() }
-        if (cleanDigits.length !in 9..15) {
-            activationErrorMessage.value = "Phone number must be between 9 and 15 digits."
+        val phoneToSend = phoneNumberOrNull(phoneNumber)
+        val code = redeemCodeOf(redeemCode)
+        if (phoneToSend == null || code.isEmpty()) {
+            activationErrorMessage.value = TranslationManager.get(if (phoneToSend == null) "error_phone" else "error_code_missing", currentLanguage.value)
             return false
         }
-        if (code.isEmpty()) {
-            activationErrorMessage.value = "Please enter your redeem code."
-            return false
-        }
-
-        val phoneToSend = if (rawPhone.startsWith("+")) "+$cleanDigits" else if (cleanDigits.startsWith("251")) "+$cleanDigits" else cleanDigits
 
         if (activationState.value != null) return false
         activationState.value = ActivationState.Checking

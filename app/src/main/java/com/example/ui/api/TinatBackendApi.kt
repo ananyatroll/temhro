@@ -77,6 +77,8 @@ data class PurchaseRequestDto(
 data class PurchaseRequestResponse(
     @Json(name = "success") val success: Boolean,
     @Json(name = "reference") val reference: String? = null,
+    /** The price the bot will ask for; it can be changed there without a new app version. */
+    @Json(name = "amount") val amount: Int? = null,
     @Json(name = "status") val status: String? = null,
     @Json(name = "error") val error: String? = null
 )

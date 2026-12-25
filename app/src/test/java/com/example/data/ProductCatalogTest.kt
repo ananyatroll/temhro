@@ -76,9 +76,25 @@ class ProductCatalogTest {
             "Political Science and International Relations (PSIR)" to "psir", "Law" to "ethiopian_law"
         )
         departments.forEach { (name, key) ->
-            assertEquals("university_${key}_y3_sem2", ProductCatalog.departmentPurchaseId(name, "Year 3", "sem2"))
+            assertEquals(key, ProductCatalog.departmentKeyFor(name))
+            assertEquals(name, ProductCatalog.departmentNames[key])
+            assertEquals(300, ProductCatalog.get("university_${key}_y3_sem2")?.amount)
+            assertEquals(500, ProductCatalog.get("university_${key}_y3_full_year")?.amount)
         }
-        assertEquals("department", ProductCatalog.departmentPurchaseId("", "Year 3", "sem2"))
+        assertEquals(departments.size, ProductCatalog.departmentNames.size)
+        assertNull(ProductCatalog.get("university_${ProductCatalog.departmentKeyFor("")}_y3_sem2"))
+    }
+
+    @Test
+    fun testOrderOfUseEndsWithTheExitExam() {
+        // COC joins after freshman semester 1 when it goes on sale
+        assertEquals("aau_uat", ProductCatalog.packageAfter("euee"))
+        assertEquals("freshman", ProductCatalog.packageAfter("uat"))
+        assertEquals(if (ProductCatalog.COC_ON_SALE) "coc" else "freshman", ProductCatalog.packageAfter("freshman_sem1"))
+        assertEquals("freshman", ProductCatalog.packageAfter("coc"))
+        assertEquals("department", ProductCatalog.packageAfter("freshman_sem2"))
+        assertEquals("exit_exam", ProductCatalog.packageAfter("university"))
+        assertNull(ProductCatalog.packageAfter("exit_exam"))
     }
 
     @Test

@@ -1,130 +1,52 @@
 package com.example.ui.tools.planner
 
 import com.example.data.StudentCalendarEvent
-import java.util.Locale
+import java.time.LocalDate
+import java.time.LocalTime
 
-data class StudyBlock(
-    val subject: String,
-    val durationMinutes: Int,
-    val activityType: String, // "Concept Review", "Problem Solving", "Practice MCQs", "Flashcards Mastery"
-    val note: String = ""
-)
+/** [activity] is "notes", "questions" or "cards". */
+data class StudyBlock(val subject: String, val activity: String, val start: LocalTime, val minutes: Int)
 
-data class DaySchedule(
-    val dayName: String, // "Monday", "Tuesday", etc.
-    val totalMinutes: Int,
-    val blocks: List<StudyBlock>
-)
-
-data class WeeklyScheduleResult(
-    val title: String,
-    val summary: String,
-    val totalWeeklyHours: Float,
-    val days: List<DaySchedule>
-)
+data class PlannedDay(val date: LocalDate, val blocks: List<StudyBlock>)
 
 object WeeklyPlannerEngine {
+    private const val LONGEST_BLOCK = 45
+    private const val BREAK_MINUTES = 10
+    private val activities = listOf("notes", "questions", "cards")
 
-    val DAYS_OF_WEEK = listOf("Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday")
-
-    fun generatePlan(
+    /** Seven days from [today]. Weak subjects get twice the time, and three times before an exam. */
+    fun plan(
         subjects: List<String>,
         weakSubjects: Set<String>,
-        dailyHours: Float,
-        preferredTime: String,
-        upcomingEvents: List<StudentCalendarEvent>
-    ): WeeklyScheduleResult {
-        val safeSubjects = if (subjects.isNotEmpty()) subjects else listOf("Mathematics", "Physics", "Chemistry", "English")
-        val dailyMinutes = (dailyHours * 60).toInt().coerceIn(60, 360)
+        minutesPerDay: Int,
+        startsAt: LocalTime,
+        events: List<StudentCalendarEvent>,
+        today: LocalDate
+    ): List<PlannedDay> {
+        if (subjects.isEmpty()) return emptyList()
+        val exams = events.filter { isExam(it.eventType) }
+        val blocksPerDay = ((minutesPerDay + LONGEST_BLOCK - 1) / LONGEST_BLOCK).coerceAtLeast(1)
+        val given = subjects.associateWith { 0.0 }.toMutableMap()
+        val turns = mutableMapOf<String, Int>()
 
-        // Identify upcoming high-priority subjects from exams in next 7 days
-        val examSubjects = upcomingEvents
-            .filter { it.eventType.equals("Exam", ignoreCase = true) || it.eventType.equals("Test", ignoreCase = true) }
-            .map { it.subject }
-            .toSet()
-
-        // Prioritize: (1) Exam subjects, (2) Weak subjects, (3) Other subjects
-        val prioritizedList = safeSubjects.sortedWith(
-            compareByDescending<String> { examSubjects.contains(it) }
-                .thenByDescending { weakSubjects.contains(it) }
-        )
-
-        val daysSchedule = mutableListOf<DaySchedule>()
-
-        DAYS_OF_WEEK.forEachIndexed { dayIdx, dayName ->
-            val isWeekend = dayIdx >= 5
-            val effectiveDailyMinutes = if (isWeekend) (dailyMinutes * 0.8f).toInt() else dailyMinutes
-
-            val blocks = mutableListOf<StudyBlock>()
-            var remainingMin = effectiveDailyMinutes
-
-            // Select 2 or 3 distinct subjects for the day to ensure variety
-            val primarySub = prioritizedList[dayIdx % prioritizedList.size]
-            val secondarySub = prioritizedList[(dayIdx + 1) % prioritizedList.size]
-
-            val isWeakOrExam = examSubjects.contains(primarySub) || weakSubjects.contains(primarySub)
-            val primaryMin = if (isWeakOrExam) (remainingMin * 0.55f).toInt() else (remainingMin * 0.45f).toInt()
-            remainingMin -= primaryMin
-
-            blocks.add(
-                StudyBlock(
-                    subject = primarySub,
-                    durationMinutes = primaryMin,
-                    activityType = if (examSubjects.contains(primarySub)) "High-Yield Exam Prep" else "Concept Mastery & Problem Solving",
-                    note = if (weakSubjects.contains(primarySub)) "Priority Focus (Identified Weak Subject)" else "Active Recall"
-                )
-            )
-
-            if (remainingMin >= 30) {
-                val secMin = (remainingMin * 0.65f).toInt()
-                remainingMin -= secMin
-                blocks.add(
-                    StudyBlock(
-                        subject = secondarySub,
-                        durationMinutes = secMin,
-                        activityType = "Lesson Review & Flashcards",
-                        note = "Spaced Repetition"
-                    )
-                )
+        return (0L until 7L).map { offset ->
+            val date = today.plusDays(offset)
+            var time = startsAt
+            var last = ""
+            val blocks = (0 until blocksPerDay).map { index ->
+                val minutes = minutesPerDay / blocksPerDay + if (index < minutesPerDay % blocksPerDay) 1 else 0
+                val subject = subjects.filter { it != last || subjects.size == 1 }.minBy { given.getValue(it) }
+                val examSoon = exams.any { it.subject == subject && it.dateEpochDay - date.toEpochDay() in 0..7 }
+                given[subject] = given.getValue(subject) + minutes / (if (examSoon) 3.0 else if (subject in weakSubjects) 2.0 else 1.0)
+                val turn = turns.merge(subject, 1, Int::plus)!! - 1
+                last = subject
+                StudyBlock(subject, activities[turn % activities.size], time, minutes).also {
+                    time = time.plusMinutes((minutes + BREAK_MINUTES).toLong())
+                }
             }
-
-            // Always add a dedicated 20-30 min Practice Question & Exam Arena block
-            val practiceMin = remainingMin.coerceAtLeast(20)
-            blocks.add(
-                StudyBlock(
-                    subject = primarySub,
-                    durationMinutes = practiceMin,
-                    activityType = "Tamhero Practice Questions",
-                    note = "Simulate Exam Speed"
-                )
-            )
-
-            daysSchedule.add(
-                DaySchedule(
-                    dayName = dayName,
-                    totalMinutes = blocks.sumOf { it.durationMinutes },
-                    blocks = blocks
-                )
-            )
+            PlannedDay(date, blocks)
         }
-
-        val totalHours = daysSchedule.sumOf { it.totalMinutes } / 60.0f
-
-        val summary = buildString {
-            append("Tailored for **$preferredTime** study sessions. ")
-            if (examSubjects.isNotEmpty()) {
-                append("Prioritizes upcoming exams in **${examSubjects.joinToString(", ")}**. ")
-            }
-            if (weakSubjects.isNotEmpty()) {
-                append("Includes intensified practice blocks for weak areas: **${weakSubjects.joinToString(", ")}**.")
-            }
-        }
-
-        return WeeklyScheduleResult(
-            title = "Personalized Weekly Academic Blueprint",
-            summary = summary,
-            totalWeeklyHours = totalHours,
-            days = daysSchedule
-        )
     }
+
+    fun isExam(type: String): Boolean = type.equals("Exam", true) || type.equals("Test", true)
 }

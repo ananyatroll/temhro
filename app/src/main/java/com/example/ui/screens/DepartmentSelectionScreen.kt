@@ -1,248 +1,77 @@
 package com.example.ui.screens
 
-import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
+import com.example.ui.theme.CardShape
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.*
-import androidx.compose.material3.*
+import androidx.compose.material.icons.filled.ChevronRight
+import androidx.compose.material.icons.filled.SearchOff
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
 import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.example.ui.StudyViewModel
 import com.example.ui.TranslationManager
-import com.example.ui.theme.*
+import com.example.ui.components.*
+import com.example.ui.theme.accentText
 
-@OptIn(ExperimentalMaterial3Api::class)
+private val faculties = listOf(
+    "faculty_business" to listOf(
+        "Accounting and Finance", "Economics", "Management", "Marketing Management", "Logistics and Supply Chain Management (LSCM)",
+        "Business Administration and Information Systems (BAIS)", "Public Administration and Development Management (PADM)"
+    ),
+    "faculty_computing" to listOf("Computer Science", "Software Engineering", "Information Sciences"),
+    "faculty_engineering" to listOf("Electrical Engineering", "Mechanical Engineering"),
+    "faculty_social" to listOf("Psychology", "Political Science and International Relations (PSIR)", "Law")
+)
+
+/** Finds "Computer Science" for "computer  science", "comp sci" and "COMPUTERSCIENCE" too. */
+fun matchesSearch(name: String, search: String): Boolean {
+    val words = search.lowercase().split(Regex("[^\\p{L}\\p{N}]+")).filter { it.isNotEmpty() }
+    val plain = name.lowercase()
+    return words.all { it in plain } || words.joinToString("") in plain.filter { it.isLetterOrDigit() }
+}
+
 @Composable
 fun DepartmentSelectionScreen(viewModel: StudyViewModel) {
-    var searchQuery by remember { mutableStateOf("") }
-    val isDarkTheme by viewModel.isDarkTheme.collectAsState()
-    val academicYear by viewModel.academicYear.collectAsState()
-    val currentLang by viewModel.currentLanguage.collectAsState()
+    var search by rememberSaveable { mutableStateOf("") }
+    val year by viewModel.academicYear.collectAsState()
+    val lang by viewModel.currentLanguage.collectAsState()
+    val progress by viewModel.userProgress.collectAsState()
+    fun t(key: String) = TranslationManager.get(key, lang)
+    fun goBack() = viewModel.updateProgress(viewModel.userProgress.value.copy(activePackageId = null))
+    BackHandler { goBack() }
 
-    val facultyDepartments = remember {
-        listOf(
-            "Business & Economics" to listOf(
-                "Accounting and Finance",
-                "Economics",
-                "Management",
-                "Marketing Management",
-                "Logistics and Supply Chain Management (LSCM)",
-                "Business Administration and Information Systems (BAIS)",
-                "Public Administration and Development Management (PADM)"
-            ),
-            "Computing & Informatics" to listOf(
-                "Computer Science",
-                "Software Engineering",
-                "Information Sciences"
-            ),
-            "Engineering & Technology" to listOf(
-                "Electrical Engineering",
-                "Mechanical Engineering"
-            ),
-            "Social Sciences & Humanities" to listOf(
-                "Psychology",
-                "Political Science and International Relations (PSIR)"
-            ),
-            "Law & Governance" to listOf(
-                "Law"
-            )
-        )
-    }
+    val shown = faculties.map { (faculty, departments) -> faculty to departments.filter { matchesSearch(it, search) } }.filter { it.second.isNotEmpty() }
 
-    val filteredFaculties = remember(searchQuery) {
-        if (searchQuery.isBlank()) {
-            facultyDepartments
-        } else {
-            facultyDepartments.mapNotNull { (faculty, depts) ->
-                val matching = depts.filter { it.contains(searchQuery, ignoreCase = true) }
-                if (matching.isNotEmpty()) faculty to matching else null
-            }
-        }
-    }
-
-    Scaffold(
-        containerColor = if (isDarkTheme) ReaderBgDark else BgOffWhite,
-        topBar = {
-            TopAppBar(
-                navigationIcon = {
-                    IconButton(onClick = {
-                        // Return to package selection
-                        viewModel.packageAccordionExpanded.value = false
-                        val currentProgress = viewModel.userProgress.value
-                        viewModel.updateProgress(currentProgress.copy(activePackageId = null))
-                    }) {
-                        Icon(
-                            imageVector = Icons.Default.ArrowBack,
-                            contentDescription = "Back",
-                            tint = if (isDarkTheme) Color.White else IndigoSecondary
-                        )
-                    }
-                },
-                title = {
-                    Column {
-                        Text(
-                            text = TranslationManager.get("dept_select_title", currentLang).uppercase(),
-                            style = MaterialTheme.typography.titleMedium.copy(
-                                fontWeight = FontWeight.Black,
-                                letterSpacing = 1.sp
-                            ),
-                            color = if (isDarkTheme) Color.White else IndigoSecondary
-                        )
-                        Text(
-                            text = if (academicYear.isNotBlank()) "Enrolled Level: $academicYear" else TranslationManager.get("dept_select_desc", currentLang),
-                            style = MaterialTheme.typography.labelSmall,
-                            color = mutedText
-                        )
-                    }
-                },
-                colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = if (isDarkTheme) CardBgDark else Color.White
-                )
-            )
-        }
-    ) { padding ->
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(padding)
-                .padding(horizontal = 16.dp)
-        ) {
-            Spacer(modifier = Modifier.height(16.dp))
-
-            // Search Bar
-            OutlinedTextField(
-                value = searchQuery,
-                onValueChange = { searchQuery = it },
-                modifier = Modifier.fillMaxWidth(),
-                placeholder = { Text(TranslationManager.get("search_packages", currentLang).ifBlank { "Search department name..." }, color = TextMuted) },
-                leadingIcon = { Icon(Icons.Default.Search, contentDescription = null, tint = EmeraldPrimary) },
-                trailingIcon = {
-                    if (searchQuery.isNotEmpty()) {
-                        IconButton(onClick = { searchQuery = "" }) {
-                            Icon(Icons.Default.Close, contentDescription = "Clear", tint = TextMuted)
-                        }
-                    }
-                },
-                shape = RoundedCornerShape(12.dp),
-                colors = OutlinedTextFieldDefaults.colors(
-                    focusedBorderColor = EmeraldPrimary,
-                    unfocusedBorderColor = if (isDarkTheme) Color(0xFF334155) else Color(0xFFCBD5E1),
-                    focusedContainerColor = if (isDarkTheme) CardBgDark else Color.White,
-                    unfocusedContainerColor = if (isDarkTheme) CardBgDark else Color.White,
-                    focusedTextColor = if (isDarkTheme) Color.White else Color.Black,
-                    unfocusedTextColor = if (isDarkTheme) Color.White else Color.Black
-                ),
-                singleLine = true
-            )
-
-            Spacer(modifier = Modifier.height(16.dp))
-
-            LazyColumn(
-                modifier = Modifier.fillMaxSize(),
-                verticalArrangement = Arrangement.spacedBy(16.dp),
-                contentPadding = PaddingValues(bottom = 32.dp)
-            ) {
-                filteredFaculties.forEach { (facultyName, departments) ->
-                    item {
-                        Surface(
-                            shape = RoundedCornerShape(6.dp),
-                            color = GoldAccent.copy(alpha = 0.12f),
-                            border = BorderStroke(1.dp, GoldAccent.copy(alpha = 0.3f)),
-                            modifier = Modifier.padding(top = 8.dp, bottom = 4.dp)
-                        ) {
+    Column(Modifier.fillMaxSize()) {
+        TopBar(t("dept_select_title"), progress.activePackageId ?: "department", ::goBack, t("btn_back"))
+        LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
+            item { SearchBar(search, { search = it }, t("search_departments"), t("search_departments_example"), t("btn_clear_search"), "department_search") }
+            if (shown.isEmpty()) item { EmptyStudyPage(t("department_not_found"), Icons.Default.SearchOff, action = t("btn_clear_search")) { search = "" } }
+            shown.forEach { (faculty, departments) ->
+                item(key = faculty) { Box(Modifier.animateItem().padding(top = 16.dp)) { GoldBadge(t(faculty)) } }
+                items(departments, key = { it }) { department ->
+                    Surface(
+                        onClick = { viewModel.saveDepartmentSetup(department, year.ifBlank { "Year 2" }) },
+                        shape = CardShape, color = glassColor, border = glassBorder, modifier = Modifier.animateItem().fillMaxWidth().focusRing(CardShape).testTag("department_$department")
+                    ) {
+                        Row(Modifier.padding(12.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+                            CourseIcon(department, size = 48.dp)
                             Text(
-                                text = facultyName.uppercase(),
-                                style = MaterialTheme.typography.labelSmall.copy(
-                                    fontWeight = FontWeight.Black,
-                                    letterSpacing = 1.sp,
-                                    fontSize = 10.sp
-                                ),
-                                color = GoldAccent,
-                                modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
+                                department, style = MaterialTheme.typography.bodyLarge.copy(fontWeight = FontWeight.SemiBold),
+                                color = MaterialTheme.colorScheme.onSurface, modifier = Modifier.weight(1f)
                             )
-                        }
-                    }
-
-                    items(departments) { dept ->
-                        Surface(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .clickable {
-                                    val currentYr = if (academicYear.isNotBlank()) academicYear else "Year 2"
-                                    viewModel.saveDepartmentSetup(dept, currentYr)
-                                },
-                            shape = RoundedCornerShape(14.dp),
-                            color = if (isDarkTheme) Color(0xFF131B2E) else Color.White,
-                            border = BorderStroke(
-                                1.dp,
-                                if (isDarkTheme) Color(0xFF334155).copy(alpha = 0.8f) else Color(0xFFE2E8F0)
-                            ),
-                            shadowElevation = 3.dp
-                        ) {
-                            Row(
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .padding(horizontal = 16.dp, vertical = 14.dp),
-                                horizontalArrangement = Arrangement.SpaceBetween,
-                                verticalAlignment = Alignment.CenterVertically
-                            ) {
-                                Row(
-                                    verticalAlignment = Alignment.CenterVertically,
-                                    modifier = Modifier.weight(1f)
-                                ) {
-                                    Box(
-                                        modifier = Modifier
-                                            .size(36.dp)
-                                            .background(
-                                                EmeraldPrimary.copy(alpha = 0.15f),
-                                                RoundedCornerShape(8.dp)
-                                            ),
-                                        contentAlignment = Alignment.Center
-                                    ) {
-                                        Icon(
-                                            imageVector = Icons.Default.School,
-                                            contentDescription = null,
-                                            tint = EmeraldPrimary,
-                                            modifier = Modifier.size(18.dp)
-                                        )
-                                    }
-                                    Spacer(modifier = Modifier.width(14.dp))
-                                    Text(
-                                        text = dept,
-                                        style = MaterialTheme.typography.bodyMedium.copy(
-                                            fontWeight = FontWeight.SemiBold,
-                                            fontSize = 13.5.sp
-                                        ),
-                                        color = if (isDarkTheme) Color.White else Color(0xFF0F172A)
-                                    )
-                                }
-                                Box(
-                                    modifier = Modifier
-                                        .size(28.dp)
-                                        .background(
-                                            Color.White.copy(alpha = 0.05f),
-                                            RoundedCornerShape(6.dp)
-                                        ),
-                                    contentAlignment = Alignment.Center
-                                ) {
-                                    Icon(
-                                        imageVector = Icons.Default.ChevronRight,
-                                        contentDescription = "Select",
-                                        tint = EmeraldPrimary,
-                                        modifier = Modifier.size(18.dp)
-                                    )
-                                }
-                            }
+                            Icon(Icons.Default.ChevronRight, contentDescription = null, tint = accentText)
                         }
                     }
                 }

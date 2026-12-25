@@ -79,11 +79,23 @@ object ProductCatalog {
     const val COC_ON_SALE = false
     const val PRICE_COC_ETB = 300
 
-    val universityDepartments = listOf(
-        "accounting_finance", "economics", "management", "marketing_management",
-        "lscm", "bais", "padm", "computer_science", "software_engineering",
-        "information_sciences", "electrical_engineering", "mechanical_engineering",
-        "psychology", "psir", "ethiopian_law"
+    /** Product key to the name students see (and the app saves). */
+    val departmentNames: Map<String, String> = linkedMapOf(
+        "accounting_finance" to "Accounting and Finance",
+        "economics" to "Economics",
+        "management" to "Management",
+        "marketing_management" to "Marketing Management",
+        "lscm" to "Logistics and Supply Chain Management (LSCM)",
+        "bais" to "Business Administration and Information Systems (BAIS)",
+        "padm" to "Public Administration and Development Management (PADM)",
+        "computer_science" to "Computer Science",
+        "software_engineering" to "Software Engineering",
+        "information_sciences" to "Information Sciences",
+        "electrical_engineering" to "Electrical Engineering",
+        "mechanical_engineering" to "Mechanical Engineering",
+        "psychology" to "Psychology",
+        "psir" to "Political Science and International Relations (PSIR)",
+        "ethiopian_law" to "Law"
     )
 
     fun universityProducts(departmentKey: String, year: Int): List<Product> {
@@ -102,12 +114,12 @@ object ProductCatalog {
     }
 
     private val allUniversityProducts: List<Product> =
-        universityDepartments.flatMap { dept -> (2..5).flatMap { y -> universityProducts(dept, y) } }
+        departmentNames.keys.flatMap { dept -> (2..5).flatMap { y -> universityProducts(dept, y) } }
 
     // ---------------------------------------------------------------------
     // COC products — price is 300 ETB across all 15 fields
     // ---------------------------------------------------------------------
-    private val cocProducts = listOf(
+    val cocProducts = listOf(
         Product("coc_medicine", "coc", plan = "field", field = "medicine", amount = PRICE_COC_ETB, shortLabel = "Medicine COC"),
         Product("coc_dentistry", "coc", plan = "field", field = "dentistry", amount = PRICE_COC_ETB, shortLabel = "Dental Medicine COC"),
         Product("coc_pharmacy", "coc", plan = "field", field = "pharmacy", amount = PRICE_COC_ETB, shortLabel = "Pharmacy COC"),
@@ -118,14 +130,44 @@ object ProductCatalog {
     )
     // UAT Products — AAU UAT, Joint AASTU / ASTU UAT & All UAT Bundle (400 ETB)
     // ---------------------------------------------------------------------
-    private val uatProducts = listOf(
+    val uatProducts = listOf(
         Product("aau_uat", "uat", plan = "university", field = "aau", amount = 300, shortLabel = "AAU UAT"),
         Product("uat_aastu_astu", "uat", plan = "university", field = "aastu_astu", amount = 300, shortLabel = "AASTU & ASTU UAT"),
         Product("uat_all", "uat", plan = "bundle", field = "all_uat", amount = 400, shortLabel = "All (AAU + AASTU & ASTU) UAT", grants = listOf("uat_all", "aau_uat", "uat_aastu_astu"))
     )
 
+    private val examProducts = listOf(
+        Product("euee_natural", "euee", stream = "natural_science", plan = "full_package", amount = 300, shortLabel = "EUEE Prep"),
+        Product("euee_social", "euee", stream = "social_science", plan = "full_package", amount = 300, shortLabel = "EUEE Prep"),
+        Product("exit_exam", "exit_exam", plan = "full_package", amount = 300, shortLabel = "Exit Exam Prep")
+    )
+
+    /** The kind of package an app package id or a product id belongs to. */
+    fun familyOf(id: String): String = when {
+        id.startsWith("freshman") -> "freshman"
+        id.startsWith("university") || id.startsWith("department") -> "university"
+        id.startsWith("exit") -> "exit_exam"
+        id.startsWith("coc") -> "coc"
+        "uat" in id -> "uat"
+        else -> "euee"
+    }
+
+    /** The order students use the app in. After the exit exam there is nothing more. */
+    private val steps = listOf("euee", "uat", "freshman_sem1", "coc", "freshman_sem2", "university", "exit_exam")
+
+    /** The package that comes after [step] (a family, or a freshman semester); null after the last one. */
+    fun packageAfter(step: String): String? {
+        val next = steps.drop(steps.indexOf(step) + 1).firstOrNull { it != "coc" || COC_ON_SALE } ?: return null
+        return when {
+            step !in steps -> null
+            next == "uat" -> "aau_uat"
+            next == "university" -> "department"
+            else -> next.substringBefore("_sem")
+        }
+    }
+
     private val all: List<Product> =
-        freshmanNaturalProducts + freshmanSocialProducts + allUniversityProducts + cocProducts + uatProducts
+        examProducts + freshmanNaturalProducts + freshmanSocialProducts + allUniversityProducts + cocProducts + uatProducts
 
     private val byId: Map<String, Product> = all.associateBy { it.id }
 
@@ -191,16 +233,9 @@ object ProductCatalog {
 
     private val ALL_UAT = setOf("aau_uat", "uat_aastu_astu")
 
-    /**
-     * What a University student orders for [plan] ("sem1", "sem2" or "full_year").
-     * Before they have picked a department this is the general University package.
-     */
-    fun departmentPurchaseId(department: String, yearLabel: String, plan: String): String =
-        "university_${departmentKeyFor(department)}_y${yearNumberFor(yearLabel)}_$plan"
-            .takeIf(::isKnown) ?: "department"
-
     // Maps the existing academicDepartment display strings to stable keys.
     fun departmentKeyFor(displayName: String): String {
+        departmentNames.entries.firstOrNull { it.value == displayName }?.let { return it.key }
         val lower = displayName.lowercase()
         return when {
             lower.contains("account") -> "accounting_finance"
