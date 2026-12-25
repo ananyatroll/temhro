@@ -1,5 +1,6 @@
 package com.example.ui.screens
 
+import androidx.compose.foundation.layout.offset
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
 import androidx.compose.foundation.background
@@ -77,7 +78,7 @@ private fun PhotoButtons(t: (String) -> String, many: Boolean, enabled: Boolean,
             cameraFile = file.path
             runCatching { camera.launch(PhotoTools.uriFor(context, file)) }.onFailure { onFailed() }
         }
-        GlassButton(t("photo_gallery"), Icons.Default.PhotoLibrary, "photo_gallery", Modifier.weight(1f), enabled) {
+        OutlineButton(t("photo_gallery"), Icons.Default.PhotoLibrary, "photo_gallery", Modifier.weight(1f), enabled) {
             val images = PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)
             runCatching { if (many) manyFromGallery.launch(images) else oneFromGallery.launch(images) }.onFailure { onFailed() }
         }
@@ -153,10 +154,10 @@ fun PhotoPdfScreen(viewModel: StudyViewModel, onBack: () -> Unit) {
         }
     }
 
-    Column(Modifier.fillMaxSize().glassPage().testTag("photo_pdf_screen")) {
+    Column(Modifier.fillMaxSize().studyPage().testTag("photo_pdf_screen")) {
         TopBar(
-            t("tool_photo_pdf"), progress.activePackageId ?: "euee", onBack, t("btn_back"),
-            subtitle = personal(t("pdf_hint"), name), icon = Icons.Default.PictureAsPdf
+            t("tool_photo_pdf"), onBack, t("btn_back"),
+            subtitle = personal(t("pdf_hint"), name)
         )
         LazyColumn(contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(16.dp), modifier = Modifier.weight(1f), state = list) {
             item { PhotoButtons(::t, many = true, enabled = !busy, onPhotos = { problem = ""; viewModel.pdfPhotos.value += it }) { problem = "photo_failed" } }
@@ -204,7 +205,7 @@ fun PhotoPdfScreen(viewModel: StudyViewModel, onBack: () -> Unit) {
         if (photos.isNotEmpty()) {
             if (busy) LinearProgressIndicator(Modifier.fillMaxWidth(), color = EmeraldPrimary, trackColor = lineColor)
             Row(Modifier.padding(16.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                GlassButton(t("btn_share"), Icons.Default.Share, "pdf_share", Modifier.weight(1f), !busy) {
+                OutlineButton(t("btn_share"), Icons.Default.Share, "pdf_share", Modifier.weight(1f), !busy) {
                     make {
                         val file = File(context.cacheDir, "Temhiro.pdf")
                         PhotoTools.makePdf(photos, clearer, file.outputStream())
@@ -259,10 +260,10 @@ fun PhotoTextScreen(viewModel: StudyViewModel, onBack: () -> Unit) {
         }
     }
 
-    Column(Modifier.fillMaxSize().glassPage().testTag("photo_text_screen")) {
+    Column(Modifier.fillMaxSize().studyPage().testTag("photo_text_screen")) {
         TopBar(
-            t("tool_photo_text"), progress.activePackageId ?: "euee", onBack, t("btn_back"),
-            subtitle = personal(t("text_hint"), name), icon = Icons.Default.TextSnippet
+            t("tool_photo_text"), onBack, t("btn_back"),
+            subtitle = personal(t("text_hint"), name)
         )
         LazyColumn(contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(16.dp), modifier = Modifier.fillMaxSize().imePadding()) {
             item { PhotoButtons(::t, many = false, enabled = !busy, onPhotos = { read(it.first()) }) { problem = "photo_failed" } }
@@ -291,8 +292,8 @@ fun PhotoTextScreen(viewModel: StudyViewModel, onBack: () -> Unit) {
                 StudyCard(Modifier.animateItem()) {
                     Text(document.title, style = MaterialTheme.typography.bodyLarge.copy(fontWeight = FontWeight.SemiBold), maxLines = 1, overflow = TextOverflow.Ellipsis)
                     Text(document.extractedText, style = MaterialTheme.typography.bodyMedium, color = mutedText, maxLines = 3, overflow = TextOverflow.Ellipsis)
-                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End, verticalAlignment = Alignment.CenterVertically) {
-                        IconAction(Icons.Default.DeleteOutline, t("btn_delete"), tint = mutedText) { viewModel.deleteSavedText(document) }
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+                        IconAction(Icons.Default.DeleteOutline, t("btn_delete"), modifier = Modifier.offset(x = (-12).dp), tint = mutedText) { viewModel.deleteSavedText(document) }
                         TextButton(onClick = { text = document.extractedText }, modifier = Modifier.testTag("text_open")) { Text(t("btn_open"), color = accentText, fontWeight = FontWeight.Bold) }
                     }
                 }

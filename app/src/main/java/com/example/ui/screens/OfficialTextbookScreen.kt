@@ -1,5 +1,19 @@
 package com.example.ui.screens
 
+import com.example.ui.components.Crumb
+import com.example.ui.components.hairline
+import com.example.ui.theme.CardBgDark
+import androidx.compose.ui.semantics.Role
+import com.example.ui.components.SwapIcon
+import com.example.ui.components.Reveal
+import com.example.ui.components.focusRing
+import com.example.ui.components.UnderlineTabs
+import com.example.ui.components.lineColor
+import com.example.ui.components.cardColor
+import com.example.ui.components.controlLine
+import com.example.ui.components.UnitNumber
+import com.example.ui.theme.chosenFill
+import com.example.ui.theme.dangerText
 import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.pdf.PdfRenderer
@@ -15,7 +29,6 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
@@ -1176,8 +1189,8 @@ fun OfficialTextbookScreen(subject: StudySubject, onClose: () -> Unit, viewModel
 
     val book = edition
     if (book == null) {
-        Column(Modifier.fillMaxSize().glassPage()) {
-            TopBar(subject.name.withoutCourseCode, subject.packageId, onClose, t("btn_back"), courseName = subject.name)
+        Column(Modifier.fillMaxSize().studyPage()) {
+            TopBar(subject.name.withoutCourseCode, onClose, t("btn_back"))
             EmptyStudyPage(t("books_none"), Icons.Default.AutoStories, action = t("btn_back"), onAction = onClose)
         }
         return
@@ -1219,13 +1232,11 @@ fun OfficialTextbookScreen(subject: StudySubject, onClose: () -> Unit, viewModel
         else book.units.filter { unit -> (unit.keyTopics + listOf(unit.unitNumber, unit.title, unit.summary)).any { it.contains(search.trim(), ignoreCase = true) } }
     }
 
-    Column(Modifier.fillMaxSize().glassPage()) {
+    Column(Modifier.fillMaxSize().studyPage()) {
         TopBar(
             title = subject.name.withoutCourseCode,
             subtitle = if (downloaded.isEmpty()) t("books_title")
                 else personal(t("books_on_phone"), name).replace("{done}", "${downloaded.size}").replace("{total}", "${editions.size}"),
-            packageId = subject.packageId,
-            courseName = subject.name,
             onBack = ::close,
             backLabel = t("btn_back")
         ) {
@@ -1233,7 +1244,7 @@ fun OfficialTextbookScreen(subject: StudySubject, onClose: () -> Unit, viewModel
                 TextButton(
                     onClick = { download(missing) },
                     enabled = downloading == null,
-                    colors = ButtonDefaults.textButtonColors(contentColor = Color.White, disabledContentColor = Color.White.copy(alpha = 0.6f)),
+                    colors = ButtonDefaults.textButtonColors(contentColor = accentText),
                     modifier = Modifier.testTag("books_download_all")
                 ) {
                     Icon(Icons.Default.Download, contentDescription = null, modifier = Modifier.size(24.dp))
@@ -1242,13 +1253,11 @@ fun OfficialTextbookScreen(subject: StudySubject, onClose: () -> Unit, viewModel
             }
         }
         if (editions.size > 1) {
-            ChipRow(Modifier.padding(top = 12.dp)) {
-                editions.forEach { option -> ChoiceChip(option.grade, option == book, look.color) { edition = option } }
-            }
+            UnderlineTabs(editions.map { it.grade to "book_${it.grade}" }, editions.indexOf(book), Modifier.padding(top = 8.dp)) { edition = editions[it] }
         }
-        LazyColumn(contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        LazyColumn(contentPadding = PaddingValues(vertical = 16.dp)) {
             item {
-                StudyCard {
+                StudyCard(Modifier.padding(horizontal = 16.dp)) {
                     Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
                         // Drawn as the book's cover
                         Box(
@@ -1257,12 +1266,12 @@ fun OfficialTextbookScreen(subject: StudySubject, onClose: () -> Unit, viewModel
                         ) {
                             Text(
                                 book.grade.filter(Char::isDigit).ifEmpty { "1" },
-                                style = MaterialTheme.typography.headlineMedium.copy(fontWeight = FontWeight.Black),
+                                style = MaterialTheme.typography.headlineMedium.copy(fontWeight = FontWeight.Bold),
                                 color = Color.White
                             )
                         }
                         Column(Modifier.weight(1f)) {
-                            Text(book.title, style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Black), color = MaterialTheme.colorScheme.onSurface)
+                            Text(book.title, style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold), color = MaterialTheme.colorScheme.onSurface)
                             Text(book.publisher, style = MaterialTheme.typography.bodyMedium, color = mutedText, modifier = Modifier.padding(top = 4.dp))
                             val marks = savedPages.count { it.startsWith(book.fileName + "_") }
                             if (marks > 0) Text(t("books_saved_pages").replace("{total}", "$marks"), style = MaterialTheme.typography.bodyMedium, color = accentText)
@@ -1290,7 +1299,7 @@ fun OfficialTextbookScreen(subject: StudySubject, onClose: () -> Unit, viewModel
                             Text(
                                 t(if (failed) "books_failed" else "books_why_download"),
                                 style = MaterialTheme.typography.bodyMedium,
-                                color = if (failed) (if (isDarkSurface) Color(0xFFFCA5A5) else Color(0xFFB91C1C)) else mutedText,
+                                color = if (failed) dangerText else mutedText,
                                 modifier = Modifier.padding(top = 16.dp)
                             )
                         }
@@ -1302,35 +1311,33 @@ fun OfficialTextbookScreen(subject: StudySubject, onClose: () -> Unit, viewModel
                 }
             }
             item {
-                SearchBar(search, { search = it }, t("books_search"), t("notes_search_example"), t("btn_clear_search"), "books_search")
+                SearchBar(search, { search = it }, t("books_search"), t("notes_search_example"), t("btn_clear_search"), "books_search", Modifier.padding(start = 16.dp, end = 16.dp, top = 24.dp, bottom = 8.dp))
             }
             if (units.isEmpty()) item { EmptyStudyPage(t("books_no_match"), Icons.Default.Search, action = t("btn_clear_search")) { search = "" } }
             items(units) { unit ->
                 val isOpen = openUnit == unit
-                Surface(shape = CardShape, color = glassColor, border = if (isOpen) BorderStroke(1.dp, look.color) else glassBorder) {
+                Box(Modifier.hairline(56.dp)) {
                     Column {
                         Row(
-                            Modifier.fillMaxWidth().clickable { openUnit = if (isOpen) null else unit }.padding(16.dp),
+                            Modifier.fillMaxWidth().focusRing().clickable(role = Role.Button) { openUnit = if (isOpen) null else unit }.heightIn(min = 56.dp).padding(horizontal = 16.dp, vertical = 8.dp),
                             verticalAlignment = Alignment.CenterVertically,
                             horizontalArrangement = Arrangement.spacedBy(16.dp)
                         ) {
-                            Box(Modifier.size(44.dp).clip(CircleShape).background(look.color), contentAlignment = Alignment.Center) {
-                                Text(unit.unitNumber.filter(Char::isDigit), style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Black), color = Color.White)
-                            }
+                            UnitNumber(unit.unitNumber.filter(Char::isDigit))
                             Text(
                                 unit.title,
                                 style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
                                 color = MaterialTheme.colorScheme.onSurface,
                                 modifier = Modifier.weight(1f)
                             )
-                            Icon(if (isOpen) Icons.Default.ExpandLess else Icons.Default.ExpandMore, contentDescription = null, tint = mutedText)
+                            SwapIcon(if (isOpen) Icons.Default.ExpandLess else Icons.Default.ExpandMore, null, mutedText)
                         }
-                        if (isOpen) {
-                            Column(Modifier.padding(start = 16.dp, end = 16.dp, bottom = 16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Reveal(isOpen) {
+                            Column(Modifier.padding(start = 56.dp, end = 16.dp, bottom = 16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                                 Text(unit.summary, style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurface)
                                 unit.keyTopics.forEach { topic ->
                                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                                        Icon(Icons.Default.Check, contentDescription = null, tint = accentText, modifier = Modifier.size(24.dp))
+                                        Text("•", style = MaterialTheme.typography.bodyMedium, color = mutedText)
                                         Text(topic, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurface)
                                     }
                                 }
@@ -1463,16 +1470,20 @@ fun InAppPdfTextbookReader(
     }
 
     // Reader UI Theme Tokens (Adapts to app light/dark theme while document retains original white-paper appearance)
-    val isDarkTheme = viewModel.isDarkTheme.collectAsState().value
-    val viewerBg = if (isDarkTheme) Color(0xFF0F172A) else Color(0xFFF1F5F9)
-    val barBg = if (isDarkTheme) Color(0xFF1E293B) else Color(0xFFFFFFFF)
-    val textColor = if (isDarkTheme) Color(0xFFF8FAFC) else Color(0xFF0F172A)
-    val textMuted = if (isDarkTheme) Color(0xFF94A3B8) else Color(0xFF64748B)
-    val barBorderColor = if (isDarkTheme) Color(0xFF334155) else Color(0xFFE2E8F0)
+    val viewerBg = MaterialTheme.colorScheme.background
+    val barBg = cardColor
+    val textColor = MaterialTheme.colorScheme.onSurface
+    val textMuted = mutedText
+    val barBorderColor = lineColor
 
     val transformState = rememberTransformableState { zoomChange, offsetChange, _ ->
         scale = (scale * zoomChange).coerceIn(0.8f, 3.5f)
         offset += offsetChange
+    }
+
+    fun leave() {
+        val activity = AdsManager.findActivity(context)
+        if (activity != null) AdsManager.showInterstitialIfAllowed(activity) { onClose() } else onClose()
     }
 
     Scaffold(
@@ -1480,14 +1491,10 @@ fun InAppPdfTextbookReader(
         topBar = {
             TopBar(
                 title = currentUnit?.title ?: edition.title,
-                subtitle = "${edition.grade} · " + t("book_page").replace("{n}", "$currentPage"),
-                packageId = viewModel.activeSubject.collectAsState().value?.packageId ?: "euee",
-                icon = Icons.Default.AutoStories,
-                onBack = {
-                    val activity = AdsManager.findActivity(context)
-                    if (activity != null) AdsManager.showInterstitialIfAllowed(activity) { onClose() } else onClose()
-                },
-                backLabel = t("btn_back")
+                subtitle = "${edition.grade}, " + t("book_page").replace("{n}", "$currentPage"),
+                onBack = ::leave,
+                backLabel = t("btn_back"),
+                crumbs = listOf(Crumb(viewModel.activeSubject.collectAsState().value?.name?.withoutCourseCode ?: t("books_title"), ::leave))
             ) {
                 IconAction(Icons.Default.ZoomOut, t("book_zoom_out")) { scale = (scale - 0.25f).coerceAtLeast(0.8f) }
                 IconAction(Icons.Default.ZoomIn, t("book_zoom_in")) { scale = (scale + 0.25f).coerceAtMost(3.5f) }
@@ -1521,7 +1528,7 @@ fun InAppPdfTextbookReader(
                             colors = SliderDefaults.colors(
                                 thumbColor = barColor,
                                 activeTrackColor = barColor,
-                                inactiveTrackColor = if (isDarkTheme) Color(0xFF475569) else Color(0xFFCBD5E1)
+                                inactiveTrackColor = lineColor
                             )
                         )
                         Text("$totalPages", style = MaterialTheme.typography.labelSmall, color = textMuted)
@@ -1533,17 +1540,17 @@ fun InAppPdfTextbookReader(
                         horizontalArrangement = Arrangement.SpaceBetween,
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        GlassButton(t("btn_previous"), null, "book_previous", enabled = currentPage > 1) { currentPage -= 1 }
+                        OutlineButton(t("btn_previous"), null, "book_previous", enabled = currentPage > 1) { currentPage -= 1 }
 
                         Surface(
                             shape = LabelShape,
-                            color = if (isDarkTheme) Color(0xFF0F172A) else Color(0xFFF8FAFC),
-                            border = BorderStroke(1.dp, barBorderColor),
+                            color = Color.Transparent,
+                            border = BorderStroke(1.dp, controlLine),
                             modifier = Modifier.clip(LabelShape).clickable { showJumpDialog = true }
                         ) {
                             Text(
                                 text = "$currentPage / $totalPages",
-                                style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Black),
+                                style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Bold),
                                 color = textColor,
                                 modifier = Modifier.padding(horizontal = 16.dp, vertical = 16.dp)
                             )
@@ -1577,7 +1584,7 @@ fun InAppPdfTextbookReader(
                         contentDescription = t("book_page").replace("{n}", "$currentPage"),
                         modifier = Modifier
                             .fillMaxWidth()
-                            .softShadow(RoundedCornerShape(2.dp), Color(0xFF1E293B))
+                            .softShadow(RoundedCornerShape(2.dp), CardBgDark)
                             .clip(RoundedCornerShape(2.dp))
                             .background(Color.White)
                             .graphicsLayer(
@@ -1603,7 +1610,7 @@ fun InAppPdfTextbookReader(
                 ) {
                     Column(
                         horizontalAlignment = Alignment.CenterHorizontally,
-                        verticalArrangement = Arrangement.spacedBy(12.dp),
+                        verticalArrangement = Arrangement.spacedBy(8.dp),
                         modifier = Modifier.padding(24.dp)
                     ) {
                         if (downloadProgress != null) {
@@ -1640,7 +1647,7 @@ fun InAppPdfTextbookReader(
                                 Text(
                                     text = downloadError!!,
                                     style = MaterialTheme.typography.labelSmall,
-                                    color = Color(0xFFB91C1C),
+                                    color = dangerText,
                                     textAlign = TextAlign.Center
                                 )
                             }
@@ -1679,7 +1686,7 @@ fun InAppPdfTextbookReader(
 
     // Table of Contents and Bookmarks Modal
     if (showTocModal) {
-        GlassDialog({ showTocModal = false }) {
+        PopupCard({ showTocModal = false }) {
                 Column {
                     Row(
                         modifier = Modifier.fillMaxWidth(),
@@ -1712,13 +1719,12 @@ fun InAppPdfTextbookReader(
                                         showTocModal = false
                                     },
                                 shape = ControlShape,
-                                color = if (currentUnit?.unitNumber == unit.unitNumber) accentText.copy(alpha = 0.2f) else viewerBg,
-                                border = BorderStroke(1.dp, if (currentUnit?.unitNumber == unit.unitNumber) accentText else barBorderColor)
+                                color = if (currentUnit?.unitNumber == unit.unitNumber) chosenFill else Color.Transparent
                             ) {
                                 Row(
                                     modifier = Modifier
                                         .fillMaxWidth()
-                                        .padding(12.dp),
+                                        .padding(horizontal = 16.dp, vertical = 8.dp),
                                     horizontalArrangement = Arrangement.SpaceBetween,
                                     verticalAlignment = Alignment.CenterVertically
                                 ) {
@@ -1773,13 +1779,12 @@ fun InAppPdfTextbookReader(
                                             showTocModal = false
                                         },
                                     shape = ControlShape,
-                                    color = if (currentPage == pageNum) barColor.copy(alpha = 0.15f) else viewerBg,
-                                    border = BorderStroke(1.dp, if (currentPage == pageNum) accentText else barBorderColor)
+                                    color = if (currentPage == pageNum) chosenFill else Color.Transparent
                                 ) {
                                     Row(
                                         modifier = Modifier
                                             .fillMaxWidth()
-                                            .padding(12.dp),
+                                            .padding(horizontal = 16.dp, vertical = 8.dp),
                                         horizontalArrangement = Arrangement.SpaceBetween,
                                         verticalAlignment = Alignment.CenterVertically
                                     ) {

@@ -1,5 +1,7 @@
 package com.example.ui.components
 
+import com.example.ui.theme.CardBgDark
+import com.example.ui.theme.ReaderBgDark
 import com.example.ui.theme.CardShape
 import com.example.ui.theme.ControlShape
 import androidx.activity.compose.BackHandler
@@ -130,7 +132,7 @@ private fun CheckingRing(size: Dp = 112.dp) {
         val stroke = Stroke(side * 0.06f, cap = StrokeCap.Round)
         val topLeft = Offset(side * 0.1f, side * 0.1f)
         val arc = Size(side * 0.8f, side * 0.8f)
-        drawArc(Color(0xFF334155), 0f, 360f, false, topLeft, arc, style = stroke)
+        drawArc(Color(0xFF3A4861), 0f, 360f, false, topLeft, arc, style = stroke)
         drawArc(EmeraldPrimary, angle, 90f, false, topLeft, arc, style = stroke)
     }
 }
@@ -149,7 +151,8 @@ fun ActivationOverlay(state: ActivationState?, currentLang: String, onDone: () -
     BoxWithConstraints(
         modifier = Modifier
             .fillMaxSize()
-            .background(Color(0xFF0F172A))
+            .background(ReaderBgDark)
+            .behindGlass(isDark = true)
             .pointerInput(Unit) { detectTapGestures { } } // nothing behind can be pressed
             .testTag("activation_overlay"),
         contentAlignment = Alignment.TopCenter
@@ -208,20 +211,14 @@ private fun SuccessContent(state: ActivationState, t: (String) -> String, onDone
             val unlocked = state as? ActivationState.Unlocked
             if (unlocked != null) {
                 OverlayTexts(t("activation_success_title"), t("activation_success_desc"))
-                Surface(
-                    color = Color(0xFF1E293B),
-                    shape = ControlShape,
-                    modifier = Modifier.fillMaxWidth().padding(top = 24.dp)
-                ) {
-                    Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                        unlocked.packageName?.let { ReceiptRow(t("activation_package"), it) }
-                        ReceiptRow(t("phone_number_label"), unlocked.phone)
-                    }
+                Column(Modifier.padding(top = 24.dp).fillMaxWidth().glass(CardShape, isDark = true).padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    unlocked.packageName?.let { ReceiptRow(t("activation_package"), it) }
+                    ReceiptRow(t("phone_number_label"), unlocked.phone)
                 }
             } else {
                 OverlayTexts(t("trial_started_title"), t("trial_started_desc"))
             }
-            PrimaryButton(t("activation_start"), null, "activation_done", Modifier.padding(top = 24.dp).fillMaxWidth(), onClick = onDone)
+            PrimaryButton(t("activation_start"), null, "activation_done", Modifier.padding(top = 24.dp).fillMaxWidth().glassLight(ControlShape, 0.4f), onClick = onDone)
         }
     }
 }
@@ -259,10 +256,10 @@ fun SuccessMessage(messageKey: String?, currentLang: String, onShown: () -> Unit
             exit = fadeOut() + scaleOut(targetScale = 0.95f)
         ) {
             Surface(
-                color = cardColor.copy(alpha = 0.97f),
+                color = popupColor,
                 contentColor = MaterialTheme.colorScheme.onSurface,
                 shape = CardShape,
-                border = glassBorder,
+                border = cardBorder,
                 modifier = Modifier.softShadow(CardShape).testTag("success_message")
             ) {
                 Column(
@@ -270,7 +267,7 @@ fun SuccessMessage(messageKey: String?, currentLang: String, onShown: () -> Unit
                     horizontalAlignment = Alignment.CenterHorizontally
                 ) {
                     AnimatedCheck(size = 72.dp)
-                    Spacer(Modifier.height(12.dp))
+                    Spacer(Modifier.height(16.dp))
                     Text(
                         TranslationManager.get(messageKey ?: lastKey, currentLang),
                         style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),

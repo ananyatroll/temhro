@@ -1,9 +1,14 @@
 package com.example.ui.screens
 
+import com.example.ui.components.hairline
+import androidx.compose.ui.semantics.Role
+import com.example.ui.components.ListRow
+import com.example.ui.components.UnderlineTabs
+import com.example.ui.components.SwapIcon
+import com.example.ui.components.UnitNumber
 import com.example.ui.components.Crumb
 import com.example.ui.components.Reveal
 import com.example.ui.components.SearchBar
-import com.example.ui.components.TitleAndNote
 import com.example.ui.components.focusRing
 import com.example.ui.components.softShadow
 import com.example.ui.theme.onBrand
@@ -11,8 +16,6 @@ import androidx.compose.material.icons.filled.Search
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.runtime.saveable.rememberSaveable
 import com.example.ui.theme.CardShape
-import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -26,9 +29,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.ExpandLess
 import androidx.compose.material.icons.filled.ExpandMore
@@ -47,21 +48,15 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.example.data.SubjectNote
-import com.example.ui.components.glassBorder
-import com.example.ui.components.glassColor
-import com.example.ui.components.glassPage
+import com.example.ui.components.studyPage
 import com.example.ui.StudyViewModel
 import com.example.ui.TranslationManager
-import com.example.ui.components.ChipRow
 import com.example.ui.components.EmptyStudyPage
 import com.example.ui.components.ListSkeleton
-import com.example.ui.components.ChoiceChip
 import com.example.ui.components.TopBar
 import com.example.ui.components.personal
 import com.example.ui.components.withoutCourseCode
@@ -112,13 +107,11 @@ fun SyllabusNotesTableOfContents(viewModel: StudyViewModel, onDismiss: () -> Uni
     val readCount = notes.count { it.id in readIds }
     fun open(note: SubjectNote) = viewModel.openNoteUnit(notes.indexOf(note))
 
-    Column(Modifier.fillMaxSize().glassPage().testTag("syllabus_notes_toc_screen")) {
+    Column(Modifier.fillMaxSize().studyPage().testTag("syllabus_notes_toc_screen")) {
         TopBar(
             title = subject.name.withoutCourseCode,
             subtitle = if (notes.isEmpty()) null
                 else personal(t("notes_progress"), name).replace("{done}", "$readCount").replace("{total}", "${notes.size}"),
-            packageId = subject.packageId,
-            courseName = subject.name,
             progress = if (notes.isEmpty()) null else readCount.toFloat() / notes.size,
             onBack = onDismiss,
             backLabel = t("btn_back"),
@@ -132,25 +125,21 @@ fun SyllabusNotesTableOfContents(viewModel: StudyViewModel, onDismiss: () -> Uni
         if (notes.size > 8) SearchBar(search, { search = it }, t("notes_search"), t("notes_search_example"), t("btn_clear_search"), "notes_search", Modifier.padding(start = 16.dp, end = 16.dp, top = 16.dp))
         if (search.isNotBlank()) {
             if (found.isEmpty()) EmptyStudyPage(t("books_no_match"), Icons.Default.Search, action = t("btn_clear_search")) { search = "" }
-            else LazyColumn(contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            else LazyColumn(contentPadding = PaddingValues(vertical = 8.dp)) {
                 items(found, key = { it.id }) { note ->
-                    Surface(onClick = { open(note) }, shape = CardShape, color = glassColor, border = glassBorder, modifier = Modifier.animateItem().fillMaxWidth().focusRing(CardShape)) {
-                        TitleAndNote(note.title, note.unit.takeIf { !it.equals(note.title, true) }, Modifier.padding(16.dp))
-                    }
+                    ListRow(note.title, note.unit.takeIf { !it.equals(note.title, true) }, "found_${note.id}", { open(note) }, Modifier.animateItem(), start = {})
                 }
             }
             return@Column
         }
         if (grades.size > 1) {
-            ChipRow(Modifier.padding(top = 12.dp)) {
-                grades.forEach { option -> ChoiceChip(option, option == grade, look.color) { chosenGrade = option } }
-            }
+            UnderlineTabs(grades.map { it to "grade_$it" }, grades.indexOf(grade), Modifier.padding(top = 8.dp)) { chosenGrade = grades[it] }
         }
-        LazyColumn(contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        LazyColumn(contentPadding = PaddingValues(vertical = 8.dp)) {
             notes.firstOrNull { it.id == lastNoteId }?.let { last ->
                 item {
-                    Surface(onClick = { open(last) }, shape = CardShape, color = look.color, contentColor = onBrand, modifier = Modifier.softShadow(CardShape).focusRing(CardShape).testTag("notes_resume")) {
-                        Row(Modifier.fillMaxWidth().padding(16.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                    Surface(onClick = { open(last) }, shape = CardShape, color = look.color, contentColor = onBrand, modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp).softShadow(CardShape).focusRing(CardShape).testTag("notes_resume")) {
+                        Row(Modifier.fillMaxWidth().padding(16.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
                             Icon(Icons.Default.PlayArrow, contentDescription = null, modifier = Modifier.size(32.dp))
                             Column(Modifier.weight(1f)) {
                                 Text(t("notes_resume"), style = MaterialTheme.typography.bodyMedium)
@@ -164,26 +153,20 @@ fun SyllabusNotesTableOfContents(viewModel: StudyViewModel, onDismiss: () -> Uni
                 val single = chapter.notes.size == 1
                 val isOpen = openChapter == chapter.number
                 val readHere = chapter.notes.count { it.id in readIds }
-                Surface(shape = CardShape, color = glassColor, border = if (isOpen) BorderStroke(1.dp, look.color) else glassBorder) {
+                Box(Modifier.hairline(56.dp)) {
                     Column {
                         Row(
                             Modifier
                                 .fillMaxWidth()
-                                .clickable { if (single) open(chapter.notes.first()) else openChapter = if (isOpen) null else chapter.number }
-                                .padding(16.dp),
+                                .focusRing().clickable(role = Role.Button) { if (single) open(chapter.notes.first()) else openChapter = if (isOpen) null else chapter.number }
+                                .heightIn(min = 56.dp).padding(horizontal = 16.dp, vertical = 8.dp),
                             verticalAlignment = Alignment.CenterVertically,
                             horizontalArrangement = Arrangement.spacedBy(16.dp)
                         ) {
                             val done = readHere == chapter.notes.size
-                            Box(
-                                Modifier.size(44.dp).clip(CircleShape).background(if (done) Color(0xFF047857) else look.color),
-                                contentAlignment = Alignment.Center
-                            ) {
-                                if (done) Icon(Icons.Default.Check, contentDescription = t("notes_read"), tint = Color.White)
-                                else Text("${chapter.number}", style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Black), color = Color.White)
-                            }
+                            UnitNumber("${chapter.number}", done, t("notes_read"))
                             Column(Modifier.weight(1f)) {
-                                Text(chapter.title, style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold), color = MaterialTheme.colorScheme.onSurface)
+                                Text(chapter.title, style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurface)
                                 if (!single) {
                                     Text(
                                         t("notes_chapter_read").replace("{done}", "$readHere").replace("{total}", "${chapter.notes.size}"),
@@ -192,16 +175,12 @@ fun SyllabusNotesTableOfContents(viewModel: StudyViewModel, onDismiss: () -> Uni
                                     )
                                 }
                             }
-                            Icon(
-                                if (single) Icons.AutoMirrored.Filled.KeyboardArrowRight else if (isOpen) Icons.Default.ExpandLess else Icons.Default.ExpandMore,
-                                contentDescription = null,
-                                tint = mutedText
-                            )
+                            if (!single) SwapIcon(if (isOpen) Icons.Default.ExpandLess else Icons.Default.ExpandMore, null, mutedText)
                         }
                         Reveal(isOpen && !single) { Column {
                             chapter.notes.forEach { note ->
                                 Row(
-                                    Modifier.fillMaxWidth().clickable { open(note) }.heightIn(min = 48.dp).padding(start = 72.dp, end = 16.dp, top = 8.dp, bottom = 8.dp),
+                                    Modifier.fillMaxWidth().clickable { open(note) }.heightIn(min = 48.dp).padding(start = 56.dp, end = 16.dp, top = 8.dp, bottom = 8.dp),
                                     verticalAlignment = Alignment.CenterVertically
                                 ) {
                                     Text(note.title, style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurface, modifier = Modifier.weight(1f))

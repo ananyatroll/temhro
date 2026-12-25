@@ -1,5 +1,15 @@
 package com.example.ui.screens
 
+import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.clickable
+import androidx.compose.ui.semantics.Role
+import androidx.compose.foundation.layout.Box
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.foundation.Canvas
+import com.example.ui.theme.LabelShape
+import com.example.ui.components.hopsOnOpen
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.BorderStroke
@@ -9,7 +19,6 @@ import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.CircularProgressIndicator
@@ -148,11 +157,11 @@ fun DashboardScreen(viewModel: StudyViewModel) {
     }
 
     LazyVerticalGrid(
-        columns = GridCells.Adaptive(minSize = 150.dp),
+        columns = GridCells.Adaptive(minSize = 136.dp * LocalDensity.current.fontScale.coerceIn(1f, 1.6f)),
         modifier = Modifier.fillMaxSize().testTag("home_page"),
-        contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 24.dp),
-        horizontalArrangement = Arrangement.spacedBy(16.dp),
-        verticalArrangement = Arrangement.spacedBy(16.dp)
+        contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 24.dp),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp)
     ) {
         fun wide(key: String, content: @Composable () -> Unit) = item(key = key, span = { GridItemSpan(maxLineSpan) }) { content() }
 
@@ -164,21 +173,20 @@ fun DashboardScreen(viewModel: StudyViewModel) {
             if (upNext != null) wide("up_next") { UpNextCard(upNext, howFar(upNext), ::t) { open(upNext, false) } }
             groups.forEachIndexed { index, group ->
                 if (group.year != null && group.year != groups.getOrNull(index - 1)?.year) {
-                    wide("year_${group.id}") { PageTitle(group.year, Modifier.padding(top = 12.dp)) }
+                    wide("year_${group.id}") { PageTitle(group.year, Modifier.padding(top = 24.dp)) }
                 }
                 val isOpen = folds[group.id] ?: group.startsOpen
                 if (groups.size > 1) wide("title_${group.id}") {
-                    FoldingTitle(
+                    Box(Modifier.padding(top = if (group.semester == 2 || group.year == null) 16.dp else 0.dp)) { FoldingTitle(
                         group.title,
                         t("home_count").replace("{done}", "${group.courses.count { howFar(it) >= 0.999f }}").replace("{total}", "${group.courses.size}"),
                         isOpen, t(if (isOpen) "fold_open" else "fold_closed"), "group_${group.id}",
-                        color = if (group.semester == 2) secondFill else brandFill,
                         lockedLabel = if (group.isLocked) t("course_locked") else null
-                    ) { folds[group.id] = !isOpen }
+                    ) { folds[group.id] = !isOpen } }
                 }
                 if (isOpen) items(group.courses, key = { "${group.id}_${it.id}" }) { course ->
                     val locked = isLocked(group, course)
-                    SubjectHexCard(course, howFar(course), locked, group.semester, viewModel, ::t) { open(course, locked) }
+                    SubjectHexCard(course, howFar(course), locked, viewModel, ::t) { open(course, locked) }
                 }
                 if (group.id == "sem1" && ProductCatalog.COC_ON_SALE) wide("next_sem1") { NextStepCard("freshman_sem1", viewModel) }
             }
@@ -192,35 +200,33 @@ private fun HomeHeader(viewModel: StudyViewModel, name: String, packageId: Strin
     val streak by viewModel.dailyStreakCount.collectAsState()
     val isDark by viewModel.isDarkTheme.collectAsState()
     var choosesLanguage by remember { mutableStateOf(false) }
-    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+    Column(Modifier.padding(bottom = 8.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            Surface(
-                onClick = viewModel::openToolsSidebar, shape = ControlShape, color = glassColor,
-                border = BorderStroke(1.5.dp, EmeraldPrimary.copy(alpha = 0.6f)), modifier = Modifier.testTag("tools_sidebar_toggle")
+            Row(
+                Modifier.offset(x = (-8).dp).focusRing().clip(ControlShape).clickable(role = Role.Button, onClick = viewModel::openToolsSidebar).height(48.dp).padding(horizontal = 8.dp).testTag("tools_sidebar_toggle"),
+                verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)
             ) {
-                Row(Modifier.height(48.dp).padding(start = 8.dp, end = 8.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Image(painterResource(R.drawable.img_app_icon), contentDescription = null, modifier = Modifier.size(36.dp).clip(ControlShape))
-                    Icon(Icons.Default.Menu, contentDescription = t("tools_title"), tint = MaterialTheme.colorScheme.onSurface)
-                }
+                Icon(Icons.Default.Menu, contentDescription = t("tools_title"), tint = MaterialTheme.colorScheme.onSurface)
+                Image(painterResource(R.drawable.img_app_icon), contentDescription = null, modifier = Modifier.hopsOnOpen().size(32.dp).clip(LabelShape))
             }
             Spacer(Modifier.weight(1f))
             if (streak > 0) {
                 HeaderPill("home_streak", { viewModel.currentTab.value = "profile" }) {
                     Icon(Icons.Default.LocalFireDepartment, contentDescription = t("streak_label"), tint = Color(0xFFF97316), modifier = Modifier.size(24.dp))
-                    CountingText(streak, MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.Black), color = if (isDark) GoldLight else Color(0xFF9A3412))
+                    CountingText(streak, MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.Bold), color = if (isDark) GoldLight else Color(0xFF9A3412))
                 }
             }
             TrialPill(viewModel, t)
             HeaderPill("theme_toggle", viewModel::toggleDarkTheme) {
-                SwapIcon(if (isDark) Icons.Default.DarkMode else Icons.Default.WbSunny, contentDescription = t("profile_dark"), tint = if (isDark) HolographicAqua else GoldDark, modifier = Modifier.size(24.dp))
+                SwapIcon(if (isDark) Icons.Default.DarkMode else Icons.Default.WbSunny, contentDescription = t("profile_dark"), tint = MaterialTheme.colorScheme.onSurface, modifier = Modifier.size(24.dp))
             }
             HeaderPill("language_button", { choosesLanguage = true }) {
-                Icon(Icons.Default.Language, contentDescription = t("pref_lang_title"), tint = accentText, modifier = Modifier.size(24.dp))
+                Icon(Icons.Default.Language, contentDescription = t("pref_lang_title"), tint = MaterialTheme.colorScheme.onSurface, modifier = Modifier.size(24.dp))
             }
         }
         Column {
             PageTitle(t("greeting_prefix") + name.trim().substringBefore(' '))
-            Row(Modifier.padding(top = 4.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            Row(Modifier.padding(top = 4.dp), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
                 Text(
                     if (packageId == "department") department.substringBefore(" (") else t(packageTitleKey(packageId)),
                     style = MaterialTheme.typography.bodyLarge, color = mutedText, modifier = Modifier.weight(1f)
@@ -245,7 +251,7 @@ fun packageTitleKey(packageId: String): String = when (ProductCatalog.familyOf(p
 
 @Composable
 fun HeaderPill(tag: String, onClick: () -> Unit, content: @Composable RowScope.() -> Unit) {
-    Surface(onClick = onClick, shape = ControlShape, color = glassColor, border = glassBorder, modifier = Modifier.focusRing().testTag(tag)) {
+    Surface(onClick = onClick, shape = ControlShape, color = Color.Transparent, modifier = Modifier.focusRing().testTag(tag)) {
         Row(
             Modifier.height(48.dp).widthIn(min = 48.dp).padding(horizontal = 8.dp), verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(4.dp, Alignment.CenterHorizontally), content = content
@@ -273,7 +279,7 @@ private fun TrialPill(viewModel: StudyViewModel, t: (String) -> String) {
             progress = { (left / (72f * 3_600_000f)).coerceIn(0f, 1f) }, color = EmeraldPrimary, trackColor = lineColor,
             strokeWidth = 3.dp, strokeCap = StrokeCap.Round, modifier = Modifier.size(20.dp).semantics { contentDescription = text }
         )
-        Text("${left / 3_600_000}h", style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.Black), color = accentText)
+        Text("${left / 3_600_000}h", style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.Bold), color = accentText)
     }
     if (showsTime) {
         FormDialog(
@@ -296,10 +302,10 @@ private fun UpNextCard(course: StudySubject, howFar: Float, t: (String) -> Strin
         modifier = Modifier.fillMaxWidth().softShadow(CardShape).focusRing(CardShape).pressBounce().testTag("up_next_open")
     ) {
         Row(Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
-            HeaderIcon(course.name, Icons.Default.MenuBook)
+            CourseIcon(course.name, size = 48.dp)
             Column(Modifier.weight(1f)) {
                 Text(t(if (howFar > 0f) "home_continue" else "home_start"), style = MaterialTheme.typography.bodyMedium)
-                Text(course.name.withoutCourseCode, style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Black))
+                Text(course.name.withoutCourseCode, style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold))
                 if (howFar > 0f) LinearProgressIndicator(
                     progress = { howFar }, color = onBrand, trackColor = onBrand.copy(alpha = 0.3f), strokeCap = StrokeCap.Round, drawStopIndicator = {},
                     modifier = Modifier.fillMaxWidth().padding(top = 8.dp).height(8.dp)
@@ -311,34 +317,23 @@ private fun UpNextCard(course: StudySubject, howFar: Float, t: (String) -> Strin
 }
 
 @Composable
-private fun SubjectHexCard(course: StudySubject, howFar: Float, isLocked: Boolean, semester: Int?, viewModel: StudyViewModel, t: (String) -> String, onOpen: () -> Unit) {
+private fun SubjectHexCard(course: StudySubject, howFar: Float, isLocked: Boolean, viewModel: StudyViewModel, t: (String) -> String, onOpen: () -> Unit) {
     var holds by remember { mutableStateOf(false) }
     val isDone = howFar >= 0.999f
     val place = remember { arrayOfNulls<Rect>(1) }
     val code = course.name.substringAfter(" – ", "")
     fun tap() { TappedCard.bounds = place[0]; onOpen() }
     Surface(
-        shape = CardShape, color = glassColor,
-        border = if (isDone) BorderStroke(1.5.dp, EmeraldPrimary) else glassBorder,
+        shape = CardShape, color = cardColor,
+        border = if (isDone) BorderStroke(1.5.dp, EmeraldPrimary) else cardBorder,
         // Large text needs a taller card, and all cards in a row need the same height
-        modifier = Modifier.fillMaxWidth().height(172.dp * LocalDensity.current.fontScale.coerceIn(1f, 1.6f)).onGloballyPositioned { place[0] = it.boundsInWindow() }.pressBounce(pressedScale = 0.96f).focusRing(CardShape).clip(CardShape)
+        modifier = Modifier.fillMaxWidth().height(144.dp * LocalDensity.current.fontScale.coerceIn(1f, 1.6f)).onGloballyPositioned { place[0] = it.boundsInWindow() }.pressBounce(pressedScale = 0.96f).focusRing(CardShape).clip(CardShape)
             .tapOrHold(t("more_actions"), onHold = { if (isLocked) tap() else holds = true }, onTap = ::tap).testTag("subject_card_${course.icon}")
     ) {
         Box {
-            if (semester != null) {
-                Surface(
-                    shape = RoundedCornerShape(topStart = 22.dp, bottomEnd = 12.dp), color = if (semester == 1) brandFill else secondFill, contentColor = onBrand,
-                    modifier = Modifier.align(Alignment.TopStart)
-                ) {
-                    Text(
-                        t("home_sem").replace("{n}", "$semester"), style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Bold),
-                        modifier = Modifier.padding(start = 12.dp, end = 8.dp, top = 4.dp, bottom = 4.dp)
-                    )
-                }
-            }
             ProgressRing(howFar, isLocked, t, Modifier.align(Alignment.TopEnd).padding(8.dp))
-            Column(Modifier.fillMaxSize().padding(start = 16.dp, end = 12.dp, top = if (semester != null) 40.dp else 16.dp, bottom = 12.dp)) {
-                CourseIcon(course.name, size = 48.dp, isLocked = isLocked, isDone = isDone)
+            Column(Modifier.fillMaxSize().padding(16.dp)) {
+                CourseIcon(course.name, size = 40.dp, isLocked = isLocked, isDone = isDone)
                 Spacer(Modifier.weight(1f))
                 Text(
                     course.name.withoutCourseCode, style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold, lineHeight = 20.sp),
@@ -360,19 +355,32 @@ private fun SubjectHexCard(course: StudySubject, howFar: Float, isLocked: Boolea
     }
 }
 
+/** Dashes while the course is unfinished. When it is done they join into one ring. */
 @Composable
 private fun ProgressRing(howFar: Float, isLocked: Boolean, t: (String) -> String, modifier: Modifier) {
+    val isDone = howFar >= 0.999f
     val shown by animateFloatAsState(howFar.coerceIn(0f, 1f), tween(500), label = "ring")
+    val gap by animateFloatAsState(if (isDone) 0f else 20f, tween(500), label = "joining")
+    val track = lineColor
     Box(modifier.size(32.dp).testTag("subject_progress_ring"), contentAlignment = Alignment.Center) {
-        CircularProgressIndicator(
-            progress = { if (isLocked) 0f else shown }, color = EmeraldPrimary, trackColor = lineColor, strokeWidth = 3.dp, strokeCap = StrokeCap.Round,
-            modifier = Modifier.fillMaxSize()
-        )
+        if (!isLocked && howFar > 0f) Canvas(Modifier.fillMaxSize()) {
+            val line = 3.dp.toPx()
+            val dash = 360f / 8
+            repeat(8) { n ->
+                val length = dash - gap
+                val filled = ((shown * 8) - n).coerceIn(0f, 1f)
+                fun arc(color: Color, sweep: Float) = drawArc(
+                    color, n * dash - 90f + gap / 2, sweep, false, Offset(line / 2, line / 2), Size(size.width - line, size.height - line), style = Stroke(line, cap = StrokeCap.Round)
+                )
+                arc(track, length)
+                if (filled > 0f) arc(EmeraldPrimary, length * filled)
+            }
+        }
         when {
             isLocked -> Icon(Icons.Default.Lock, contentDescription = t("course_locked"), tint = mutedText, modifier = Modifier.size(16.dp))
-            howFar >= 0.999f -> Icon(Icons.Default.Check, contentDescription = t("task_done"), tint = accentText, modifier = Modifier.size(16.dp))
+            isDone -> Icon(Icons.Default.Check, contentDescription = t("task_done"), tint = accentText, modifier = Modifier.size(16.dp))
             howFar > 0f -> Text(
-                "${(howFar * 100).toInt()}", style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Black), color = MaterialTheme.colorScheme.onSurface,
+                "${(howFar * 100).toInt()}", style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold), color = MaterialTheme.colorScheme.onSurface,
                 modifier = Modifier.semantics { contentDescription = "${(howFar * 100).toInt()}%" }
             )
         }
@@ -388,8 +396,8 @@ private fun NextStepCard(finishedStep: String, viewModel: StudyViewModel) {
     fun t(key: String) = TranslationManager.get(key, lang)
 
     val next = ProductCatalog.packageAfter(finishedStep)
-    StudyCard(Modifier.padding(top = 12.dp).testTag("next_step")) {
-        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+    StudyCard(Modifier.padding(top = 16.dp).testTag("next_step")) {
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
             IconTile(packageLook(next ?: "exit_exam").icon)
             Column(Modifier.weight(1f)) {
                 if (next == null) {
@@ -400,7 +408,7 @@ private fun NextStepCard(finishedStep: String, viewModel: StudyViewModel) {
                 }
             }
             if (next != null) {
-                GlassButton(t("btn_open"), null, "next_step_open") {
+                OutlineButton(t("btn_open"), null, "next_step_open") {
                     val owned = progress.purchasedPackageId.split(",").filter { it.isNotBlank() }.map { ProductCatalog.homePackageFor(it.trim()) }
                         .firstOrNull { ProductCatalog.familyOf(it) == ProductCatalog.familyOf(next) }
                     if (owned != null) viewModel.enrollInPackage(owned) else offered = next

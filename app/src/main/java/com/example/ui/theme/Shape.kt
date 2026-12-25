@@ -5,8 +5,8 @@ import androidx.compose.ui.unit.dp
 
 // The only corners in the app
 /** Buttons, fields, choices and small tiles. */
-val ControlShape = RoundedCornerShape(14.dp)
+val ControlShape = RoundedCornerShape(12.dp)
 /** Cards and popups. */
-val CardShape = RoundedCornerShape(22.dp)
+val CardShape = RoundedCornerShape(16.dp)
 /** Short labels. */
 val LabelShape = RoundedCornerShape(8.dp)

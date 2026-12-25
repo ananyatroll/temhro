@@ -1,5 +1,6 @@
 package com.example.ui.screens
 
+import com.example.ui.components.Labelled
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
@@ -48,15 +49,13 @@ fun GradePlannerScreen(viewModel: StudyViewModel, onBack: () -> Unit) {
     val course = courses.firstOrNull { it.id == chosenId } ?: courses.firstOrNull()
     val gpa = GradeCalculator.gpa(courses, assessments)
 
-    Column(Modifier.fillMaxSize().glassPage().testTag("grades_screen")) {
+    Column(Modifier.fillMaxSize().studyPage().testTag("grades_screen")) {
         TopBar(
             title = t("tab_target_grades"),
-            packageId = progress.activePackageId ?: "euee",
             onBack = onBack,
             backLabel = t("btn_back"),
             subtitle = if (isUniversity && gpa != null) personal(t("grades_gpa"), name).replace("{gpa}", String.format(Locale.US, "%.2f", gpa))
-                else personal(t("grades_hint"), name),
-            icon = Icons.Default.Calculate
+                else personal(t("grades_hint"), name)
         )
         if (course == null) {
             EmptyStudyPage(t("grades_empty"), Icons.Default.Calculate, action = t("course_add")) { addsCourse = true }
@@ -66,7 +65,7 @@ fun GradePlannerScreen(viewModel: StudyViewModel, onBack: () -> Unit) {
                 item {
                     ChipRow {
                         courses.forEach { c -> ChoiceChip(c.courseName, c.id == course.id, brandFill, "course_${c.courseName}") { chosenId = c.id } }
-                        ChoiceChip("+ ${t("course_add")}", false, brandFill, "course_add") { addsCourse = true }
+                        ChoiceChip(t("course_add"), false, brandFill, "course_add") { addsCourse = true }
                     }
                 }
                 item {
@@ -97,7 +96,7 @@ fun GradePlannerScreen(viewModel: StudyViewModel, onBack: () -> Unit) {
                         }
                         Text(
                             personal(advice, name), style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold), color = accentText,
-                            modifier = Modifier.padding(top = 12.dp).testTag("grades_advice")
+                            modifier = Modifier.padding(top = 16.dp).testTag("grades_advice")
                         )
                     }
                 }
@@ -133,7 +132,7 @@ fun GradePlannerScreen(viewModel: StudyViewModel, onBack: () -> Unit) {
     }
 
     if (addsCourse) {
-        AddCourseDialog(toolSubjects(viewModel).filter { s -> courses.none { it.courseName == s } }, isUniversity, ::t, onDismiss = { addsCourse = false }) {
+        AddCourseDialog(toolSubjects(viewModel), courses.map { it.courseName }.toSet(), isUniversity, ::t, onDismiss = { addsCourse = false }) {
             viewModel.addGradeCourse(it)
             chosenId = it.id
             addsCourse = false
@@ -159,7 +158,7 @@ private fun Fact(label: String, value: String, modifier: Modifier) {
 }
 
 @Composable
-private fun AddCourseDialog(subjects: List<String>, isUniversity: Boolean, t: (String) -> String, onDismiss: () -> Unit, onSave: (GradeCourse) -> Unit) {
+private fun AddCourseDialog(subjects: List<String>, taken: Set<String>, isUniversity: Boolean, t: (String) -> String, onDismiss: () -> Unit, onSave: (GradeCourse) -> Unit) {
     var name by rememberSaveable { mutableStateOf("") }
     var target by rememberSaveable { mutableStateOf(85.0) }
     var credits by rememberSaveable { mutableIntStateOf(3) }
@@ -167,17 +166,15 @@ private fun AddCourseDialog(subjects: List<String>, isUniversity: Boolean, t: (S
         t("course_add"), t("course_save"), t("btn_cancel"), canSave = name.isNotBlank(), onDismiss = onDismiss,
         onSave = { onSave(GradeCourse(courseName = name.trim(), creditHours = credits, targetGradePct = target)) }
     ) {
-        if (subjects.isNotEmpty()) ChipRow { subjects.forEach { s -> ChoiceChip(s, name == s, brandFill, "pick_$s") { name = s } } }
+        if (subjects.isNotEmpty()) ChipRow { subjects.sortedBy { it in taken }.forEach { s -> ChoiceChip(s, name == s, brandFill, "pick_$s", takenReason = if (s in taken) t("course_taken") else null) { name = s } } }
         TextInput(name, { name = it }, t("course_name"), "course_name")
-        Text(t("grades_target"), color = mutedText)
-        ChipRow {
+        Labelled(t("grades_target")) { ChipRow {
             GradeCalculator.scale.filter { it.first >= 50 }.forEach { (pct, letter) ->
                 ChoiceChip("$letter  ${pct.toInt()}%", target == pct, brandFill, "target_$letter") { target = pct }
             }
-        }
+        } }
         if (isUniversity) {
-            Text(t("course_credits"), color = mutedText)
-            ChipRow { (1..6).forEach { n -> ChoiceChip("$n", credits == n, brandFill, "credits_$n") { credits = n } } }
+            Labelled(t("course_credits")) { ChipRow { (1..6).forEach { n -> ChoiceChip("$n", credits == n, brandFill, "credits_$n") { credits = n } } } }
         }
     }
 }
@@ -205,10 +202,9 @@ private fun AddScoreDialog(course: GradeCourse, leftWeight: Double, t: (String) 
             TextInput(outOf, { outOf = it }, t("score_out_of"), "score_out_of", Modifier.weight(1f), number = true)
         }
         if (score.isNotBlank() && outOf.isNotBlank() && !scoreFits) Text(t("score_wrong"), color = MaterialTheme.colorScheme.error)
-        TextInput(weight, { weight = it }, t("score_weight_label"), "score_weight", number = true)
-        Text(
-            t("score_weight_hint").replace("{n}", show(leftWeight)),
-            color = if (weight.isNotBlank() && !weightFits) MaterialTheme.colorScheme.error else mutedText
-        )
+        val hint = t("score_weight_hint").replace("{n}", show(leftWeight))
+        val isWrong = weight.isNotBlank() && !weightFits
+        TextInput(weight, { weight = it }, t("score_weight_label"), "score_weight", number = true, problem = if (isWrong) hint else null)
+        if (!isWrong) Text(hint, style = MaterialTheme.typography.bodyMedium, color = mutedText)
     }
 }

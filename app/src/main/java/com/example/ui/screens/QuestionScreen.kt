@@ -1,19 +1,23 @@
 package com.example.ui.screens
 
+import com.example.ui.components.RowIcon
+import com.example.ui.components.ListRow
+import com.example.ui.components.controlLine
+import com.example.ui.theme.tileFill
+import com.example.ui.theme.wrongFill
+import com.example.ui.theme.chosenFill
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import com.example.ui.components.DangerDialog
 import com.example.ui.components.StepSlider
 import com.example.ui.components.Crumb
 import com.example.ui.components.Reveal
-import com.example.ui.theme.onBrand
 import androidx.activity.compose.BackHandler
 import androidx.compose.runtime.saveable.rememberSaveable
 import com.example.ui.components.IconAction
-import com.example.ui.components.GlassDialog
-import com.example.ui.components.IconTile
+import com.example.ui.components.PopupCard
 import com.example.ui.components.PrimaryButton
-import com.example.ui.components.GlassButton
+import com.example.ui.components.OutlineButton
 import com.example.ui.components.SwapIcon
 import androidx.compose.foundation.layout.offset
 import androidx.compose.ui.semantics.heading
@@ -75,21 +79,18 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.example.data.ExamQuestion
 import com.example.data.StudySubject
-import com.example.ui.components.glassBorder
-import com.example.ui.components.glassColor
-import com.example.ui.components.glassPage
+import com.example.ui.components.cardColor
+import com.example.ui.components.studyPage
 import com.example.ui.StudyViewModel
 import com.example.ui.TranslationManager
 import com.example.ui.components.CompletionParticleEffect
 import com.example.ui.components.EmptyStudyPage
-import com.example.ui.components.StudyCard
 import com.example.ui.components.TopBar
 import com.example.ui.components.lineColor
 import com.example.ui.components.personal
 import com.example.ui.components.withoutCourseCode
 import com.example.ui.theme.EmeraldPrimary
 import com.example.ui.theme.accentText
-import com.example.ui.theme.isDarkSurface
 import com.example.ui.theme.mutedText
 
 /** Practice without a clock, or a timed exam. */
@@ -102,10 +103,10 @@ fun PracticeExamModeSelectionModal(
     onExamSelect: () -> Unit
 ) {
     fun t(key: String) = TranslationManager.get(key, currentLang)
-    GlassDialog(onDismiss = onDismiss) {
+    PopupCard(onDismiss = onDismiss) {
         Row {
             Column(Modifier.weight(1f)) {
-                Text(t("mode_title"), style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Black), modifier = Modifier.semantics { heading() })
+                Text(t("mode_title"), style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold), modifier = Modifier.semantics { heading() })
                 Text(subject.name.withoutCourseCode, style = MaterialTheme.typography.bodyLarge, color = mutedText)
             }
             IconAction(Icons.Default.Close, t("btn_cancel_back"), modifier = Modifier.offset(x = 12.dp, y = (-12).dp), tint = mutedText, onClick = onDismiss)
@@ -118,23 +119,8 @@ fun PracticeExamModeSelectionModal(
 }
 
 @Composable
-private fun ModeCard(title: String, text: String, icon: ImageVector, tag: String, onClick: () -> Unit) {
-    Surface(
-        onClick = onClick,
-        shape = ControlShape,
-        color = glassColor,
-        border = glassBorder,
-        modifier = Modifier.fillMaxWidth().testTag(tag)
-    ) {
-        Row(Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
-            IconTile(icon)
-            Column(Modifier.weight(1f)) {
-                Text(title, style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold), color = MaterialTheme.colorScheme.onSurface)
-                Text(text, style = MaterialTheme.typography.bodyMedium, color = mutedText)
-            }
-        }
-    }
-}
+private fun ModeCard(title: String, text: String, icon: ImageVector, tag: String, onClick: () -> Unit) =
+    ListRow(title, text, tag, onClick, side = 0.dp, start = { RowIcon(icon) })
 
 @Composable
 fun QuestionsArena(
@@ -173,7 +159,7 @@ fun QuestionsArena(
     BackHandler(onBack = ::leave)
     if (asksToLeave) DangerDialog(t("exam_leave_title"), t("exam_leave_note"), t("exam_leave"), t("exam_stay"), onDanger = { asksToLeave = false; onExit() }) { asksToLeave = false }
 
-    Column(Modifier.fillMaxSize().glassPage()) {
+    Column(Modifier.fillMaxSize().studyPage()) {
         TopBar(
             title = subject.name.withoutCourseCode,
             subtitle = when {
@@ -181,19 +167,17 @@ fun QuestionsArena(
                 !isExam && correctSoFar > 0 -> personal(t("questions_correct"), name).replace("{done}", "$correctSoFar")
                 else -> t(if (isExam) "mode_exam" else "mode_practice")
             },
-            packageId = subject.packageId,
-            courseName = subject.name,
             progress = if (totalQuestions > 0) (index + 1f) / totalQuestions else null,
             onBack = ::leave,
             crumbs = listOf(Crumb(packageCrumb(subject.packageId, ::t), ::leave)),
             backLabel = t("btn_back")
         ) {
             if (isExam) {
-                TextButton(onClick = onTimerToggle, colors = ButtonDefaults.textButtonColors(contentColor = onBrand)) {
-                    SwapIcon(if (isTimerActive) Icons.Default.PauseCircle else Icons.Default.PlayCircle, t("timer_pause"), Color.White)
+                TextButton(onClick = onTimerToggle, colors = ButtonDefaults.textButtonColors(contentColor = accentText)) {
+                    SwapIcon(if (isTimerActive) Icons.Default.PauseCircle else Icons.Default.PlayCircle, t("timer_pause"), accentText)
                     Text(
                         "%d:%02d".format(timerSeconds / 60, timerSeconds % 60),
-                        style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Black),
+                        style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
                         modifier = Modifier.padding(start = 8.dp)
                     )
                 }
@@ -202,7 +186,7 @@ fun QuestionsArena(
             if (index < totalQuestions - 1 && selectedAnswers.isNotEmpty()) {
                 TextButton(
                     onClick = onSubmit,
-                    colors = ButtonDefaults.textButtonColors(contentColor = onBrand),
+                    colors = ButtonDefaults.textButtonColors(contentColor = accentText),
                     modifier = Modifier.testTag("question_finish")
                 ) { Text(t("btn_finish"), fontWeight = FontWeight.Bold) }
             }
@@ -229,7 +213,7 @@ fun QuestionsArena(
             }
             Column(
                 Modifier.fillMaxSize().verticalScroll(scroll).padding(16.dp),
-                verticalArrangement = Arrangement.spacedBy(12.dp)
+                verticalArrangement = Arrangement.spacedBy(8.dp)
             ) {
                 Text(
                     t("question_position").replace("{n}", "${index + 1}").replace("{total}", "$totalQuestions"),
@@ -242,7 +226,7 @@ fun QuestionsArena(
                     style = if (question.questionText.length > 180) MaterialTheme.typography.bodyLarge
                         else MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold),
                     color = MaterialTheme.colorScheme.onSurface,
-                    modifier = Modifier.padding(bottom = 8.dp)
+                    modifier = Modifier.padding(bottom = 16.dp)
                 )
                 Column(Modifier.selectableGroup(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     listOf("A" to question.optionA, "B" to question.optionB, "C" to question.optionC, "D" to question.optionD)
@@ -260,10 +244,10 @@ fun QuestionsArena(
                 // Opens like a blind, from the top down
                 Reveal(isRevealed) {
                     val isRight = chosen.equals(question.correctOption, ignoreCase = true)
-                    StudyCard(borderColor = if (isRight) EmeraldPrimary else lineColor) {
+                    Column(Modifier.padding(top = 16.dp)) {
                         Text(
                             if (isRight) personal(t("answer_right"), name) else t("answer_is").replace("{answer}", question.correctOption),
-                            style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Black),
+                            style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
                             color = accentText
                         )
                         if (question.explanation.isNotBlank()) {
@@ -279,9 +263,9 @@ fun QuestionsArena(
             }
         }
 
-        Row(Modifier.fillMaxWidth().padding(16.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+        Row(Modifier.fillMaxWidth().padding(16.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             if (index > 0) {
-                GlassButton(t("btn_previous"), null, "question_previous", Modifier.weight(1f), onClick = onPrevious)
+                OutlineButton(t("btn_previous"), null, "question_previous", Modifier.weight(1f), onClick = onPrevious)
             }
             val isLast = index == totalQuestions - 1
             val mustCheck = !isExam && !isRevealed && chosen != null
@@ -296,7 +280,6 @@ fun QuestionsArena(
 /** [result] is null until the answer is checked, then says if this option is the right one. */
 @Composable
 private fun AnswerRow(letter: String, text: String, selected: Boolean, result: Boolean?, color: Color, onClick: () -> Unit) {
-    val dark = isDarkSurface
     val right = result == true
     val wrong = result == false && selected
     val accent = when {
@@ -307,11 +290,11 @@ private fun AnswerRow(letter: String, text: String, selected: Boolean, result: B
     Surface(
         shape = ControlShape,
         color = when {
-            right -> if (dark) Color(0xFF0B3B32) else Color(0xFFD1FAE5)
-            wrong -> if (dark) Color(0xFF4C1519) else Color(0xFFFEE2E2)
-            else -> glassColor
+            right -> chosenFill
+            wrong -> wrongFill
+            else -> cardColor
         },
-        border = BorderStroke(if (selected || right) 2.dp else 1.dp, if (selected || right) accent else lineColor),
+        border = BorderStroke(if (selected || right) 2.dp else 1.dp, if (selected || right) accent else controlLine),
         modifier = Modifier
             .fillMaxWidth()
             .clip(ControlShape)
@@ -319,13 +302,13 @@ private fun AnswerRow(letter: String, text: String, selected: Boolean, result: B
             .testTag("answer_$letter")
     ) {
         Row(
-            Modifier.heightIn(min = 60.dp).padding(horizontal = 16.dp, vertical = 12.dp),
+            Modifier.heightIn(min = 60.dp).padding(horizontal = 16.dp, vertical = 8.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(16.dp)
         ) {
             val filled = selected || right
             Box(
-                Modifier.size(34.dp).clip(CircleShape).background(if (filled) accent else if (dark) Color(0xFF334155) else Color(0xFFE2E8F0)),
+                Modifier.size(32.dp).clip(CircleShape).background(if (filled) accent else tileFill),
                 contentAlignment = Alignment.Center
             ) {
                 when {
@@ -345,7 +328,7 @@ fun ScoreResultModal(percent: Int, correct: Int, total: Int, name: String = "", 
     val shownPercent = remember { Animatable(0f) }
     LaunchedEffect(Unit) { shownPercent.animateTo(percent.toFloat(), tween(1100, easing = FastOutSlowInEasing)) }
 
-    GlassDialog(onDismiss = onDismiss, actions = { PrimaryButton(t("result_done"), null, "result_continue_button", Modifier.fillMaxWidth(), onClick = onDismiss) }) {
+    PopupCard(onDismiss = onDismiss, actions = { PrimaryButton(t("result_done"), null, "result_continue_button", Modifier.fillMaxWidth(), onClick = onDismiss) }) {
         // A success moment, so this one is centred
         Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(16.dp)) {
             Box(Modifier.size(128.dp), contentAlignment = Alignment.Center) {
@@ -362,7 +345,7 @@ fun ScoreResultModal(percent: Int, correct: Int, total: Int, name: String = "", 
             }
             Text(
                 personal(t(if (percent >= 75) "score_great" else if (percent >= 50) "score_good" else "score_again"), name),
-                style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Black), textAlign = TextAlign.Center
+                style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold), textAlign = TextAlign.Center
             )
             Text(
                 t("score_line").replace("{done}", "$correct").replace("{total}", "$total").replace("{points}", "${correct * 10}"),

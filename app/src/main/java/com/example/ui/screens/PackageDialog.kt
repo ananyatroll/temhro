@@ -1,5 +1,11 @@
 package com.example.ui.screens
 
+import com.example.ui.theme.isDarkSurface
+import com.example.ui.components.glassLight
+import com.example.ui.components.lineColor
+import com.example.ui.components.popupColor
+import com.example.ui.components.controlColor
+import com.example.ui.theme.chosenFill
 import com.example.ui.components.OneLineText
 import com.example.ui.components.QuietButton
 import com.example.ui.components.focusRing
@@ -56,17 +62,14 @@ import com.example.data.Product
 import com.example.data.ProductCatalog
 import com.example.ui.StudyViewModel
 import com.example.ui.TranslationManager
-import com.example.ui.components.cardColor
-import com.example.ui.components.GlassDialog
+import com.example.ui.components.PopupCard
 import com.example.ui.components.IconTile
 import com.example.ui.components.PrimaryButton
-import com.example.ui.components.GlassButton
-import com.example.ui.components.glassColor
+import com.example.ui.components.OutlineButton
 import com.example.ui.components.personal
 import com.example.ui.theme.brandFill
 import com.example.ui.theme.EmeraldPrimary
 import com.example.ui.theme.accentText
-import com.example.ui.theme.isDarkSurface
 import com.example.ui.theme.mutedText
 
 /** Every package has its own icon; the colour is always the app's emerald. */
@@ -99,12 +102,12 @@ fun orderTitle(product: Product, t: (String) -> String): String = when (product.
     else -> uatLabel(product, t)
 }
 
-/** The rest of the choice, e.g. "Year 3 · Semester 1". Empty when there was nothing to choose. */
+/** The rest of the choice, e.g. "Year 3, Semester 1". Empty when there was nothing to choose. */
 fun orderDetails(product: Product, t: (String) -> String): String = listOfNotNull(
     product.academicYear?.takeIf { product.category == "university" }?.let { t("year_n").replace("{n}", "$it") },
     if (product.category == "euee") t(if (product.stream == "social_science") "stream_social" else "stream_natural") else null,
     planLabel(product.plan, t)
-).joinToString(" · ")
+).joinToString(", ")
 
 private fun planLabel(plan: String, t: (String) -> String): String? = when (plan) {
     "sem1" -> t("plan_sem1")
@@ -183,8 +186,9 @@ private fun PackageDialog(
     val look = packageLook(packageId)
     val product = choice.product
 
-    GlassDialog(
+    PopupCard(
         onDismiss = onDismiss,
+        isGlass = true,
         actions = {
             if (product == null) {
                 Text(t("choose_department_first"), style = MaterialTheme.typography.bodyMedium, color = mutedText)
@@ -197,19 +201,19 @@ private fun PackageDialog(
                     )
                 }
             }
-            PrimaryButton(t("buy_${choice.family}"), null, buyTag, Modifier.fillMaxWidth(), enabled = product != null, isMain = true) { product?.let(viewModel::placeOrder) }
+            PrimaryButton(t("buy_${choice.family}"), null, buyTag, Modifier.fillMaxWidth().glassLight(ControlShape, 0.4f), enabled = product != null, isMain = true) { product?.let(viewModel::placeOrder) }
             if (onTrial != null) {
-                GlassButton(t("btn_activate_trial"), null, "modal_confirm_button", Modifier.fillMaxWidth()) {
+                OutlineButton(t("btn_activate_trial"), null, "modal_confirm_button", Modifier.fillMaxWidth()) {
                     if (choice.family == "university" || choice.family == "exit_exam") viewModel.saveDepartmentSetup(choice.department, "Year ${choice.year}")
                     onTrial(choice.trialPackageId)
                 }
             }
         }
     ) {
-        Row(verticalAlignment = Alignment.Top, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+        Row(verticalAlignment = Alignment.Top, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
             IconTile(look.icon, size = 52.dp)
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                OneLineText(packageTitle(choice, ::t), MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Black), modifier = Modifier.semantics { heading() })
+                OneLineText(packageTitle(choice, ::t), MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold), modifier = Modifier.semantics { heading() })
                 if (!locked) Text(offerText(choice, ::t), style = MaterialTheme.typography.bodyMedium, color = mutedText, modifier = Modifier.testTag("package_offer"))
             }
             IconAction(Icons.Default.Close, t("btn_cancel_back"), modifier = Modifier.offset(x = 12.dp, y = (-12).dp).testTag("package_close"), tint = mutedText, onClick = onDismiss)
@@ -311,7 +315,7 @@ private fun DepartmentPicker(choice: OrderChoice, t: (String) -> String) {
                 )
                 Icon(Icons.Default.ArrowDropDown, contentDescription = null, tint = mutedText)
             }
-            DropdownMenu(expanded = open, onDismissRequest = { open = false }, containerColor = cardColor) {
+            DropdownMenu(expanded = open, onDismissRequest = { open = false }, containerColor = popupColor) {
                 ProductCatalog.departmentNames.values.forEach { name ->
                     DropdownMenuItem(
                         text = { Text(name, color = MaterialTheme.colorScheme.onSurface) },
@@ -363,24 +367,20 @@ private fun ChoiceRow(label: String, price: String?, selected: Boolean, tag: Str
 }
 
 @Composable
-private fun choiceColor(selected: Boolean): Color = when {
-    !selected -> glassColor
-    isDarkSurface -> Color(0xFF0B3B32)
-    else -> Color(0xFFD1FAE5)
-}
+private fun choiceColor(selected: Boolean): Color = if (selected) EmeraldPrimary.copy(alpha = 0.10f) else if (isDarkSurface) Color.White.copy(alpha = 0.06f) else Color.White.copy(alpha = 0.55f)
 
 @Composable
-private fun choiceBorder(selected: Boolean) =
-    BorderStroke(2.dp, if (selected) EmeraldPrimary else if (isDarkSurface) Color(0xFF334155) else Color(0xFFCBD5E1))
+private fun choiceBorder(selected: Boolean) = BorderStroke(2.dp, if (selected) EmeraldPrimary else lineColor)
 
 /** Asked once, before the 72 hours start. */
 @Composable
 fun FreeTrialConfirmationModal(currentLang: String, onDismiss: () -> Unit, onConfirm: () -> Unit) {
     fun t(key: String) = TranslationManager.get(key, currentLang)
-    GlassDialog(
+    PopupCard(
         onDismiss = onDismiss,
+        isGlass = true,
         actions = {
-            PrimaryButton(t("btn_activate_trial"), null, "trial_confirm_button", Modifier.fillMaxWidth(), isMain = true, onClick = onConfirm)
+            PrimaryButton(t("btn_activate_trial"), null, "trial_confirm_button", Modifier.fillMaxWidth().glassLight(ControlShape, 0.4f), isMain = true, onClick = onConfirm)
             QuietButton(t("btn_cancel_back"), "trial_cancel", Modifier.fillMaxWidth(), onClick = onDismiss)
         }
     ) {

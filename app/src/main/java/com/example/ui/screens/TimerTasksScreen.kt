@@ -1,5 +1,6 @@
 package com.example.ui.screens
 
+import com.example.ui.components.Labelled
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -54,15 +55,13 @@ fun StudyTimerScreen(viewModel: StudyViewModel, onBack: () -> Unit) {
     var addsTask by rememberSaveable { mutableStateOf(false) }
     fun t(key: String) = TranslationManager.get(key, lang)
 
-    Column(Modifier.fillMaxSize().glassPage().testTag("timer_screen")) {
+    Column(Modifier.fillMaxSize().studyPage().testTag("timer_screen")) {
         TopBar(
             title = t("tab_timer_tasks"),
-            packageId = progress.activePackageId ?: "euee",
             onBack = onBack,
             backLabel = t("btn_back"),
             subtitle = personal(t("timer_week"), name)
                 .replace("{done}", String.format(Locale.US, "%.1f", weekMinutes / 60.0)).replace("{total}", "$goalHours"),
-            icon = Icons.Default.Timer,
             progress = weekMinutes / (goalHours * 60f)
         )
         SlidingTabs(
@@ -126,7 +125,7 @@ private fun TimerCard(viewModel: StudyViewModel, subjects: List<String>, t: (Str
                     }
                 }
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    if (timer.isStarted) GlassButton(t("timer_reset"), Icons.Default.Refresh, "timer_reset") { viewModel.resetTimerSession() }
+                    if (timer.isStarted) OutlineButton(t("timer_reset"), Icons.Default.Refresh, "timer_reset") { viewModel.resetTimerSession() }
                     if (timer.isRunning) PrimaryButton(t("timer_pause_btn"), Icons.Default.Pause, "timer_pause") { viewModel.pauseTimerSession() }
                     else PrimaryButton(t(if (timer.isStarted) "timer_resume" else "timer_start"), Icons.Default.PlayArrow, "timer_start") { viewModel.startTimerSession() }
                 }
@@ -192,9 +191,9 @@ private fun AddTaskDialog(subjects: List<String>, t: (String) -> String, onDismi
         onSave = { onSave(StudyTask(title = title.trim(), subject = subject, dueDateEpochDay = LocalDate.now().toEpochDay() + days)) }
     ) {
         TextInput(title, { title = it }, t("task_what"), "task_title")
-        SubjectChips(subjects, subject, t("subject_general")) { subject = it }
-        ChipRow {
+        Labelled(t("subject_label")) { SubjectChips(subjects, subject, t("subject_general")) { subject = it } }
+        Labelled(t("task_when")) { ChipRow {
             listOf(0L, 1L, 3L, 7L, 14L).forEach { n -> ChoiceChip(dayText(n, t), days == n, brandFill, "due_$n") { days = n } }
-        }
+        } }
     }
 }

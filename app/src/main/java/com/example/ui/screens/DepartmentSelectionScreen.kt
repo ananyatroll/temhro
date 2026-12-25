@@ -1,28 +1,21 @@
 package com.example.ui.screens
 
-import com.example.ui.theme.CardShape
+import com.example.ui.components.studyPage
+import com.example.ui.components.SectionHeading
+import com.example.ui.components.ListRow
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.ChevronRight
 import androidx.compose.material.icons.filled.SearchOff
-import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.example.ui.StudyViewModel
 import com.example.ui.TranslationManager
 import com.example.ui.components.*
-import com.example.ui.theme.accentText
 
 private val faculties = listOf(
     "faculty_business" to listOf(
@@ -53,27 +46,18 @@ fun DepartmentSelectionScreen(viewModel: StudyViewModel) {
 
     val shown = faculties.map { (faculty, departments) -> faculty to departments.filter { matchesSearch(it, search) } }.filter { it.second.isNotEmpty() }
 
-    Column(Modifier.fillMaxSize()) {
-        TopBar(t("dept_select_title"), progress.activePackageId ?: "department", ::goBack, t("btn_back"))
-        LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
-            item { SearchBar(search, { search = it }, t("search_departments"), t("search_departments_example"), t("btn_clear_search"), "department_search") }
+    Column(Modifier.fillMaxSize().studyPage()) {
+        TopBar(t("dept_select_title"), ::goBack, t("btn_back"))
+        LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(vertical = 8.dp)) {
+            item { SearchBar(search, { search = it }, t("search_departments"), t("search_departments_example"), t("btn_clear_search"), "department_search", Modifier.padding(horizontal = 16.dp)) }
             if (shown.isEmpty()) item { EmptyStudyPage(t("department_not_found"), Icons.Default.SearchOff, action = t("btn_clear_search")) { search = "" } }
             shown.forEach { (faculty, departments) ->
-                item(key = faculty) { Box(Modifier.animateItem().padding(top = 16.dp)) { GoldBadge(t(faculty)) } }
+                item(key = faculty) { SectionHeading(t(faculty), Modifier.animateItem().padding(start = 16.dp, end = 16.dp, top = 24.dp, bottom = 4.dp)) }
                 items(departments, key = { it }) { department ->
-                    Surface(
-                        onClick = { viewModel.saveDepartmentSetup(department, year.ifBlank { "Year 2" }) },
-                        shape = CardShape, color = glassColor, border = glassBorder, modifier = Modifier.animateItem().fillMaxWidth().focusRing(CardShape).testTag("department_$department")
-                    ) {
-                        Row(Modifier.padding(12.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
-                            CourseIcon(department, size = 48.dp)
-                            Text(
-                                department, style = MaterialTheme.typography.bodyLarge.copy(fontWeight = FontWeight.SemiBold),
-                                color = MaterialTheme.colorScheme.onSurface, modifier = Modifier.weight(1f)
-                            )
-                            Icon(Icons.Default.ChevronRight, contentDescription = null, tint = accentText)
-                        }
-                    }
+                    ListRow(
+                        department, null, "department_$department", { viewModel.saveDepartmentSetup(department, year.ifBlank { "Year 2" }) }, Modifier.animateItem(),
+                        start = { CourseIcon(department, size = 48.dp) }
+                    )
                 }
             }
         }

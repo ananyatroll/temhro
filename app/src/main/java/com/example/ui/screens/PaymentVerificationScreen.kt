@@ -1,15 +1,20 @@
 package com.example.ui.screens
 
+import com.example.ui.components.LocalOnSurface
+import com.example.ui.components.glassLight
+import com.example.ui.components.glass
+import com.example.ui.components.behindGlass
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.graphics.Color
 import com.example.ui.components.TextInput
 import com.example.ui.components.Reveal
 import com.example.ui.theme.CodeFontFamily
 import com.example.ui.theme.tabular
-import com.example.ui.theme.dangerText
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import com.example.ui.components.IconAction
 import com.example.ui.components.TopBar
 import com.example.ui.components.PrimaryButton
-import com.example.ui.components.GlassButton
+import com.example.ui.components.OutlineButton
 import com.example.ui.components.SwapIcon
 import com.example.ui.components.CourseIcon
 import com.example.ui.components.withoutCourseCode
@@ -24,8 +29,6 @@ import com.example.data.phoneNumberOrNull
 import com.example.ui.theme.CardShape
 import com.example.ui.theme.ControlShape
 import androidx.activity.compose.BackHandler
-import androidx.compose.animation.core.Animatable
-import androidx.compose.animation.core.tween
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
@@ -33,7 +36,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
@@ -62,12 +64,11 @@ import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
-import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import com.example.data.ProductCatalog
-import com.example.ui.components.glassBorder
-import com.example.ui.components.glassColor
-import com.example.ui.components.glassPage
+import com.example.ui.components.cardBorder
+import com.example.ui.components.cardColor
+import com.example.ui.components.studyPage
 import com.example.ui.StudyViewModel
 import com.example.ui.TranslationManager
 import com.example.ui.components.LegalLinksFooter
@@ -104,19 +105,20 @@ fun SleekPaymentVerificationScreen(viewModel: StudyViewModel, onClose: () -> Uni
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .glassPage()
+            .studyPage()
+            .behindGlass()
             .verticalScroll(rememberScrollState())
     ) {
         TopBar(
             title = orderTitle(product, ::t),
-            packageId = product.id,
             onBack = onClose,
             backLabel = t("btn_cancel_back"),
             subtitle = orderDetails(product, ::t).ifEmpty { null },
-            backTag = "payment_close"
+            backTag = "payment_close",
+            surface = Color.Transparent, ink = MaterialTheme.colorScheme.onSurface
         )
 
-        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
+        Column(Modifier.padding(horizontal = 16.dp, vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(24.dp)) {
             PaymentCard(personal(t("order_$family"), name).replace("{department}", orderTitle(product, ::t)), t(if (family == "uat") "offer_${product.id}" else "offer_$family")) {
                 Row(verticalAlignment = Alignment.Bottom) {
                     Column(Modifier.weight(1f)) {
@@ -138,7 +140,7 @@ fun SleekPaymentVerificationScreen(viewModel: StudyViewModel, onClose: () -> Uni
             }
 
             PaymentCard("2. " + t("pay_step_receipt"), t("pay_step_receipt_hint").replace("{order}", order.reference).replace("{package}", packageName)) {
-                GlassButton(t("pay_open_bot"), Icons.AutoMirrored.Filled.Send, "telegram_contact_button", Modifier.fillMaxWidth()) {
+                OutlineButton(t("pay_open_bot"), Icons.AutoMirrored.Filled.Send, "telegram_contact_button", Modifier.fillMaxWidth(), leavesApp = true) {
                     viewModel.sendOrderAgainIfNeeded()
                     runCatching { uriHandler.openUri("$PAYMENT_BOT?start=${order.reference}") }
                 }
@@ -148,25 +150,11 @@ fun SleekPaymentVerificationScreen(viewModel: StudyViewModel, onClose: () -> Uni
                 TextInput(phone, { phone = it }, t("phone_number_label"), "activation_phone_field", Modifier.padding(bottom = 16.dp), example = "09 12 34 56 78", keyboard = KeyboardType.Phone, ime = ImeAction.Next)
                 TextInput(
                     code, { code = it }, t("redeem_code_label"), "activation_code_field", Modifier.padding(bottom = 16.dp), example = t("redeem_code_example"),
-                    capitals = KeyboardCapitalization.Characters, ime = ImeAction.Done, isCode = true
+                    capitals = KeyboardCapitalization.Characters, ime = ImeAction.Done, isCode = true, problem = error, problemTag = "payment_error"
                 )
 
-                error?.let { message ->
-                    // A small shake, so the student looks at what went wrong
-                    val shake = remember { Animatable(0f) }
-                    LaunchedEffect(message) {
-                        for (x in listOf(-8f, 8f, -5f, 5f, 0f)) shake.animateTo(x, tween(60))
-                    }
-                    Text(
-                        message,
-                        color = dangerText,
-                        style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Bold),
-                        modifier = Modifier.padding(bottom = 12.dp).offset { IntOffset(shake.value.dp.roundToPx(), 0) }
-                    )
-                }
-
                 PrimaryButton(
-                    t("unlock_$family"), null, "payment_submit_button", Modifier.fillMaxWidth(), isMain = true,
+                    t("unlock_$family"), null, "payment_submit_button", Modifier.fillMaxWidth().glassLight(ControlShape, 0.4f), isMain = true,
                     enabled = phoneNumberOrNull(phone) != null && code.isNotBlank() && !isActivating
                 ) { viewModel.activatePremiumWithRedeemCode(phone, code, product.id) }
             }
@@ -194,7 +182,7 @@ private fun IncludedCourses(courses: List<String>, t: (String) -> String) {
         Reveal(isOpen) {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 courses.forEach { course ->
-                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
                         CourseIcon(course, size = 36.dp)
                         Text(course.withoutCourseCode, style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurface)
                     }
@@ -206,13 +194,13 @@ private fun IncludedCourses(courses: List<String>, t: (String) -> String) {
 
 @Composable
 private fun PaymentCard(title: String, hint: String? = null, content: @Composable ColumnScope.() -> Unit) {
-    Surface(shape = CardShape, color = glassColor, border = glassBorder, modifier = Modifier.fillMaxWidth()) {
-        Column(Modifier.padding(16.dp)) {
-            Text(title, style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Black), color = MaterialTheme.colorScheme.onSurface)
+    CompositionLocalProvider(LocalOnSurface provides true) {
+        Column(Modifier.fillMaxWidth().glass(CardShape).padding(16.dp)) {
+            Text(title, style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold), color = MaterialTheme.colorScheme.onSurface)
             if (hint != null) {
                 Text(hint, style = MaterialTheme.typography.bodyMedium, color = mutedText, modifier = Modifier.padding(top = 4.dp))
             }
-            Column(Modifier.padding(top = 12.dp), content = content)
+            Column(Modifier.padding(top = 16.dp), content = content)
         }
     }
 }

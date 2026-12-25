@@ -1,5 +1,7 @@
 package com.example.ui.components
 
+import com.example.ui.theme.PopupBgDark
+import androidx.compose.animation.core.spring
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.Animatable
@@ -89,6 +91,22 @@ fun Reveal(isOpen: Boolean, modifier: Modifier = Modifier, content: @Composable 
     AnimatedVisibility(isOpen, modifier, enter = expandVertically(tween(200)), exit = shrinkVertically(tween(140))) { content() }
 }
 
+private var hasHopped = false
+
+/** The logo greets once when the app opens, and never again. */
+@Composable
+fun Modifier.hopsOnOpen(): Modifier {
+    val height = remember { Animatable(0f) }
+    LaunchedEffect(Unit) {
+        if (hasHopped) return@LaunchedEffect
+        hasHopped = true
+        delay(400)
+        height.animateTo(1f, tween(140, easing = FastOutSlowInEasing))
+        height.animateTo(0f, spring(0.45f, 600f))
+    }
+    return graphicsLayer { translationY = -height.value * 8.dp.toPx() }
+}
+
 /** Something was removed. For five seconds it can still come back to its place. */
 @Composable
 fun UndoBar(offer: UndoOffer?, t: (String) -> String, onUndo: () -> Unit, onExpire: (UndoOffer) -> Unit, modifier: Modifier = Modifier) {
@@ -101,7 +119,7 @@ fun UndoBar(offer: UndoOffer?, t: (String) -> String, onUndo: () -> Unit, onExpi
         }
     }
     AnimatedVisibility(offer != null, modifier, enter = slideInVertically { it } + fadeIn(), exit = slideOutVertically { it } + fadeOut()) {
-        Surface(shape = ControlShape, color = Color(0xFF1E293B), contentColor = TextLight, modifier = Modifier.padding(16.dp).fillMaxWidth().testTag("undo_bar")) {
+        Surface(shape = ControlShape, color = PopupBgDark, contentColor = TextLight, modifier = Modifier.padding(16.dp).fillMaxWidth().testTag("undo_bar")) {
             Row(Modifier.heightIn(min = 56.dp).padding(start = 16.dp, end = 8.dp), verticalAlignment = Alignment.CenterVertically) {
                 Text(
                     t(last?.messageKey ?: "undo_deleted"), style = MaterialTheme.typography.bodyLarge,

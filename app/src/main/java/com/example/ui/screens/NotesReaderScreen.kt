@@ -109,10 +109,8 @@ fun NotesReader(
 
     Column(Modifier.fillMaxSize().pageEnters().background(paper.background)) {
         TopBar(
-            title = subject.name.withoutCourseCode,
-            subtitle = if (totalNotes > 0) t("notes_position").replace("{n}", "${index + 1}").replace("{total}", "$totalNotes") else null,
-            packageId = subject.packageId,
-            courseName = subject.name,
+            surface = paper.background, ink = paper.text, note = paper.muted,
+            title = null,
             progress = if (totalNotes > 0) (index + 1f) / totalNotes else null,
             onBack = onClose,
             backLabel = t("btn_back"),
@@ -132,22 +130,22 @@ fun NotesReader(
             val density = LocalDensity.current
             CompositionLocalProvider(LocalDensity provides Density(density.density, density.fontScale * textScale)) {
                 Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 16.dp)) {
-                    Text(note.unit, style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold), color = if (paper.isDark) Color(0xFF34D399) else look.color)
+                    Text(note.unit, style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold), color = paper.muted)
                     if (!note.title.equals(note.unit, ignoreCase = true)) {
                         Text(
                             note.title,
-                            style = MaterialTheme.typography.headlineSmall.copy(fontWeight = FontWeight.Black),
+                            style = MaterialTheme.typography.headlineLarge,
                             color = paper.text,
                             modifier = Modifier.padding(top = 4.dp)
                         )
                     }
                     val minutes = remember(note.id) { (note.content.split(Regex("\\s+")).size / 180).coerceAtLeast(1) }
                     Text(
-                        listOf(note.gradeLevel.takeIf { it.startsWith("Grade") }, t("read_minutes").replace("{n}", "$minutes"))
-                            .filterNotNull().joinToString(" · "),
+                        listOf(t("notes_position").replace("{n}", "${index + 1}").replace("{total}", "$totalNotes"), note.gradeLevel.takeIf { it.startsWith("Grade") }, t("read_minutes").replace("{n}", "$minutes"))
+                            .filterNotNull().joinToString(", "),
                         style = MaterialTheme.typography.bodyMedium,
                         color = paper.muted,
-                        modifier = Modifier.padding(top = 8.dp, bottom = 16.dp)
+                        modifier = Modifier.padding(top = 8.dp, bottom = 24.dp)
                     )
                     TamheroMarkdownView(text = note.content, isDark = paper.isDark, modifier = Modifier.fillMaxWidth())
                 }
@@ -156,7 +154,7 @@ fun NotesReader(
 
         Row(
             Modifier.fillMaxWidth().padding(16.dp),
-            horizontalArrangement = Arrangement.spacedBy(12.dp),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
             if (index > 0) {
@@ -176,7 +174,7 @@ fun NotesReader(
 @Composable
 private fun ReaderSettings(paper: Paper, textScale: Float, viewModel: StudyViewModel, t: (String) -> String) {
     Surface(color = paper.background, contentColor = paper.text, border = BorderStroke(1.dp, paper.muted.copy(alpha = 0.3f)), modifier = Modifier.fillMaxWidth()) {
-        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
             ValueSlider(
                 t("reader_size"), "${Math.round(textScale * 100)}%", textScale, 0.8f..1.8f, steps = 9, tag = "reader_size", ink = paper.text
             ) { viewModel.setReaderTextScale(it) }
@@ -186,7 +184,7 @@ private fun ReaderSettings(paper: Paper, textScale: Float, viewModel: StudyViewM
                     Surface(
                         shape = ControlShape, color = option.background, contentColor = option.text,
                         // Same width of space for the chosen and the other ones, so nothing moves
-                        border = BorderStroke(if (selected) 3.dp else 1.dp, if (selected) EmeraldPrimary else Color(0xFF94A3B8)),
+                        border = BorderStroke(if (selected) 3.dp else 1.dp, if (selected) EmeraldPrimary else paper.muted),
                         modifier = Modifier.weight(1f).focusRing().clip(ControlShape).selectable(selected, role = Role.RadioButton) { viewModel.setReaderPaper(option.id) }.testTag("paper_${option.id}")
                     ) {
                         Box(Modifier.heightIn(min = 48.dp).padding(horizontal = 8.dp), contentAlignment = Alignment.Center) { OneLineText(t(option.labelKey), MaterialTheme.typography.bodyMedium) }

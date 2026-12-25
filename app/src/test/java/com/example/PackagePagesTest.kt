@@ -192,7 +192,7 @@ class PackagePagesTest {
     rule.waitForIdle()
     assertTrue(viewModel.showTextbookReader.value)
     assertEquals("Biology", viewModel.activeSubject.value?.name)
-    rule.onNodeWithText("Grade 11 · Page 12").assertExists()
+    rule.onNodeWithText("Grade 11, Page 12").assertExists()
   }
 
   @Test

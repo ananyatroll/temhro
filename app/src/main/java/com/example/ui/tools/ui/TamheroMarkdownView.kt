@@ -4,7 +4,6 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Lightbulb
 import androidx.compose.material3.*
@@ -37,9 +36,7 @@ sealed interface MarkdownBlock {
 }
 
 /**
- * Native Jetpack Compose Markdown Renderer for Tamhero AI.
- * Elegantly renders Headings, Bold, Italic, Bullets, Numbered Lists,
- * Quotes, Code Blocks, and Exam Tips without ever exposing raw markdown syntax.
+ * Shows the Markdown of a note: headings, bold, bullets, numbered lists, tables, quotes, code and exam tips.
  */
 @Composable
 fun TamheroMarkdownView(
@@ -50,8 +47,8 @@ fun TamheroMarkdownView(
     val blocks = remember(text) { parseMarkdownBlocks(text) }
 
     val baseColor = if (isDark) TextLight else Color(0xFF0F172A)
-    val accentColor = EmeraldPrimary
-    val quoteBg = if (isDark) Color(0xFF0F172A).copy(alpha = 0.6f) else Color(0xFFF1F5F9)
+    val accentColor = if (isDark) Color(0xFF5CC9A0) else EmeraldButton
+    val quoteBg = if (isDark) CardBgDark else PageBgLight
 
     Column(
         modifier = modifier.fillMaxWidth(),
@@ -66,7 +63,7 @@ fun TamheroMarkdownView(
                         else -> 16.sp
                     }
                     val headerColor = if (block.level <= 2) {
-                        if (isDark) EmeraldLight else EmeraldDark
+                        baseColor
                     } else {
                         baseColor
                     }
@@ -75,7 +72,7 @@ fun TamheroMarkdownView(
                         fontSize = fontSize,
                         fontWeight = FontWeight.Bold,
                         color = headerColor,
-                        modifier = Modifier.padding(top = 4.dp, bottom = 4.dp)
+                        modifier = Modifier.padding(top = 16.dp)
                     )
                 }
 
@@ -137,32 +134,11 @@ fun TamheroMarkdownView(
                 }
 
                 is MarkdownBlock.Quote -> {
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(vertical = 4.dp)
-                    ) {
-                        Box(
-                            modifier = Modifier
-                                .width(3.dp)
-                                .fillMaxHeight()
-                                .background(accentColor, RoundedCornerShape(2.dp))
+                    Surface(shape = LabelShape, color = quoteBg, modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp)) {
+                        Text(
+                            text = parseMarkdownInline(block.text, baseColor, accentColor, isDark),
+                            fontSize = 16.sp, lineHeight = 25.sp, color = baseColor, modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp)
                         )
-                        Spacer(modifier = Modifier.width(8.dp))
-                        Surface(
-                            shape = LabelShape,
-                            color = quoteBg,
-                            modifier = Modifier.weight(1f)
-                        ) {
-                            Text(
-                                text = parseMarkdownInline(block.text, baseColor, accentColor, isDark),
-                                fontStyle = FontStyle.Italic,
-                                fontSize = 15.sp,
-                                lineHeight = 23.sp,
-                                color = if (isDark) Color(0xFFCBD5E1) else Color(0xFF334155),
-                                modifier = Modifier.padding(horizontal = 8.dp, vertical = 8.dp)
-                            )
-                        }
                     }
                 }
 
@@ -211,7 +187,7 @@ fun TamheroMarkdownView(
                 is MarkdownBlock.CodeBlock -> {
                     Surface(
                         shape = LabelShape,
-                        color = if (isDark) Color(0xFF0F172A) else Color(0xFF1E293B),
+                        color = if (isDark) PopupBgDark else CardBgDark,
                         modifier = Modifier
                             .fillMaxWidth()
                             .padding(vertical = 4.dp)
@@ -244,8 +220,8 @@ fun TamheroMarkdownView(
                 is MarkdownBlock.Table -> {
                     Surface(
                         shape = LabelShape,
-                        color = if (isDark) Color(0xFF1E293B).copy(alpha = 0.6f) else Color(0xFFF8FAFC),
-                        border = BorderStroke(1.dp, if (isDark) Color(0xFF334155) else Color(0xFFE2E8F0)),
+                        color = if (isDark) CardBgDark else Color.White,
+                        border = BorderStroke(1.dp, if (isDark) Color(0xFF3A4861) else Color(0xFFE2E8F0)),
                         modifier = Modifier
                             .fillMaxWidth()
                             .padding(vertical = 8.dp)
@@ -258,7 +234,7 @@ fun TamheroMarkdownView(
                             if (block.headers.isNotEmpty()) {
                                 Row(
                                     modifier = Modifier
-                                        .background(if (isDark) Color(0xFF0F172A) else Color(0xFFF1F5F9))
+                                        .background(if (isDark) PopupBgDark else PageBgLight)
                                         .padding(horizontal = 12.dp, vertical = 8.dp)
                                 ) {
                                     block.headers.forEach { header ->
@@ -266,18 +242,18 @@ fun TamheroMarkdownView(
                                             text = parseMarkdownInline(header, accentColor, accentColor, isDark),
                                             fontWeight = FontWeight.Bold,
                                             fontSize = 14.sp,
-                                            color = if (isDark) EmeraldLight else EmeraldDark,
+                                            color = baseColor,
                                             modifier = Modifier
                                                 .widthIn(min = 90.dp)
                                                 .padding(horizontal = 4.dp)
                                         )
                                     }
                                 }
-                                HorizontalDivider(thickness = 1.dp, color = if (isDark) Color(0xFF334155) else Color(0xFFE2E8F0))
+                                HorizontalDivider(thickness = 1.dp, color = if (isDark) Color(0xFF3A4861) else Color(0xFFE2E8F0))
                             }
                             block.rows.forEachIndexed { rIdx, row ->
                                 val rowBg = if (rIdx % 2 == 1) {
-                                    if (isDark) Color(0xFF0F172A).copy(alpha = 0.3f) else Color(0xFFF8FAFC)
+                                    if (isDark) Color.White.copy(alpha = 0.03f) else PageBgLight.copy(alpha = 0.6f)
                                 } else Color.Transparent
                                 Row(
                                     modifier = Modifier
@@ -297,7 +273,7 @@ fun TamheroMarkdownView(
                                     }
                                 }
                                 if (rIdx < block.rows.size - 1) {
-                                    HorizontalDivider(thickness = 0.5.dp, color = if (isDark) Color(0xFF334155).copy(alpha = 0.5f) else Color(0xFFE2E8F0))
+                                    HorizontalDivider(thickness = 0.5.dp, color = if (isDark) Color(0xFF3A4861).copy(alpha = 0.5f) else Color(0xFFE2E8F0))
                                 }
                             }
                         }
@@ -514,7 +490,7 @@ fun parseMarkdownInline(
                             fontFamily = FontFamily.Monospace,
                             fontWeight = FontWeight.SemiBold,
                             color = accentColor,
-                            background = if (isDark) Color(0xFF334155) else Color(0xFFE2E8F0)
+                            background = if (isDark) Color(0xFF3A4861) else Color(0xFFE2E8F0)
                         )
                     ) {
                         append(" ${text.substring(i + 1, end)} ")

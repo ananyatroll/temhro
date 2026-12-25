@@ -1,5 +1,6 @@
 package com.example.ui.screens
 
+import com.example.ui.components.Labelled
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
@@ -77,36 +78,34 @@ fun AcademicCalendarScreen(viewModel: StudyViewModel, onBack: () -> Unit) {
     val dayFormat = remember(lang) { DateTimeFormatter.ofPattern("EEE d MMM", locale) }
     val nextExam = events.filter { kindOf(it) == EXAM && it.dateEpochDay >= today.toEpochDay() }.minByOrNull { it.dateEpochDay }
 
-    Column(Modifier.fillMaxSize().glassPage().testTag("calendar_screen")) {
+    Column(Modifier.fillMaxSize().studyPage().testTag("calendar_screen")) {
         TopBar(
             title = t(if (plansWeek) "plan_title" else "tab_calendar_plan"),
-            packageId = progress.activePackageId ?: "euee",
             onBack = { if (plansWeek) plansWeek = false else onBack() },
             backLabel = t("btn_back"),
             subtitle = if (nextExam == null) personal(t("calendar_no_exam"), name)
-                else personal(t("calendar_next_exam"), name).replace("{exam}", nextExam.title).replace("{day}", dayText(nextExam.dateEpochDay - today.toEpochDay(), ::t)),
-            icon = Icons.Default.CalendarMonth
+                else personal(t("calendar_next_exam"), name).replace("{exam}", nextExam.title).replace("{day}", dayText(nextExam.dateEpochDay - today.toEpochDay(), ::t))
         )
         if (plansWeek) {
             WeekPlan(subjects, events, dayFormat, ::t, onBrowse = onBack) { plan -> viewModel.saveWeekPlan(plan); viewModel.successMessage.value = "plan_saved"; plansWeek = false }
         } else {
             val dayEvents = events.filter { it.dateEpochDay == chosenDay }.sortedBy { it.timeString }
             val coming = events.filter { it.dateEpochDay > maxOf(chosenDay, today.toEpochDay() - 1) && kindOf(it) != STUDY }.take(5)
-            LazyColumn(contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
+            LazyColumn(contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 item {
                     MonthCard(YearMonth.from(LocalDate.ofEpochDay(monthStart)), chosenDay, events, locale, ::t, onMonth = { monthStart = it.atDay(1).toEpochDay() }) { chosenDay = it }
                 }
                 item {
-                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Row(Modifier.padding(top = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         PrimaryButton(t("event_add"), Icons.Default.Add, "event_add", Modifier.weight(1f)) { addsEvent = true }
-                        GlassButton(t("plan_title"), Icons.Default.DateRange, "plan_week", Modifier.weight(1f)) { plansWeek = true }
+                        OutlineButton(t("plan_title"), Icons.Default.DateRange, "plan_week", Modifier.weight(1f)) { plansWeek = true }
                     }
                 }
-                item { SectionHeading(dayName(LocalDate.ofEpochDay(chosenDay), dayFormat, ::t), Modifier.padding(top = 8.dp)) }
+                item { SectionHeading(dayName(LocalDate.ofEpochDay(chosenDay), dayFormat, ::t), Modifier.padding(top = 16.dp)) }
                 if (dayEvents.isEmpty()) item { Text(t("calendar_empty_day"), color = mutedText, style = MaterialTheme.typography.bodyLarge) }
                 items(dayEvents, key = { it.id }) { event -> EventCard(event, if (kindOf(event) == STUDY) event.timeString else "", ::t, Modifier.animateItem()) { viewModel.deleteCalendarEvent(event) } }
                 if (coming.isNotEmpty()) {
-                    item { SectionHeading(t("calendar_coming"), Modifier.padding(top = 8.dp)) }
+                    item { SectionHeading(t("calendar_coming"), Modifier.padding(top = 16.dp)) }
                     items(coming, key = { "coming_${it.id}" }) { event ->
                         EventCard(event, dayText(event.dateEpochDay - today.toEpochDay(), ::t), ::t, Modifier.animateItem()) { viewModel.deleteCalendarEvent(event) }
                     }
@@ -188,8 +187,8 @@ private fun MonthCard(
 private fun EventCard(event: StudentCalendarEvent, whenText: String, t: (String) -> String, modifier: Modifier, onDelete: () -> Unit) {
     val kind = kindOf(event)
     StudyCard(modifier) {
-        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            Box(Modifier.size(12.dp).clip(CircleShape).background(kindColor(kind)))
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+            Box(Modifier.size(8.dp).clip(CircleShape).background(kindColor(kind)))
             Column(Modifier.weight(1f)) {
                 Text(event.title, style = MaterialTheme.typography.bodyLarge.copy(fontWeight = FontWeight.SemiBold))
                 Text(
@@ -213,8 +212,8 @@ private fun AddEventDialog(day: String, subjects: List<String>, t: (String) -> S
     ) {
         Text(day, color = mutedText)
         ChipRow { listOf(EXAM, ASSIGNMENT, STUDY).forEach { k -> ChoiceChip(kindLabel(k, t), kind == k, brandFill, "kind_$k") { kind = k } } }
-        TextInput(title, { title = it }, t("event_what"), "event_title")
-        SubjectChips(subjects, subject, t("subject_general")) { subject = it }
+        TextInput(title, { title = it }, t("event_what"), "event_title", example = t("event_example"))
+        Labelled(t("subject_label")) { SubjectChips(subjects, subject, t("subject_general")) { subject = it } }
     }
 }
 
@@ -241,18 +240,16 @@ private fun WeekPlan(
     LazyColumn(contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(16.dp), modifier = Modifier.testTag("week_plan")) {
         item {
             StudyCard {
-                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
                     ValueSlider(t("plan_hours"), t("hours_n").replace("{n}", "$hours"), hours.toFloat(), 1f..4f, steps = 2, tag = "plan_hours") { hours = Math.round(it) }
-                    SectionHeading(t("plan_when"))
-                    WheelPicker(startHours.map { "%02d:00".format(Locale.US, it) }, startHours.indexOf(startHour).coerceAtLeast(0), "plan_start") { startHour = startHours[it] }
-                    SectionHeading(t("plan_subjects"))
-                    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Labelled(t("plan_when")) { WheelPicker(startHours.map { "%02d:00".format(Locale.US, it) }, startHours.indexOf(startHour).coerceAtLeast(0), "plan_start") { startHour = startHours[it] } }
+                    Labelled(t("plan_subjects")) { FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         subjects.forEach { name ->
                             ChoiceChip(name, name in chosen, brandFill, "plan_subject_$name") {
                                 if (name !in chosen) chosen = chosen + name else if (chosen.size > 1) chosen = chosen - name
                             }
                         }
-                    }
+                    } }
                     FoldingQuestion(t("plan_weak"), showsWeak, t(if (showsWeak) "fold_open" else "fold_closed"), "plan_weak") { showsWeak = !showsWeak }
                     Reveal(showsWeak) {
                         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -269,7 +266,7 @@ private fun WeekPlan(
                 onSave(days.flatMap { day ->
                     day.blocks.map { block ->
                         StudentCalendarEvent(
-                            id = "plan_${UUID.randomUUID()}", title = "${block.subject} · ${activity(block)}", subject = block.subject,
+                            id = "plan_${UUID.randomUUID()}", title = "${block.subject}, ${activity(block)}", subject = block.subject,
                             eventType = STUDY, dateEpochDay = day.date.toEpochDay(), timeString = block.start.format(time)
                         )
                     }
@@ -280,7 +277,7 @@ private fun WeekPlan(
             StudyCard {
                 SectionHeading(dayName(day.date, dayFormat, t))
                 day.blocks.forEach { block ->
-                    Row(Modifier.padding(top = 8.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                    Row(Modifier.padding(top = 8.dp), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
                         Text(block.start.format(time), style = MaterialTheme.typography.bodyLarge.copy(fontWeight = FontWeight.Bold), color = accentText)
                         Column(Modifier.weight(1f)) {
                             Text(block.subject, style = MaterialTheme.typography.bodyLarge)

@@ -3,7 +3,6 @@ package com.example.ui.components
 import com.example.ui.theme.LabelShape
 import com.example.ui.theme.CardShape
 import com.example.ui.theme.ControlShape
-import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.infiniteRepeatable
@@ -25,8 +24,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.composed
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.platform.testTag
@@ -42,26 +39,11 @@ fun Modifier.skeleton(
     dark: Boolean? = null
 ): Modifier = composed {
     val onDark = dark ?: isDarkSurface
-    val base = if (onDark) Color(0xFF1E293B) else Color(0xFFE2E8F0)
-    val light = if (onDark) Color(0xFF334155) else Color(0xFFF8FAFC)
+    val color = if (onDark) Color(0xFF3A4861) else Color(0xFFD5DDE8)
     val transition = rememberInfiniteTransition(label = "skeleton")
-    val position by transition.animateFloat(
-        initialValue = -1f,
-        targetValue = 2f,
-        animationSpec = infiniteRepeatable(tween(1300, easing = LinearEasing), RepeatMode.Restart),
-        label = "skeletonPosition"
-    )
+    val strength by transition.animateFloat(0.5f, 1f, infiniteRepeatable(tween(800), RepeatMode.Reverse), label = "skeletonStrength")
     // Read while drawing only, so the animation never recomposes the screen
-    clip(shape).drawBehind {
-        val start = position * size.width
-        drawRect(
-            Brush.linearGradient(
-                colors = listOf(base, light, base),
-                start = Offset(start, 0f),
-                end = Offset(start + size.width * 0.8f, size.height * 0.4f)
-            )
-        )
-    }
+    clip(shape).drawBehind { drawRect(color, alpha = strength) }
 }
 
 private fun Modifier.loadingLabel() = semantics { contentDescription = "Loading" }
@@ -96,22 +78,22 @@ fun ListSkeleton(rows: Int, modifier: Modifier = Modifier) {
     }
 }
 
-/** Same layout as a question: heading, question text and four answers. Always on the dark reader. */
+/** Same layout as a question: heading, question text and four answers. */
 @Composable
 fun QuestionSkeleton(modifier: Modifier = Modifier) {
     Column(
         modifier = modifier.fillMaxWidth().padding(16.dp).loadingLabel().testTag("question_skeleton"),
-        verticalArrangement = Arrangement.spacedBy(12.dp)
+        verticalArrangement = Arrangement.spacedBy(8.dp)
     ) {
-        SkeletonLine(0.35f, dark = true)
-        SkeletonLine(0.55f, 18.dp, dark = true)
+        SkeletonLine(0.35f)
+        SkeletonLine(0.55f, 18.dp)
         Spacer(Modifier.height(16.dp))
-        SkeletonLine(1f, 16.dp, dark = true)
-        SkeletonLine(0.9f, 16.dp, dark = true)
-        SkeletonLine(0.6f, 16.dp, dark = true)
-        Spacer(Modifier.height(12.dp))
+        SkeletonLine(1f, 16.dp)
+        SkeletonLine(0.9f, 16.dp)
+        SkeletonLine(0.6f, 16.dp)
+        Spacer(Modifier.height(16.dp))
         repeat(4) {
-            Spacer(Modifier.fillMaxWidth().height(56.dp).skeleton(ControlShape, dark = true))
+            Spacer(Modifier.fillMaxWidth().height(56.dp).skeleton(ControlShape))
         }
     }
 }
@@ -121,7 +103,7 @@ fun QuestionSkeleton(modifier: Modifier = Modifier) {
 fun TextSkeleton(lines: Int, modifier: Modifier = Modifier, dark: Boolean? = null) {
     Column(
         modifier = modifier.fillMaxWidth().loadingLabel(),
-        verticalArrangement = Arrangement.spacedBy(12.dp)
+        verticalArrangement = Arrangement.spacedBy(8.dp)
     ) {
         SkeletonLine(0.6f, 20.dp, dark)
         repeat(lines) { SkeletonLine(if (it % 4 == 3) 0.7f else 1f, dark = dark) }

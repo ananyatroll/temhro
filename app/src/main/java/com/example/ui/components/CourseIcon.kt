@@ -1,5 +1,11 @@
 package com.example.ui.components
 
+import androidx.compose.foundation.layout.width
+import com.example.ui.theme.tabular
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material.icons.filled.Check
+import com.example.ui.theme.tileFill
+import com.example.ui.theme.chosenFill
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.offset
@@ -30,7 +36,6 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.example.ui.theme.brandFill
 import com.example.ui.theme.GoldAccent
-import com.example.ui.theme.IndigoLight
 import com.example.ui.theme.IndigoSecondary
 import com.example.ui.theme.TextLight
 import com.example.ui.theme.accentText
@@ -235,9 +240,8 @@ fun CourseIcon(courseName: String, modifier: Modifier = Modifier, size: Dp = 52.
 @Composable
 fun IconTile(picture: ImageVector?, modifier: Modifier = Modifier, size: Dp = 48.dp, formula: String? = null, isMuted: Boolean = false, isDone: Boolean = false) {
     val fill = when {
-        isDone -> if (isDarkSurface) Color(0xFF064E3B) else Color(0xFFD1FAE5)
-        isDarkSurface -> Color(0xFF0F172A)
-        else -> IndigoLight
+        isDone -> chosenFill
+        else -> tileFill
     }
     val ink = when {
         isMuted -> mutedText
@@ -250,12 +254,18 @@ fun IconTile(picture: ImageVector?, modifier: Modifier = Modifier, size: Dp = 48
     }
 }
 
-/** The course on a white disc, for the emerald page header. */
+/** The icon in front of a menu row: one plain colour and no tile, so the words lead. */
 @Composable
-fun HeaderIcon(courseName: String?, picture: ImageVector) {
-    val look = remember(courseName) { courseName?.let(::courseLookOrNull) }
-    Box(Modifier.size(52.dp).clip(CircleShape).background(Color.White), contentAlignment = Alignment.Center) {
-        Duotone(if (look != null) look.picture else picture, look?.formula, brandFill, 48.dp, hasShadow = true)
+fun RowIcon(icon: ImageVector, isMuted: Boolean = false) {
+    Icon(icon, contentDescription = null, tint = if (isMuted) mutedText else MaterialTheme.colorScheme.onSurface, modifier = Modifier.size(24.dp))
+}
+
+/** The place of a unit in the book, or a tick once it is read. */
+@Composable
+fun UnitNumber(number: String, isDone: Boolean = false, doneLabel: String? = null) {
+    Box(Modifier.width(24.dp), contentAlignment = Alignment.Center) {
+        if (isDone) Icon(Icons.Default.Check, contentDescription = doneLabel, tint = accentText)
+        else Text(number, style = MaterialTheme.typography.titleMedium.tabular, color = mutedText, maxLines = 1)
     }
 }
 

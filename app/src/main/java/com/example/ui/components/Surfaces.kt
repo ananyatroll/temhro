@@ -1,0 +1,50 @@
+package com.example.ui.components
+
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.compositionLocalOf
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.unit.dp
+import com.example.ui.theme.CardBgDark
+import com.example.ui.theme.PopupBgDark
+import com.example.ui.theme.isDarkSurface
+
+// Three depths. What is in front is lighter: the page, a card on it, a popup or sheet above both.
+// The page itself is MaterialTheme.colorScheme.background.
+
+val cardColor: Color
+    @Composable get() = if (isDarkSurface) CardBgDark else Color.White
+
+val popupColor: Color
+    @Composable get() = if (isDarkSurface) PopupBgDark else Color.White
+
+/** True inside a card or a popup, where a control needs no surface of its own. */
+val LocalOnSurface = compositionLocalOf { false }
+
+/** The fill of fields and choices: a surface on the bare page, only an outline on a card. */
+val controlColor: Color
+    @Composable get() = if (LocalOnSurface.current) Color.Transparent else cardColor
+
+/** Quiet lines: the edge of a card, an empty track. */
+val lineColor: Color
+    @Composable get() = if (isDarkSurface) Color(0xFF3A4861) else Color(0xFFE2E8F0)
+
+/** The outline of what can be pressed or filled in, at least 3:1 on every surface. */
+val controlLine: Color
+    @Composable get() = if (isDarkSurface) Color(0xFF8391A7) else Color(0xFF7E8CA0)
+
+val cardBorder: BorderStroke
+    @Composable get() = BorderStroke(1.dp, lineColor)
+
+/** Every page: it comes in from the right, on one calm colour. */
+@Composable
+fun Modifier.studyPage(): Modifier = pageEnters().background(androidx.compose.material3.MaterialTheme.colorScheme.background)
+
+/** Two small shadows instead of one big one: a tight one where the card rests, and a soft one around it, in the card's own colour family. */
+@Composable
+fun Modifier.softShadow(shape: Shape, tint: Color = if (isDarkSurface) Color(0xFF02110C) else Color(0xFF065F46)): Modifier =
+    shadow(2.dp, shape, clip = false, ambientColor = tint, spotColor = tint).shadow(10.dp, shape, clip = false, ambientColor = tint.copy(alpha = 0.5f), spotColor = tint.copy(alpha = 0.5f))

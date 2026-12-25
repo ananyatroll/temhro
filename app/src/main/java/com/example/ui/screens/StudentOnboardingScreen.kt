@@ -1,12 +1,16 @@
 package com.example.ui.screens
 
+import com.example.ui.components.LinkText
+import com.example.ui.components.lineColor
+import com.example.ui.components.controlColor
+import com.example.ui.theme.chosenFill
 import com.example.ui.components.TextInput
 import com.example.ui.components.focusRing
 import com.example.ui.theme.onBrand
 import com.example.ui.components.IconAction
 import com.example.ui.components.legalPages
 import com.example.ui.components.PrimaryButton
-import com.example.ui.components.GlassButton
+import com.example.ui.components.OutlineButton
 import com.example.ui.theme.ControlShape
 import android.content.ActivityNotFoundException
 import androidx.activity.compose.BackHandler
@@ -43,7 +47,6 @@ import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.automirrored.filled.OpenInNew
 import androidx.compose.material.icons.automirrored.filled.Send
 import androidx.compose.material.icons.filled.AccountBalance
 import androidx.compose.material.icons.filled.CheckCircle
@@ -59,7 +62,6 @@ import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -96,7 +98,6 @@ import com.example.ui.TranslationManager
 import com.example.ui.theme.brandFill
 import com.example.ui.theme.EmeraldPrimary
 import com.example.ui.theme.accentText
-import com.example.ui.theme.isDarkSurface
 import com.example.ui.theme.mutedText
 
 private enum class WelcomeStep { Language, Name, ClassLevel, Goal, Theme, Telegram, Terms }
@@ -223,7 +224,7 @@ private fun WelcomeProgress(index: Int, total: Int, backLabel: String, onBack: (
     Row(
         modifier = Modifier.fillMaxWidth().height(56.dp),
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(12.dp)
+        horizontalArrangement = Arrangement.spacedBy(16.dp)
     ) {
         if (index > 0) {
             IconAction(Icons.AutoMirrored.Filled.ArrowBack, backLabel, modifier = Modifier.testTag("onboarding_back"), tint = primaryText, onClick = onBack)
@@ -232,7 +233,7 @@ private fun WelcomeProgress(index: Int, total: Int, backLabel: String, onBack: (
             progress = { progress },
             modifier = Modifier.weight(1f).height(8.dp),
             color = EmeraldPrimary,
-            trackColor = if (isDarkSurface) Color(0xFF334155) else Color(0xFFCBD5E1),
+            trackColor = lineColor,
             strokeCap = StrokeCap.Round,
             drawStopIndicator = {}
         )
@@ -247,7 +248,7 @@ private val primaryText: Color
 private fun Question(title: String, hint: String? = null) {
     Text(
         title,
-        style = MaterialTheme.typography.headlineSmall.copy(fontWeight = FontWeight.Black),
+        style = MaterialTheme.typography.headlineSmall.copy(fontWeight = FontWeight.Bold),
         color = primaryText,
         modifier = Modifier.semantics { heading() }
     )
@@ -264,16 +265,10 @@ private fun Options(content: @Composable ColumnScope.() -> Unit) {
 
 @Composable
 fun OptionRow(label: String, selected: Boolean, tag: String, icon: ImageVector? = null, onClick: () -> Unit) {
-    val dark = isDarkSurface
     Surface(
         shape = ControlShape,
-        color = when {
-            selected && dark -> Color(0xFF0B3B32)
-            selected -> Color(0xFFD1FAE5)
-            dark -> Color(0xFF131926)
-            else -> Color.White
-        },
-        border = BorderStroke(2.dp, if (selected) EmeraldPrimary else if (dark) Color(0xFF334155) else Color(0xFFCBD5E1)),
+        color = if (selected) chosenFill else controlColor,
+        border = BorderStroke(2.dp, if (selected) EmeraldPrimary else lineColor),
         modifier = Modifier
             .fillMaxWidth()
             .focusRing()
@@ -282,7 +277,7 @@ fun OptionRow(label: String, selected: Boolean, tag: String, icon: ImageVector? 
             .testTag(tag)
     ) {
         Row(
-            modifier = Modifier.heightIn(min = 60.dp).padding(horizontal = 16.dp, vertical = 12.dp),
+            modifier = Modifier.heightIn(min = 56.dp).padding(horizontal = 16.dp, vertical = 8.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(16.dp)
         ) {
@@ -361,7 +356,7 @@ private fun ThemeStep(isDark: Boolean, t: (String) -> String, onSelect: (Boolean
 private fun TelegramStep(opened: Boolean, t: (String) -> String, onOpened: () -> Unit) {
     val context = LocalContext.current
     Question(t("telegram_title"), t("telegram_desc"))
-    GlassButton(TELEGRAM_CHANNEL, Icons.AutoMirrored.Filled.Send, "onboarding_telegram", Modifier.fillMaxWidth()) {
+    OutlineButton(TELEGRAM_CHANNEL, Icons.AutoMirrored.Filled.Send, "onboarding_telegram", Modifier.fillMaxWidth(), leavesApp = true) {
         onOpened()
         try {
             context.startActivity(android.content.Intent(android.content.Intent.ACTION_VIEW, "https://t.me/${TELEGRAM_CHANNEL.drop(1)}".toUri()))
@@ -386,13 +381,7 @@ private fun TermsStep(agreed: Boolean, t: (String) -> String, onChange: (Boolean
     val uriHandler = LocalUriHandler.current
     Question(t("terms_title"))
     legalPages.forEach { (labelKey, _, url) ->
-        TextButton(
-            onClick = { runCatching { uriHandler.openUri(url) } },
-            modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)
-        ) {
-            Text(t(labelKey), color = accentText, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
-            Icon(Icons.AutoMirrored.Filled.OpenInNew, contentDescription = null, tint = accentText, modifier = Modifier.size(16.dp))
-        }
+        LinkText(t(labelKey), "onboarding_$labelKey") { runCatching { uriHandler.openUri(url) } }
     }
     Spacer(Modifier.height(16.dp))
     Row(
@@ -400,10 +389,10 @@ private fun TermsStep(agreed: Boolean, t: (String) -> String, onChange: (Boolean
             .fillMaxWidth()
             .clip(ControlShape)
             .toggleable(value = agreed, role = Role.Checkbox, onValueChange = onChange)
-            .padding(vertical = 12.dp)
+            .padding(vertical = 16.dp)
             .testTag("onboarding_agree"),
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(12.dp)
+        horizontalArrangement = Arrangement.spacedBy(16.dp)
     ) {
         Checkbox(checked = agreed, onCheckedChange = null, colors = CheckboxDefaults.colors(checkedColor = brandFill, checkmarkColor = onBrand))
         Text(t("terms_agree"), style = MaterialTheme.typography.bodyLarge, color = primaryText)

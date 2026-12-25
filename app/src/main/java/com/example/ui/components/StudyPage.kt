@@ -1,5 +1,14 @@
 package com.example.ui.components
 
+import com.example.ui.theme.accentText
+import androidx.compose.animation.core.spring
+import com.example.ui.theme.EmeraldPrimary
+import androidx.compose.material3.LocalContentColor
+import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.animation.core.Animatable
+import androidx.compose.ui.graphics.luminance
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.material.icons.filled.ExpandLess
 import androidx.compose.material.icons.filled.ChevronRight
 import com.example.ui.theme.onBrand
@@ -47,7 +56,6 @@ import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.Icon
@@ -74,8 +82,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import com.example.ui.screens.packageLook
-import com.example.ui.theme.brandFill
 import com.example.ui.theme.isDarkSurface
 import com.example.ui.theme.mutedText
 
@@ -87,70 +93,74 @@ fun personal(text: String, name: String): String =
 /** Subject names end in a course code ("General Physics – PHYS 1011") that is too long for a title. */
 val String.withoutCourseCode: String get() = substringBefore(" – ")
 
-val cardColor: Color
-    @Composable get() = if (isDarkSurface) Color(0xFF131926) else Color.White
-
-val lineColor: Color
-    @Composable get() = if (isDarkSurface) Color(0xFF334155) else Color(0xFFE2E8F0)
-
-/** The top of every study page: the package's icon, the subject, and how far this student is. */
+/** The top of every page, on the page's own colour: the way back, the title, and how far this student is. */
 @Composable
 fun TopBar(
-    title: String,
-    packageId: String,
+    title: String?,
     onBack: () -> Unit,
     backLabel: String,
     modifier: Modifier = Modifier,
     subtitle: String? = null,
-    courseName: String? = null,
-    icon: ImageVector? = null,
     progress: Float? = null,
     backTag: String = "study_page_back",
     crumbs: List<Crumb> = emptyList(),
+    surface: Color = MaterialTheme.colorScheme.background,
+    ink: Color = MaterialTheme.colorScheme.onSurface,
+    note: Color = mutedText,
     actions: @Composable RowScope.() -> Unit = {}
 ) {
-    val look = packageLook(packageId)
-    val shape = RoundedCornerShape(bottomStart = 28.dp, bottomEnd = 28.dp)
-    Surface(
-        color = brandFill,
-        contentColor = onBrand,
-        shape = shape,
-        modifier = modifier.fillMaxWidth().underStatusBar(brandFill)
-    ) {
-        Column(Modifier.padding(start = 4.dp, end = 4.dp, top = 4.dp, bottom = 16.dp)) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
+    @Composable
+    fun Title(modifier: Modifier) {
+        Column(modifier, verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            Text(
+                title.orEmpty(), style = MaterialTheme.typography.headlineLarge, maxLines = 1, overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.semantics { heading() }
+            )
+            if (subtitle != null) Text(subtitle, style = MaterialTheme.typography.bodyMedium, color = note, maxLines = 2, overflow = TextOverflow.Ellipsis)
+        }
+    }
+    Surface(color = surface, contentColor = ink, modifier = modifier.fillMaxWidth().underStatusBar(surface)) {
+        Column(Modifier.padding(top = if (crumbs.isEmpty()) 12.dp else 4.dp, bottom = 8.dp)) {
+            Row(Modifier.padding(horizontal = 4.dp), verticalAlignment = Alignment.CenterVertically) {
                 IconAction(Icons.AutoMirrored.Filled.ArrowBack, backLabel, modifier = Modifier.testTag(backTag), onClick = onBack)
-                Breadcrumbs(crumbs, Modifier.weight(1f))
+                if (crumbs.isEmpty()) Title(Modifier.weight(1f).padding(horizontal = 4.dp)) else Breadcrumbs(crumbs, note, Modifier.weight(1f))
                 actions()
             }
-            Row(
-                modifier = Modifier.padding(horizontal = 16.dp),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(16.dp)
-            ) {
-                HeaderIcon(courseName, icon ?: look.icon)
-                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                    Text(
-                        title,
-                        style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Black),
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                        modifier = Modifier.semantics { heading() }
-                    )
-                    if (subtitle != null) {
-                        Text(subtitle, style = MaterialTheme.typography.bodyMedium, maxLines = 2, overflow = TextOverflow.Ellipsis)
-                    }
-                }
-            }
+            if (crumbs.isNotEmpty() && title != null) Title(Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 4.dp))
             if (progress != null) {
                 val shown by animateFloatAsState(progress.coerceIn(0f, 1f), tween(400), label = "studyProgress")
                 LinearProgressIndicator(
                     progress = { shown },
-                    modifier = Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 16.dp).height(8.dp),
-                    color = onBrand,
-                    trackColor = onBrand.copy(alpha = 0.3f),
-                    strokeCap = StrokeCap.Round,
-                    drawStopIndicator = {}
+                    modifier = Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 8.dp).height(4.dp),
+                    color = EmeraldPrimary, trackColor = note.copy(alpha = 0.25f), strokeCap = StrokeCap.Round, gapSize = 0.dp, drawStopIndicator = {}
+                )
+            }
+        }
+    }
+}
+
+/** Views of one list, such as the grades. The chosen one is underlined, and the line draws itself in like ink. */
+@OptIn(ExperimentalFoundationApi::class)
+@Composable
+fun UnderlineTabs(tabs: List<Pair<String, String>>, chosen: Int, modifier: Modifier = Modifier, onChoose: (Int) -> Unit) {
+    Row(modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = 8.dp).selectableGroup()) {
+        tabs.forEachIndexed { index, (label, tag) ->
+            val isChosen = index == chosen
+            val place = remember { BringIntoViewRequester() }
+            LaunchedEffect(isChosen) { if (isChosen) place.bringIntoView() }
+            val drawn by animateFloatAsState(if (isChosen) 1f else 0f, spring(0.6f, 500f), label = "underline")
+            val color = accentText
+            Box(
+                Modifier.bringIntoViewRequester(place).focusRing(LabelShape).clip(LabelShape).selectable(isChosen, role = Role.Tab) { onChoose(index) }
+                    .heightIn(min = 48.dp).padding(horizontal = 12.dp).testTag(tag),
+                contentAlignment = Alignment.Center
+            ) {
+                Text(
+                    label, style = MaterialTheme.typography.titleSmall.copy(fontWeight = if (isChosen) FontWeight.Bold else FontWeight.Medium), maxLines = 1,
+                    color = if (isChosen) color else mutedText,
+                    modifier = Modifier.drawBehind {
+                        if (drawn > 0f) drawLine(color, Offset(0f, size.height + 6.dp.toPx()), Offset(size.width * drawn, size.height + 6.dp.toPx()), 2.dp.toPx(), StrokeCap.Round)
+                    }.padding(vertical = 4.dp)
                 )
             }
         }
@@ -161,22 +171,23 @@ class Crumb(val label: String, val onClick: () -> Unit)
 
 /** The way back through the levels, like "EUEE prep > Biology". It fills the empty space beside the back arrow. */
 @Composable
-private fun Breadcrumbs(crumbs: List<Crumb>, modifier: Modifier) {
+private fun Breadcrumbs(crumbs: List<Crumb>, color: Color, modifier: Modifier) {
     Row(modifier.horizontalScroll(rememberScrollState()), verticalAlignment = Alignment.CenterVertically) {
         crumbs.forEachIndexed { index, crumb ->
-            if (index > 0) Icon(Icons.Default.ChevronRight, contentDescription = null, modifier = Modifier.size(16.dp))
+            if (index > 0) Icon(Icons.Default.ChevronRight, contentDescription = null, tint = color, modifier = Modifier.size(16.dp))
+            val source = remember { MutableInteractionSource() }
             Box(
-                Modifier.focusRing(LabelShape).clip(LabelShape).clickable(role = Role.Button, onClick = crumb.onClick).heightIn(min = 48.dp).padding(horizontal = 8.dp).testTag("crumb_$index"),
+                Modifier.focusRing(LabelShape).clip(LabelShape).clickable(source, null, role = Role.Button, onClick = crumb.onClick).heightIn(min = 48.dp).padding(horizontal = 8.dp).testTag("crumb_$index"),
                 contentAlignment = Alignment.Center
-            ) { Text(crumb.label, style = MaterialTheme.typography.bodyMedium, maxLines = 1) }
+            ) { Text(crumb.label, style = MaterialTheme.typography.bodyMedium, color = color, maxLines = 1, modifier = Modifier.dripUnderline(source, color)) }
         }
     }
 }
 
 @Composable
 fun StudyCard(modifier: Modifier = Modifier, borderColor: Color? = null, content: @Composable ColumnScope.() -> Unit) {
-    Surface(shape = CardShape, color = glassColor, border = borderColor?.let { BorderStroke(1.dp, it) } ?: glassBorder, modifier = modifier.fillMaxWidth()) {
-        Column(Modifier.padding(16.dp), content = content)
+    Surface(shape = CardShape, color = cardColor, border = borderColor?.let { BorderStroke(1.dp, it) } ?: cardBorder, modifier = modifier.fillMaxWidth()) {
+        CompositionLocalProvider(LocalOnSurface provides true) { Column(Modifier.padding(16.dp), content = content) }
     }
 }
 
@@ -190,26 +201,42 @@ fun ChipRow(modifier: Modifier = Modifier, content: @Composable RowScope.() -> U
     )
 }
 
+/** The line runs through the words from left to right. */
+@Composable
+fun Modifier.struck(isStruck: Boolean): Modifier {
+    val drawn = remember { Animatable(0f) }
+    val color = LocalContentColor.current
+    LaunchedEffect(isStruck) { drawn.animateTo(if (isStruck) 1f else 0f, tween(240)) }
+    return drawWithContent {
+        drawContent()
+        if (drawn.value > 0f) drawLine(color, Offset(0f, size.height / 2), Offset(size.width * drawn.value, size.height / 2), 1.5.dp.toPx())
+    }
+}
+
+/** A choice that is [takenReason] is struck through and says why. */
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
-fun ChoiceChip(label: String, selected: Boolean, color: Color, tag: String = "", onClick: () -> Unit) {
+fun ChoiceChip(label: String, selected: Boolean, color: Color, tag: String = "", takenReason: String? = null, onClick: () -> Unit) {
     // The chosen one may start outside the screen
     val place = remember { BringIntoViewRequester() }
     LaunchedEffect(selected) { if (selected) place.bringIntoView() }
     Surface(
-        shape = CardShape,
-        color = if (selected) color else glassColor,
-        contentColor = if (selected) onBrand else MaterialTheme.colorScheme.onSurface,
-        border = if (selected) BorderStroke(1.dp, color) else glassBorder,
+        shape = ControlShape,
+        color = if (selected) color else controlColor,
+        contentColor = if (selected) onBrand else if (takenReason != null) mutedText else MaterialTheme.colorScheme.onSurface,
+        border = BorderStroke(1.dp, if (selected) color else if (takenReason != null) lineColor else controlLine),
         modifier = Modifier
             .bringIntoViewRequester(place)
-            .focusRing(CardShape)
-            .clip(CardShape)
-            .selectable(selected, role = Role.Tab, onClick = onClick)
+            .focusRing(ControlShape)
+            .clip(ControlShape)
+            .selectable(selected, enabled = takenReason == null, role = Role.Tab, onClick = onClick)
             .testTag(tag)
     ) {
         Box(Modifier.heightIn(min = 48.dp).padding(horizontal = 16.dp), contentAlignment = Alignment.Center) {
-            Text(label, style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.Bold), maxLines = 1)
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text(label, style = MaterialTheme.typography.titleSmall, maxLines = 1, modifier = Modifier.struck(takenReason != null))
+                if (takenReason != null) Text(takenReason, style = MaterialTheme.typography.titleSmall, maxLines = 1)
+            }
         }
     }
 }
@@ -248,7 +275,6 @@ fun FoldingTitle(
     isOpen: Boolean,
     stateLabel: String,
     tag: String,
-    color: Color = brandFill,
     lockedLabel: String? = null,
     onToggle: () -> Unit
 ) {
@@ -259,9 +285,7 @@ fun FoldingTitle(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(8.dp)
     ) {
-        Surface(shape = LabelShape, color = if (lockedLabel != null) Color(0xFF475569) else color, contentColor = onBrand) {
-            Text(title, style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.Bold), modifier = Modifier.padding(horizontal = 12.dp, vertical = 4.dp))
-        }
+        Text(title, style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold), color = MaterialTheme.colorScheme.onSurface)
         Spacer(Modifier.weight(1f))
         if (lockedLabel != null) Icon(Icons.Default.Lock, contentDescription = lockedLabel, tint = mutedText, modifier = Modifier.size(16.dp))
         Text(note, style = MaterialTheme.typography.bodyMedium, color = mutedText)
@@ -280,16 +304,17 @@ fun GoldBadge(text: String) {
     ) { Text(text, style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Bold), modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)) }
 }
 
-/** Carries the header's colour up behind the clock and battery, and makes those icons white. */
+/** Carries the page's colour up behind the clock and battery, and keeps those icons readable on it. */
 @Composable
 fun Modifier.underStatusBar(color: Color): Modifier {
     val view = LocalView.current
     val height = WindowInsets.statusBars.getTop(LocalDensity.current).toFloat()
     val isDark = isDarkSurface
-    DisposableEffect(view, isDark) {
+    val isLightPage = if (color.alpha == 0f) !isDark else color.luminance() > 0.5f
+    DisposableEffect(view, isDark, isLightPage) {
         val window = generateSequence(view.context) { (it as? ContextWrapper)?.baseContext }.filterIsInstance<Activity>().firstOrNull()?.window
         val bars = window?.let { WindowCompat.getInsetsController(it, view) }
-        bars?.isAppearanceLightStatusBars = false
+        bars?.isAppearanceLightStatusBars = isLightPage
         onDispose { bars?.isAppearanceLightStatusBars = !isDark }
     }
     return drawBehind { drawRect(color, Offset(0f, -height), Size(size.width, height + 1f)) }

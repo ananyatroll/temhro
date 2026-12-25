@@ -1,8 +1,10 @@
 package com.example.ui.screens
 
+import com.example.ui.components.RowIcon
+import com.example.ui.theme.tabular
+import com.example.ui.components.ListRow
 import androidx.compose.animation.*
 import androidx.compose.animation.core.*
-import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.*
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.*
@@ -127,7 +129,7 @@ fun ContentPlayView(viewModel: StudyViewModel) {
 
         // 1. Placeholder in the shape of a question while the questions load
         if (isLoading) {
-            Box(Modifier.fillMaxSize().glassPage()) {
+            Box(Modifier.fillMaxSize().studyPage()) {
                 QuestionSkeleton()
             }
         }
@@ -291,13 +293,13 @@ fun SubjectDetailModal(
     val questionsOnly = setOf(ProductCatalog.familyOf(subject.packageId), ProductCatalog.familyOf(mode)).any { it in setOf("exit_exam", "coc", "uat") }
     val hasTextbook = remember(subject.name) { OfficialTextbookRegistry.getTextbooksForSubject(subject.name).any { it.downloadUrl != null } }
 
-    GlassDialog(onDismiss = onDismiss, growsFrom = remember { TappedCard.bounds }) {
+    PopupCard(onDismiss = onDismiss, growsFrom = remember { TappedCard.bounds }) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
             CourseIcon(subject.name)
-            Text(subject.name.withoutCourseCode, style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Black), modifier = Modifier.weight(1f))
+            Text(subject.name.withoutCourseCode, style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold), modifier = Modifier.weight(1f))
             IconAction(Icons.Default.Close, t("btn_close_panel"), modifier = Modifier.testTag("study_options_close"), tint = mutedText, onClick = onDismiss)
         }
-        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Column {
         if (!questionsOnly) {
             StudyOption(t("opt_syllabus_notes"), Icons.Default.MenuBook, content?.notes, content == null, ::t, "study_option_notes", onNotesClick)
         }
@@ -327,27 +329,10 @@ private fun StudyOption(
     onClick: () -> Unit
 ) {
     val isEmpty = count == 0
-    Surface(
-        onClick = onClick,
-        enabled = !isEmpty,
-        shape = ControlShape,
-        color = glassColor,
-        border = glassBorder,
-        modifier = Modifier.fillMaxWidth().testTag(tag)
-    ) {
-        Row(Modifier.padding(12.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            IconTile(icon, isMuted = isEmpty)
-            Text(
-                label,
-                style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
-                color = if (isEmpty) mutedText else MaterialTheme.colorScheme.onSurface,
-                modifier = Modifier.weight(1f)
-            )
-            when {
-                isCounting -> Box(Modifier.size(width = 32.dp, height = 14.dp).skeleton(dark = isDarkSurface))
-                isEmpty -> Text(t("status_coming_soon"), style = MaterialTheme.typography.bodyMedium, color = mutedText)
-                count != null -> Text("$count", style = MaterialTheme.typography.titleMedium, color = mutedText)
-            }
+    ListRow(label, if (isEmpty) t("status_coming_soon") else null, tag, onClick, enabled = !isEmpty, side = 0.dp, start = { RowIcon(icon, isMuted = isEmpty) }) {
+        when {
+            isCounting -> Box(Modifier.size(width = 32.dp, height = 14.dp).skeleton(dark = isDarkSurface))
+            count != null && !isEmpty -> Text("$count", style = MaterialTheme.typography.titleMedium.tabular, color = mutedText)
         }
     }
 }

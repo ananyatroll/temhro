@@ -3,6 +3,13 @@ package com.example.ui
 object TranslationManager {
     private val translations = mapOf(
         "en" to mapOf(
+            "btn_open" to "Open",
+            "pkg_uat_desc" to "Practice questions for the AAU, AASTU and ASTU admission tests: verbal, math and logic.",
+            "event_what" to "What is it?",
+            "event_example" to "For example: Unit 3 test",
+            "subject_label" to "Subject",
+            "task_when" to "When?",
+            "course_taken" to "Already added",
             "choose_tool" to "Packages",
             "mode_title" to "Practice or exam?",
             "plan_saving" to "You save {amount}",
@@ -36,7 +43,6 @@ object TranslationManager {
             "home_count" to "{done} of {total} finished",
             "home_department" to "My department",
             "home_other_departments" to "Other departments",
-            "home_sem" to "Sem {n}",
             "home_subjects" to "My courses",
             "language_save" to "Use this language",
             "more_actions" to "More choices",
@@ -175,7 +181,6 @@ object TranslationManager {
             "calendar_empty_day" to "Nothing on this day.",
             "calendar_coming" to "Coming up",
             "event_add" to "Add a date",
-            "event_what" to "What is it? For example: Unit 3 test",
             "event_exam" to "Exam",
             "event_assignment" to "Assignment",
             "event_study" to "Study",
@@ -281,7 +286,6 @@ object TranslationManager {
             "btn_previous" to "Previous",
             "btn_save" to "Save",
             "btn_unsave" to "Remove from saved",
-            "btn_open" to "Open",
             "btn_try_again" to "Try again",
             "btn_clear" to "Clear",
             "btn_skip" to "Skip",
@@ -388,7 +392,6 @@ object TranslationManager {
             "terms_agree" to "I have read and agree to these three documents.",
             "search_departments" to "Search departments",
             "pkg_freshman_title" to "Freshman",
-            "pkg_freshman_desc" to "Curated study modules, past semester exams, and chapter summaries for all university freshman courses.",
             "activation_checking" to "Checking your code",
             "activation_checking_hint" to "Please keep the app open.",
             "activation_success_title" to "Your package is unlocked",
@@ -420,10 +423,6 @@ object TranslationManager {
             "choose_tool_desc" to "Start with a free trial. You can change it later.",
 
             // Packages & Descriptions
-            "pkg_euee_desc" to "Comprehensive study notes, past national entrance exams, and timed mock tests for natural & social streams.",
-            "pkg_uat_desc" to "Practice questions for the AAU, AASTU and ASTU admission tests: verbal, math and logic.",
-            "pkg_dept_desc" to "Focused course notes, exam archives, and question blueprints for university major departments.",
-            "pkg_exit_desc" to "High-yield review modules for national higher-education exit exams with realistic question models.",
 
             // Card Status Badges & Buttons
 
@@ -463,6 +462,13 @@ object TranslationManager {
             // 11. COC & Semester Overhaul
         ),
         "am" to mapOf(
+            "btn_open" to "ክፈት",
+            "pkg_uat_desc" to "ለAAU፣ AASTU እና ASTU የመግቢያ ፈተናዎች የመለማመጃ ጥያቄዎች፦ ቋንቋ፣ ሒሳብ እና ሎጂክ።",
+            "event_what" to "ምንድን ነው?",
+            "event_example" to "ለምሳሌ፦ የምዕራፍ 3 ፈተና",
+            "subject_label" to "ትምህርት",
+            "task_when" to "መቼ?",
+            "course_taken" to "ቀድሞ ተጨምሯል",
             "choose_tool" to "ፓኬጆች",
             "mode_title" to "ልምምድ ወይስ ፈተና?",
             "plan_saving" to "{amount} ይቆጥባሉ",
@@ -496,7 +502,6 @@ object TranslationManager {
             "home_count" to "ከ{total} {done} ተጠናቋል",
             "home_department" to "የእኔ ዲፓርትመንት",
             "home_other_departments" to "ሌሎች ዲፓርትመንቶች",
-            "home_sem" to "ሴሚ {n}",
             "home_subjects" to "ኮርሶቼ",
             "language_save" to "ይህን ቋንቋ ተጠቀም",
             "more_actions" to "ተጨማሪ ምርጫዎች",
@@ -635,7 +640,6 @@ object TranslationManager {
             "calendar_empty_day" to "በዚህ ቀን ምንም የለም።",
             "calendar_coming" to "በቅርቡ",
             "event_add" to "ቀን ጨምር",
-            "event_what" to "ምንድን ነው? ለምሳሌ፦ የምዕራፍ 3 ፈተና",
             "event_exam" to "ፈተና",
             "event_assignment" to "የቤት ሥራ",
             "event_study" to "ጥናት",
@@ -741,7 +745,6 @@ object TranslationManager {
             "btn_previous" to "ያለፈው",
             "btn_save" to "አስቀምጥ",
             "btn_unsave" to "ከተቀመጡት አስወግድ",
-            "btn_open" to "ክፈት",
             "btn_try_again" to "እንደገና ሞክር",
             "btn_clear" to "አጥፋ",
             "btn_skip" to "ዝለል",
@@ -848,7 +851,6 @@ object TranslationManager {
             "terms_agree" to "እነዚህን ሦስት ሰነዶች አንብቤ ተስማምቻለሁ።",
             "search_departments" to "ዲፓርትመንት ይፈልጉ",
             "pkg_freshman_title" to "ፍሬሽማን",
-            "pkg_freshman_desc" to "ለሁሉም የዩኒቨርሲቲ ፍሬሽማን ኮርሶች የተዘጋጁ የጥናት ሞጁሎች፣ ያለፉ ሴሚስተር ፈተናዎች እና የምዕራፍ ማጠቃለያዎች።",
             "activation_checking" to "ኮድዎን በማረጋገጥ ላይ",
             "activation_checking_hint" to "እባክዎ መተግበሪያውን አይዝጉት።",
             "activation_success_title" to "ፓኬጅዎ ተከፍቷል",
@@ -880,10 +882,6 @@ object TranslationManager {
             "choose_tool_desc" to "በነጻ ሙከራ ይጀምሩ። በኋላ መቀየር ይችላሉ።",
 
             // Packages & Descriptions
-            "pkg_euee_desc" to "ለተፈጥሮ እና ማህበራዊ ሳይንስ ስትሪሞች የተዘጋጁ አጠቃላይ የጥናት ማስታወሻዎች፣ ያለፉ የብሔራዊ መግቢያ ፈተናዎች እና በጊዜ የተገደቡ ሞክ ፈተናዎች።",
-            "pkg_uat_desc" to "ለAAU፣ AASTU እና ASTU የመጀመሪያ ዲግሪ መግቢያ ፈተና (UAT) የተዘጋጁ የቨርባል፣ የፍጥነት ሂሳብ እና የአናሊቲካል ሎጂክ የዝግጅት ማቴሪያሎች።",
-            "pkg_dept_desc" to "ለዩኒቨርሲቲ ዋና ዲፓርትመንቶች የተዘጋጁ ትኩረት ያደረጉ የኮርስ ማስታወሻዎች፣ የፈተና አርካይቮች እና የሕቶ ብሉፕሪንቶች።",
-            "pkg_exit_desc" to "ለብሔራዊ የከፍተኛ ትምህርት ኤግዚት ኤግዛሞች ከፍተኛ ውጤት የሚያስገኙ አጠቃላይ የከለሳ ሞጁሎች እና እውነተኛ የፈተና ሞዴሎች።",
 
             // Card Status Badges & Buttons
 
@@ -921,6 +919,13 @@ object TranslationManager {
             // 10. Department Selection
         ),
         "om" to mapOf(
+            "btn_open" to "Bani",
+            "pkg_uat_desc" to "Gaaffilee shaakalaa qormaata seensaa AAU, AASTU fi ASTU: afaan, herrega fi loojikii.",
+            "event_what" to "Maali?",
+            "event_example" to "Fakkeenya: qormaata boqonnaa 3",
+            "subject_label" to "Barnoota",
+            "task_when" to "Yoom?",
+            "course_taken" to "Duraan dabalameera",
             "choose_tool" to "Paakeejota",
             "mode_title" to "Shaakala moo qormaata?",
             "plan_saving" to "{amount} ni qusattu",
@@ -954,7 +959,6 @@ object TranslationManager {
             "home_count" to "{total} keessaa {done} xumurameera",
             "home_department" to "Dipaartimentii koo",
             "home_other_departments" to "Dipaartimentii biroo",
-            "home_sem" to "Sem {n}",
             "home_subjects" to "Koorsiiwwan koo",
             "language_save" to "Afaan kana fayyadami",
             "more_actions" to "Filannoo dabalataa",
@@ -1093,7 +1097,6 @@ object TranslationManager {
             "calendar_empty_day" to "Guyyaa kana wanti hin jiru.",
             "calendar_coming" to "Dhiyootti",
             "event_add" to "Guyyaa dabali",
-            "event_what" to "Maali? Fakkeenya: qormaata boqonnaa 3",
             "event_exam" to "Qormaata",
             "event_assignment" to "Hojii manaa",
             "event_study" to "Qo'annoo",
@@ -1199,7 +1202,6 @@ object TranslationManager {
             "btn_previous" to "Kan duraa",
             "btn_save" to "Olkaa'i",
             "btn_unsave" to "Kan olkaa'ame keessaa haqi",
-            "btn_open" to "Bani",
             "btn_try_again" to "Irra deebi'ii yaali",
             "btn_clear" to "Haqi",
             "btn_skip" to "Irra darbi",
@@ -1306,7 +1308,6 @@ object TranslationManager {
             "terms_agree" to "Sanadoota sadan kana dubbisee waliigaleera.",
             "search_departments" to "Muummee barbaadi",
             "pkg_freshman_title" to "Freshman",
-            "pkg_freshman_desc" to "Mojuulota qo'annoo filataman, qormaata samisteera darban fi cuunfaa boqonnaa koorsiiwwan freshman yuunivarsiitii hundaaf.",
             "activation_checking" to "Koodii keessan mirkaneessaa jirra",
             "activation_checking_hint" to "Maaloo appicha hin cufinaa.",
             "activation_success_title" to "Paakeejiin keessan banameera",
@@ -1338,10 +1339,6 @@ object TranslationManager {
             "choose_tool_desc" to "Yaalii bilisaan jalqabaa. Booda jijjiiruu dandeessu.",
 
             // Packages & Descriptions
-            "pkg_euee_desc" to "Yaadannoo qo'annoo guutuu, qormaata seensa biyoolessaa darban fi qormaata mokki yeroodhaan daangeffame damee Saayinsii Uumamaa fi Hawaasaaf.",
-            "pkg_uat_desc" to "Meeshaalee qophii qormaata seensa yuunivarsiitii AAU, AASTU fi ASTU (UAT) kan Jechoota, Herrega ariifachiisaa fi Yaada Xiinxalaa fidu.",
-            "pkg_dept_desc" to "Yaadannoo koorsii irratti xiyyeeffatan, kuusaa qormaata darban fi qajeelfama gaaffii dipaartimentiiwwan gurguddaa yuunivarsiitiif.",
-            "pkg_exit_desc" to "Mojuulota irra deebii qabxii ol'aanaa fidan qormaata bahinsaa barnoota olaanoo biyoolessaaf kan gaaffilee dhugoomina qaban wajjin.",
 
             // Card Status Badges & Buttons
 
@@ -1379,6 +1376,13 @@ object TranslationManager {
             // 10. Department Selection
         ),
         "ti" to mapOf(
+            "btn_open" to "ክፈት",
+            "pkg_uat_desc" to "ንመእተዊ ፈተናታት AAU፣ AASTUን ASTUን መለማመዲ ሕቶታት፦ ቋንቋ፣ ሒሳብን ሎጂክን።",
+            "event_what" to "እንታይ እዩ?",
+            "event_example" to "ንኣብነት፦ ፈተና ምዕራፍ 3",
+            "subject_label" to "ትምህርቲ",
+            "task_when" to "መዓስ?",
+            "course_taken" to "ድሮ ተወሲኹ",
             "choose_tool" to "ፓኬጃት",
             "mode_title" to "ልምምድ ዲዩ ፈተና?",
             "plan_saving" to "{amount} ትቑጥቡ",
@@ -1412,7 +1416,6 @@ object TranslationManager {
             "home_count" to "ካብ {total} {done} ተወዲኡ",
             "home_department" to "ዲፓርትመንተይ",
             "home_other_departments" to "ካልኦት ዲፓርትመንትታት",
-            "home_sem" to "ሴሚ {n}",
             "home_subjects" to "ኮርሳተይ",
             "language_save" to "ነዚ ቋንቋ ተጠቐም",
             "more_actions" to "ተወሳኺ ምርጫታት",
@@ -1551,7 +1554,6 @@ object TranslationManager {
             "calendar_empty_day" to "ኣብዚ መዓልቲ ዋላ ሓንቲ የለን።",
             "calendar_coming" to "ኣብ ቀረባ",
             "event_add" to "ዕለት ወስኽ",
-            "event_what" to "እንታይ እዩ? ንኣብነት፦ ፈተና ምዕራፍ 3",
             "event_exam" to "ፈተና",
             "event_assignment" to "ዕዮ ገዛ",
             "event_study" to "መጽናዕቲ",
@@ -1657,7 +1659,6 @@ object TranslationManager {
             "btn_previous" to "ዝሓለፈ",
             "btn_save" to "ዓቅብ",
             "btn_unsave" to "ካብ ዝተዓቀበ ኣውጽእ",
-            "btn_open" to "ክፈት",
             "btn_try_again" to "ደጊምካ ፈትን",
             "btn_clear" to "ደምስስ",
             "btn_skip" to "ሕለፍ",
@@ -1764,7 +1765,6 @@ object TranslationManager {
             "terms_agree" to "ነዞም ሰለስተ ሰነዳት ኣንቢበ ተሰማሚዐ።",
             "search_departments" to "ዲፓርትመንት ድለዩ",
             "pkg_freshman_title" to "ፍሬሽማን",
-            "pkg_freshman_desc" to "ንዩኒቨርሲቲ ፍሬሽማን ተማሃሮ ዝተቐረጹ ብሉጻት ናይ ጥናት ማቴሪያላት፣ ናይ ፍሬሽማን ካሪኩለም ጋይዳትን ናይ ፈተና ሕቶታት ስብስባትን።",
             "activation_checking" to "ኮድኩም ነረጋግጽ ኣለና",
             "activation_checking_hint" to "በጃኹም ነቲ መተግበሪ ኣይትዕጸውዎ።",
             "activation_success_title" to "ፓኬጅኩም ተኸፊቱ",
@@ -1796,10 +1796,6 @@ object TranslationManager {
             "choose_tool_desc" to "ብነጻ ፈተነ ጀምሩ። ድሓር ክትቅይሩ ትኽእሉ።",
 
             // Packages & Descriptions
-            "pkg_euee_desc" to "ንብሄራዊ ናይ ኢትዮጵያ ዩኒቨርሲቲታት መኣተዊ ፈተና (EUEE) ኣጠቓላሊ ናይ ዝግጅት ኮርስ። ባዮሎጂ፣ ሲቪክስ፣ ኬሚስትሪ ከምኡውን አንትሮፖሎጂ ጽምዶታት፣ ዝሓለፉ ሕቶታትን ብጊዜ ዝተገደቡ ሞክ ኣሰስመንትስን ዘተኮረ እዩ።",
-            "pkg_uat_desc" to "ንAAU፣ AASTU ከምኡውን ASTU ቀዳማይ ዲግሪ መኣተዊ ፈተና (UAT) ዝተዳለዉ ብሉጻት ናይ ዝግጅት ማቴሪያላት። ቨርባል አናሎጂስ፣ ስፒድ ኳንቲቴቲቭ ሞዴልስ፣ አናሊቲካል ሎጂክ ግሪድስ ከምኡውን ሪዲንግ ኮምፕሬሄንሽን ዘካተተ።",
-            "pkg_dept_desc" to "ንዩኒቨርሲቲ ሜጀራትን ናይ ዲፓርትመንት ዘርፍታትን ዝተዳለዉ ጽሩያት፣ ትኵረት ዝገበሩ ናይ ኮርስ ሀብትታት። ዳታ ስትራክቸርስ፣ ሶፍትዌር ኢንጂነሪንግ፣ DBMS፣ አናቶሚ ከምኡውን አካውንቲንግ የተቀናጁ ማስታወሻታትን ናይ ፈተና ብሉፕሪንታትን ረክቡ።",
-            "pkg_exit_desc" to "ንብሄራዊ ናይ ላዕለዎት ትምህርቲ ኤግዚት ኤግዛማት ላዕለዋይ ውጤት ዘምጽኡ ኣጠቓላሊ ናይ ከለሳ ሞጁላት። ብኮምፒውተር ሳይንስ፣ ማኔጅመንት፣ ሜዲሲን ከምኡውን ሎው ዝተዳለዉ ብሉፕሪንታትን ናይ ብሓቂ ናይ ቦርድ ፈተና ፓተርናትን ብምጥቃም ብቕዓትኩም ፈትሹ።",
 
             // Card Status Badges & Buttons
 
@@ -1837,6 +1833,13 @@ object TranslationManager {
             // 10. Department Selection
         ),
         "so" to mapOf(
+            "btn_open" to "Fur",
+            "pkg_uat_desc" to "Su'aalo tababar ah oo ku saabsan imtixaannada gelitaanka AAU, AASTU iyo ASTU: luqad, xisaab iyo maangal.",
+            "event_what" to "Waa maxay?",
+            "event_example" to "Tusaale: imtixaanka cutubka 3",
+            "subject_label" to "Maaddo",
+            "task_when" to "Goorma?",
+            "course_taken" to "Hore ayaa loogu daray",
             "choose_tool" to "Xirmooyin",
             "mode_title" to "Tababar mise imtixaan?",
             "plan_saving" to "Waxaad badbaadinaysaa {amount}",
@@ -1870,7 +1873,6 @@ object TranslationManager {
             "home_count" to "{done} ka mid ah {total} waa la dhammeeyay",
             "home_department" to "Waaxdayda",
             "home_other_departments" to "Waaxyo kale",
-            "home_sem" to "Sem {n}",
             "home_subjects" to "Koorsooyinkayga",
             "language_save" to "Isticmaal luqaddan",
             "more_actions" to "Doorashooyin kale",
@@ -2009,7 +2011,6 @@ object TranslationManager {
             "calendar_empty_day" to "Maalintan waxba ma jiraan.",
             "calendar_coming" to "Soo socda",
             "event_add" to "Ku dar taariikh",
-            "event_what" to "Waa maxay? Tusaale: imtixaanka cutubka 3",
             "event_exam" to "Imtixaan",
             "event_assignment" to "Shaqo guri",
             "event_study" to "Barasho",
@@ -2115,7 +2116,6 @@ object TranslationManager {
             "btn_previous" to "Hore",
             "btn_save" to "Kaydi",
             "btn_unsave" to "Ka saar kaydka",
-            "btn_open" to "Fur",
             "btn_try_again" to "Isku day mar kale",
             "btn_clear" to "Tirtir",
             "btn_skip" to "Ka bood",
@@ -2222,7 +2222,6 @@ object TranslationManager {
             "terms_agree" to "Waan akhriyay oo waan oggolahay saddexdan dukumeenti.",
             "search_departments" to "Raadi waaxda",
             "pkg_freshman_title" to "Freshman",
-            "pkg_freshman_desc" to "Qeeybaha waxbarashada ee loo xulay, imtixaannadii hore ee simistarka, iyo kooban-yada cutubyada ee dhammaan koorsooyinka freshman jaamacadda.",
             "activation_checking" to "Waxaan hubinaynaa koodhkaaga",
             "activation_checking_hint" to "Fadlan ha xidhin abka.",
             "activation_success_title" to "Xirmadaadu way furantahay",
@@ -2254,10 +2253,6 @@ object TranslationManager {
             "choose_tool_desc" to "Ku bilow tijaabo bilaash ah. Dib ayaad ka beddeli kartaa.",
 
             // Packages & Descriptions
-            "pkg_euee_desc" to "Qoraallo waxbarasho oo dhammaystiran, imtixaannadii hore ee qaranka, iyo tijaabooyinka wakhtiga ku xaddidan ee seensaysta uumamaa iyo bulshada.",
-            "pkg_uat_desc" to "Agabka diyaarinta heerka sare ee Imtixaanka Qiraalka Jaamacadaha AAU, AASTU iyo ASTU ee leh tijaabooyinka afka, xisaabta degdegga ah, iyo macquulnimada.",
-            "pkg_dept_desc" to "Qoraallada koorsada ee diiradda saaraya, kaydka imtixaanka, iyo naqshadaha su'aalaha ee kulliyadaha waaweyn ee jaamacadda.",
-            "pkg_exit_desc" to "Qeeybaha dib-u-eegista natiijada sare leh ee imtixaannada ka-bixitaanka waxbarashada sare ee qaranka oo leh noocyo su'aaleed oo dhab ah.",
 
             // Card Status Badges & Buttons
 

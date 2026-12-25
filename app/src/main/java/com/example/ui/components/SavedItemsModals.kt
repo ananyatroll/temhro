@@ -1,5 +1,6 @@
 package com.example.ui.components
 
+import com.example.ui.theme.tabular
 import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.core.tween
 import androidx.compose.material.icons.filled.DeleteOutline
@@ -18,7 +19,6 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.AutoStories
 import androidx.compose.material.icons.filled.Bookmark
 import androidx.compose.material.icons.filled.Check
@@ -37,7 +37,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.testTag
@@ -102,12 +101,10 @@ private fun SavedPage(
     fun t(key: String) = TranslationManager.get(key, lang)
     Dialog(onDismissRequest = onDismiss, properties = DialogProperties(usePlatformDefaultWidth = false)) {
         Box {
-        Column(Modifier.fillMaxSize().glassPage().testTag(tag)) {
+        Column(Modifier.fillMaxSize().studyPage().testTag(tag)) {
             TopBar(
                 title = title,
                 subtitle = personal(t(if (count == 0) "saved_none" else "saved_count"), name).replace("{total}", "$count"),
-                packageId = packageId,
-                icon = icon,
                 onBack = onDismiss,
                 backLabel = t("btn_back")
             )
@@ -135,7 +132,7 @@ private fun <T> SavedList(rows: List<Pair<StudySubject, T>>, emptyText: String, 
                     CourseIcon(subject.name, size = 36.dp)
                     Text(
                         subject.name.withoutCourseCode,
-                        style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Black),
+                        style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
                         color = MaterialTheme.colorScheme.onSurface
                     )
                 }
@@ -149,7 +146,7 @@ private fun <T> SavedList(rows: List<Pair<StudySubject, T>>, emptyText: String, 
 @Composable
 private fun HoldCard(t: (String) -> String, onTap: () -> Unit, onRemove: () -> Unit, content: @Composable () -> Unit) {
     var holds by remember { mutableStateOf(false) }
-    Surface(shape = CardShape, color = glassColor, border = glassBorder, modifier = Modifier.focusRing(CardShape).clip(CardShape).tapOrHold(t("more_actions"), onHold = { holds = true }, onTap = onTap)) {
+    Surface(color = Color.Transparent, modifier = Modifier.hairline(0.dp).focusRing(CardShape).tapOrHold(t("more_actions"), onHold = { holds = true }, onTap = onTap)) {
         content()
         ContextMenu(
             holds, { holds = false },
@@ -160,7 +157,7 @@ private fun HoldCard(t: (String) -> String, onTap: () -> Unit, onRemove: () -> U
 
 @Composable
 private fun UnsaveButton(label: String, onClick: () -> Unit) {
-    IconAction(Icons.Default.Bookmark, label, tint = Color(0xFFD97706), onClick = onClick)
+    IconAction(Icons.Default.Bookmark, label, tint = accentText, onClick = onClick)
 }
 
 @Composable
@@ -174,11 +171,11 @@ fun SavedNotesDialog(viewModel: StudyViewModel, onDismiss: () -> Unit, onSelectN
             fun open() { onSelectNote(note); onDismiss() }
             fun unsave() = viewModel.unsave { viewModel.toggleSaveNote(note.id) }
             HoldCard(::t, onTap = ::open, onRemove = ::unsave) {
-                Row(Modifier.fillMaxWidth().padding(start = 16.dp, top = 12.dp, bottom = 12.dp, end = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+                Row(Modifier.fillMaxWidth().padding(vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
                     Column(Modifier.weight(1f)) {
                         Text(note.title, style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold), color = MaterialTheme.colorScheme.onSurface)
                         Text(
-                            listOfNotNull(note.gradeLevel.takeIf { it.startsWith("Grade") }, note.unit.takeIf { !it.equals(note.title, true) }).joinToString(" · "),
+                            listOfNotNull(note.gradeLevel.takeIf { it.startsWith("Grade") }, note.unit.takeIf { !it.equals(note.title, true) }).joinToString(", "),
                             style = MaterialTheme.typography.bodyMedium,
                             color = mutedText,
                             maxLines = 2,
@@ -269,7 +266,7 @@ private fun SavedAnswerCard(
     onUnsave: () -> Unit,
     content: @Composable () -> Unit
 ) {
-    Surface(onClick = onToggle, shape = CardShape, color = glassColor, border = glassBorder) {
+    Surface(onClick = onToggle, shape = CardShape, color = cardColor, border = cardBorder) {
         Column(Modifier.fillMaxWidth().padding(start = 16.dp, top = 8.dp, bottom = 16.dp, end = 4.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(
@@ -280,7 +277,7 @@ private fun SavedAnswerCard(
                 )
                 UnsaveButton(unsaveLabel, onUnsave)
             }
-            Column(Modifier.padding(end = 12.dp).animateContentSize(tween(200))) {
+            Column(Modifier.padding(end = 16.dp).animateContentSize(tween(200))) {
                 content()
                 Text(
                     if (isOpen) closeLabel else openLabel,
@@ -303,14 +300,14 @@ fun SavedTextbookPages(viewModel: StudyViewModel, onDismiss: () -> Unit) {
             fun open() = viewModel.openSavedTextbookPage(subject, saved.edition.fileName, saved.page)
             fun unsave() = viewModel.unsave { viewModel.toggleSaveTextbookBookmark(saved.edition.fileName, saved.page) }
             HoldCard(::t, onTap = ::open, onRemove = ::unsave) {
-                Row(Modifier.fillMaxWidth().padding(start = 16.dp, top = 12.dp, bottom = 12.dp, end = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+                Row(Modifier.fillMaxWidth().padding(vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
                     Column(Modifier.weight(1f)) {
                         Text(
                             t("book_page").replace("{n}", "${saved.page}"),
                             style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
                             color = MaterialTheme.colorScheme.onSurface
                         )
-                        Text("${saved.edition.grade} · ${saved.edition.title}", style = MaterialTheme.typography.bodyMedium, color = mutedText)
+                        Text(saved.edition.title, style = MaterialTheme.typography.bodyMedium, color = mutedText)
                     }
                     UnsaveButton(t("btn_unsave")) { unsave() }
                 }
@@ -339,7 +336,7 @@ fun SavedMaterialsPage(viewModel: StudyViewModel, onDismiss: () -> Unit) {
 
     val total = if (questionsOnly) questions else notes + questions + cards + books
     SavedPage(viewModel, "saved_materials_picker_dialog", t("prompt_saved_materials_title"), total, Icons.Default.Bookmark, onDismiss) {
-        Column(Modifier.verticalScroll(rememberScrollState()).padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Column(Modifier.verticalScroll(rememberScrollState()).padding(vertical = 8.dp)) {
             if (!questionsOnly) SavedKind(t("saved_notes_label"), notes, Icons.Default.MenuBook, "picker_saved_notes") { open(viewModel.showSavedNotesModal) }
             SavedKind(t("saved_exams_label"), questions, Icons.Default.Quiz, "picker_saved_exams") { open(viewModel.showSavedQuestionsModal) }
             if (!questionsOnly) {
@@ -351,24 +348,7 @@ fun SavedMaterialsPage(viewModel: StudyViewModel, onDismiss: () -> Unit) {
 }
 
 @Composable
-private fun SavedKind(label: String, count: Int, icon: ImageVector, tag: String, onClick: () -> Unit) {
-    Surface(
-        onClick = onClick,
-        shape = CardShape,
-        color = glassColor,
-        border = glassBorder,
-        modifier = Modifier.testTag(tag)
-    ) {
-        Row(Modifier.fillMaxWidth().padding(16.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
-            IconTile(icon)
-            Text(
-                label,
-                style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
-                color = MaterialTheme.colorScheme.onSurface,
-                modifier = Modifier.weight(1f)
-            )
-            Text("$count", style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold), color = mutedText)
-            Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null, tint = mutedText)
-        }
+private fun SavedKind(label: String, count: Int, icon: ImageVector, tag: String, onClick: () -> Unit) =
+    ListRow(label, null, tag, onClick, start = { RowIcon(icon) }) {
+        Text("$count", style = MaterialTheme.typography.titleMedium.tabular, color = mutedText)
     }
-}

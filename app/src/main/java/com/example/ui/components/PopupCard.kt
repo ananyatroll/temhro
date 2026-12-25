@@ -1,5 +1,9 @@
 package com.example.ui.components
 
+import com.example.ui.theme.isDarkSurface
+import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.runtime.CompositionLocalProvider
 import android.os.Build
 import android.view.WindowManager
 import androidx.compose.animation.AnimatedContent
@@ -63,18 +67,20 @@ object TappedCard {
 }
 
 /**
- * Every popup of the app: a pane of frosted glass. The page behind it is dimmed, and blurred on phones that can do that.
- * With [growsFrom] the pane opens out of the card that was tapped. [actions] stay in sight while [content] scrolls.
+ * Every popup of the app: the lightest surface there is. The page behind it is dimmed, and blurred on phones that can do that.
+ * [isGlass] is for buying: the blurred page shines through. Phones that cannot blur get a pane that is almost solid, so the words stay readable.
+ * With [growsFrom] it opens out of the card that was tapped. [actions] stay in sight while [content] scrolls.
  */
 @Composable
-fun GlassDialog(
+fun PopupCard(
     onDismiss: () -> Unit,
     growsFrom: Rect? = null,
+    isGlass: Boolean = false,
     actions: (@Composable ColumnScope.() -> Unit)? = null,
     content: @Composable ColumnScope.() -> Unit
 ) {
     Dialog(onDismiss, DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false)) {
-        val isBlurred = blurBehind()
+        val hasBlur = blurBehind(dim = if (isGlass) 0.25f else 0.4f)
         val opened = remember { Animatable(0f) }
         var place by remember { mutableStateOf<Rect?>(null) }
         LaunchedEffect(place != null) { if (place != null) opened.animateTo(1f, tween(240, easing = FastOutSlowInEasing)) }
@@ -86,10 +92,9 @@ fun GlassDialog(
         ) {
             Surface(
                 shape = CardShape,
-                // Without blur the text behind would shine through, so the glass is thicker there
-                color = cardColor.copy(alpha = if (isBlurred) 0.78f else 0.99f),
+                color = if (isGlass) popupColor.copy(alpha = if (hasBlur) 0.82f else 0.97f) else popupColor,
                 contentColor = MaterialTheme.colorScheme.onSurface,
-                border = glassBorder,
+                border = if (isGlass) null else cardBorder,
                 modifier = Modifier
                     .widthIn(max = 480.dp).fillMaxWidth()
                     .onGloballyPositioned { if (place == null) place = it.boundsInWindow() }
@@ -111,23 +116,23 @@ fun GlassDialog(
                     }
                     .clickable(noRipple, null) { }
             ) {
-                Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
+                CompositionLocalProvider(LocalOnSurface provides true) { Column((if (isGlass) Modifier.behindGlass(strength = if (isDarkSurface) 0.08f else 0.25f).glassLight(CardShape, if (isDarkSurface) 0.3f else 1f) else Modifier).padding(16.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
                     Column(Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(16.dp), content = content)
                     if (actions != null) Column(verticalArrangement = Arrangement.spacedBy(8.dp), content = actions)
-                }
+                } }
             }
         }
     }
 }
 
-/** Dims and blurs what is behind the popup. True when the phone really blurs. */
+/** Dims and blurs what is behind the popup, so only the popup is in focus. False on phones without blur. */
 @Composable
-private fun blurBehind(): Boolean {
+private fun blurBehind(dim: Float): Boolean {
     val window = (LocalView.current.parent as? DialogWindowProvider)?.window
     val radius = with(LocalDensity.current) { 24.dp.roundToPx() }
     val canBlur = Build.VERSION.SDK_INT >= 31 && window?.windowManager?.isCrossWindowBlurEnabled == true
     SideEffect {
-        window?.setDimAmount(if (canBlur) 0.4f else 0.6f)
+        window?.setDimAmount(if (canBlur) dim else 0.6f)
         if (canBlur && Build.VERSION.SDK_INT >= 31) {
             window?.addFlags(WindowManager.LayoutParams.FLAG_BLUR_BEHIND)
             window?.attributes = window?.attributes?.apply { blurBehindRadius = radius }
@@ -136,9 +141,9 @@ private fun blurBehind(): Boolean {
     return canBlur
 }
 
-/** An icon that changes with its state: the old one blurs away while the new one comes in. */
+/** An icon that changes with its state: the old one blurs away while the new one comes in. It turns a little on the way in, and with [turns] a whole quarter: that means saved. */
 @Composable
-fun SwapIcon(icon: ImageVector, contentDescription: String?, tint: Color, modifier: Modifier = Modifier) {
+fun SwapIcon(icon: ImageVector, contentDescription: String?, tint: Color, modifier: Modifier = Modifier, turns: Boolean = false) {
     val color by animateColorAsState(tint, tween(160), label = "swapColor")
     AnimatedContent(
         targetState = icon,
@@ -146,6 +151,7 @@ fun SwapIcon(icon: ImageVector, contentDescription: String?, tint: Color, modifi
         label = "swapIcon"
     ) { shown ->
         val blur by transition.animateDp({ tween(160) }, label = "swapBlur") { if (it == EnterExitState.Visible) 0.dp else 6.dp }
-        Icon(shown, contentDescription, tint = color, modifier = modifier.blur(blur))
+        val turn by transition.animateFloat({ spring(0.45f, 500f) }, label = "swapTurn") { if (it == EnterExitState.PreEnter) (if (turns) -90f else -45f) else 0f }
+        Icon(shown, contentDescription, tint = color, modifier = modifier.graphicsLayer { rotationZ = turn }.blur(blur))
     }
 }

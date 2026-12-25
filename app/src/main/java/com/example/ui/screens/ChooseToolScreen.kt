@@ -39,6 +39,8 @@ fun recommendedPackageFor(classLevel: String): String? = when {
     else -> null
 }
 
+private val packageTexts = mapOf("euee" to "offer_euee", "aau_uat" to "pkg_uat_desc", "freshman" to "offer_freshman", "department" to "offer_university", "exit_exam" to "offer_exit_exam")
+
 // In the order students need them
 private val packages = listOf("euee" to "euee", "aau_uat" to "uat", "freshman" to "freshman", "department" to "dept", "exit_exam" to "exit")
 
@@ -84,16 +86,16 @@ fun ChooseToolScreen(viewModel: StudyViewModel) {
                     Text(t("choose_tool_desc"), style = MaterialTheme.typography.bodyLarge, color = mutedText)
                 }
                 HeaderPill("theme_toggle", viewModel::toggleDarkTheme) {
-                    SwapIcon(if (isDark) Icons.Default.DarkMode else Icons.Default.WbSunny, contentDescription = t("profile_dark"), tint = if (isDark) HolographicAqua else GoldDark, modifier = Modifier.size(24.dp))
+                    SwapIcon(if (isDark) Icons.Default.DarkMode else Icons.Default.WbSunny, contentDescription = t("profile_dark"), tint = MaterialTheme.colorScheme.onSurface, modifier = Modifier.size(24.dp))
                 }
                 HeaderPill("language_button", { choosesLanguage = true }) {
-                    Icon(Icons.Default.Language, contentDescription = t("pref_lang_title"), tint = accentText, modifier = Modifier.size(24.dp))
+                    Icon(Icons.Default.Language, contentDescription = t("pref_lang_title"), tint = MaterialTheme.colorScheme.onSurface, modifier = Modifier.size(24.dp))
                 }
             }
         }
         items(packages.sortedByDescending { it.first == first }, key = { it.first }) { (id, key) ->
             PackageCard(
-                title = t("pkg_${key}_title"), text = t("pkg_${key}_desc"), icon = packageLook(id).icon,
+                title = t("pkg_${key}_title"), text = t(packageTexts.getValue(id)), icon = packageLook(id).icon,
                 badge = when { isBought(id) -> t("package_yours"); id == first && classLevel.isNotBlank() -> personal(t("package_for_you"), name); else -> null },
                 action = if (id == first) t(if (isBought(id)) "btn_open" else "package_start") else null,
                 tag = "enroll_button_$id"
@@ -118,23 +120,23 @@ fun ChooseToolScreen(viewModel: StudyViewModel) {
 private fun PackageCard(title: String, text: String, icon: ImageVector, badge: String?, action: String?, tag: String, onOpen: () -> Unit) {
     val card = Modifier.fillMaxWidth().clip(CardShape)
     Surface(
-        shape = CardShape, color = glassColor, border = if (action != null) BorderStroke(1.5.dp, EmeraldPrimary) else glassBorder,
+        shape = CardShape, color = cardColor, border = if (action != null) BorderStroke(1.5.dp, EmeraldPrimary) else cardBorder,
         modifier = if (action != null) card else card.focusRing(CardShape).clickable(role = Role.Button, onClick = onOpen).testTag(tag)
     ) {
-        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
                 IconTile(icon)
                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                     Text(
-                        title, style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Black),
+                        title, style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold),
                         color = if (isDarkSurface) Color.White else IndigoSecondary
                     )
                     if (badge != null) GoldBadge(badge)
                 }
-                if (action == null) Icon(Icons.Default.ChevronRight, contentDescription = null, tint = accentText)
+                if (action == null) Icon(Icons.Default.ChevronRight, contentDescription = null, tint = mutedText)
             }
             Text(text, style = MaterialTheme.typography.bodyMedium, color = mutedText)
-            if (action != null) PrimaryButton(action, null, tag, Modifier.fillMaxWidth(), isMain = true, onClick = onOpen)
+            if (action != null) PrimaryButton(action, null, tag, Modifier.fillMaxWidth().padding(top = 8.dp), isMain = true, onClick = onOpen)
         }
     }
 }

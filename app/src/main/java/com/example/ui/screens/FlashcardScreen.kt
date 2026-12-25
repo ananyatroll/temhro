@@ -1,11 +1,14 @@
 package com.example.ui.screens
 
+import com.example.ui.components.UnderlineTabs
+import com.example.ui.components.lineColor
+import androidx.compose.ui.unit.sp
+import com.example.ui.components.ListRow
 import com.example.ui.components.StepSlider
 import com.example.ui.components.Crumb
-import com.example.ui.theme.onBrand
 import com.example.ui.components.IconAction
 import com.example.ui.components.PrimaryButton
-import com.example.ui.components.GlassButton
+import com.example.ui.components.OutlineButton
 import androidx.compose.material.icons.filled.Bookmark
 import androidx.compose.material.icons.filled.BookmarkBorder
 import com.example.ui.theme.accentText
@@ -31,7 +34,6 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.Layers
 import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material.icons.filled.Shuffle
@@ -60,9 +62,8 @@ import androidx.compose.ui.unit.dp
 import com.example.ads.AdsManager
 import com.example.data.Flashcard
 import com.example.data.StudySubject
-import com.example.ui.components.glassBorder
-import com.example.ui.components.glassColor
-import com.example.ui.components.glassPage
+import com.example.ui.components.cardColor
+import com.example.ui.components.studyPage
 import com.example.ui.StudyViewModel
 import com.example.ui.TranslationManager
 import com.example.ui.components.ChipRow
@@ -71,7 +72,6 @@ import com.example.ui.components.EmptyStudyPage
 import com.example.ui.components.ListSkeleton
 import com.example.ui.components.ChoiceChip
 import com.example.ui.components.TopBar
-import com.example.ui.components.cardColor
 import com.example.ui.components.personal
 import com.example.ui.components.withoutCourseCode
 import com.example.ui.theme.mutedText
@@ -115,23 +115,24 @@ private fun FlashcardSubjects(subjects: List<StudySubject>, viewModel: StudyView
     }
     BackHandler { goHome() }
 
-    Column(Modifier.fillMaxSize().glassPage()) {
+    Column(Modifier.fillMaxSize().studyPage()) {
         TopBar(
             title = t("flashcards_title"),
             subtitle = personal(t("cards_known"), name).replace("{done}", "${known.size}"),
-            packageId = packageId,
-            icon = Icons.Default.Layers,
             onBack = ::goHome,
             backLabel = t("btn_back")
         )
         when {
             subjects.isEmpty() && isLoading -> ListSkeleton(rows = 6, modifier = Modifier.padding(16.dp))
             subjects.isEmpty() -> EmptyStudyPage(t("cards_empty"), Icons.Default.Layers, action = t("browse_courses"), onAction = ::goHome)
-            else -> LazyColumn(contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            else -> LazyColumn(contentPadding = PaddingValues(vertical = 8.dp)) {
                 items(subjects.sortedBy(viewModel::isSubjectLocked), key = { it.id }) { subject ->
                     val count = totals?.let { it[subject.id] ?: 0 }
                     val locked = viewModel.isSubjectLocked(subject)
-                    Surface(
+                    ListRow(
+                        subject.name.withoutCourseCode,
+                        count?.let { if (it == 0) t("status_coming_soon") else t("cards_count").replace("{total}", "$it") },
+                        "deck_${subject.id}", enabled = count != 0, isMuted = locked || count == 0,
                         onClick = {
                             if (viewModel.checkFreeTrialAccess(subject)) {
                                 viewModel.activeSubject.value = subject
@@ -142,36 +143,8 @@ private fun FlashcardSubjects(subjects: List<StudySubject>, viewModel: StudyView
                                 viewModel.isFlashcardFlipped.value = false
                             }
                         },
-                        enabled = count != 0,
-                        shape = CardShape,
-                        color = glassColor,
-                        border = glassBorder
-                    ) {
-                        Row(Modifier.fillMaxWidth().padding(16.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
-                            CourseIcon(subject.name, size = 48.dp, isLocked = locked)
-                            Column(Modifier.weight(1f)) {
-                                Text(
-                                    subject.name.withoutCourseCode,
-                                    style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
-                                    color = MaterialTheme.colorScheme.onSurface
-                                )
-                                if (count != null) {
-                                    Text(
-                                        if (count == 0) t("status_coming_soon") else t("cards_count").replace("{total}", "$count"),
-                                        style = MaterialTheme.typography.bodyMedium,
-                                        color = mutedText
-                                    )
-                                }
-                            }
-                            if (count != 0) {
-                                Icon(
-                                    if (locked) Icons.Default.Lock else Icons.AutoMirrored.Filled.KeyboardArrowRight,
-                                    contentDescription = if (locked) t("badge_premium_locked") else null,
-                                    tint = mutedText
-                                )
-                            }
-                        }
-                    }
+                        start = { CourseIcon(subject.name, size = 48.dp, isLocked = locked) }
+                    ) { if (locked) Icon(Icons.Default.Lock, contentDescription = t("badge_premium_locked"), tint = mutedText) }
                 }
             }
         }
@@ -226,13 +199,11 @@ private fun FlashcardDeck(subject: StudySubject, viewModel: StudyViewModel) {
     }
     val knownCount = remember(inUnit, masteredIds) { inUnit.count(::isKnown) }
 
-    Column(Modifier.fillMaxSize().glassPage()) {
+    Column(Modifier.fillMaxSize().studyPage()) {
         TopBar(
             title = subject.name.withoutCourseCode,
             subtitle = if (inUnit.isEmpty()) null
                 else personal(t("cards_progress"), name).replace("{done}", "$knownCount").replace("{total}", "${inUnit.size}"),
-            packageId = subject.packageId,
-            courseName = subject.name,
             progress = if (inUnit.isEmpty()) null else knownCount.toFloat() / inUnit.size,
             onBack = { viewModel.showAllFlashcardSubjects() },
             backLabel = t("flashcards_all_subjects"),
@@ -251,16 +222,13 @@ private fun FlashcardDeck(subject: StudySubject, viewModel: StudyViewModel) {
             return@Column
         }
 
-        Column(Modifier.padding(top = 12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Column(Modifier.padding(top = 8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             if (grades.size > 1) {
-                ChipRow {
-                    (listOf("All") + grades).forEach { option ->
-                        ChoiceChip(if (option == "All") t("filter_all_grades") else option, option == grade || (option == "All" && grade !in grades), look.color) {
-                            viewModel.selectedGradeFilter.value = option
-                            viewModel.selectedFlashcardUnit.value = "All"
-                            goTo(0)
-                        }
-                    }
+                val options = listOf("All") + grades
+                UnderlineTabs(options.map { (if (it == "All") t("filter_all_grades") else it) to "cards_grade_$it" }, options.indexOf(grade).coerceAtLeast(0)) {
+                    viewModel.selectedGradeFilter.value = options[it]
+                    viewModel.selectedFlashcardUnit.value = "All"
+                    goTo(0)
                 }
             }
             if (offersUnits) {
@@ -323,12 +291,12 @@ private fun FlashcardDeck(subject: StudySubject, viewModel: StudyViewModel) {
             }
         }
 
-        Row(Modifier.fillMaxWidth().padding(16.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+        Row(Modifier.fillMaxWidth().padding(16.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             if (isFlipped) {
-                GlassButton(t("cards_still_learning"), null, "card_hard", Modifier.weight(1f)) { rate(knows = false) }
+                OutlineButton(t("cards_still_learning"), null, "card_hard", Modifier.weight(1f)) { rate(knows = false) }
                 PrimaryButton(t("cards_i_know_it"), null, "card_known", Modifier.weight(1f)) { rate(knows = true) }
             } else {
-                GlassButton(t("btn_previous"), null, "card_previous", Modifier.weight(1f), enabled = position > 0) { goTo(position - 1) }
+                OutlineButton(t("btn_previous"), null, "card_previous", Modifier.weight(1f), enabled = position > 0) { goTo(position - 1) }
                 PrimaryButton(t("btn_next"), null, "card_next", Modifier.weight(1f), enabled = position < deck.lastIndex) { goTo(position + 1) }
             }
         }
@@ -345,9 +313,8 @@ private fun FlippableCard(card: Flashcard, isFlipped: Boolean, color: Color, que
     val showsBack = rotation > 90f
     Surface(
         shape = CardShape,
-        color = if (showsBack) cardColor else color,
-        contentColor = if (showsBack) MaterialTheme.colorScheme.onSurface else onBrand,
-        border = BorderStroke(2.dp, color),
+        color = cardColor,
+        border = BorderStroke(2.dp, if (showsBack) color else lineColor),
         modifier = Modifier
             .fillMaxSize()
             .graphicsLayer {
@@ -358,20 +325,20 @@ private fun FlippableCard(card: Flashcard, isFlipped: Boolean, color: Color, que
             .testTag("flashcard")
     ) {
         Column(
-            Modifier.graphicsLayer { if (showsBack) rotationY = 180f }.padding(16.dp),
+            Modifier.graphicsLayer { if (showsBack) rotationY = 180f }.padding(24.dp),
         ) {
             Row(Modifier.fillMaxWidth()) {
-                Text(if (showsBack) answerLabel else questionLabel, style = MaterialTheme.typography.labelLarge, modifier = Modifier.weight(1f))
-                if (card.gradeLevel.startsWith("Grade")) Text(card.gradeLevel, style = MaterialTheme.typography.labelLarge)
+                Text(if (showsBack) answerLabel else questionLabel, style = MaterialTheme.typography.titleSmall, color = if (showsBack) accentText else mutedText, modifier = Modifier.weight(1f))
+                if (card.gradeLevel.startsWith("Grade")) Text(card.gradeLevel, style = MaterialTheme.typography.titleSmall, color = mutedText)
             }
             Box(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.CenterStart) {
                 Text(
                     if (showsBack) card.back else card.questionText,
-                    style = if (showsBack) MaterialTheme.typography.bodyLarge else MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold),
-                    modifier = Modifier.verticalScroll(rememberScrollState()).padding(vertical = 12.dp)
+                    style = if (showsBack) MaterialTheme.typography.bodyLarge else MaterialTheme.typography.headlineLarge.copy(lineHeight = 30.sp),
+                    modifier = Modifier.verticalScroll(rememberScrollState()).padding(vertical = 16.dp)
                 )
             }
-            if (!showsBack) Text(tapLabel, style = MaterialTheme.typography.bodyMedium)
+            if (!showsBack) Text(tapLabel, style = MaterialTheme.typography.bodyMedium, color = mutedText)
         }
     }
 }

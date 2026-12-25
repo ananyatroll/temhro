@@ -5,7 +5,6 @@ import androidx.compose.ui.graphics.Color
 
 // Primary Emerald Green
 val EmeraldPrimary = Color(0xFF10B981)
-val EmeraldDark = Color(0xFF059669)
 // Filled buttons: white text on EmeraldPrimary is only 2.5:1, on this it is 5.5:1
 val EmeraldButton = Color(0xFF047857)
 val EmeraldLight = Color(0xFFD1FAE5)
@@ -18,17 +17,16 @@ val IndigoLight = Color(0xFFEEF2FF)
 
 // Accents Gold
 val GoldAccent = Color(0xFFF59E0B)
-val GoldDark = Color(0xFFD97706)
 val GoldLight = Color(0xFFFEF3C7)
 
-// Background Gradients
-val BgOffWhite = Color(0xFFF8FAFC)
+val PageBgLight = Color(0xFFF1F5F9)
 
-// Apple-Grade OLED Dark Mode Palette
-val ReaderBgDark = Color(0xFF0A0D14) // Deep Obsidian OLED Black
-val CardBgDark = Color(0xFF131926)   // Precision Slate Surface
-val HolographicAqua = Color(0xFF38BDF8)  // Electric Cyan
-val TextLight = Color(0xFFF8FAFC)        // Crisp High Contrast Text
+// Dark mode: one blue slate family, lighter the closer it is
+val ReaderBgDark = Color(0xFF0B1120)
+val CardBgDark = Color(0xFF1A2436)
+val PopupBgDark = Color(0xFF2A374D)
+val HolographicAqua = Color(0xFF38BDF8)
+val TextLight = Color(0xFFF8FAFC)        
 val TextMuted = Color(0xFF94A3B8)        // Neutral Secondary Text (dark surfaces only)
 val TextMutedOnLight = Color(0xFF475569) // Neutral Secondary Text on light surfaces
 
@@ -39,12 +37,20 @@ val brandFill: Color
 /** Text on [brandFill]: white with a touch of the same green. */
 val onBrand = Color(0xFFF0FDF7)
 
-/** Semester 2 only. */
-val secondFill: Color
-    @Composable get() = if (isDarkSurface) Color(0xFF55529E) else IndigoActive
-
 val dangerText: Color
     @Composable get() = if (isDarkSurface) Color(0xFFFCA5A5) else Color(0xFFB91C1C)
+
+/** Behind a chosen option or a right answer. */
+val chosenFill: Color
+    @Composable get() = if (isDarkSurface) Color(0xFF1C4A3F) else EmeraldLight
+
+/** Behind a wrong answer. */
+val wrongFill: Color
+    @Composable get() = if (isDarkSurface) Color(0xFF5A2430) else Color(0xFFFEE2E2)
+
+/** The tile behind an icon or a number: always a little in front of what it lies on. */
+val tileFill: Color
+    @Composable get() = if (isDarkSurface) Color.White.copy(alpha = 0.09f) else IndigoLight
 
 val focusColor: Color
     @Composable get() = if (isDarkSurface) Color(0xFFFBBF24) else IndigoMedium

@@ -1,5 +1,34 @@
 package com.example.ui.components
 
+import androidx.compose.animation.slideOutHorizontally
+import androidx.compose.ui.draw.clipToBounds
+import com.example.ui.theme.accentText
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.material.icons.filled.BookmarkBorder
+import androidx.compose.material.icons.filled.Bookmark
+import androidx.compose.material.icons.filled.SouthEast
+import androidx.compose.material.icons.filled.ArrowOutward
+import androidx.compose.foundation.layout.RowScope
+import androidx.compose.foundation.interaction.InteractionSource
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.togetherWith
+import androidx.compose.animation.slideOutVertically
+import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.animateFloatAsState
@@ -104,7 +133,6 @@ import com.example.ui.theme.LabelShape
 import com.example.ui.theme.brandFill
 import com.example.ui.theme.dangerText
 import com.example.ui.theme.focusColor
-import com.example.ui.theme.isDarkSurface
 import com.example.ui.theme.mutedText
 import com.example.ui.theme.onBrand
 import com.example.ui.theme.tabular
@@ -125,6 +153,18 @@ private fun Modifier.springs(source: MutableInteractionSource): Modifier {
     val isPressed by source.collectIsPressedAsState()
     val scale by animateFloatAsState(if (isPressed) 0.96f else 1f, spring(Spring.DampingRatioMediumBouncy, Spring.StiffnessMedium), label = "press")
     return graphicsLayer { scaleX = scale; scaleY = scale }
+}
+
+/** A light band runs across the pressed button from the left and back again. */
+@Composable
+private fun Modifier.pressSweep(source: MutableInteractionSource): Modifier {
+    val isPressed by source.collectIsPressedAsState()
+    val fill by animateFloatAsState(if (isPressed) 1f else 0f, tween(180), label = "sweep")
+    val band = LocalContentColor.current.copy(alpha = 0.14f)
+    return clip(ControlShape).drawWithContent {
+        drawContent()
+        if (fill > 0f) drawRect(band, size = Size(size.width * fill, size.height))
+    }
 }
 
 /** One line, always. Long translations get a little smaller before they are cut. */
@@ -152,23 +192,26 @@ fun PrimaryButton(
         colors = ButtonDefaults.buttonColors(containerColor = brandFill, contentColor = onBrand),
         contentPadding = buttonPadding,
         interactionSource = source,
-        modifier = modifier.springs(source).focusRing().heightIn(min = if (isMain) 64.dp else 48.dp).testTag(tag)
+        modifier = modifier.springs(source).focusRing().pressSweep(source).heightIn(min = if (isMain) 64.dp else 48.dp).testTag(tag)
     ) { ButtonContent(label, icon, isMain) }
 }
 
 @Composable
-fun GlassButton(label: String, icon: ImageVector?, tag: String, modifier: Modifier = Modifier, enabled: Boolean = true, onClick: () -> Unit) {
+fun OutlineButton(label: String, icon: ImageVector?, tag: String, modifier: Modifier = Modifier, enabled: Boolean = true, leavesApp: Boolean = false, onClick: () -> Unit) {
     val source = remember { MutableInteractionSource() }
     OutlinedButton(
         onClick = onClick,
         enabled = enabled,
         shape = ControlShape,
-        border = glassBorder,
-        colors = ButtonDefaults.outlinedButtonColors(containerColor = glassColor, contentColor = MaterialTheme.colorScheme.onSurface),
+        border = BorderStroke(1.dp, if (enabled) controlLine else lineColor),
+        colors = ButtonDefaults.outlinedButtonColors(containerColor = controlColor, contentColor = MaterialTheme.colorScheme.onSurface),
         contentPadding = buttonPadding,
         interactionSource = source,
-        modifier = modifier.springs(source).focusRing().heightIn(min = 48.dp).testTag(tag)
-    ) { ButtonContent(label, icon, false) }
+        modifier = modifier.springs(source).focusRing().pressSweep(source).heightIn(min = 48.dp).testTag(tag)
+    ) {
+        ButtonContent(label, icon, false)
+        if (leavesApp) LeavingArrow(source, Modifier.padding(start = 8.dp))
+    }
 }
 
 /** The way out of a popup, or an action that matters less. */
@@ -179,13 +222,53 @@ fun QuietButton(label: String, tag: String, modifier: Modifier = Modifier, isDan
     }
 }
 
+/** Diagonal arrow, only on what opens another app: when pressed it leaves up and right, and a new one follows from below. */
 @Composable
-private fun ButtonContent(label: String, icon: ImageVector?, isMain: Boolean) {
+fun LeavingArrow(source: InteractionSource, modifier: Modifier = Modifier) {
+    val isPressed by source.collectIsPressedAsState()
+    val way = remember { Animatable(0f) }
+    LaunchedEffect(isPressed) { if (isPressed) { way.snapTo(0f); way.animateTo(1f, tween(240, easing = FastOutSlowInEasing)) } }
+    Box(modifier.size(20.dp).clipToBounds()) {
+        Icon(Icons.Default.ArrowOutward, contentDescription = null, modifier = Modifier.graphicsLayer { translationX = way.value * size.width; translationY = -way.value * size.height })
+        Icon(Icons.Default.ArrowOutward, contentDescription = null, modifier = Modifier.graphicsLayer { translationX = (way.value - 1f) * size.width; translationY = (1f - way.value) * size.height })
+    }
+}
+
+/** Words that open a page outside the app. The line under them draws itself again while pressed. */
+@Composable
+fun LinkText(text: String, tag: String, modifier: Modifier = Modifier, color: Color = accentText, onClick: () -> Unit) {
+    val source = remember { MutableInteractionSource() }
+    Row(
+        modifier.focusRing(LabelShape).clip(LabelShape).clickable(source, null, role = Role.Button, onClick = onClick).heightIn(min = 48.dp).testTag(tag),
+        verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)
+    ) {
+        Text(text, style = MaterialTheme.typography.bodyMedium, color = color, modifier = Modifier.dripUnderline(source, color, rests = true))
+        CompositionLocalProvider(LocalContentColor provides color) { LeavingArrow(source) }
+    }
+}
+
+@Composable
+fun Modifier.dripUnderline(source: InteractionSource, color: Color, rests: Boolean = false): Modifier {
+    val isPressed by source.collectIsPressedAsState()
+    val drawn = remember { Animatable(if (rests) 1f else 0f) }
+    LaunchedEffect(isPressed) {
+        if (isPressed) { drawn.snapTo(0f); drawn.animateTo(1f, tween(220, easing = FastOutSlowInEasing)) }
+        else drawn.animateTo(if (rests) 1f else 0f, tween(160))
+    }
+    return drawBehind { if (drawn.value > 0f) drawLine(color, Offset(0f, size.height), Offset(size.width * drawn.value, size.height), 1.5.dp.toPx()) }
+}
+
+@Composable
+private fun RowScope.ButtonContent(label: String, icon: ImageVector?, isMain: Boolean) {
     if (icon != null) {
         Icon(icon, contentDescription = null, modifier = Modifier.size(24.dp))
         Spacer(Modifier.width(8.dp))
     }
-    OneLineText(label, MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold, fontSize = if (isMain) 20.sp else 17.sp, lineHeight = if (isMain) 30.sp else 24.sp))
+    // When the button starts to mean something else, the new words push the old ones up
+    AnimatedContent(
+        label, Modifier.weight(1f, fill = false), contentAlignment = Alignment.Center, label = "buttonLabel",
+        transitionSpec = { (slideInVertically(tween(160)) { it / 2 } + fadeIn(tween(160))) togetherWith (slideOutVertically(tween(120)) { -it / 2 } + fadeOut(tween(120))) }
+    ) { OneLineText(it, MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold, fontSize = if (isMain) 20.sp else 17.sp, lineHeight = if (isMain) 30.sp else 24.sp)) }
 }
 
 /** A button that is only an icon. Holding it says in words what it does. */
@@ -195,7 +278,9 @@ fun IconAction(
     icon: ImageVector, label: String, modifier: Modifier = Modifier, tint: Color = Color.Unspecified, enabled: Boolean = true, onClick: () -> Unit
 ) {
     TooltipBox(TooltipDefaults.rememberPlainTooltipPositionProvider(), tooltip = { PlainTooltip { Text(label, style = MaterialTheme.typography.bodyMedium) } }, state = rememberTooltipState()) {
-        IconButton(onClick = onClick, enabled = enabled, modifier = modifier.focusRing()) { SwapIcon(icon, label, if (tint == Color.Unspecified) LocalContentColor.current else tint) }
+        IconButton(onClick = onClick, enabled = enabled, modifier = modifier.focusRing()) {
+            SwapIcon(icon, label, if (tint == Color.Unspecified) LocalContentColor.current else tint, turns = icon == Icons.Default.Bookmark || icon == Icons.Default.BookmarkBorder)
+        }
     }
 }
 
@@ -211,16 +296,46 @@ fun SectionHeading(text: String, modifier: Modifier = Modifier) {
     )
 }
 
-/** A name with a quieter line under it. The gap is about as high as the small text. */
+/** A question and the choices that answer it, close together. */
 @Composable
-fun TitleAndNote(title: String, note: String?, modifier: Modifier = Modifier, noteColor: Color = mutedText, titleStyle: TextStyle = MaterialTheme.typography.titleMedium) {
-    Column(modifier, verticalArrangement = Arrangement.spacedBy(4.dp)) {
-        Text(title, style = titleStyle, color = MaterialTheme.colorScheme.onSurface)
-        if (!note.isNullOrBlank()) Text(note, style = MaterialTheme.typography.bodyMedium, color = noteColor)
+fun Labelled(label: String, modifier: Modifier = Modifier, content: @Composable () -> Unit) {
+    Column(modifier, verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Text(label, style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.onSurface)
+        content()
     }
 }
 
-/** The label stays above the field. What is inside the empty field is only an example. */
+/** A thin line under a row that has no box, starting where the words start. */
+@Composable
+fun Modifier.hairline(start: Dp): Modifier {
+    val color = lineColor
+    return drawBehind { drawLine(color, Offset(start.toPx(), size.height), Offset(size.width - (if (start > 0.dp) 16.dp else 0.dp).toPx(), size.height), 1.dp.toPx()) }
+}
+
+/** One line of a list: what it is, a note under it, and at the end a count or a sign. No box of its own. */
+@Composable
+fun ListRow(
+    title: String, note: String?, tag: String, onClick: () -> Unit, modifier: Modifier = Modifier, enabled: Boolean = true, isMuted: Boolean = !enabled, side: Dp = 16.dp,
+    start: @Composable () -> Unit, end: @Composable () -> Unit = {}
+) {
+    Row(
+        modifier.fillMaxWidth().focusRing().then(if (side == 0.dp) Modifier.clip(ControlShape) else Modifier).clickable(enabled, role = Role.Button, onClick = onClick)
+            .heightIn(min = 64.dp).padding(horizontal = side, vertical = 8.dp).testTag(tag),
+        verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp)
+    ) {
+        start()
+        Column(Modifier.weight(1f)) {
+            Text(title, style = MaterialTheme.typography.titleMedium, color = if (isMuted) mutedText else MaterialTheme.colorScheme.onSurface)
+            if (!note.isNullOrBlank()) Text(note, style = MaterialTheme.typography.bodyMedium, color = mutedText)
+        }
+        end()
+    }
+}
+
+/**
+ * The label stays above the field. What is inside the empty field is only an example.
+ * A [problem] stands in words under the field, and the field blinks twice when it appears.
+ */
 @Composable
 fun TextInput(
     value: String,
@@ -238,10 +353,22 @@ fun TextInput(
     leading: ImageVector? = null,
     clearLabel: String? = null,
     fieldModifier: Modifier = Modifier,
+    problem: String? = null,
+    problemTag: String = "",
     onDone: (() -> Unit)? = null
 ) {
+    var hasFocus by remember { mutableStateOf(false) }
+    val blink = remember { Animatable(1f) }
+    LaunchedEffect(problem) {
+        if (problem != null) repeat(2) { blink.animateTo(0.3f, tween(110)); blink.animateTo(1f, tween(110)) }
+    }
     Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        Text(label, style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.onSurface)
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text(label, style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.onSurface, modifier = Modifier.weight(1f, fill = false))
+            AnimatedVisibility(hasFocus, enter = slideInHorizontally(tween(180)) { -it } + fadeIn(tween(180)), exit = slideOutHorizontally(tween(120)) { -it } + fadeOut(tween(120))) {
+                Icon(Icons.Default.SouthEast, contentDescription = null, tint = accentText, modifier = Modifier.padding(start = 4.dp).size(16.dp))
+            }
+        }
         OutlinedTextField(
             value = value,
             onValueChange = onValueChange,
@@ -249,17 +376,19 @@ fun TextInput(
             leadingIcon = leading?.let { { Icon(it, contentDescription = null, tint = mutedText) } },
             trailingIcon = if (clearLabel == null || value.isEmpty()) null else ({ IconAction(Icons.Default.Clear, clearLabel, tint = mutedText) { onValueChange("") } }),
             singleLine = singleLine,
+            isError = problem != null,
             shape = ControlShape,
             textStyle = MaterialTheme.typography.bodyLarge.let { if (isCode) it.copy(fontFamily = com.example.ui.theme.CodeFontFamily) else it },
             keyboardOptions = KeyboardOptions(capitals, keyboardType = keyboard, imeAction = ime),
             keyboardActions = KeyboardActions(onDone = { onDone?.invoke() }, onSearch = { onDone?.invoke() }),
             colors = OutlinedTextFieldDefaults.colors(
-                focusedContainerColor = glassColor, unfocusedContainerColor = glassColor,
+                focusedContainerColor = controlColor, unfocusedContainerColor = controlColor, errorContainerColor = controlColor, errorBorderColor = dangerText,
                 focusedBorderColor = EmeraldPrimary, cursorColor = EmeraldPrimary,
-                unfocusedBorderColor = if (isDarkSurface) Color(0xFF64748B) else Color(0xFF94A3B8)
+                unfocusedBorderColor = controlLine
             ),
-            modifier = fieldModifier.fillMaxWidth().testTag(tag)
+            modifier = fieldModifier.fillMaxWidth().onFocusChanged { hasFocus = it.isFocused }.graphicsLayer { alpha = blink.value }.testTag(tag)
         )
+        if (problem != null) Text(problem, style = MaterialTheme.typography.bodyMedium, color = dangerText, modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite }.testTag(problemTag))
     }
 }
 
@@ -289,7 +418,7 @@ fun SearchBar(value: String, onValueChange: (String) -> Unit, label: String, exa
 /** Two or three views of the same page. The highlight slides over and stretches on its way. */
 @Composable
 fun SlidingTabs(tabs: List<Pair<String, String>>, chosen: Int, modifier: Modifier = Modifier, onChoose: (Int) -> Unit) {
-    Surface(shape = ControlShape, color = glassColor, border = glassBorder, modifier = modifier.fillMaxWidth()) {
+    Surface(shape = ControlShape, color = controlColor, border = cardBorder, modifier = modifier.fillMaxWidth()) {
         BoxWithConstraints(Modifier.padding(4.dp).height(48.dp)) {
             val width = maxWidth / tabs.size
             var before by remember { mutableStateOf(chosen) }
@@ -398,7 +527,7 @@ fun Modifier.tapOrHold(holdLabel: String, enabled: Boolean = true, onHold: () ->
 /** What can be done with the thing that was held. Removing is always last and in red. */
 @Composable
 fun ContextMenu(isOpen: Boolean, onDismiss: () -> Unit, actions: List<MenuAction>) {
-    DropdownMenu(isOpen, onDismiss, shape = ControlShape, containerColor = cardColor) {
+    DropdownMenu(isOpen, onDismiss, shape = ControlShape, containerColor = popupColor) {
         actions.sortedBy { it.isDanger }.forEach { action ->
             val ink = if (action.isDanger) dangerText else MaterialTheme.colorScheme.onSurface
             DropdownMenuItem(
@@ -415,7 +544,7 @@ fun ContextMenu(isOpen: Boolean, onDismiss: () -> Unit, actions: List<MenuAction
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ActionSheet(title: String, cancelLabel: String, actions: List<MenuAction>, onDismiss: () -> Unit) {
-    ModalBottomSheet(onDismissRequest = onDismiss, containerColor = cardColor, shape = CardShape) {
+    ModalBottomSheet(onDismissRequest = onDismiss, containerColor = popupColor, shape = CardShape) {
         Column(Modifier.navigationBarsPadding().padding(start = 16.dp, end = 16.dp, bottom = 16.dp)) {
             SectionHeading(title, Modifier.padding(bottom = 8.dp))
             actions.sortedBy { it.isDanger }.forEach { action ->
@@ -427,7 +556,7 @@ fun ActionSheet(title: String, cancelLabel: String, actions: List<MenuAction>, o
                     }
                 }
             }
-            GlassButton(cancelLabel, null, "sheet_cancel", Modifier.fillMaxWidth().padding(top = 16.dp), onClick = onDismiss)
+            OutlineButton(cancelLabel, null, "sheet_cancel", Modifier.fillMaxWidth().padding(top = 16.dp), onClick = onDismiss)
         }
     }
 }
@@ -442,7 +571,7 @@ fun FormDialog(
     onDismiss: () -> Unit,
     content: @Composable ColumnScope.() -> Unit
 ) {
-    GlassDialog(
+    PopupCard(
         onDismiss = onDismiss,
         actions = {
             PrimaryButton(saveLabel, null, "dialog_save", Modifier.fillMaxWidth(), enabled = canSave, onClick = onSave)
@@ -457,7 +586,7 @@ fun FormDialog(
 /** One clear question before something is lost. The safe answer is the big one. */
 @Composable
 fun DangerDialog(title: String, text: String, dangerLabel: String, safeLabel: String, onDanger: () -> Unit, onDismiss: () -> Unit) {
-    GlassDialog(
+    PopupCard(
         onDismiss = onDismiss,
         actions = {
             PrimaryButton(safeLabel, null, "danger_cancel", Modifier.fillMaxWidth(), onClick = onDismiss)
