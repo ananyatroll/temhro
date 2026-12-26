@@ -276,7 +276,8 @@ class MainActivity : ComponentActivity() {
                                 BannerAd(isVisible = shouldShowBottomBanner)
                             }
 
-                            if (isCourseSelectorScreen) StreakScreen(viewModel)
+                            // The greeting of a new day waits for the home page. Who asks for the page gets it at once
+                            if (isCourseSelectorScreen || viewModel.isStreakAsked.collectAsState().value) StreakScreen(viewModel)
                             TourGuide(viewModel)
                             if (showCelebration) CompletionParticleEffect()
                             ConfirmBar(viewModel.confirmation.collectAsState().value, currentLang, { viewModel.confirmation.value = null }, Modifier.align(androidx.compose.ui.Alignment.TopCenter))

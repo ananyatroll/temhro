@@ -448,17 +448,21 @@ private fun AnswerRow(letter: String, text: String, selected: Boolean, result: B
 
 /** Slides up over the buttons once the student has answered: a tick or a cross, and which answer it was. */
 @Composable
-private fun AnswerVerdict(isShown: Boolean, isRight: Boolean, text: String) {
+internal fun AnswerVerdict(isShown: Boolean, isRight: Boolean, text: String) {
+    // While it closes, the page is already at the next question, and its answer must stay a secret
+    var shown by remember { mutableStateOf(isRight to text) }
+    if (isShown) shown = isRight to text
+    val (wasRight, words) = shown
     AnimatedVisibility(isShown, enter = expandVertically(spring(0.75f, 500f)) + fadeIn(tween(120)), exit = shrinkVertically(tween(120))) {
-        val look = if (isRight) ChoiceLooks.right else ChoiceLooks.wrong
+        val look = if (wasRight) ChoiceLooks.right else ChoiceLooks.wrong
         Row(
             Modifier.fillMaxWidth().background(look.face).padding(16.dp).semantics { liveRegion = LiveRegionMode.Polite }.testTag("answer_verdict"),
             verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp)
         ) {
             Box(Modifier.size(32.dp).background(Color.White, CircleShape), contentAlignment = Alignment.Center) {
-                Icon(if (isRight) Icons.Default.Check else Icons.Default.Close, contentDescription = null, tint = look.face, modifier = Modifier.size(24.dp))
+                Icon(if (wasRight) Icons.Default.Check else Icons.Default.Close, contentDescription = null, tint = look.face, modifier = Modifier.size(24.dp))
             }
-            Text(text, style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold), color = look.ink)
+            Text(words, style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold), color = look.ink)
         }
     }
 }

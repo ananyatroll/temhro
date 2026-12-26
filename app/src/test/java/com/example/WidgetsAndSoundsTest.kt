@@ -186,6 +186,37 @@ class WidgetsAndSoundsTest {
         viewModel.openFromWidget("add_task")
         assertEquals("timer_tasks", viewModel.activeToolScreen.value)
         assertEquals("add_task", viewModel.toolRequest.value)
+        viewModel.openFromWidget("calendar")
+        assertEquals("calendar", viewModel.activeToolScreen.value)
+        viewModel.openFromWidget("streak")
+        assertNotNull(viewModel.streakPage.value)
+        assertTrue(viewModel.isStreakAsked.value)
+        viewModel.openFromWidget("timer") // the streak must not lie on top of it
+        assertNull(viewModel.streakPage.value)
+        assertFalse(viewModel.isStreakAsked.value)
+    }
+
+    @Test
+    fun `a tap on each part of a widget opens its own page`() {
+        streak(today, 5)
+        val lesson = LastLesson("biology", "Biology", "Cells", "Enzymes")
+        val day = WidgetDay(StudyDays.read(prefs), true, "Physics" to 3, lesson, emptyList())
+        fun opened(view: View, id: Int): Pair<String?, String?> {
+            view.findViewById<View>(id).performClick()
+            shadowOf(Looper.getMainLooper()).idle()
+            return shadowOf(app).nextStartedActivity.let { it.getStringExtra("tool") to it.getStringExtra("subject") }
+        }
+        assertEquals("streak" to null, opened(shown(StudyWidgets.streakViews(app, day)), android.R.id.background))
+        val today = shown(StudyWidgets.todayViews(app, day, 330 to 210))
+        assertEquals("streak" to null, opened(today, android.R.id.background))
+        assertEquals("calendar" to null, opened(today, R.id.widget_exam))
+        assertEquals(null to "biology", opened(today, R.id.widget_next))
+        assertEquals(null to "biology", opened(today, R.id.widget_study))
+        val tasks = shown(StudyWidgets.taskViews(app, day))
+        assertEquals("tasks" to null, opened(tasks, android.R.id.background))
+        assertEquals("add_task" to null, opened(tasks, R.id.widget_add))
+        assertEquals("calendar" to null, opened(tasks, R.id.widget_exam))
+        assertEquals("timer" to null, opened(shown(StudyWidgets.timerViews(app, 0)), android.R.id.background))
     }
 
     @Test

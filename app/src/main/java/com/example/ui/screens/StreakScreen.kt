@@ -69,7 +69,10 @@ fun StreakScreen(viewModel: StudyViewModel) {
     val name by viewModel.studentName.collectAsState()
     val lastSubject by viewModel.lastStudiedSubjectId.collectAsState()
     fun t(key: String) = TranslationManager.get(key, lang)
-    fun close() { viewModel.streakPage.value = null }
+    fun close() {
+        viewModel.streakPage.value = null
+        viewModel.isStreakAsked.value = false
+    }
     BackHandler(onBack = ::close)
 
     val isNew = page == StreakPage.NewDay

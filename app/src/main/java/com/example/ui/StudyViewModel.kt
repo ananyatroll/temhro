@@ -67,6 +67,8 @@ class StudyViewModel(application: Application) : AndroidViewModel(application) {
 
     val studyDays = MutableStateFlow(StudyDays.read(sharedPrefs))
     val streakPage = MutableStateFlow<StreakPage?>(null)
+    /** From a widget the streak opens over any page, and closing it brings the student back there. */
+    val isStreakAsked = MutableStateFlow(false)
 
     // Student Tools UI State
     val isToolsSidebarOpen = MutableStateFlow(false)
@@ -1227,13 +1229,30 @@ class StudyViewModel(application: Application) : AndroidViewModel(application) {
         showStudyOptionsModal.value = true
     }
 
-    /** What a widget asked for: "timer", "tasks" or "add_task". */
+    /** The part of the timer page that a widget asked for: "timer", "tasks" or "add_task". */
     val toolRequest = MutableStateFlow<String?>(null)
 
+    /** Every widget opens its own page: "streak", "calendar", "timer", "tasks" or "add_task". */
     fun openFromWidget(what: String) {
         if (activeExamMode.value == "exam" || isExamComingBack || !isOnboardingCompleted.value) return
-        toolRequest.value = what
-        openToolScreen("timer_tasks")
+        // These are windows of their own and would lie on top of the page
+        showStudyOptionsModal.value = false
+        showModeSelectionModal.value = false
+        showSavedMaterialPickerModal.value = false
+        showFreeTrialPaywall.value = false
+        streakPage.value = null
+        isStreakAsked.value = what == "streak"
+        when (what) {
+            "streak" -> {
+                isToolsSidebarOpen.value = false
+                streakPage.value = if (checkAndClaimDailyLoginBonus()) StreakPage.NewDay else StreakPage.Look
+            }
+            "calendar" -> openToolScreen("calendar")
+            else -> {
+                toolRequest.value = what
+                openToolScreen("timer_tasks")
+            }
+        }
     }
 
     /** From a reminder or the streak page straight to the subject. */

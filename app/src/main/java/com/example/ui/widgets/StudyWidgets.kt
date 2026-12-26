@@ -263,7 +263,7 @@ object StudyWidgets {
             setTextViewText(R.id.widget_streak_label, t("streak_label"))
             setViewVisibility(R.id.widget_streak_label, if (size.second in 1..129) View.GONE else View.VISIBLE)
             streakState(context, R.id.widget_state, day, t)
-            setOnClickPendingIntent(android.R.id.background, open(context, 7008, null, null))
+            setOnClickPendingIntent(android.R.id.background, open(context, 7008, "tool", "streak"))
         }
     }
 
@@ -312,7 +312,9 @@ object StudyWidgets {
             setTextViewText(R.id.widget_next, t("widget_next").replace("{next}", lesson.orEmpty()))
             setContentDescription(R.id.widget_study, t("streak_study"))
             setOnClickPendingIntent(R.id.widget_study, open(context, 7005, "subject", day.lesson?.subjectId))
-            setOnClickPendingIntent(android.R.id.background, open(context, 7006, null, null))
+            listOf(R.id.widget_note, R.id.widget_questions, R.id.widget_next).forEach { setOnClickPendingIntent(it, open(context, 7005, "subject", day.lesson?.subjectId)) }
+            setOnClickPendingIntent(R.id.widget_exam, open(context, 7012, "tool", "calendar"))
+            setOnClickPendingIntent(android.R.id.background, open(context, 7006, "tool", "streak"))
         }
     }
 
@@ -355,6 +357,7 @@ object StudyWidgets {
             }
             setContentDescription(R.id.widget_add, t("task_add"))
             setOnClickPendingIntent(R.id.widget_add, open(context, 7010, "tool", "add_task"))
+            setOnClickPendingIntent(R.id.widget_exam, open(context, 7012, "tool", "calendar"))
             setOnClickPendingIntent(android.R.id.background, open(context, 7011, "tool", "tasks"))
         }
     }
