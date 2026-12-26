@@ -1,5 +1,17 @@
 package com.example.ui.screens
 
+import androidx.activity.compose.LocalActivity
+import android.content.pm.ActivityInfo
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.WindowInsetsSides
+import androidx.compose.foundation.layout.displayCutout
+import androidx.compose.foundation.layout.only
+import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.material.icons.filled.ScreenRotation
+import androidx.compose.material.icons.filled.StayCurrentPortrait
+import androidx.core.view.WindowCompat
+import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.WindowInsetsControllerCompat
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.fadeIn
@@ -219,12 +231,17 @@ fun DocumentScreen(given: Uri?, lang: String, isDark: Boolean, openBook: (File) 
         else -> null
     }
 
+    var isTurned by rememberSaveable(chosen) { mutableStateOf(false) }
+    val canTurn = now is Opened.Pdf || now is Opened.Drawn && (now.kind == DocKind.Slides || now.kind == DocKind.OldSlides)
+    val isWide = isTurned && canTurn
+    OnItsSide(isWide)
+
     // From a document the way back is to the list, unless the document is all this was opened for
-    val back = { if (chosen != null && given == null) chosen = null else onBack() }
+    val back = { if (isWide) isTurned = false else if (chosen != null && given == null) chosen = null else onBack() }
     androidx.activity.compose.BackHandler(onBack = back)
 
     Box(Modifier.fillMaxSize()) {
-    Column(Modifier.fillMaxSize().studyPage().testTag("document_screen")) {
+    Column(Modifier.fillMaxSize().studyPage().windowInsetsPadding(WindowInsets.displayCutout.only(WindowInsetsSides.Horizontal)).testTag("document_screen")) {
         val name = remember(chosen) { chosen?.let { nameOf(context, Uri.parse(it)) } }
         Reveal(showsBars) { TopBar(name ?: t("tool_documents"), back, t("btn_back")) {
             if (opened is Opened.Pdf) IconAction(if (zoom.isZoomed) Icons.Default.ZoomOut else Icons.Default.ZoomIn, t(if (zoom.isZoomed) "book_zoom_out" else "book_zoom_in"), Modifier.tourSpot("book_zoom").testTag("doc_zoom")) {
@@ -236,6 +253,7 @@ fun DocumentScreen(given: Uri?, lang: String, isDark: Boolean, openBook: (File) 
                 IconAction(Icons.Default.TextDecrease, t("doc_smaller"), Modifier.testTag("doc_smaller"), enabled = letters > 0.8f) { letters -= 0.2f }
                 IconAction(Icons.Default.TextIncrease, t("doc_bigger"), Modifier.tourSpot("doc_letters").testTag("doc_bigger"), enabled = letters < 2f) { letters += 0.2f }
             }
+            if (canTurn) IconAction(if (isWide) Icons.Default.StayCurrentPortrait else Icons.Default.ScreenRotation, t(if (isWide) "doc_upright" else "doc_wide"), Modifier.tourSpot("doc_wide").testTag("doc_wide")) { isTurned = !isTurned }
             if (chosen != null) IconAction(Icons.Default.FileOpen, t("doc_open"), Modifier.tourSpot("doc_another").testTag("doc_another")) { picker.launch(pickable) }
         } }
         StepSlider(now, position = { when (it) { null -> 0; Opened.Loading -> 1; is Opened.Drawn -> 2; else -> 3 } }, modifier = Modifier.weight(1f).fillMaxWidth()) { now ->
@@ -257,7 +275,7 @@ fun DocumentScreen(given: Uri?, lang: String, isDark: Boolean, openBook: (File) 
         }
     }
     if (tour != null && showsBars && !remember(tour) { ReaderTour.isSeen(context, tour) }) key(tour) {
-        val stops = if (tour == "pages") listOfNotNull("book_turn".takeIf { pageCount > 1 }, "book_zoom", "doc_words".takeIf { drawn?.kind?.hasWords == true }, "doc_another") else listOf("doc_letters", "doc_another")
+        val stops = if (tour == "pages") listOfNotNull("book_turn".takeIf { pageCount > 1 }, "book_zoom", "doc_words".takeIf { drawn?.kind?.hasWords == true }, "doc_wide".takeIf { canTurn }, "doc_another") else listOf("doc_letters", "doc_another")
         var isOver by remember { mutableStateOf(false) }
         if (!isOver) FirstVisit(lang, "", stops, onStop = { tourStop = it }) { ReaderTour.see(context, tour); isOver = true }
     }
@@ -269,6 +287,19 @@ fun DocumentScreen(given: Uri?, lang: String, isDark: Boolean, openBook: (File) 
             delay(1_600)
         } finally {
             turnTo(start)
+        }
+    }
+}
+
+/** Slides and PDF pages can lie on their side over the whole screen, whichever way the phone is turned. Everything else stands upright. */
+@Composable
+private fun OnItsSide(isWide: Boolean) {
+    val activity = LocalActivity.current ?: return
+    LaunchedEffect(isWide) {
+        activity.requestedOrientation = if (isWide) ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE else ActivityInfo.SCREEN_ORIENTATION_PORTRAIT
+        WindowCompat.getInsetsController(activity.window, activity.window.decorView).apply {
+            systemBarsBehavior = WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
+            if (isWide) hide(WindowInsetsCompat.Type.systemBars()) else show(WindowInsetsCompat.Type.systemBars())
         }
     }
 }

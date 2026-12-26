@@ -4,10 +4,11 @@ const isCalm = window.matchMedia('(prefers-reduced-motion: reduce)').matches
 const GAP = 48
 let book, now = 0
 
-/** Every page fills the width of the phone, whatever paper it was made for. */
+/** Every page fills the width of the phone, whatever paper it was made for. A slide is also never higher than the screen, for a phone on its side. */
 function place() {
-  const scale = window.innerWidth / book.width(now)
-  pages.style.width = `${window.innerWidth}px`
+  let scale = window.innerWidth / book.width(now)
+  if (options.get('script') === 'slides') scale = Math.min(scale, window.innerHeight / book.height(now))
+  pages.style.width = `${book.width(now) * scale}px`
   pages.style.height = `${book.height(now) * scale}px`
   book.element.style.transform = `scale(${scale})`
 }

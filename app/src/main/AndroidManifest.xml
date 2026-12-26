@@ -21,6 +21,7 @@
         android:theme="@style/Theme.MyApplication">
         <activity
             android:name=".MainActivity"
+            android:screenOrientation="portrait"
             android:exported="true"
             android:theme="@style/Theme.MyApplication"
             android:windowSoftInputMode="adjustResize">
@@ -34,6 +35,7 @@
         <!-- Opens documents handed over by other apps. In its own process, so a heavy file never takes the studying down with it -->
         <activity
             android:name=".DocumentActivity"
+            android:screenOrientation="portrait"
             android:exported="true"
             android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|keyboardHidden"
             android:label="@string/document_reader"

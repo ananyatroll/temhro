@@ -145,6 +145,8 @@ class DocumentsTest {
     rule.waitUntil(20_000) { runCatching { rule.onNodeWithTag("doc_page").assertTextContains("1 / 3") }.isSuccess }
     rule.onNodeWithTag("doc_next").performClick()
     rule.onNodeWithTag("doc_page").assertTextContains("2 / 3")
+    rule.onNodeWithTag("doc_wide").performClick()
+    rule.onNodeWithTag("doc_page").assertTextContains("2 / 3")
   }
 
   /** The page itself is drawn by the browser part of the phone, which a test does not have; here it only says how it went. */
@@ -189,6 +191,21 @@ class DocumentsTest {
   }
 
   @Test
+  fun slidesLieOnTheirSideAndEverythingElseStandsUpright() {
+    val slides = zip("s.pptx", "ppt/presentation.xml" to "<p/>")
+    val uri = Uri.parse("content://other.app/s.pptx")
+    shadowOf(context.contentResolver).registerInputStream(uri, slides.inputStream())
+    lateinit var activity: android.app.Activity
+    rule.setContent { activity = androidx.activity.compose.LocalActivity.current!!; MyApplicationTheme { DocumentScreen(uri, "en", false) {} } }
+    rule.waitUntil(20_000) { runCatching { rule.onNodeWithTag("doc_wide").assertExists() }.isSuccess }
+    rule.runOnIdle { assertEquals(android.content.pm.ActivityInfo.SCREEN_ORIENTATION_PORTRAIT, activity.requestedOrientation) }
+    rule.onNodeWithTag("doc_wide").performClick()
+    rule.runOnIdle { assertEquals(android.content.pm.ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE, activity.requestedOrientation) }
+    rule.runOnIdle { (activity as androidx.activity.ComponentActivity).onBackPressedDispatcher.onBackPressed() }
+    rule.runOnIdle { assertEquals(android.content.pm.ActivityInfo.SCREEN_ORIENTATION_PORTRAIT, activity.requestedOrientation) }
+  }
+
+  @Test
   fun theFirstDocumentShowsWhatTheButtonsDoOnce() {
     com.example.ui.screens.ReaderTour.forget(context)
     val pdf = object : PageSource {
@@ -201,7 +218,7 @@ class DocumentsTest {
     val uri = Uri.parse("content://other.app/tour.pdf")
     shadowOf(context.contentResolver).registerInputStream(uri, "%PDF-1.4".byteInputStream())
     rule.setContent { MyApplicationTheme { DocumentScreen(uri, "en", false, openBook = { pdf }) {} } }
-    for (title in listOf("Turn the pages", "Bigger or smaller", "Another file")) {
+    for (title in listOf("Turn the pages", "Bigger or smaller", "On its side", "Another file")) {
       rule.waitUntil(20_000) { runCatching { rule.onNodeWithTag("tour_title").assertTextContains(title) }.isSuccess }
       rule.onNodeWithTag("tour_next").performClick()
     }
