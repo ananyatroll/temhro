@@ -62,6 +62,19 @@
             </intent-filter>
         </receiver>
 
+        <receiver android:name="com.example.ui.widgets.TimerWidget" android:exported="false" android:label="@string/widget_timer">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_timer" />
+        </receiver>
+        <receiver android:name="com.example.ui.widgets.TodayWidget" android:exported="false" android:label="@string/widget_today">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_today" />
+        </receiver>
+
     </application>
 
 </manifest>

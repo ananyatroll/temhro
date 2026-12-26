@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="widget_timer">Saacadda waxbarashada</string>
+    <string name="widget_timer_text">Bilow oo jooji wakhtiga waxbarashada adigoon furin app-ka.</string>
+    <string name="widget_today">Maalintaada</string>
+    <string name="widget_today_text">Maalmahaaga isku xigta, waxaad maanta qabatay iyo waxa xiga.</string>
+    <string name="widget_start">Bilow</string>
+    <string name="widget_streak_label">Maalmo isku xigta</string>
+    <string name="widget_note">Akhri hal qoraal</string>
+    <string name="widget_questions">Ka jawaab 10 su\'aalood</string>
+</resources>

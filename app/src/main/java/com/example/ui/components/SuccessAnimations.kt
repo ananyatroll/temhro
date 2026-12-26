@@ -1,13 +1,13 @@
 package com.example.ui.components
 
+import com.example.ui.Effects
+import com.example.ui.Effect
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.animation.slideOutVertically
 import androidx.compose.animation.slideInVertically
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.runtime.key
 import androidx.compose.ui.platform.LocalView
-import android.view.HapticFeedbackConstants
-import android.os.Build
 import com.example.ui.Confirmation
 import com.example.ui.theme.mutedText
 import com.example.ui.theme.CardShape
@@ -65,9 +65,7 @@ import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.input.pointer.pointerInput
-import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.liveRegion
@@ -204,11 +202,12 @@ private fun OverlayTexts(title: String, message: String) {
 
 @Composable
 private fun SuccessContent(state: ActivationState, t: (String) -> String, onDone: () -> Unit) {
-    val haptics = LocalHapticFeedback.current
+    val view = LocalView.current
     val details = remember { Animatable(0f) }
     LaunchedEffect(Unit) {
-        delay(550)
-        haptics.performHapticFeedback(HapticFeedbackType.LongPress)
+        delay(350)
+        Effects.play(view, Effect.Unlock)
+        delay(200)
         details.animateTo(1f, tween(350, easing = FastOutSlowInEasing))
     }
     Box(contentAlignment = Alignment.Center) {
@@ -254,7 +253,7 @@ fun ConfirmBar(confirmation: Confirmation?, currentLang: String, onShown: () -> 
     LaunchedEffect(confirmation) {
         if (confirmation != null) {
             last = confirmation
-            view.performHapticFeedback(if (Build.VERSION.SDK_INT >= 30) HapticFeedbackConstants.CONFIRM else HapticFeedbackConstants.VIRTUAL_KEY)
+            Effects.play(view, Effect.Tap)
             delay(1600)
             onShown()
         }
@@ -284,9 +283,12 @@ fun ConfirmBar(confirmation: Confirmation?, currentLang: String, onShown: () -> 
 fun SuccessMessage(messageKey: String?, currentLang: String, onShown: () -> Unit) {
     // Keep the last text while the card fades out
     var lastKey by remember { mutableStateOf("") }
+    val view = LocalView.current
     LaunchedEffect(messageKey) {
         if (messageKey != null) {
             lastKey = messageKey
+            // The end of the timer already sounds as a notice
+            Effects.play(view, when (messageKey) { "success_all_unlocked" -> Effect.Unlock; "timer_done" -> Effect.Tap; else -> Effect.Done })
             delay(1800)
             onShown()
         }

@@ -1,5 +1,8 @@
 package com.example.ui.screens
 
+import com.example.ui.Effects
+import com.example.ui.Effect
+import androidx.compose.ui.platform.LocalView
 import androidx.compose.material.icons.filled.ChevronRight
 import com.example.ui.theme.ControlShape
 import com.example.ui.components.controlLine
@@ -237,6 +240,7 @@ private fun FlashcardDeck(subject: StudySubject, viewModel: StudyViewModel) {
             Picker(t("pick_cards"), piles.map { (id, label) -> PickerOption(id, t(label), if (id == "all") t("filter_cards_short") else t(label)) }, show, "cards_pile", Modifier.weight(1f)) { show = it; goTo(0) }
         }
 
+        val view = LocalView.current
         val position = index.coerceIn(0, (deck.size - 1).coerceAtLeast(0))
         val card = deck.getOrNull(position)
         if (card == null) {
@@ -245,6 +249,7 @@ private fun FlashcardDeck(subject: StudySubject, viewModel: StudyViewModel) {
         }
 
         fun rate(knows: Boolean) {
+            Effects.play(view, if (knows) Effect.Right else Effect.Tap)
             if (knows && card.id !in masteredIds) viewModel.markFlashcardMastered(card.id)
             if (!knows && card.id !in hardIds) viewModel.markFlashcardDifficult(card.id)
             val isLast = position == deck.lastIndex
@@ -279,6 +284,7 @@ private fun FlashcardDeck(subject: StudySubject, viewModel: StudyViewModel) {
                 // Another card starts on its question side; the old one must not turn back with the new answer on it
                 key(card.id) {
                     FlippableCard(card, isFlipped, look.color, t("cards_question"), t("cards_answer"), t("cards_tap"), levelName(card.gradeLevel, ::t)) {
+                        Effects.play(view, Effect.Flip)
                         viewModel.isFlashcardFlipped.value = !isFlipped
                     }
                 }

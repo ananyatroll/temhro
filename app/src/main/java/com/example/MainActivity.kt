@@ -32,7 +32,12 @@ class MainActivity : ComponentActivity() {
     /** The subject of the reminder that was tapped. */
     private val noticeSubject = MutableStateFlow<String?>(null)
 
+    /** The timer on the home screen of the phone was tapped. */
+    private val opensTimer = MutableStateFlow(false)
+
     private fun readNotice(intent: Intent) {
+        if (intent.getStringExtra("tool") != null) opensTimer.value = true
+        intent.removeExtra("tool")
         noticeSubject.value = intent.getStringExtra("subject") ?: return
         intent.removeExtra("subject") // turning the phone must not open it again
     }
@@ -47,6 +52,7 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         com.example.ui.components.prepareBackdrops(resources, isDark = (resources.configuration.uiMode and android.content.res.Configuration.UI_MODE_NIGHT_MASK) == android.content.res.Configuration.UI_MODE_NIGHT_YES)
+        com.example.ui.Effects.prepare(this)
         readNotice(intent)
         if (savedInstanceState == null && android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.TIRAMISU) {
             requestPermissions(arrayOf(android.Manifest.permission.POST_NOTIFICATIONS), 101)
@@ -71,6 +77,8 @@ class MainActivity : ComponentActivity() {
             LaunchedEffect(Unit) {
                 noticeSubject.filterNotNull().collect { noticeSubject.value = null; viewModel.openSubject(it) }
             }
+
+            LaunchedEffect(Unit) { opensTimer.collect { if (it) { opensTimer.value = false; viewModel.openTimer() } } }
 
             // Safety fallback so splash screen never hangs permanently
             LaunchedEffect(Unit) {

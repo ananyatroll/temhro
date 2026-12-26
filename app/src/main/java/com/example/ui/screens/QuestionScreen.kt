@@ -1,5 +1,8 @@
 package com.example.ui.screens
 
+import com.example.ui.Effects
+import com.example.ui.Effect
+import androidx.compose.ui.platform.LocalView
 import androidx.compose.foundation.BorderStroke
 import com.example.ui.theme.ControlShape
 import com.example.ui.components.controlLine
@@ -409,8 +412,11 @@ private fun AnswerRow(letter: String, text: String, selected: Boolean, result: B
     // Right answers hop, wrong ones shake. Not when an old answer is opened again.
     val first = remember { result }
     val move = remember { Animatable(0f) }
+    val view = LocalView.current
     LaunchedEffect(result) {
         if (result != first && (right || wrong)) {
+            // Only the answer the student gave: the right one lights up beside a wrong one, without a sound
+            if (selected) Effects.play(view, if (right) Effect.Right else Effect.Wrong)
             move.animateTo(1f, tween(if (right) 120 else 60))
             if (wrong) move.animateTo(-1f, tween(90))
             move.animateTo(0f, spring(0.35f, 600f))
@@ -461,7 +467,11 @@ private fun AnswerVerdict(isShown: Boolean, isRight: Boolean, text: String) {
 fun ScoreResultModal(percent: Int, correct: Int, total: Int, name: String = "", currentLang: String = "en", isTimeUp: Boolean = false, onReview: (() -> Unit)? = null, onDismiss: () -> Unit) {
     fun t(key: String) = TranslationManager.get(key, currentLang)
     val shownPercent = remember { Animatable(0f) }
-    LaunchedEffect(Unit) { shownPercent.animateTo(percent.toFloat(), tween(1100, easing = FastOutSlowInEasing)) }
+    val view = LocalView.current
+    LaunchedEffect(Unit) {
+        shownPercent.animateTo(percent.toFloat(), tween(1100, easing = FastOutSlowInEasing))
+        Effects.play(view, if (percent >= 80) Effect.Unlock else if (percent >= 50) Effect.Done else Effect.Tap)
+    }
 
     PopupCard(onDismiss = onDismiss, actions = {
         PrimaryButton(t("result_done"), null, "result_continue_button", Modifier.fillMaxWidth(), onClick = onDismiss)

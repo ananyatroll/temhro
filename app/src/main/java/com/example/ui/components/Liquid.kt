@@ -1,5 +1,8 @@
 package com.example.ui.components
 
+import com.example.ui.Effects
+import com.example.ui.Effect
+import androidx.compose.ui.platform.LocalView
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.spring
@@ -118,12 +121,13 @@ fun WithRipple(content: @Composable () -> Unit) = CompositionLocalProvider(Local
 @Composable
 fun Modifier.liquidButton(source: InteractionSource, ink: Color = Color.Unspecified): Modifier {
     val squeeze = remember { Animatable(0f) }
+    val view = LocalView.current
     LaunchedEffect(source) {
         var moving: Job? = null
         source.interactions.collect {
             val before = moving
             when (it) {
-                is PressInteraction.Press -> { before?.cancel(); moving = launch { squeeze.animateTo(1f, tween(90)) } }
+                is PressInteraction.Press -> { Effects.play(view, Effect.Tap); before?.cancel(); moving = launch { squeeze.animateTo(1f, tween(90)) } }
                 is PressInteraction.Release, is PressInteraction.Cancel -> moving = launch { before?.join(); squeeze.animateTo(0f, spring(0.38f, 420f)) }
             }
         }

@@ -1,5 +1,7 @@
 package com.example.ui.screens
 
+import com.example.ui.Effects
+import com.example.ui.Effect
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedContent
@@ -33,9 +35,8 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.input.pointer.pointerInput
-import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -72,17 +73,17 @@ fun StreakScreen(viewModel: StudyViewModel) {
     BackHandler(onBack = ::close)
 
     val isNew = page == StreakPage.NewDay
-    val haptics = LocalHapticFeedback.current
+    val view = LocalView.current
     var wasShown by rememberSaveable { mutableStateOf(!isNew) } // turning the phone does not play it again
     val grow = remember { Animatable(if (wasShown) 1f else 0f) }
     var shown by remember { mutableIntStateOf(if (wasShown) days.streak else (days.streak - 1).coerceAtLeast(0)) }
     LaunchedEffect(Unit) {
         if (wasShown) return@LaunchedEffect
         wasShown = true
+        Effects.play(view, Effect.Streak)
         grow.animateTo(1f, spring(0.45f, 260f))
         delay(150)
         shown = days.streak
-        haptics.performHapticFeedback(HapticFeedbackType.LongPress)
         if (days.isStep) viewModel.triggerCompletionCelebration()
     }
 

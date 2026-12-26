@@ -1,5 +1,7 @@
 package com.example.ui.components
 
+import com.example.ui.Effects
+import com.example.ui.Effect
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.graphics.Path
@@ -7,7 +9,6 @@ import androidx.compose.ui.geometry.isSpecified
 import androidx.compose.ui.geometry.isFinite
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.animation.core.FastOutSlowInEasing
-import android.view.HapticFeedbackConstants
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.spring
@@ -97,7 +98,7 @@ fun ChoiceButton(
     val wasSelected = remember { booleanArrayOf(selected) }
     LaunchedEffect(selected) {
         if (selected && !wasSelected[0]) {
-            view.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP)
+            Effects.play(view, Effect.Tap)
             pop.animateTo(1.03f, tween(80))
             pop.animateTo(1f, spring(0.4f, 700f))
         }

@@ -35,6 +35,7 @@ class FreeTrialReceiver : BroadcastReceiver() {
                 return
             }
 
+            com.example.ui.widgets.StudyWidgets.refresh(context) // the timer is over, or a new part of the day begins
             val id = intent.getIntExtra("id", 5000)
             // The words are made now, in the language the student uses today
             val hours = intent.getIntExtra("trial_hours", 0)

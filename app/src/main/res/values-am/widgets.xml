@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="widget_timer">የጥናት ሰዓት ቆጣሪ</string>
+    <string name="widget_timer_text">መተግበሪያውን ሳይከፍቱ የጥናት ጊዜዎን ይጀምሩ እና ያቁሙ።</string>
+    <string name="widget_today">የዛሬ ቀንዎ</string>
+    <string name="widget_today_text">ተከታታይ ቀናትዎ፣ ዛሬ የሠሩት እና ቀጣዩ።</string>
+    <string name="widget_start">ጀምር</string>
+    <string name="widget_streak_label">ተከታታይ ቀናት</string>
+    <string name="widget_note">አንድ ማስታወሻ ያንብቡ</string>
+    <string name="widget_questions">10 ጥያቄዎችን ይመልሱ</string>
+</resources>

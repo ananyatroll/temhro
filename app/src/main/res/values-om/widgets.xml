@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="widget_timer">Sa\'aatii qo\'annoo</string>
+    <string name="widget_timer_text">Appii osoo hin banin yeroo qo\'annoo keessan jalqabaa, dhaabaas.</string>
+    <string name="widget_today">Guyyaa keessan</string>
+    <string name="widget_today_text">Guyyoota walitti aananii, kan har\'a hojjettanii fi kan itti aanu.</string>
+    <string name="widget_start">Jalqabi</string>
+    <string name="widget_streak_label">Guyyoota walitti aananii</string>
+    <string name="widget_note">Yaadannoo tokko dubbisaa</string>
+    <string name="widget_questions">Gaaffilee 10 deebisaa</string>
+</resources>

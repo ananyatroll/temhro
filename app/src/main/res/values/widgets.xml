@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="widget_timer">Study timer</string>
+    <string name="widget_timer_text">Start and stop your study time without opening the app.</string>
+    <string name="widget_today">Your day</string>
+    <string name="widget_today_text">Your streak, what you did today and what comes next.</string>
+    <string name="widget_start">Start</string>
+    <string name="widget_streak_label">Days in a row</string>
+    <string name="widget_note">Read one note</string>
+    <string name="widget_questions">Answer 10 questions</string>
+    <string name="widget_clock_example" translatable="false">25:00</string>
+    <string name="widget_streak_example" translatable="false">5</string>
+</resources>

@@ -1,5 +1,8 @@
 package com.example.ui
 
+import android.content.SharedPreferences
+import com.example.ui.tools.TimerStore
+import com.example.ui.widgets.StudyWidgets
 import kotlinx.coroutines.ensureActive
 import com.example.ui.screens.partOfBook
 import java.io.File
@@ -90,18 +93,16 @@ class StudyViewModel(application: Application) : AndroidViewModel(application) {
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), 0)
     val weekGoalHours = MutableStateFlow(sharedPrefs.getInt("week_goal_hours", 7))
 
-    val focusTimer = MutableStateFlow(
-        FocusTimer(
-            subject = sharedPrefs.getString("timer_subject", "") ?: "",
-            minutes = sharedPrefs.getInt("timer_minutes", 25),
-            leftMs = sharedPrefs.getLong("timer_left", 25 * 60_000L),
-            endsAt = sharedPrefs.getLong("timer_ends_at", 0L).takeIf { it > 0L }
-        )
-    )
+    val focusTimer = MutableStateFlow(TimerStore.read(sharedPrefs))
+    // The widget on the home screen can start and stop the same timer while the app is open
+    private val timerWatcher = SharedPreferences.OnSharedPreferenceChangeListener { prefs, key ->
+        if (key == "timer_ends_at" || key == "timer_left") TimerStore.read(prefs).takeIf { it != focusTimer.value }?.let { focusTimer.value = it; watchTimer() }
+    }
     private var focusTimerJob: Job? = null
 
     init {
         watchTimer()
+        sharedPrefs.registerOnSharedPreferenceChangeListener(timerWatcher)
         viewModelScope.launch {
             if (!sharedPrefs.getBoolean("tool_samples_removed", false)) {
                 studentToolsRepo.removeSampleData()
@@ -118,6 +119,10 @@ class StudyViewModel(application: Application) : AndroidViewModel(application) {
         } catch (t: Throwable) {
             android.util.Log.e("StudyViewModel", "Error initializing streak/reminders: ${t.message}", t)
         }
+    }
+
+    override fun onCleared() {
+        sharedPrefs.unregisterOnSharedPreferenceChangeListener(timerWatcher)
     }
 
     fun openToolsSidebar() {
@@ -140,12 +145,13 @@ class StudyViewModel(application: Application) : AndroidViewModel(application) {
     fun addCalendarEvent(event: StudentCalendarEvent) {
         viewModelScope.launch {
             studentToolsRepo.insertCalendarEvent(event)
+            StudyWidgets.refresh(getApplication())
         }
         confirm("done_date")
     }
 
     fun deleteCalendarEvent(event: StudentCalendarEvent) {
-        viewModelScope.launch { studentToolsRepo.deleteCalendarEvent(event.id) }
+        viewModelScope.launch { studentToolsRepo.deleteCalendarEvent(event.id); StudyWidgets.refresh(getApplication()) }
         offerUndo { addCalendarEvent(event) }
     }
 
@@ -199,37 +205,22 @@ class StudyViewModel(application: Application) : AndroidViewModel(application) {
         sharedPrefs.edit().putInt("week_goal_hours", weekGoalHours.value).apply()
     }
 
-    private fun setTimer(timer: FocusTimer) {
+    private fun show(timer: FocusTimer) {
         focusTimer.value = timer
-        sharedPrefs.edit()
-            .putString("timer_subject", timer.subject)
-            .putInt("timer_minutes", timer.minutes)
-            .putLong("timer_left", timer.leftMs)
-            .putLong("timer_ends_at", timer.endsAt ?: 0L)
-            .apply()
         watchTimer()
     }
+
+    private fun setTimer(timer: FocusTimer) = show(TimerStore.write(getApplication(), timer))
 
     fun chooseTimer(minutes: Int) = setTimer(FocusTimer(focusTimer.value.subject, minutes)).also { NotificationHelper.cancelTimerEnd(getApplication()) }
 
     fun chooseTimerSubject(subject: String) = setTimer(focusTimer.value.copy(subject = subject))
 
-    fun startTimerSession() {
-        val timer = focusTimer.value.start(System.currentTimeMillis())
-        setTimer(timer)
-        fun t(key: String) = TranslationManager.get(key, currentLanguage.value)
-        NotificationHelper.scheduleTimerEnd(getApplication(), timer.endsAt!!, t("timer_done"), t("timer_done_note").replace("{n}", "${timer.minutes}"))
-    }
+    fun startTimerSession() = show(TimerStore.start(getApplication()))
 
-    fun pauseTimerSession() {
-        NotificationHelper.cancelTimerEnd(getApplication())
-        setTimer(focusTimer.value.pause(System.currentTimeMillis()))
-    }
+    fun pauseTimerSession() = show(TimerStore.pause(getApplication()))
 
-    fun resetTimerSession() {
-        NotificationHelper.cancelTimerEnd(getApplication())
-        setTimer(focusTimer.value.reset())
-    }
+    fun resetTimerSession() = show(TimerStore.reset(getApplication()))
 
     /** Waits for a running timer, also one that was started before the app was closed. */
     private fun watchTimer() {
@@ -347,11 +338,28 @@ class StudyViewModel(application: Application) : AndroidViewModel(application) {
         currentLanguage.value = lang
         sharedPrefs.edit().putString("user_selected_lang", lang).apply()
         NotificationHelper.createNotificationChannel(getApplication()) // its name is in the student's language too
+        StudyWidgets.refresh(getApplication())
     }
 
     fun setDarkTheme(enabled: Boolean) {
         isDarkTheme.value = enabled
         sharedPrefs.edit().putBoolean("user_is_dark_theme", enabled).apply()
+        StudyWidgets.refresh(getApplication())
+    }
+
+    val hasSound = MutableStateFlow(sharedPrefs.getBoolean("effects_sound", true))
+    val hasTouch = MutableStateFlow(sharedPrefs.getBoolean("effects_touch", true))
+
+    fun setSound(isOn: Boolean) {
+        hasSound.value = isOn
+        Effects.hasSound = isOn
+        sharedPrefs.edit().putBoolean("effects_sound", isOn).apply()
+    }
+
+    fun setTouch(isOn: Boolean) {
+        hasTouch.value = isOn
+        Effects.hasTouch = isOn
+        sharedPrefs.edit().putBoolean("effects_touch", isOn).apply()
     }
 
     fun toggleDarkTheme() {
@@ -362,11 +370,13 @@ class StudyViewModel(application: Application) : AndroidViewModel(application) {
     fun countToday() {
         StudyDays.open(sharedPrefs)
         studyDays.value = StudyDays.read(sharedPrefs)
+        StudyWidgets.refresh(getApplication())
     }
 
     private fun countStudied(what: String) {
         StudyDays.count(sharedPrefs, what)
         studyDays.value = StudyDays.read(sharedPrefs)
+        StudyWidgets.refresh(getApplication())
     }
 
     // Selected Semester Filter state flow ("all", "sem1", "sem2")
@@ -1212,6 +1222,12 @@ class StudyViewModel(application: Application) : AndroidViewModel(application) {
 
         activeSubject.value = subject
         showStudyOptionsModal.value = true
+    }
+
+    /** From the timer on the home screen of the phone. */
+    fun openTimer() {
+        if (activeExamMode.value == "exam" || isExamComingBack || !isOnboardingCompleted.value) return
+        openToolScreen("timer_tasks")
     }
 
     /** From a reminder or the streak page straight to the subject. */

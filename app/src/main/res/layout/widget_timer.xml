@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android" android:id="@android:id/background"
+    android:layout_width="match_parent" android:layout_height="match_parent">
+
+    <ImageView android:id="@+id/widget_back" android:layout_width="match_parent" android:layout_height="match_parent"
+        android:contentDescription="@null" android:scaleType="fitXY" android:src="@drawable/widget_plain" />
+
+    <LinearLayout android:layout_width="match_parent" android:layout_height="match_parent" android:gravity="center"
+        android:orientation="vertical" android:padding="10dp">
+
+        <TextView android:id="@+id/widget_title" android:layout_width="wrap_content" android:layout_height="wrap_content"
+            android:ellipsize="end" android:maxLines="1" android:text="@string/widget_timer" android:textColor="#475569" android:textSize="13sp" />
+
+        <Chronometer android:id="@+id/widget_clock" android:layout_width="wrap_content" android:layout_height="wrap_content"
+            android:fontFeatureSettings="tnum" android:textColor="#0F172A" android:textSize="34dp" android:textStyle="bold" android:visibility="gone" />
+
+        <TextView android:id="@+id/widget_clock_still" android:layout_width="wrap_content" android:layout_height="wrap_content"
+            android:fontFeatureSettings="tnum" android:text="@string/widget_clock_example" android:textColor="#0F172A" android:textSize="34dp" android:textStyle="bold" />
+
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="4dp"
+            android:gravity="center_vertical" android:orientation="horizontal">
+
+            <TextView android:id="@+id/widget_button" android:layout_width="0dp" android:layout_height="40dp" android:layout_weight="1"
+                android:background="@drawable/widget_button" android:ellipsize="end" android:gravity="center" android:maxLines="1"
+                android:paddingStart="4dp" android:paddingEnd="4dp" android:text="@string/widget_start" android:textColor="#F0FDF7"
+                android:textSize="15sp" android:textStyle="bold" />
+
+            <ImageView android:id="@+id/widget_reset" android:layout_width="40dp" android:layout_height="40dp" android:layout_marginStart="4dp"
+                android:contentDescription="@null" android:padding="8dp" android:src="@drawable/widget_reset" android:visibility="gone" />
+        </LinearLayout>
+    </LinearLayout>
+</FrameLayout>

@@ -3,6 +3,8 @@ package com.example.ui.components
 import kotlin.concurrent.thread
 import android.content.res.Resources
 import android.graphics.Bitmap
+import android.graphics.BitmapShader
+import android.graphics.Shader
 import android.graphics.Canvas
 import android.graphics.Paint
 import android.graphics.Path
@@ -92,6 +94,16 @@ private fun paint(width: Int, height: Int, isDark: Boolean): Bitmap {
         }
     }
     return bitmap
+}
+
+/** The same picture with round corners, for a widget on the home screen of the phone. */
+fun widgetBackdrop(width: Int, height: Int, isDark: Boolean, corner: Float): Bitmap {
+    val scale = (600f / maxOf(width, height)).coerceAtMost(1f) // the phone limits how much a widget may hold
+    val picture = paint((width * scale).roundToInt(), (height * scale).roundToInt(), isDark)
+    val round = Bitmap.createBitmap(picture.width, picture.height, Bitmap.Config.ARGB_8888)
+    val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply { shader = BitmapShader(picture, Shader.TileMode.CLAMP, Shader.TileMode.CLAMP) }
+    Canvas(round).drawRoundRect(0f, 0f, round.width.toFloat(), round.height.toFloat(), corner * scale, corner * scale, paint)
+    return round
 }
 
 private fun level(hill: Hill, size: Float, turn: Float, width: Int, height: Int) = Path().apply {

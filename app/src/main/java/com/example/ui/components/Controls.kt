@@ -1,5 +1,6 @@
 package com.example.ui.components
 
+import com.example.ui.Effects
 import androidx.compose.material.icons.filled.ChevronRight
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.horizontalScroll
@@ -486,7 +487,7 @@ fun WheelPicker(values: List<String>, chosen: Int, tag: String, modifier: Modifi
     }
     LaunchedEffect(list) {
         snapshotFlow { centre }.distinctUntilChanged().drop(1).collect {
-            haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+            if (Effects.hasTouch) haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
             choose(it)
         }
     }
@@ -520,7 +521,7 @@ class MenuAction(val icon: ImageVector, val label: String, val tag: String, val 
 fun Modifier.tapOrHold(holdLabel: String, enabled: Boolean = true, onHold: () -> Unit, onTap: () -> Unit): Modifier {
     val haptics = LocalHapticFeedback.current
     return combinedClickable(enabled = enabled, role = Role.Button, onLongClickLabel = holdLabel, onLongClick = {
-        haptics.performHapticFeedback(HapticFeedbackType.LongPress)
+        if (Effects.hasTouch) haptics.performHapticFeedback(HapticFeedbackType.LongPress)
         onHold()
     }, onClick = onTap)
 }

@@ -1,5 +1,22 @@
 package com.example.ui.screens
 
+import androidx.compose.material.icons.filled.LocalFireDepartment
+import androidx.compose.material.icons.filled.Timer
+import androidx.compose.material.icons.filled.Widgets
+import androidx.compose.material.icons.filled.Vibration
+import androidx.compose.material.icons.filled.MusicNote
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalView
+import com.example.ui.components.ListRow
+import com.example.ui.components.QuietButton
+import com.example.ui.components.PopupCard
+import com.example.ui.widgets.TodayWidget
+import com.example.ui.widgets.TimerWidget
+import com.example.ui.widgets.StudyWidgets
+import com.example.ui.Effects
+import com.example.ui.Effect
 import androidx.compose.material3.Icon
 import androidx.compose.material.icons.filled.Explore
 import com.example.ui.components.LocalThemeWave
@@ -50,6 +67,8 @@ fun ProfileScreen(viewModel: StudyViewModel) {
     val editsName by viewModel.isProfileEditing.collectAsState()
     val newName by viewModel.profileUsernameEditInput.collectAsState()
     var choosesLanguage by remember { mutableStateOf(false) }
+    var choosesWidget by remember { mutableStateOf(false) }
+    val view = LocalView.current
     fun t(key: String) = TranslationManager.get(key, lang)
 
     val shownName = name.ifBlank { progress.username }
@@ -108,14 +127,10 @@ fun ProfileScreen(viewModel: StudyViewModel) {
             GlassCard(Modifier.fillMaxWidth()) {
                 Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     SettingRow(t("profile_language"), languageOptions.firstOrNull { it.first == lang }?.second, Icons.Default.Language, "profile_language") { choosesLanguage = true }
-                    Row(
-                        Modifier.fillMaxWidth().buttonFace().toggleable(isDark, role = Role.Switch) { wave { viewModel.setDarkTheme(it) } }.heightIn(min = 64.dp).padding(horizontal = 16.dp, vertical = 8.dp).testTag("profile_dark"),
-                        verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp)
-                    ) {
-                        RowIcon(Icons.Default.DarkMode)
-                        Text(t("profile_dark"), style = MaterialTheme.typography.bodyLarge.copy(fontWeight = FontWeight.SemiBold), color = MaterialTheme.colorScheme.onSurface, modifier = Modifier.weight(1f))
-                        Switch(isDark, onCheckedChange = null, colors = SwitchDefaults.colors(checkedTrackColor = brandFill, checkedThumbColor = onBrand))
-                    }
+                    SwitchRow(t("profile_dark"), Icons.Default.DarkMode, isDark, "profile_dark") { wave { viewModel.setDarkTheme(it) } }
+                    SwitchRow(t("profile_sound"), Icons.Default.MusicNote, viewModel.hasSound.collectAsState().value, "profile_sound") { viewModel.setSound(it); Effects.play(view, Effect.Done) }
+                    SwitchRow(t("profile_touch"), Icons.Default.Vibration, viewModel.hasTouch.collectAsState().value, "profile_touch") { viewModel.setTouch(it); Effects.play(view, Effect.Tap) }
+                    SettingRow(t("widgets_title"), t("widgets_note"), Icons.Default.Widgets, "profile_widgets") { choosesWidget = true }
                 }
             }
         }
@@ -139,6 +154,7 @@ fun ProfileScreen(viewModel: StudyViewModel) {
     }
 
     if (choosesLanguage) LanguageDialog(viewModel) { choosesLanguage = false }
+    if (choosesWidget) WidgetDialog(::t) { choosesWidget = false }
     if (editsName) {
         FormDialog(t("profile_name"), t("name_save"), t("btn_cancel"), canSave = newName.isNotBlank(), onSave = viewModel::submitUsername, onDismiss = { viewModel.isProfileEditing.value = false }) {
             TextInput(newName, { viewModel.profileUsernameEditInput.value = it }, t("your_fullname"), "username_edit_field")
@@ -149,6 +165,32 @@ fun ProfileScreen(viewModel: StudyViewModel) {
 private fun packageName(packageId: String, t: (String) -> String): String = when {
     ProductCatalog.familyOf(packageId) == "euee" -> t("pkg_euee_title") + " (" + t(if (packageId.endsWith("social")) "stream_social" else "stream_natural") + ")"
     else -> t(packageTitleKey(packageId))
+}
+
+/** The phone asks once more before it puts the widget on its home screen. */
+@Composable
+private fun WidgetDialog(t: (String) -> String, onDismiss: () -> Unit) {
+    val context = LocalContext.current
+    PopupCard(onDismiss, actions = { QuietButton(t("btn_cancel"), "dialog_cancel", Modifier.fillMaxWidth(), onClick = onDismiss) }) {
+        Text(t("widgets_title"), style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold), modifier = Modifier.semantics { heading() })
+        Column {
+            ListRow(t("widget_timer"), t("widget_timer_note"), "widget_timer", { if (StudyWidgets.offer(context, TimerWidget::class.java)) onDismiss() }, side = 0.dp, start = { RowIcon(Icons.Default.Timer) })
+            ListRow(t("widget_today"), t("widget_today_note"), "widget_today", { if (StudyWidgets.offer(context, TodayWidget::class.java)) onDismiss() }, side = 0.dp, start = { RowIcon(Icons.Default.LocalFireDepartment) })
+        }
+        Text(t("widgets_by_hand"), style = MaterialTheme.typography.bodyMedium, color = mutedText)
+    }
+}
+
+@Composable
+private fun SwitchRow(title: String, icon: ImageVector, isOn: Boolean, tag: String, onChange: (Boolean) -> Unit) {
+    Row(
+        Modifier.fillMaxWidth().focusRing().buttonFace().toggleable(isOn, role = Role.Switch, onValueChange = onChange).heightIn(min = 56.dp).padding(horizontal = 16.dp, vertical = 8.dp).testTag(tag),
+        verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp)
+    ) {
+        RowIcon(icon)
+        Text(title, style = MaterialTheme.typography.bodyLarge.copy(fontWeight = FontWeight.SemiBold), color = MaterialTheme.colorScheme.onSurface, modifier = Modifier.weight(1f))
+        Switch(isOn, onCheckedChange = null, colors = SwitchDefaults.colors(checkedTrackColor = brandFill, checkedThumbColor = onBrand))
+    }
 }
 
 @Composable
