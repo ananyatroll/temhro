@@ -9,6 +9,7 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalView
+import com.example.ads.AdManager
 import com.example.ui.components.ListRow
 import com.example.ui.components.QuietButton
 import com.example.ui.components.PopupCard
@@ -153,6 +154,7 @@ fun ProfileScreen(viewModel: StudyViewModel) {
                 Box(Modifier.padding(12.dp)) { SettingRow(t("tour_again"), t("tour_again_note"), Icons.Default.Explore, "profile_tour", viewModel::showTourAgain) }
             }
         }
+        if (viewModel.isOwner.value) item { AdReport() }
         item { LegalLinksFooter(currentLang = lang, screenTagPrefix = "profile") }
     }
     }
@@ -162,6 +164,18 @@ fun ProfileScreen(viewModel: StudyViewModel) {
     if (editsName) {
         FormDialog(t("profile_name"), t("name_save"), t("btn_cancel"), canSave = newName.isNotBlank(), onSave = viewModel::submitUsername, onDismiss = { viewModel.isProfileEditing.value = false }) {
             TextInput(newName, { viewModel.profileUsernameEditInput.value = it }, t("your_fullname"), "username_edit_field")
+        }
+    }
+}
+
+/** Only on the phone of the owner, so in plain English and not in the translations. */
+@Composable
+internal fun AdReport() {
+    val report by AdManager.report.collectAsState()
+    GlassCard(Modifier.fillMaxWidth().testTag("ad_report")) {
+        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Text("Ads, only you see this", style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold), color = MaterialTheme.colorScheme.onSurface)
+            report.forEach { (part, words) -> Text("$part: $words", style = MaterialTheme.typography.bodyMedium, color = mutedText) }
         }
     }
 }

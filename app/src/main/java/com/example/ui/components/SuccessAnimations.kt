@@ -206,7 +206,7 @@ private fun SuccessContent(state: ActivationState, t: (String) -> String, onDone
     val details = remember { Animatable(0f) }
     LaunchedEffect(Unit) {
         delay(350)
-        Effects.play(view, Effect.Unlock)
+        Effects.play(view, Effect.Paid)
         delay(200)
         details.animateTo(1f, tween(350, easing = FastOutSlowInEasing))
     }
@@ -253,7 +253,7 @@ fun ConfirmBar(confirmation: Confirmation?, currentLang: String, onShown: () -> 
     LaunchedEffect(confirmation) {
         if (confirmation != null) {
             last = confirmation
-            Effects.play(view, Effect.Tap)
+            Effects.play(view, if (confirmation.messageKey == "success_all_unlocked") Effect.Paid else Effect.Tap)
             delay(1600)
             onShown()
         }
@@ -288,7 +288,7 @@ fun SuccessMessage(messageKey: String?, currentLang: String, onShown: () -> Unit
         if (messageKey != null) {
             lastKey = messageKey
             // The end of the timer already sounds as a notice
-            Effects.play(view, when (messageKey) { "success_all_unlocked" -> Effect.Unlock; "timer_done" -> Effect.Tap; else -> Effect.Done })
+            Effects.play(view, when (messageKey) { "success_all_unlocked" -> Effect.Paid; "timer_done" -> Effect.Tap; else -> Effect.Done })
             delay(1800)
             onShown()
         }

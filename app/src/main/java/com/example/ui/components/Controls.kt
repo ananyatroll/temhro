@@ -1,5 +1,6 @@
 package com.example.ui.components
 
+import com.example.ui.Effect
 import com.example.ui.Effects
 import androidx.compose.material.icons.filled.ChevronRight
 import androidx.compose.foundation.rememberScrollState
@@ -113,10 +114,9 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalFocusManager
-import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
@@ -477,7 +477,7 @@ fun ValueSlider(label: String, valueText: String, value: Float, range: ClosedFlo
 fun WheelPicker(values: List<String>, chosen: Int, tag: String, modifier: Modifier = Modifier, onChoose: (Int) -> Unit) {
     val list = rememberLazyListState(chosen)
     val scope = rememberCoroutineScope()
-    val haptics = LocalHapticFeedback.current
+    val view = LocalView.current
     val choose by rememberUpdatedState(onChoose)
     val centre by remember {
         derivedStateOf {
@@ -488,7 +488,7 @@ fun WheelPicker(values: List<String>, chosen: Int, tag: String, modifier: Modifi
     }
     LaunchedEffect(list) {
         snapshotFlow { centre }.distinctUntilChanged().drop(1).collect {
-            if (Effects.hasTouch) haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+            Effects.play(view, Effect.Tick)
             choose(it)
         }
     }
@@ -520,9 +520,9 @@ class MenuAction(val icon: ImageVector, val label: String, val tag: String, val 
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
 fun Modifier.tapOrHold(holdLabel: String, enabled: Boolean = true, onHold: () -> Unit, onTap: () -> Unit): Modifier {
-    val haptics = LocalHapticFeedback.current
+    val view = LocalView.current
     return combinedClickable(enabled = enabled, role = Role.Button, onLongClickLabel = holdLabel, onLongClick = {
-        if (Effects.hasTouch) haptics.performHapticFeedback(HapticFeedbackType.LongPress)
+        Effects.play(view, Effect.Hold)
         onHold()
     }, onClick = onTap)
 }

@@ -22,7 +22,10 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clipToBounds
+import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.lifecycle.Lifecycle
@@ -56,11 +59,13 @@ fun BannerAd(isVisible: Boolean, modifier: Modifier = Modifier) {
                     override fun onAdLoaded() {
                         isLoaded = true
                         failures = 0
+                        AdManager.tell("Banner", "Showing")
                     }
 
                     override fun onAdFailedToLoad(error: LoadAdError) {
                         Log.w("BannerAd", "Banner not loaded: ${error.message} (${error.code})")
                         failures += 1
+                        AdManager.tell("Banner", "${reasonOf(error.code)} (${error.code})")
                     }
                 }
             }
@@ -92,7 +97,13 @@ fun BannerAd(isVisible: Boolean, modifier: Modifier = Modifier) {
 /** A line and some room keep the ad apart from the buttons above it, so nobody taps it by mistake. */
 @Composable
 internal fun BannerStrip(isShown: Boolean, adHeight: Int, ad: @Composable () -> Unit) {
-    Column(if (isShown) Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.background) else Modifier.fillMaxWidth().height(0.dp)) {
+    // Google refuses to draw an ad in a place without height, so it always gets its full size and only the room for it is closed
+    Column(
+        Modifier.fillMaxWidth().clipToBounds().layout { inside, limits ->
+            val strip = inside.measure(limits.copy(minHeight = 0, maxHeight = Constraints.Infinity))
+            layout(strip.width, if (isShown) strip.height else 0) { strip.place(0, 0) }
+        }.background(MaterialTheme.colorScheme.background)
+    ) {
         HorizontalDivider(color = lineColor)
         Box(Modifier.fillMaxWidth().padding(top = 8.dp).height(adHeight.dp), contentAlignment = Alignment.Center) { ad() }
     }

@@ -1,6 +1,7 @@
 package com.example
 
 import com.example.ads.InterstitialRules
+import com.example.ads.needsNoForm
 import com.example.ads.retryDelay
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -24,5 +25,14 @@ class AdRulesTest {
   fun aFailedAdIsAskedForAgainButLessAndLessOften() {
     assertEquals(listOf(15L, 30L, 60L, 120L, 240L, 240L), (1..6).map { retryDelay(it) / 1000 })
     assertEquals(240_000L, retryDelay(1000))
+  }
+
+  @Test
+  fun withoutAnAnswerAboutConsentAdsStartOnlyWhereNoFormIsNeeded() {
+    assertTrue(needsNoForm("ET", "Africa/Addis_Ababa"))
+    assertTrue(needsNoForm("", "Africa/Addis_Ababa"))
+    assertFalse(needsNoForm("de", "Africa/Addis_Ababa"))
+    assertFalse(needsNoForm("GB", "Europe/London"))
+    assertFalse(needsNoForm("", "Europe/Berlin"))
   }
 }

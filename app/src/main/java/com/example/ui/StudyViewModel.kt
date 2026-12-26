@@ -352,6 +352,14 @@ class StudyViewModel(application: Application) : AndroidViewModel(application) {
         StudyWidgets.refresh(getApplication())
     }
 
+    /** The owner wrote their code on this phone, and may see how the ads are doing. */
+    val isOwner = MutableStateFlow(sharedPrefs.getBoolean("is_owner", false))
+
+    private fun rememberOwner() {
+        isOwner.value = true
+        sharedPrefs.edit().putBoolean("is_owner", true).apply()
+    }
+
     val hasSound = MutableStateFlow(sharedPrefs.getBoolean("effects_sound", true))
     val hasTouch = MutableStateFlow(sharedPrefs.getBoolean("effects_touch", true))
 
@@ -1567,6 +1575,7 @@ class StudyViewModel(application: Application) : AndroidViewModel(application) {
         viewModelScope.launch {
             val typed = profileUsernameEditInput.value.trim()
             val opensAll = OwnerCode.matches(typed)
+            if (opensAll) rememberOwner()
             val newName = if (opensAll) OwnerCode.nameIn(typed) else typed
             repository.updateUsername(newName)
             studentName.value = newName
@@ -1681,6 +1690,7 @@ class StudyViewModel(application: Application) : AndroidViewModel(application) {
         classLevel: String = "Grade 12 EUEE Prep"
     ) {
         val opensAll = OwnerCode.matches(name)
+        if (opensAll) rememberOwner()
         val trimmedName = if (opensAll) OwnerCode.nameIn(name) else name.trim()
         val trimmedEmail = email.trim()
         val trimmedGoal = goal.trim()

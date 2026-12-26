@@ -7,6 +7,7 @@ import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import android.os.Looper
+import android.os.Vibrator
 import android.view.View
 import android.view.ViewGroup
 import android.widget.Chronometer
@@ -239,10 +240,25 @@ class WidgetsAndSoundsTest {
         assertFalse(Effects.hasTouch)
         val view = View(app)
         Effects.play(view, Effect.Wrong)
-        assertEquals(-1, shadowOf(view).lastHapticFeedbackPerformed())
+        assertFalse(shadowOf(motor).isVibrating)
         viewModel.setTouch(true)
         Effects.play(view, Effect.Wrong)
-        assertNotEquals(-1, shadowOf(view).lastHapticFeedbackPerformed())
+        assertTrue(shadowOf(motor).isVibrating)
         viewModel.setSound(true)
     }
+
+    @Test
+    fun `every effect can be felt and none is a long buzz`() {
+        Effects.hasTouch = true
+        Effect.entries.forEach { effect ->
+            shadowOf(motor).apply { setHasVibrator(true) }
+            motor.cancel()
+            Effects.play(View(app), effect)
+            assertTrue(effect.name, shadowOf(motor).isVibrating)
+            val pulses = Effects.timesOf(effect).filterIndexed { place, _ -> place % 2 == 1 }
+            assertTrue("$effect $pulses", pulses.all { it in 15..30 })
+        }
+    }
+
+    private val motor get() = app.getSystemService(Vibrator::class.java)
 }
