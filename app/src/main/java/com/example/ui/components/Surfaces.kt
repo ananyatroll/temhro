@@ -15,7 +15,7 @@ import com.example.ui.theme.CardBgDark
 import com.example.ui.theme.PopupBgDark
 import com.example.ui.theme.isDarkSurface
 
-// Three depths: the page with soft light on it, a card of glass, and above both a popup or menu.
+// Three depths: the page with its liquid shapes, a card of glass, and above both a popup or menu.
 // The page itself is MaterialTheme.colorScheme.background.
 
 val cardColor: Color
@@ -42,7 +42,7 @@ val controlLine: Color
 val cardBorder: BorderStroke
     @Composable get() = BorderStroke(1.dp, lineColor)
 
-/** Every page: it comes in from the right, with the light behind its glass. */
+/** Every page: it comes in from the right, with the shapes behind its glass. */
 @Composable
 fun Modifier.studyPage(): Modifier = pageEnters().background(androidx.compose.material3.MaterialTheme.colorScheme.background).behindGlass().keepsTaps()
 

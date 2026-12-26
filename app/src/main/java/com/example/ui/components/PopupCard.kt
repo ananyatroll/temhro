@@ -119,7 +119,7 @@ fun PopupCard(
                     }
                     .keepsTaps()
             ) {
-                CompositionLocalProvider(LocalOnSurface provides true) { Column(Modifier.behindGlass().glassLight(CardShape).padding(16.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
+                CompositionLocalProvider(LocalOnSurface provides true) { Column(Modifier.frosted(strength = 0.75f).glassLight(CardShape).padding(16.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
                     Column(Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(16.dp), content = content)
                     if (actions != null) Column(verticalArrangement = Arrangement.spacedBy(8.dp), content = actions)
                 } }

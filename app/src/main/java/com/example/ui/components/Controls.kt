@@ -547,7 +547,7 @@ fun Modifier.tapOrHold(holdLabel: String, enabled: Boolean = true, onHold: () ->
 /** What can be done with the thing that was held. Removing is always last and in red. */
 @Composable
 fun ContextMenu(isOpen: Boolean, onDismiss: () -> Unit, actions: List<MenuAction>) {
-    DropdownMenu(isOpen, onDismiss, Modifier.behindGlass(strength = 0.35f), shape = ControlShape, containerColor = popupColor) {
+    DropdownMenu(isOpen, onDismiss, Modifier.frosted(strength = 0.4f), shape = ControlShape, containerColor = popupColor) {
         actions.sortedBy { it.isDanger }.forEach { action ->
             val ink = if (action.isDanger) dangerText else MaterialTheme.colorScheme.onSurface
             DropdownMenuItem(

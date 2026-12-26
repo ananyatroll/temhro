@@ -304,7 +304,7 @@ fun SuccessMessage(messageKey: String?, currentLang: String, onShown: () -> Unit
                 modifier = Modifier.softShadow(CardShape).testTag("success_message")
             ) {
                 Column(
-                    Modifier.behindGlass().glassLight(CardShape).padding(horizontal = 32.dp, vertical = 24.dp).semantics { liveRegion = LiveRegionMode.Polite },
+                    Modifier.frosted().glassLight(CardShape).padding(horizontal = 32.dp, vertical = 24.dp).semantics { liveRegion = LiveRegionMode.Polite },
                     horizontalAlignment = Alignment.CenterHorizontally
                 ) {
                     AnimatedCheck(size = 72.dp)

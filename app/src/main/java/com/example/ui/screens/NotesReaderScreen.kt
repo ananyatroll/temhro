@@ -127,7 +127,7 @@ fun NotesReader(
         }
     }
 
-    Column(Modifier.fillMaxSize().pageEnters().background(paper.background).then(if (paper.id == "sepia") Modifier else Modifier.behindGlass(paper.isDark, 0.5f)).keepsTaps()) {
+    Column(Modifier.fillMaxSize().pageEnters().background(paper.background).then(if (paper.id == "sepia") Modifier else Modifier.behindGlass(paper.isDark, 0.5f, isCalm = true)).keepsTaps()) {
         TopBar(
             surface = paper.background, isClear = true, ink = paper.text, note = paper.muted,
             title = null,

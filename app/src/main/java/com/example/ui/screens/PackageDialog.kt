@@ -1,6 +1,6 @@
 package com.example.ui.screens
 
-import com.example.ui.components.behindGlass
+import com.example.ui.components.frosted
 import androidx.compose.runtime.saveable.listSaver
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.foundation.ExperimentalFoundationApi
@@ -354,7 +354,7 @@ private fun DepartmentPicker(choice: OrderChoice, t: (String) -> String) {
                 )
                 Icon(Icons.Default.ArrowDropDown, contentDescription = null, tint = mutedText)
             }
-            DropdownMenu(expanded = open, onDismissRequest = { open = false }, modifier = Modifier.behindGlass(strength = 0.35f), containerColor = popupColor) {
+            DropdownMenu(expanded = open, onDismissRequest = { open = false }, modifier = Modifier.frosted(strength = 0.4f), containerColor = popupColor) {
                 ProductCatalog.departmentNames.values.forEach { name ->
                     DropdownMenuItem(
                         text = { Text(name, color = MaterialTheme.colorScheme.onSurface) },

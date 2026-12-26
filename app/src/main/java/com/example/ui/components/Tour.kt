@@ -281,7 +281,7 @@ private fun SpotTour(steps: List<String>, index: Int, viewModel: StudyViewModel,
                 .graphicsLayer { alpha = opened.value.coerceIn(0f, 1f); scaleX = 0.92f + 0.08f * opened.value; scaleY = scaleX }
                 .pointerInput(Unit) { detectTapGestures { } }
         ) {
-            Column(Modifier.behindGlass().glassLight(CardShape).padding(16.dp)) {
+            Column(Modifier.frosted().glassLight(CardShape).padding(16.dp)) {
                 LinearProgressIndicator(
                     progress = { progress }, color = EmeraldPrimary, trackColor = lineColor, strokeCap = StrokeCap.Round, drawStopIndicator = {},
                     modifier = Modifier.fillMaxWidth().height(4.dp)
