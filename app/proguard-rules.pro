@@ -31,8 +31,12 @@
     public static int v(...);
 }
 
-# The reader of old Office files looks up its record classes by name; the desktop drawing it can also do is never used
+# The reader of old Office files looks up its records and passwords by name; the desktop drawing it can also do is never used
 -keep class org.apache.poi.hssf.record.** { *; }
+-keep class org.apache.poi.ddf.** { *; }
+-keep class org.apache.poi.poifs.crypt.** { *; }
+# It also finds its own tables next to its classes, so those may not get another name
+-keepnames class org.apache.poi.**
 -dontwarn java.awt.**
 -dontwarn javax.imageio.**
 -dontwarn org.apache.poi.**
