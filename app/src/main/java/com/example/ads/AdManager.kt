@@ -66,27 +66,16 @@ fun reasonOf(code: Int): String = when (code) {
 /** 15 s, 30 s, 1 min, 2 min, then every 4 minutes. */
 fun retryDelay(failures: Int): Long = 15_000L shl (failures - 1).coerceIn(0, 4)
 
-fun bannerId(isTest: Boolean) = if (isTest) "ca-app-pub-3940256099942544/6300978111" else "ca-app-pub-3415839336282886/4115800948"
-fun fullScreenId(isTest: Boolean) = if (isTest) "ca-app-pub-3940256099942544/1033173712" else "ca-app-pub-3415839336282886/1988331053"
-
 /** The bottom banner and the full-screen ads. All of it runs on the main thread. */
 object AdManager {
     private const val TAG = "AdManager"
 
-    /** The owner can switch to Google's sample ads. When those show and the real ones do not, the app is right and AdMob holds the ads back.
-     * Debug builds always start with them, because loading live ads while developing can get the AdMob account suspended. */
-    val isTest = MutableStateFlow(BuildConfig.DEBUG)
-
-    fun setTest(activity: Activity, isOn: Boolean) {
-        if (isTest.value == isOn) return
-        isTest.value = isOn
-        interstitial = null
-        isLoading = false
-        failures = 0
-        report.update { it + ("Banner" to "Waiting") + ("Full screen" to "Waiting") }
-        val showAtOnce: (InterstitialAd) -> Unit = { ad -> if (!activity.isFinishing && !activity.isDestroyed) ad.show(activity) }
-        loadInterstitial(activity.applicationContext, showAtOnce.takeIf { isOn })
-    }
+    // Debug builds use Google's sample ads, because loading live ads while
+    // developing can get the AdMob account suspended.
+    val BANNER_AD_UNIT_ID: String =
+        if (BuildConfig.DEBUG) "ca-app-pub-3940256099942544/6300978111" else "ca-app-pub-3415839336282886/4115800948"
+    private val INTERSTITIAL_AD_UNIT_ID: String =
+        if (BuildConfig.DEBUG) "ca-app-pub-3940256099942544/1033173712" else "ca-app-pub-3415839336282886/1988331053"
 
     private val _isReady = MutableStateFlow(false)
 
@@ -171,28 +160,20 @@ object AdManager {
         }
     }
 
-    private fun loadInterstitial(context: Context, onLoaded: ((InterstitialAd) -> Unit)? = null) {
+    private fun loadInterstitial(context: Context) {
         if (!_isReady.value || isLoading || interstitial != null) return
         isLoading = true
-        val id = fullScreenId(isTest.value)
-        InterstitialAd.load(context, id, AdRequest.Builder().build(), object : InterstitialAdLoadCallback() {
+        InterstitialAd.load(context, INTERSTITIAL_AD_UNIT_ID, AdRequest.Builder().build(), object : InterstitialAdLoadCallback() {
             override fun onAdLoaded(ad: InterstitialAd) {
-                if (id != fullScreenId(isTest.value)) return // asked for before the owner switched
                 interstitial = ad
                 loadedAt = SystemClock.elapsedRealtime()
                 isLoading = false
                 failures = 0
                 tell("Full screen", "Ready to show")
-                if (onLoaded != null) {
-                    interstitial = null
-                    onLoaded(ad)
-                    loadInterstitial(context)
-                }
             }
 
             override fun onAdFailedToLoad(error: LoadAdError) {
                 Log.w(TAG, "Full-screen ad not loaded: ${error.message} (${error.code})")
-                if (id != fullScreenId(isTest.value)) return
                 isLoading = false
                 failures += 1
                 tell("Full screen", "${reasonOf(error.code)} (${error.code})")

@@ -1,6 +1,5 @@
 package com.example.ui.screens
 
-import androidx.compose.foundation.layout.offset
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.MedicalServices
 import androidx.compose.material.icons.filled.Psychology
@@ -10,7 +9,8 @@ import com.example.ui.components.lineColor
 import com.example.ui.components.TextInput
 import com.example.ui.theme.onBrand
 import com.example.ui.components.IconAction
-import com.example.ui.components.LegalLinksFooter
+import com.example.ui.components.LegalButtons
+import com.example.ui.components.MadeBy
 import com.example.ui.components.PrimaryButton
 import com.example.ui.components.OutlineButton
 import com.example.ui.theme.ControlShape
@@ -369,7 +369,7 @@ private fun TelegramStep(opened: Boolean, t: (String) -> String, onOpened: () ->
 @Composable
 private fun TermsStep(agreed: Boolean, lang: String, t: (String) -> String, onChange: (Boolean) -> Unit) {
     Question(t("terms_title"))
-    LegalLinksFooter(lang, Modifier.offset(x = (-8).dp), "onboarding", Arrangement.Start)
+    LegalButtons(lang, "onboarding")
     Row(
         modifier = Modifier
             .fillMaxWidth()
@@ -383,4 +383,5 @@ private fun TermsStep(agreed: Boolean, lang: String, t: (String) -> String, onCh
         Checkbox(checked = agreed, onCheckedChange = null, colors = CheckboxDefaults.colors(checkedColor = brandFill, checkmarkColor = onBrand))
         Text(t("terms_agree"), style = MaterialTheme.typography.bodyLarge, color = primaryText)
     }
+    MadeBy(lang, Modifier.padding(top = 16.dp))
 }

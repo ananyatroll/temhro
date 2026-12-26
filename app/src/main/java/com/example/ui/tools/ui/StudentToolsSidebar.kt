@@ -124,6 +124,7 @@ private fun ToolMenu(viewModel: StudyViewModel, onClose: () -> Unit) {
                     viewModel.resetEnrollment()
                 }
             }
+            MadeBy(lang, Modifier.padding(start = 16.dp, end = 16.dp, top = 24.dp))
         }
     }
 }

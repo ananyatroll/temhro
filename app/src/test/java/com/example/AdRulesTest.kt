@@ -1,8 +1,6 @@
 package com.example
 
 import com.example.ads.InterstitialRules
-import com.example.ads.bannerId
-import com.example.ads.fullScreenId
 import com.example.ads.needsNoForm
 import com.example.ads.retryDelay
 import org.junit.Assert.assertEquals
@@ -36,12 +34,5 @@ class AdRulesTest {
     assertFalse(needsNoForm("de", "Africa/Addis_Ababa"))
     assertFalse(needsNoForm("GB", "Europe/London"))
     assertFalse(needsNoForm("", "Europe/Berlin"))
-  }
-
-  @Test
-  fun studentsNeverGetTheIdsOfTheTest() {
-    assertTrue(bannerId(false).startsWith("ca-app-pub-3415839336282886/"))
-    assertTrue(fullScreenId(false).startsWith("ca-app-pub-3415839336282886/"))
-    assertFalse(bannerId(true) == bannerId(false) || fullScreenId(true) == fullScreenId(false))
   }
 }

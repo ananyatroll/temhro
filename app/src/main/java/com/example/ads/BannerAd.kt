@@ -43,19 +43,18 @@ import kotlinx.coroutines.delay
 @Composable
 fun BannerAd(isVisible: Boolean, modifier: Modifier = Modifier) {
     val isReady by AdManager.isReady.collectAsState()
-    val isTest by AdManager.isTest.collectAsState()
     if (!isReady) return
     BoxWithConstraints(modifier.fillMaxWidth()) {
         val width = maxWidth.value.toInt()
         val context = LocalContext.current
         val size = remember(width) { AdSize.getCurrentOrientationAnchoredAdaptiveBannerAdSize(context, width) }
-        var isLoaded by remember(width, isTest) { mutableStateOf(false) }
-        var failures by remember(width, isTest) { mutableIntStateOf(0) }
-        val ad = remember(width, isTest) {
+        var isLoaded by remember(width) { mutableStateOf(false) }
+        var failures by remember(width) { mutableIntStateOf(0) }
+        val ad = remember(width) {
             // Fails on a phone whose web view is missing or being updated
             runCatching { AdView(context) }.getOrNull()?.apply {
                 setAdSize(size)
-                adUnitId = bannerId(isTest)
+                adUnitId = AdManager.BANNER_AD_UNIT_ID
                 adListener = object : AdListener() {
                     override fun onAdLoaded() {
                         isLoaded = true
@@ -71,7 +70,7 @@ fun BannerAd(isVisible: Boolean, modifier: Modifier = Modifier) {
                 }
             }
         } ?: return@BoxWithConstraints
-        var wasVisible by remember(width, isTest) { mutableStateOf(false) }
+        var wasVisible by remember(width) { mutableStateOf(false) }
         LaunchedEffect(isVisible) { if (isVisible) wasVisible = true }
         LaunchedEffect(ad, failures, wasVisible) {
             // An ad that is already on the screen stays there when a newer one fails, and Google refreshes it by itself
