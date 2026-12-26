@@ -816,14 +816,6 @@ class StudyViewModel(application: Application) : AndroidViewModel(application) {
         viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList()
     )
 
-    private fun generatePurchaseReference(): String {
-        val allowedChars = "23456789ABCDEFGHJKLMNPQRSTUVWXYZ"
-        val randomChars = (1..5).map { allowedChars.random() }.joinToString("")
-        return "TH-$randomChars"
-    }
-
-    private var isOrderOnServer = false
-
     /** Makes the order for exactly this product and opens its payment page. */
     fun placeOrder(product: Product) {
         val amount = product.amount ?: return
@@ -832,7 +824,7 @@ class StudyViewModel(application: Application) : AndroidViewModel(application) {
             "full_year" -> setSemesterFilter("all")
         }
         val order = PurchaseRequest(
-            reference = generatePurchaseReference(),
+            reference = product.id,
             productId = product.id,
             category = product.category,
             stream = product.stream,
@@ -843,53 +835,35 @@ class StudyViewModel(application: Application) : AndroidViewModel(application) {
             currency = product.currency,
             language = currentLanguage.value
         )
-        isOrderOnServer = false
         // Set right away, so the page can never show the price of an earlier order
         purchaseRequest.value = order
         activationErrorMessage.value = null
         showFreeTrialPaywall.value = false
         enrollmentConfirmationPackage.value = null
         showPaymentVerificationScreen.value = true
-        sendOrder(order)
+        askServerForPrice(order)
     }
 
-    /** The order may have been made offline; the payment bot has to know it before it opens. */
-    fun sendOrderAgainIfNeeded() {
-        if (!isOrderOnServer) purchaseRequest.value?.let(::sendOrder)
-    }
+    /**
+     * What the payment bot opens with: the product and the language, so nothing has to be chosen there again.
+     * Telegram allows 64 characters, so university_ is written u_; the bot reads it back.
+     */
+    fun botLinkOf(order: PurchaseRequest): String = "${order.productId.replaceFirst(Regex("^university_"), "u_")}-${currentLanguage.value}"
 
-    private fun sendOrder(order: PurchaseRequest) {
+    /** Without internet the price that came with the app stays. */
+    private fun askServerForPrice(order: PurchaseRequest) {
         viewModelScope.launch(Dispatchers.IO) {
             repository.savePurchaseRequest(order)
             try {
-                val response = TinatApiClient.apiService.createPurchaseRequest(
-                    com.example.ui.api.PurchaseRequestDto(
-                        reference = order.reference,
-                        productId = order.productId,
-                        category = order.category,
-                        stream = order.stream,
-                        academicYear = order.academicYear,
-                        department = order.department,
-                        plan = order.plan,
-                        amount = order.amount,
-                        currency = order.currency,
-                        language = order.language
-                    )
-                )
-                val body = response.body()
-                if (response.isSuccessful && body?.success == true && purchaseRequest.value?.reference == order.reference) {
-                    isOrderOnServer = true
-                    val serverPrice = body.amount
-                    if (serverPrice != null && serverPrice != order.amount) {
-                        val updated = order.copy(amount = serverPrice)
-                        purchaseRequest.value = updated
-                        repository.savePurchaseRequest(updated)
-                    }
+                val response = TinatApiClient.apiService.getPrice(order.productId)
+                val serverPrice = response.body()?.takeIf { response.isSuccessful && it.success }?.amount ?: return@launch
+                if (serverPrice != order.amount && purchaseRequest.compareAndSet(order, order.copy(amount = serverPrice))) {
+                    repository.savePurchaseRequest(order.copy(amount = serverPrice))
                 }
             } catch (e: kotlinx.coroutines.CancellationException) {
                 throw e
             } catch (e: Exception) {
-                android.util.Log.w("StudyViewModel", "Order not sent yet: ${e.message}")
+                android.util.Log.w("StudyViewModel", "Price not checked: ${e.message}")
             }
         }
     }

@@ -14,7 +14,7 @@ data class Entitlement(
 
 @Entity(tableName = "purchase_requests")
 data class PurchaseRequest(
-    @PrimaryKey val reference: String, // e.g. "TH-7F92K"
+    @PrimaryKey val reference: String, // the product id, so each product has one row
     val productId: String,
     val category: String,
     val stream: String? = null,

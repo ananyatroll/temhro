@@ -9,6 +9,7 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.test.core.app.ApplicationProvider
 import com.example.data.AppDatabase
+import com.example.data.ProductCatalog
 import com.example.data.StudyRepository
 import com.example.data.UserProgress
 import com.example.ui.ActivationState
@@ -16,8 +17,7 @@ import com.example.ui.api.ActivateRequest
 import com.example.ui.api.ActivateResponse
 import com.example.ui.api.EntitlementResponse
 import com.example.ui.api.PackageDto
-import com.example.ui.api.PurchaseRequestDto
-import com.example.ui.api.PurchaseRequestResponse
+import com.example.ui.api.PriceResponse
 import com.example.ui.api.RetryWhenServerIsBusy
 import com.example.ui.api.TinatApiClient
 import com.example.ui.api.TinatApiService
@@ -58,12 +58,34 @@ class ActivationTest {
 
   private class FakeServer(
     val activate: () -> Response<ActivateResponse> = { htmlError(502) },
-    val entitlement: () -> Response<EntitlementResponse> = { htmlError(404) }
+    val entitlement: () -> Response<EntitlementResponse> = { htmlError(404) },
+    val price: () -> Response<PriceResponse> = { htmlError(502) }
   ) : TinatApiService {
     @Volatile var entitlementCalls = 0
     override suspend fun activatePurchase(request: ActivateRequest) = activate()
     override suspend fun getEntitlement(authHeader: String) = entitlement().also { entitlementCalls++ }
-    override suspend fun createPurchaseRequest(request: PurchaseRequestDto): Response<PurchaseRequestResponse> = htmlError(502)
+    override suspend fun getPrice(productId: String) = price()
+  }
+
+  @Test
+  fun theBotOpensWithThePackageAndThePriceComesFromTheServer() {
+    TinatApiClient.testService = FakeServer(price = { Response.success(PriceResponse(true, 450)) })
+    val viewModel = studyViewModel(app)
+    viewModel.placeOrder(ProductCatalog.get("exit_exam")!!)
+    waitFor { viewModel.purchaseRequest.value?.amount == 450 }
+    val order = viewModel.purchaseRequest.value!!
+    assertEquals(450, order.amount)
+    assertEquals("exit_exam-en", viewModel.botLinkOf(order))
+    viewModel.currentLanguage.value = "am"
+    assertEquals("exit_exam-am", viewModel.botLinkOf(order))
+
+    val longest = order.copy(productId = "university_marketing_management_course_mkt_y4_s2_import_export")
+    assertEquals("u_marketing_management_course_mkt_y4_s2_import_export-am", viewModel.botLinkOf(longest))
+
+    // The server can not be reached: the price of the app stays
+    TinatApiClient.testService = FakeServer()
+    viewModel.placeOrder(ProductCatalog.get("exit_exam")!!)
+    assertEquals(300, viewModel.purchaseRequest.value?.amount)
   }
 
   @After fun useRealServerAgain() { TinatApiClient.testService = null }

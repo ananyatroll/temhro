@@ -129,16 +129,8 @@ fun SleekPaymentVerificationScreen(viewModel: StudyViewModel, onClose: () -> Uni
 
         Column(Modifier.padding(horizontal = 16.dp, vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(24.dp)) {
             PaymentCard(personal(t("order_${wordsOf(product)}"), name).replace("{department}", orderTitle(product, ::t)), t(if (family == "uat") "offer_${product.id}" else "offer_${wordsOf(product)}")) {
-                Row(verticalAlignment = Alignment.Bottom) {
-                    Column(Modifier.weight(1f)) {
-                        Text(t("pay_total"), style = MaterialTheme.typography.bodyMedium, color = mutedText)
-                        Text(price, style = MaterialTheme.typography.displayLarge.tabular, color = MaterialTheme.colorScheme.onSurface, modifier = Modifier.testTag("payment_total"))
-                    }
-                    Column {
-                        Text(t("pay_order_number"), style = MaterialTheme.typography.bodyMedium, color = mutedText)
-                        Text(order.reference, style = MaterialTheme.typography.titleMedium.copy(fontFamily = CodeFontFamily), color = MaterialTheme.colorScheme.onSurface)
-                    }
-                }
+                Text(t("pay_total"), style = MaterialTheme.typography.bodyMedium, color = mutedText)
+                Text(price, style = MaterialTheme.typography.displayLarge.tabular, color = MaterialTheme.colorScheme.onSurface, modifier = Modifier.testTag("payment_total"))
                 if (included.isNotEmpty()) IncludedCourses(included, ::t)
             }
 
@@ -148,10 +140,9 @@ fun SleekPaymentVerificationScreen(viewModel: StudyViewModel, onClose: () -> Uni
                 AccountRow("Telebirr", TELEBIRR_PHONE, "copy_telebirr_phone_button", ::t) { viewModel.confirm("pay_copied") }
             }
 
-            PaymentCard("2. " + t("pay_step_receipt"), t("pay_step_receipt_hint").replace("{order}", order.reference).replace("{package}", packageName)) {
+            PaymentCard("2. " + t("pay_step_receipt"), t("pay_step_receipt_hint").replace("{package}", packageName)) {
                 OutlineButton(t("pay_open_bot"), Icons.AutoMirrored.Filled.Send, "telegram_contact_button", Modifier.fillMaxWidth(), leavesApp = true) {
-                    viewModel.sendOrderAgainIfNeeded()
-                    runCatching { uriHandler.openUri("$PAYMENT_BOT?start=${order.reference}") }
+                    runCatching { uriHandler.openUri("$PAYMENT_BOT?start=${viewModel.botLinkOf(order)}") }
                 }
             }
 
