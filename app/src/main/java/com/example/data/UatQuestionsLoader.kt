@@ -11,7 +11,7 @@ object UatQuestionsLoader {
             read(context, "uat/uat_verbal_reasoning.json", "aau_uat_verbal", "uat_verbal")
 
     private fun read(context: Context, file: String, id: String, subjectId: String): List<ExamQuestion> {
-        val rows = JSONArray(context.assets.open(file).bufferedReader().use { it.readText() })
+        val rows = JSONArray(SecureAssets.open(context, file).bufferedReader().use { it.readText() })
         return List(rows.length()) { i ->
             val row = rows.getJSONObject(i)
             ExamQuestion(

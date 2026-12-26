@@ -1,3 +1,10 @@
+import com.android.build.api.variant.BuildConfigField
+import java.security.SecureRandom
+import java.util.zip.GZIPOutputStream
+import javax.crypto.Cipher
+import javax.crypto.CipherOutputStream
+import javax.crypto.spec.IvParameterSpec
+import javax.crypto.spec.SecretKeySpec
 
 plugins {
   alias(libs.plugins.android.application)
@@ -14,8 +21,8 @@ android {
     applicationId = "com.aistudio.tinat.studyapp"
     minSdk = 24
     targetSdk = 36
-    versionCode = 21
-    versionName = "3.0"
+    versionCode = 22
+    versionName = "3.1"
 
     testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
   }
@@ -57,7 +64,28 @@ android {
     compose = true
     buildConfig = true
   }
+  androidResources {
+    // Only the locked copies (.enc) go into the app
+    ignoreAssetsPatterns.add("!*.json")
+  }
   testOptions { unitTests { isIncludeAndroidResources = true } }
+}
+
+androidComponents {
+  onVariants { variant ->
+    // This repository can be read by others, so a release makes a new key each time and no key is ever saved here
+    fun part() = ByteArray(32).also { if (variant.buildType == "release") SecureRandom().nextBytes(it) }.joinToString("") { "%02x".format(it) }
+    val a = part()
+    val b = part()
+    variant.buildConfigFields?.put("PART_A", BuildConfigField("String", "\"$a\"", null))
+    variant.buildConfigFields?.put("PART_B", BuildConfigField("String", "\"$b\"", null))
+    val lock = tasks.register<LockContentTask>("lock${variant.name.replaceFirstChar(Char::uppercase)}Content") {
+      partA.set(a)
+      partB.set(b)
+      assets.set(layout.projectDirectory.dir("src/main/assets"))
+    }
+    variant.sources.assets?.addGeneratedSourceDirectory(lock, LockContentTask::locked)
+  }
 }
 
 // Some unused dependencies are commented out below instead of being removed.
@@ -112,3 +140,27 @@ dependencies {
   "ksp"(libs.moshi.kotlin.codegen)
 }
 
+/** Locks the lessons for the app file. SecureAssets.kt opens them again. */
+abstract class LockContentTask : DefaultTask() {
+  @get:Input abstract val partA: Property<String>
+  @get:Input abstract val partB: Property<String>
+  @get:InputDirectory @get:PathSensitive(PathSensitivity.RELATIVE) abstract val assets: DirectoryProperty
+  @get:OutputDirectory abstract val locked: DirectoryProperty
+
+  @TaskAction
+  fun lock() {
+    fun bytes(hex: String) = hex.chunked(2).map { it.toInt(16) }
+    val key = SecretKeySpec(bytes(partA.get()).zip(bytes(partB.get())) { a, b -> (a xor b).toByte() }.toByteArray(), "AES")
+    val from = assets.get().asFile
+    val to = locked.get().asFile
+    to.deleteRecursively()
+    from.walkTopDown().filter { it.extension == "json" }.forEach { file ->
+      val start = ByteArray(16).also(SecureRandom()::nextBytes)
+      val cipher = Cipher.getInstance("AES/CTR/NoPadding").apply { init(Cipher.ENCRYPT_MODE, key, IvParameterSpec(start)) }
+      val out = to.resolve(file.relativeTo(from).path + ".enc").apply { parentFile.mkdirs() }.outputStream()
+      out.write(start)
+      // Locked bytes cannot be made smaller, so they are zipped first
+      GZIPOutputStream(CipherOutputStream(out, cipher)).use { zip -> file.inputStream().use { it.copyTo(zip) } }
+    }
+  }
+}

@@ -18,7 +18,7 @@ object LessonFiles {
     @Volatile private var index: Map<String, List<String>>? = null
 
     fun setsBySubject(context: Context): Map<String, List<String>> = index ?: run {
-        val json = JSONObject(context.assets.open("lessons/index.json").bufferedReader().use { it.readText() })
+        val json = JSONObject(SecureAssets.open(context, "lessons/index.json").bufferedReader().use { it.readText() })
         json.keys().asSequence().associateWith { id -> json.getJSONArray(id).let { sets -> List(sets.length(), sets::getString) } }
     }.also { index = it }
 
@@ -29,7 +29,7 @@ object LessonFiles {
         for (set in setsBySubject(context)[subjectId].orEmpty()) {
             // The social stream has its own copy of the Grade 9-12 maths and English lessons
             val prefix = if (set.startsWith("Grade") && subjectId.startsWith("euee_soc_") && setsBySubject(context).any { (id, sets) -> id.startsWith("euee_nat_") && set in sets }) "soc_" else ""
-            JsonReader(context.assets.open("lessons/$set.json").bufferedReader()).use { reader ->
+            JsonReader(SecureAssets.open(context, "lessons/$set.json").bufferedReader()).use { reader ->
                 var level = ""
                 var cardLevel = ""
                 reader.beginObject()
