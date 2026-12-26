@@ -1,5 +1,6 @@
 package com.example.ui.screens
 
+import androidx.compose.material3.Icon
 import androidx.compose.material.icons.filled.Explore
 import com.example.ui.components.LocalThemeWave
 import com.example.ui.components.pressBounce
@@ -105,10 +106,10 @@ fun ProfileScreen(viewModel: StudyViewModel) {
         item { SectionHeading(t("settings_app"), Modifier.padding(top = 16.dp)) }
         item {
             GlassCard(Modifier.fillMaxWidth()) {
-                Column {
+                Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     SettingRow(t("profile_language"), languageOptions.firstOrNull { it.first == lang }?.second, Icons.Default.Language, "profile_language") { choosesLanguage = true }
                     Row(
-                        Modifier.fillMaxWidth().toggleable(isDark, role = Role.Switch) { wave { viewModel.setDarkTheme(it) } }.heightIn(min = 64.dp).padding(horizontal = 16.dp, vertical = 8.dp).testTag("profile_dark"),
+                        Modifier.fillMaxWidth().buttonFace().toggleable(isDark, role = Role.Switch) { wave { viewModel.setDarkTheme(it) } }.heightIn(min = 64.dp).padding(horizontal = 16.dp, vertical = 8.dp).testTag("profile_dark"),
                         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp)
                     ) {
                         RowIcon(Icons.Default.DarkMode)
@@ -121,7 +122,7 @@ fun ProfileScreen(viewModel: StudyViewModel) {
         item { SectionHeading(t("settings_study"), Modifier.padding(top = 16.dp)) }
         item {
             GlassCard(Modifier.fillMaxWidth()) {
-                Column {
+                Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     SettingRow(t("tool_package"), null, Icons.Default.SwapHoriz, "profile_change_package") { viewModel.resetEnrollment() }
                     SettingRow(t("profile_answers"), null, Icons.Default.Tune, "edit_onboarding_preferences_button") { viewModel.restartOnboarding() }
                 }
@@ -130,7 +131,7 @@ fun ProfileScreen(viewModel: StudyViewModel) {
         item { SectionHeading(t("settings_about"), Modifier.padding(top = 16.dp)) }
         item {
             GlassCard(Modifier.fillMaxWidth()) {
-                SettingRow(t("tour_again"), t("tour_again_note"), Icons.Default.Explore, "profile_tour", viewModel::showTourAgain)
+                Box(Modifier.padding(12.dp)) { SettingRow(t("tour_again"), t("tour_again_note"), Icons.Default.Explore, "profile_tour", viewModel::showTourAgain) }
             }
         }
         item { LegalLinksFooter(currentLang = lang, screenTagPrefix = "profile") }
@@ -153,7 +154,7 @@ private fun packageName(packageId: String, t: (String) -> String): String = when
 @Composable
 private fun SettingRow(title: String, note: String?, icon: ImageVector, tag: String, onClick: () -> Unit) {
     Row(
-        Modifier.fillMaxWidth().pressBounce().clickable(role = Role.Button, onClick = onClick).heightIn(min = 64.dp).padding(horizontal = 16.dp, vertical = 8.dp).testTag(tag),
+        Modifier.fillMaxWidth().pressBounce().focusRing().buttonFace().clickable(role = Role.Button, onClick = onClick).heightIn(min = 56.dp).padding(horizontal = 16.dp, vertical = 8.dp).testTag(tag),
         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp)
     ) {
         RowIcon(icon)
@@ -161,6 +162,7 @@ private fun SettingRow(title: String, note: String?, icon: ImageVector, tag: Str
             Text(title, style = MaterialTheme.typography.bodyLarge.copy(fontWeight = FontWeight.SemiBold), color = MaterialTheme.colorScheme.onSurface)
             if (note != null) Text(note, style = MaterialTheme.typography.bodyMedium, color = mutedText)
         }
+        Icon(Icons.Default.ChevronRight, contentDescription = null, tint = mutedText)
     }
 }
 

@@ -276,7 +276,7 @@ fun Picker(title: String, options: List<PickerOption>, chosen: String, tag: Stri
         modifier.focusRing(LabelShape).clip(LabelShape).clickable(role = Role.DropdownList, onClickLabel = title) { isOpen = true }
             .onGloballyPositioned { place = it.boundsInWindow() }
             .heightIn(min = 48.dp).padding(vertical = 4.dp)
-            .border(1.dp, lineColor, LabelShape).padding(start = 12.dp, end = 4.dp).testTag(tag),
+            .border(1.dp, controlLine, LabelShape).padding(start = 12.dp, end = 4.dp).testTag(tag),
         verticalAlignment = Alignment.CenterVertically
     ) {
         Text(
@@ -345,8 +345,8 @@ fun FoldingTitle(
 ) {
     val turn by animateFloatAsState(if (isOpen) 180f else 0f, tween(200), label = "fold")
     Row(
-        Modifier.fillMaxWidth().focusRing().clip(ControlShape).clickable(role = Role.Button, onClick = onToggle).heightIn(min = 48.dp).testTag(tag)
-            .semantics { heading(); stateDescription = stateLabel },
+        Modifier.fillMaxWidth().focusRing().buttonFace().clickable(role = Role.Button, onClick = onToggle).heightIn(min = 48.dp).testTag(tag)
+            .semantics { heading(); stateDescription = stateLabel }.padding(horizontal = 16.dp, vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(8.dp)
     ) {
@@ -388,7 +388,7 @@ fun Modifier.underStatusBar(color: Color, isClear: Boolean = false): Modifier {
 @Composable
 fun FoldingQuestion(text: String, isOpen: Boolean, stateLabel: String, tag: String, onToggle: () -> Unit) {
     Row(
-        Modifier.fillMaxWidth().focusRing().clip(ControlShape).clickable(role = Role.Button, onClick = onToggle).heightIn(min = 48.dp).testTag(tag),
+        Modifier.fillMaxWidth().focusRing().buttonFace().clickable(role = Role.Button, onClick = onToggle).heightIn(min = 48.dp).testTag(tag).padding(horizontal = 16.dp, vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)
     ) {
         Text(text, style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))

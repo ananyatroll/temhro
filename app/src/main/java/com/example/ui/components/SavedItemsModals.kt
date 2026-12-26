@@ -1,5 +1,7 @@
 package com.example.ui.components
 
+import com.example.ui.theme.LabelShape
+import androidx.compose.foundation.border
 import androidx.compose.ui.window.SecureFlagPolicy
 import com.example.ui.theme.tabular
 import androidx.compose.animation.animateContentSize
@@ -148,7 +150,7 @@ private fun <T> SavedList(rows: List<Pair<StudySubject, T>>, emptyText: String, 
 @Composable
 private fun HoldCard(t: (String) -> String, onTap: () -> Unit, onRemove: () -> Unit, content: @Composable () -> Unit) {
     var holds by remember { mutableStateOf(false) }
-    Surface(color = Color.Transparent, modifier = Modifier.hairline(0.dp).focusRing(CardShape).tapOrHold(t("more_actions"), onHold = { holds = true }, onTap = onTap)) {
+    Surface(color = Color.Transparent, modifier = Modifier.padding(vertical = 4.dp).focusRing().buttonFace().tapOrHold(t("more_actions"), onHold = { holds = true }, onTap = onTap)) {
         content()
         ContextMenu(
             holds, { holds = false },
@@ -173,7 +175,7 @@ fun SavedNotesDialog(viewModel: StudyViewModel, onDismiss: () -> Unit, onSelectN
             fun open() { onSelectNote(note); onDismiss() }
             fun unsave() = viewModel.unsave { viewModel.toggleSaveNote(note.id) }
             HoldCard(::t, onTap = ::open, onRemove = ::unsave) {
-                Row(Modifier.fillMaxWidth().padding(vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+                Row(Modifier.fillMaxWidth().padding(start = 16.dp, end = 4.dp, top = 8.dp, bottom = 8.dp), verticalAlignment = Alignment.CenterVertically) {
                     Column(Modifier.weight(1f)) {
                         Text(note.title, style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold), color = MaterialTheme.colorScheme.onSurface)
                         Text(
@@ -285,7 +287,7 @@ private fun SavedAnswerCard(
                     if (isOpen) closeLabel else openLabel,
                     style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.Bold),
                     color = accentText,
-                    modifier = Modifier.padding(top = 8.dp)
+                    modifier = Modifier.padding(top = 12.dp).border(1.dp, controlLine, LabelShape).padding(horizontal = 12.dp, vertical = 8.dp)
                 )
             }
         }
@@ -302,7 +304,7 @@ fun SavedTextbookPages(viewModel: StudyViewModel, onDismiss: () -> Unit) {
             fun open() = viewModel.openSavedTextbookPage(subject, saved.edition.fileName, saved.page)
             fun unsave() = viewModel.unsave { viewModel.toggleSaveTextbookBookmark(saved.edition.fileName, saved.page) }
             HoldCard(::t, onTap = ::open, onRemove = ::unsave) {
-                Row(Modifier.fillMaxWidth().padding(vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+                Row(Modifier.fillMaxWidth().padding(start = 16.dp, end = 4.dp, top = 8.dp, bottom = 8.dp), verticalAlignment = Alignment.CenterVertically) {
                     Column(Modifier.weight(1f)) {
                         Text(
                             t("book_page").replace("{n}", "${saved.page}"),

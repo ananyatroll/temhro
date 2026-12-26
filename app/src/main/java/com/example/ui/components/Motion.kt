@@ -1,5 +1,6 @@
 package com.example.ui.components
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.animation.scaleOut
 import androidx.compose.animation.scaleIn
@@ -150,7 +151,7 @@ fun UndoBar(offer: UndoOffer?, t: (String) -> String, onUndo: () -> Unit, onExpi
                     t(last?.messageKey ?: "undo_deleted"), style = MaterialTheme.typography.bodyLarge,
                     modifier = Modifier.weight(1f).semantics { liveRegion = LiveRegionMode.Polite }
                 )
-                TextButton(onClick = onUndo, modifier = Modifier.heightIn(min = 48.dp).testTag("undo")) {
+                TextButton(onClick = onUndo, shape = ControlShape, border = BorderStroke(1.dp, Color(0xFF6EE7B7)), modifier = Modifier.heightIn(min = 48.dp).testTag("undo")) {
                     Text(t("btn_undo"), style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold), color = Color(0xFF6EE7B7))
                 }
             }

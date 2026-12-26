@@ -15,7 +15,6 @@ import kotlinx.coroutines.withContext
 import com.example.ui.components.LocalThemeWave
 import com.example.ui.components.pressBounce
 import com.example.ui.components.Crumb
-import com.example.ui.components.hairline
 import androidx.compose.ui.semantics.Role
 import com.example.ui.components.SwapIcon
 import com.example.ui.components.Reveal
@@ -1196,7 +1195,7 @@ fun OfficialTextbookScreen(subject: StudySubject, onClose: () -> Unit, viewModel
             if (missing.size > 1) {
                 TextButton(
                     onClick = { viewModel.downloadBooks(missing) },
-                    enabled = download == null,
+                    enabled = download == null, shape = ControlShape, border = BorderStroke(1.dp, if (download == null) controlLine else lineColor),
                     colors = ButtonDefaults.textButtonColors(contentColor = accentText),
                     modifier = Modifier.testTag("books_download_all")
                 ) {
@@ -1270,10 +1269,10 @@ fun OfficialTextbookScreen(subject: StudySubject, onClose: () -> Unit, viewModel
             if (units.isEmpty()) item { EmptyStudyPage(t("books_no_match"), Icons.Default.Search, action = t("btn_clear_search")) { search = "" } }
             items(units) { unit ->
                 val isOpen = openUnit == unit
-                Box(Modifier.hairline(56.dp)) {
+                Box(Modifier.padding(horizontal = 16.dp, vertical = 4.dp)) {
                     Column {
                         Row(
-                            Modifier.fillMaxWidth().pressBounce().focusRing().clickable(role = Role.Button) { openUnit = if (isOpen) null else unit }.heightIn(min = 56.dp).padding(horizontal = 16.dp, vertical = 8.dp),
+                            Modifier.fillMaxWidth().pressBounce().focusRing().buttonFace().clickable(role = Role.Button) { openUnit = if (isOpen) null else unit }.heightIn(min = 56.dp).padding(horizontal = 16.dp, vertical = 8.dp),
                             verticalAlignment = Alignment.CenterVertically,
                             horizontalArrangement = Arrangement.spacedBy(16.dp)
                         ) {
@@ -1287,7 +1286,7 @@ fun OfficialTextbookScreen(subject: StudySubject, onClose: () -> Unit, viewModel
                             SwapIcon(if (isOpen) Icons.Default.ExpandLess else Icons.Default.ExpandMore, null, mutedText)
                         }
                         Reveal(isOpen) {
-                            Column(Modifier.padding(start = 56.dp, end = 16.dp, bottom = 16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                            Column(Modifier.padding(start = 24.dp, end = 16.dp, top = 12.dp, bottom = 16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                                 Text(unit.summary, style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurface)
                                 unit.keyTopics.forEach { topic ->
                                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -1296,7 +1295,7 @@ fun OfficialTextbookScreen(subject: StudySubject, onClose: () -> Unit, viewModel
                                     }
                                 }
                                 if (isDownloaded) {
-                                    TextButton(onClick = { read(unit.pageStart) }) { Text(t("books_open_unit"), color = accentText, fontWeight = FontWeight.Bold) }
+                                    OutlineButton(t("books_open_unit"), Icons.Default.AutoStories, "book_open_unit") { read(unit.pageStart) }
                                 }
                             }
                         }
@@ -1432,7 +1431,7 @@ fun InAppPdfTextbookReader(
                             modifier = Modifier.weight(1f).padding(horizontal = 8.dp),
                             colors = SliderDefaults.colors(thumbColor = barColor, activeTrackColor = barColor, inactiveTrackColor = lineColor)
                         )
-                        Box(Modifier.heightIn(min = 48.dp).clip(LabelShape).clickable(role = Role.Button) { showJumpDialog = true }.padding(horizontal = 8.dp).testTag("book_jump"), contentAlignment = Alignment.Center) {
+                        Box(Modifier.heightIn(min = 48.dp).buttonFace().clickable(role = Role.Button) { showJumpDialog = true }.padding(horizontal = 8.dp).testTag("book_jump"), contentAlignment = Alignment.Center) {
                             Text("${sliding ?: currentPage} / $totalPages", style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.Bold), color = textColor)
                         }
                         IconAction(Icons.Default.ChevronRight, t("btn_next"), modifier = Modifier.testTag("book_next"), enabled = currentPage < totalPages) { currentPage += 1 }

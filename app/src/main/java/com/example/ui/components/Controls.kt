@@ -1,5 +1,6 @@
 package com.example.ui.components
 
+import androidx.compose.material.icons.filled.ChevronRight
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.ui.text.input.TextFieldValue
@@ -218,7 +219,7 @@ fun OutlineButton(label: String, icon: ImageVector?, tag: String, modifier: Modi
 /** The way out of a popup, or an action that matters less. */
 @Composable
 fun QuietButton(label: String, tag: String, modifier: Modifier = Modifier, isDanger: Boolean = false, onClick: () -> Unit) {
-    TextButton(onClick = onClick, shape = ControlShape, contentPadding = buttonPadding, modifier = modifier.focusRing().heightIn(min = 48.dp).testTag(tag)) {
+    TextButton(onClick = onClick, shape = ControlShape, border = BorderStroke(1.dp, if (isDanger) dangerText else controlLine), contentPadding = buttonPadding, modifier = modifier.focusRing().heightIn(min = 48.dp).testTag(tag)) {
         OneLineText(label, MaterialTheme.typography.titleMedium, color = if (isDanger) dangerText else MaterialTheme.colorScheme.onSurface)
     }
 }
@@ -293,22 +294,20 @@ fun Labelled(label: String, modifier: Modifier = Modifier, content: @Composable 
     }
 }
 
-/** A thin line under a row that has no box, starting where the words start. */
+/** The outline that says: this can be pressed. For everything that opens something and is not a filled button. */
 @Composable
-fun Modifier.hairline(start: Dp): Modifier {
-    val color = lineColor
-    return drawBehind { drawLine(color, Offset(start.toPx(), size.height), Offset(size.width - (if (start > 0.dp) 16.dp else 0.dp).toPx(), size.height), 1.dp.toPx()) }
-}
+fun Modifier.buttonFace(enabled: Boolean = true): Modifier =
+    clip(ControlShape).background(controlColor).border(1.dp, if (enabled) controlLine else lineColor, ControlShape)
 
-/** One line of a list: what it is, a note under it, and at the end a count or a sign. No box of its own. */
+/** One line of a list: what it is, a note under it, and at the end a count or a sign. It is a button and looks like one. */
 @Composable
 fun ListRow(
     title: String, note: String?, tag: String, onClick: () -> Unit, modifier: Modifier = Modifier, enabled: Boolean = true, isMuted: Boolean = !enabled, side: Dp = 16.dp,
-    start: @Composable () -> Unit, end: @Composable () -> Unit = {}
+    start: @Composable () -> Unit, end: (@Composable () -> Unit)? = null
 ) {
     Row(
-        modifier.fillMaxWidth().then(if (enabled) Modifier.pressBounce(0.97f, stiffness = Spring.StiffnessMedium) else Modifier).focusRing().then(if (side == 0.dp) Modifier.clip(ControlShape) else Modifier).clickable(enabled, role = Role.Button, onClick = onClick)
-            .heightIn(min = 64.dp).padding(horizontal = side, vertical = 8.dp).testTag(tag),
+        modifier.fillMaxWidth().padding(horizontal = side, vertical = 4.dp).then(if (enabled) Modifier.pressBounce(0.97f, stiffness = Spring.StiffnessMedium) else Modifier).focusRing().buttonFace(enabled)
+            .clickable(enabled, role = Role.Button, onClick = onClick).heightIn(min = 56.dp).padding(horizontal = 16.dp, vertical = 8.dp).testTag(tag),
         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp)
     ) {
         start()
@@ -316,7 +315,7 @@ fun ListRow(
             Text(title, style = MaterialTheme.typography.titleMedium, color = if (isMuted) mutedText else MaterialTheme.colorScheme.onSurface)
             if (!note.isNullOrBlank()) Text(note, style = MaterialTheme.typography.bodyMedium, color = mutedText)
         }
-        end()
+        if (end != null) end() else if (enabled) Icon(Icons.Default.ChevronRight, contentDescription = null, tint = mutedText)
     }
 }
 

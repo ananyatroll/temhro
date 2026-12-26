@@ -1,5 +1,8 @@
 package com.example.ui.screens
 
+import androidx.compose.material.icons.filled.ChevronRight
+import com.example.ui.theme.ControlShape
+import com.example.ui.components.controlLine
 import com.example.ui.components.GlassCard
 import androidx.compose.runtime.saveable.rememberSaveable
 import com.example.ui.components.PageTour
@@ -142,7 +145,7 @@ private fun FlashcardSubjects(subjects: List<StudySubject>, viewModel: StudyView
                             }
                         },
                         start = { CourseIcon(subject.name, size = 48.dp, isLocked = locked) }
-                    ) { if (locked) Icon(Icons.Default.Lock, contentDescription = t("badge_premium_locked"), tint = mutedText) }
+                    ) { if (locked) Icon(Icons.Default.Lock, contentDescription = t("badge_premium_locked"), tint = mutedText) else if (!isEmpty) Icon(Icons.Default.ChevronRight, contentDescription = null, tint = mutedText) }
                 }
             }
         }
@@ -263,7 +266,7 @@ private fun FlashcardDeck(subject: StudySubject, viewModel: StudyViewModel) {
                 modifier = Modifier.weight(1f)
             )
             if ((content?.notes ?: 0) > 0) {
-                TextButton(onClick = {
+                TextButton(shape = ControlShape, border = BorderStroke(1.dp, controlLine), onClick = {
                     viewModel.navigateToSourceNote(subject.id, card.gradeLevel, unitOf(card).orEmpty())
                 }) { Text(t("cards_open_note"), color = MaterialTheme.colorScheme.onSurface) }
             }

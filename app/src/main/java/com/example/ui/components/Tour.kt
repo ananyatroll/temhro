@@ -1,5 +1,6 @@
 package com.example.ui.components
 
+import androidx.compose.foundation.BorderStroke
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.coroutineScope
 import androidx.compose.ui.graphics.graphicsLayer
@@ -303,7 +304,7 @@ private fun SpotTour(steps: List<String>, index: Int, viewModel: StudyViewModel,
                 }
                 val isLast = index == steps.lastIndex
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    if (!isLast) TextButton(onClick = onEnd, shape = ControlShape, modifier = Modifier.heightIn(min = 48.dp).testTag("tour_skip")) {
+                    if (!isLast) TextButton(onClick = onEnd, shape = ControlShape, border = BorderStroke(1.dp, controlLine), modifier = Modifier.heightIn(min = 48.dp).testTag("tour_skip")) {
                         Text(t("tour_skip"), style = MaterialTheme.typography.titleMedium, color = accentText)
                     }
                     Spacer(Modifier.weight(1f))

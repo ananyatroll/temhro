@@ -226,7 +226,7 @@ private fun HomeHeader(viewModel: StudyViewModel, name: String, packageId: Strin
     // On a small phone, or with big letters, everything keeps its full size and only the gaps and the words go
     val isNarrow = LocalConfiguration.current.screenWidthDp / LocalDensity.current.fontScale < 400f
     Column(Modifier.padding(bottom = 8.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
-        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(if (isNarrow) 0.dp else 8.dp)) {
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(if (isNarrow) 4.dp else 8.dp)) {
             Row(
                 Modifier.offset(x = (-8).dp).focusRing().clip(ControlShape).clickable(role = Role.Button, onClick = viewModel::openToolsSidebar).height(48.dp).tourSpot("menu").padding(horizontal = 8.dp).testTag("tools_sidebar_toggle"),
                 verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)
@@ -276,7 +276,7 @@ fun packageTitleKey(packageId: String): String = when (ProductCatalog.familyOf(p
 
 @Composable
 fun HeaderPill(tag: String, onClick: () -> Unit, modifier: Modifier = Modifier, content: @Composable RowScope.() -> Unit) {
-    Surface(onClick = onClick, shape = ControlShape, color = Color.Transparent, modifier = modifier.focusRing().testTag(tag)) {
+    Surface(onClick = onClick, shape = ControlShape, color = controlColor, border = cardBorder, modifier = modifier.focusRing().testTag(tag)) {
         Row(
             Modifier.height(48.dp).widthIn(min = 48.dp).padding(horizontal = 8.dp), verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(4.dp, Alignment.CenterHorizontally), content = content

@@ -1,7 +1,8 @@
 package com.example.ui.screens
 
+import androidx.compose.material.icons.filled.ChevronRight
+import com.example.ui.components.buttonFace
 import com.example.ui.components.pressBounce
-import com.example.ui.components.hairline
 import androidx.compose.ui.semantics.Role
 import com.example.ui.components.ListRow
 import com.example.ui.components.UnderlineTabs
@@ -165,12 +166,12 @@ fun SyllabusNotesTableOfContents(viewModel: StudyViewModel, onDismiss: () -> Uni
                 val single = chapter.notes.size == 1
                 val isOpen = openChapter == chapter.number
                 val readHere = chapter.notes.count { it.id in readIds }
-                Box(Modifier.hairline(56.dp)) {
+                Box(Modifier.padding(horizontal = 16.dp, vertical = 4.dp)) {
                     Column {
                         Row(
                             Modifier
                                 .fillMaxWidth()
-                                .pressBounce().focusRing().clickable(role = Role.Button) { if (single) open(chapter.notes.first()) else openChapter = if (isOpen) null else chapter.number }
+                                .pressBounce().focusRing().buttonFace().clickable(role = Role.Button) { if (single) open(chapter.notes.first()) else openChapter = if (isOpen) null else chapter.number }
                                 .heightIn(min = 56.dp).padding(horizontal = 16.dp, vertical = 8.dp),
                             verticalAlignment = Alignment.CenterVertically,
                             horizontalArrangement = Arrangement.spacedBy(16.dp)
@@ -187,12 +188,12 @@ fun SyllabusNotesTableOfContents(viewModel: StudyViewModel, onDismiss: () -> Uni
                                     )
                                 }
                             }
-                            if (!single) SwapIcon(if (isOpen) Icons.Default.ExpandLess else Icons.Default.ExpandMore, null, mutedText)
+                            SwapIcon(if (single) Icons.Default.ChevronRight else if (isOpen) Icons.Default.ExpandLess else Icons.Default.ExpandMore, null, mutedText)
                         }
-                        Reveal(isOpen && !single) { Column {
+                        Reveal(isOpen && !single) { Column(Modifier.padding(start = 24.dp, top = 8.dp, bottom = 8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                             chapter.notes.forEach { note ->
                                 Row(
-                                    Modifier.fillMaxWidth().clickable { open(note) }.heightIn(min = 48.dp).padding(start = 56.dp, end = 16.dp, top = 8.dp, bottom = 8.dp),
+                                    Modifier.fillMaxWidth().focusRing().buttonFace().clickable(role = Role.Button) { open(note) }.heightIn(min = 48.dp).padding(horizontal = 16.dp, vertical = 8.dp),
                                     verticalAlignment = Alignment.CenterVertically
                                 ) {
                                     Text(note.title, style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurface, modifier = Modifier.weight(1f))

@@ -1,5 +1,6 @@
 package com.example.ui.screens
 
+import com.example.ui.components.buttonFace
 import com.example.ui.components.LocalOnSurface
 import com.example.ui.components.glassLight
 import com.example.ui.components.glass
@@ -166,7 +167,7 @@ private fun IncludedCourses(courses: List<String>, t: (String) -> String) {
     var isOpen by rememberSaveable { mutableStateOf(false) }
     Column(Modifier.padding(top = 8.dp)) {
         Row(
-            Modifier.fillMaxWidth().clip(ControlShape).clickable(role = Role.Button) { isOpen = !isOpen }.heightIn(min = 48.dp).testTag("payment_included"),
+            Modifier.fillMaxWidth().buttonFace().clickable(role = Role.Button) { isOpen = !isOpen }.heightIn(min = 48.dp).testTag("payment_included").padding(horizontal = 16.dp, vertical = 8.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
             Text(
@@ -176,7 +177,7 @@ private fun IncludedCourses(courses: List<String>, t: (String) -> String) {
             SwapIcon(if (isOpen) Icons.Default.ExpandLess else Icons.Default.ExpandMore, t(if (isOpen) "fold_open" else "fold_closed"), accentText)
         }
         Reveal(isOpen) {
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Column(Modifier.padding(start = 16.dp, end = 16.dp, top = 12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 courses.forEach { course ->
                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
                         CourseIcon(course, size = 36.dp)

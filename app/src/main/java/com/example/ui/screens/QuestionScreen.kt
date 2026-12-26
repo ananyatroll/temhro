@@ -1,5 +1,8 @@
 package com.example.ui.screens
 
+import androidx.compose.foundation.BorderStroke
+import com.example.ui.theme.ControlShape
+import com.example.ui.components.controlLine
 import androidx.compose.foundation.layout.defaultMinSize
 import com.example.ui.components.PageTour
 import com.example.ui.components.tourSpot
@@ -299,7 +302,7 @@ fun QuestionsArena(
             // Some subjects have hundreds of questions, so a student can stop at any time
             if (mode == "practice" && index < totalQuestions - 1 && selectedAnswers.isNotEmpty()) {
                 TextButton(
-                    onClick = onSubmit,
+                    onClick = onSubmit, shape = ControlShape, border = BorderStroke(1.dp, controlLine),
                     colors = ButtonDefaults.textButtonColors(contentColor = accentText),
                     modifier = Modifier.testTag("question_finish")
                 ) { Text(t("btn_finish"), fontWeight = FontWeight.Bold) }
