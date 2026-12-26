@@ -9,6 +9,8 @@ import com.example.ui.components.controlLine
 import androidx.compose.foundation.layout.defaultMinSize
 import com.example.ui.components.PageTour
 import com.example.ui.components.tourSpot
+import com.example.ui.components.tourTries
+import com.example.ui.components.TourPlay
 import com.example.ui.components.focusRing
 import com.example.ui.theme.tabular
 import com.example.data.examSeconds
@@ -93,6 +95,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.snapshotFlow
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.withTimeoutOrNull
 import androidx.compose.ui.Alignment
@@ -250,6 +253,17 @@ fun QuestionsArena(
     val look = packageLook(subject.packageId)
     val chosen = selectedAnswers[question?.id]
     val flags by viewModel.examFlags.collectAsState()
+    var tourStop by remember { mutableStateOf<String?>(null) }
+    // The tour gives an answer for show; it does not count and is gone after the stop
+    var triedAnswer by remember { mutableStateOf(false) }
+    TourPlay(tourStop, "question_answer") {
+        try {
+            triedAnswer = true
+            delay(2_400)
+        } finally {
+            triedAnswer = false
+        }
+    }
     var showsOverview by rememberSaveable { mutableStateOf(false) }
     var asksToHandIn by rememberSaveable { mutableStateOf(false) }
 
@@ -299,7 +313,7 @@ fun QuestionsArena(
                     color = if (timerSeconds < 300) dangerText else MaterialTheme.colorScheme.onSurface,
                     modifier = Modifier.tourSpot("exam_clock").padding(horizontal = 8.dp).testTag("exam_clock")
                 )
-                val isFlagged = question.id in flags
+                val isFlagged = (question.id in flags) != tourTries(tourStop, "exam_flag")
                 IconAction(if (isFlagged) Icons.Default.Flag else Icons.Default.OutlinedFlag, t(if (isFlagged) "exam_unflag" else "exam_flag"), Modifier.tourSpot("exam_flag").testTag("exam_flag"), tint = if (isFlagged) dangerText else Color.Unspecified) { viewModel.toggleExamFlag(question.id) }
                 IconAction(Icons.Default.GridView, t("exam_overview"), Modifier.tourSpot("exam_overview").testTag("exam_overview")) { showsOverview = true }
             }
@@ -312,7 +326,7 @@ fun QuestionsArena(
                 ) { Text(t("btn_finish"), fontWeight = FontWeight.Bold) }
             }
             if (question != null && !isExam) {
-                val isSaved = question.id in savedQuestions
+                val isSaved = (question.id in savedQuestions) != tourTries(tourStop, "question_save")
                 IconAction(if (isSaved) Icons.Default.Bookmark else Icons.Default.BookmarkBorder, t(if (isSaved) "btn_unsave" else "btn_save"), Modifier.tourSpot("question_save")) { viewModel.toggleSaveQuestion(question.id) }
             }
         }
@@ -352,11 +366,13 @@ fun QuestionsArena(
                     listOf("A" to question.optionA, "B" to question.optionB, "C" to question.optionC, "D" to question.optionD)
                         .filter { it.second.isNotBlank() }
                         .forEach { (letter, text) ->
+                            val isRight = letter.equals(question.correctOption, ignoreCase = true)
+                            val isTried = triedAnswer && chosen == null
                             AnswerRow(
                                 letter = letter,
                                 text = text,
-                                selected = chosen == letter,
-                                result = if (isRevealed) letter.equals(question.correctOption, ignoreCase = true) else null
+                                selected = chosen == letter || (isTried && isRight),
+                                result = if (isRevealed || isTried) isRight else null
                             ) { if (!isRevealed) onSelectOption(question.id, letter) }
                         }
                 }
@@ -399,8 +415,8 @@ fun QuestionsArena(
         }
     }
     if (question != null) when (mode) {
-        "practice" -> PageTour(viewModel, "practice", listOf("question_answer", "question_save", "question_next"))
-        "exam" -> PageTour(viewModel, "exam", listOf("exam_clock", "exam_flag", "exam_overview"), onEnd = viewModel::restartExamClock)
+        "practice" -> PageTour(viewModel, "practice", listOf("question_answer", "question_save", "question_next")) { tourStop = it }
+        "exam" -> PageTour(viewModel, "exam", listOf("exam_clock", "exam_flag", "exam_overview"), onEnd = viewModel::restartExamClock) { tourStop = it }
     }
 }
 

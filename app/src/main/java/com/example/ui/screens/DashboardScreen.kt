@@ -7,6 +7,8 @@ import com.example.ui.StreakPage
 import kotlinx.coroutines.flow.first
 import com.example.ui.components.LocalThemeWave
 import com.example.ui.components.tourSpot
+import com.example.ui.components.TourPlay
+import com.example.ui.components.TourTheme
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.clickable
 import androidx.compose.ui.semantics.Role
@@ -224,6 +226,18 @@ private fun HomeHeader(viewModel: StudyViewModel, name: String, packageId: Strin
     val isDark by viewModel.isDarkTheme.collectAsState()
     val wave = LocalThemeWave.current
     var choosesLanguage by remember { mutableStateOf(false) }
+    val tourStop = viewModel.tour.collectAsState().value?.step
+    TourTheme(tourStop, "theme", viewModel)
+    // Set without saving: the page is in another language for a moment and then in the student's own again
+    TourPlay(tourStop, "language") {
+        val own = viewModel.currentLanguage.value
+        try {
+            viewModel.currentLanguage.value = if (own == "am") "en" else "am"
+            delay(2_000)
+        } finally {
+            viewModel.currentLanguage.value = own
+        }
+    }
     // On a small phone, or with big letters, everything keeps its full size and only the gaps and the words go
     val isNarrow = LocalConfiguration.current.screenWidthDp / LocalDensity.current.fontScale < 400f
     Column(Modifier.padding(bottom = 8.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {

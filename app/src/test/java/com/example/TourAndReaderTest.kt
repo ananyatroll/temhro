@@ -113,8 +113,13 @@ class TourAndReaderTest {
       visited += step
       if (step in setOf("notes", "exams", "cards", "book")) assertTrue(step, viewModel.showStudyOptionsModal.value)
       if (step in setOf("timer", "calendar", "grades", "calculator", "graph", "saved", "profile")) assertTrue(step, viewModel.isToolsSidebarOpen.value)
+      if (step == "theme") { waitFor { viewModel.isDarkTheme.value }; waitFor { !viewModel.isDarkTheme.value } }
+      if (step == "language") waitFor { viewModel.currentLanguage.value == "am" } // and on to the next stop before it is back
       rule.onNodeWithTag("tour_next").performClick()
     }
+    rule.waitForIdle()
+    assertEquals("en", viewModel.currentLanguage.value)
+    assertFalse(app.getSharedPreferences("offline_study_local_cache", 0).run { contains("user_selected_lang") || contains("user_is_dark_theme") })
     assertEquals(listOf("welcome", "next", "subject", "notes", "exams", "cards", "book", "timer", "calendar", "grades", "calculator", "graph", "saved", "profile", "streak", "theme", "language", "menu"), visited)
     assertFalse(viewModel.showStudyOptionsModal.value || viewModel.isToolsSidebarOpen.value || viewModel.wantsTour.value)
     assertFalse("The tour comes back after a restart", studyViewModel(app).wantsTour.value)

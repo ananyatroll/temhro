@@ -81,6 +81,7 @@ fun ThemeWave(content: @Composable () -> Unit) {
                         wave.snapTo(0f)
                         before = picture
                         phase[0] = WavePhase.Rolling
+                        tourWaveStart?.let { finger[0] = it }
                         change()
                         if (picture != null) wave.animateTo(1f, tween(700, easing = FastOutSlowInEasing))
                     } finally {

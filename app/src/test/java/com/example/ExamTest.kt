@@ -3,6 +3,8 @@ package com.example
 import android.app.Application
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.ui.test.assert
+import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.click
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performTouchInput
@@ -244,6 +246,93 @@ class ExamTest {
     assertEquals(setOf("notes", "mode", "practice", "exam"), StudyViewModel(app).pageToursSeen.value)
     model.showTourAgain()
     assertTrue(model.pageToursSeen.value.isEmpty())
+  }
+
+  /** Every page shows by itself what its buttons do, and afterwards everything is as the student left it. */
+  @Test
+  fun theTourShowsWhatTheButtonsDoAndPutsItBack() {
+    val model = open(withPageTours = true)
+    val saved = app.getSharedPreferences("offline_study_local_cache", 0)
+    fun shows(what: String, isTrue: () -> Boolean) = runCatching { rule.waitFor(20_000) { runCatching(isTrue).getOrDefault(false) } }.onFailure { throw AssertionError("Not shown: $what", it) }
+    fun next() { rule.onNodeWithTag("tour_next").performClick(); rule.waitForIdle() }
+    fun size() = rule.onNodeWithTag("reader_size", useUnmergedTree = true).fetchSemanticsNode().config[androidx.compose.ui.semantics.SemanticsProperties.StateDescription]
+    fun isPaper(id: String) = rule.onNodeWithTag("paper_$id").fetchSemanticsNode().config[androidx.compose.ui.semantics.SemanticsProperties.Selected]
+
+    model.activeSubject.value = model.subjects.value.first { it.id == "biology" }
+    rule.setContent { MyApplicationTheme { ContentPlayView(model) } }
+    rule.waitFor(20_000) { model.activeNotes.value.isNotEmpty() }
+    model.showNotesView.value = true
+    shows("the settings open") { rule.onNodeWithTag("reader_size").assertExists(); true }
+    next()
+    shows("bigger text") { size().removeSuffix("%").toInt() >= 150 }
+    shows("smaller text") { size() == "80%" }
+    shows("the own size again") { size() == "100%" }
+    next()
+    shows("sepia") { isPaper("sepia") }
+    shows("dark") { isPaper("dark") }
+    next() // in the middle of the show
+    assertEquals("", model.readerPaper.value)
+    assertEquals(1f, model.readerTextScale.value)
+    assertFalse(saved.contains("reader_paper") || saved.contains("reader_text_scale"))
+    shows("a saved note") { rule.onNodeWithTag("note_bookmark").assert(androidx.compose.ui.test.hasContentDescription(TranslationManager.get("btn_unsave", "en"))); true }
+    assertTrue(model.savedNotesSet.value.isEmpty())
+    next(); next()
+    model.resetPlayState()
+
+    model.choose()
+    rule.waitFor(10_000) { model.questionGrades.value.isNotEmpty() }
+    model.watch("mode", listOf("mode_choose", "mode_practice", "mode_exam"))
+    tap("practice_mode_select_button")
+    val right by lazy { model.activeQuestions.value[model.currentQuestionIndex.value].correctOption }
+    shows("the right answer") { rule.onNodeWithTag("answer_$right").fetchSemanticsNode().config[androidx.compose.ui.semantics.SemanticsProperties.Selected] }
+    next()
+    assertFalse(rule.onNodeWithTag("answer_$right").fetchSemanticsNode().config[androidx.compose.ui.semantics.SemanticsProperties.Selected])
+    assertTrue(model.userSelectedAnswers.value.isEmpty())
+  }
+
+  @Test
+  fun theTourTurnsAndZoomsTheBookAndPutsItBack() {
+    val model = open(withPageTours = true)
+    val edition = com.example.ui.screens.OfficialTextbookRegistry.booksFor(model.subjects.value.first { it.id == "biology" }).first()
+    java.io.File(app.filesDir, "official_textbooks").apply { mkdirs() }.resolve(edition.fileName).writeText("book")
+    rule.setContent { MyApplicationTheme { com.example.ui.screens.InAppPdfTextbookReader(edition, 5, {}, model) { WhiteBook() } } }
+    fun shows(what: String) = rule.waitFor(20_000) { runCatching { rule.onNodeWithText(what).assertExists() }.isSuccess }
+    fun offers(key: String) = rule.waitFor(20_000) { runCatching { rule.onNodeWithTag("book_zoom").assert(androidx.compose.ui.test.hasContentDescription(TranslationManager.get(key, "en"))) }.isSuccess }
+    shows("6 / 20")
+    shows("5 / 20")
+    rule.onNodeWithTag("tour_next").performClick()
+    offers("book_zoom_out")
+    offers("book_zoom_in")
+    rule.onNodeWithTag("tour_next").performClick()
+    rule.waitFor(20_000) { model.isDarkTheme.value }
+    rule.onNodeWithTag("tour_skip").performClick() // in the middle of the show
+    rule.waitForIdle()
+    assertFalse(model.isDarkTheme.value)
+    assertTrue(model.savedTextbookBookmarksSet.value.isEmpty())
+  }
+
+  private class WhiteBook : com.example.ui.screens.PageSource {
+    override val pageCount = 20
+    override fun widthOf(page: Int) = 100
+    override fun heightOf(page: Int) = 140
+    override fun draw(page: Int, onto: android.graphics.Bitmap, matrix: android.graphics.Matrix) = onto.eraseColor(android.graphics.Color.WHITE)
+    override fun close() {}
+  }
+
+  @Test
+  fun theTourTurnsACardAndComesBackToIt() {
+    val model = open(withPageTours = true)
+    model.activeSubject.value = model.subjects.value.first { it.id == "biology" }
+    model.startFlashcards()
+    rule.setContent { MyApplicationTheme { FlashcardScreen(model) } }
+    rule.waitFor(10_000) { runCatching { rule.onNodeWithTag("tour_next").assertExists() }.isSuccess }
+    rule.onNodeWithTag("tour_next").performClick()
+    rule.waitFor(20_000) { model.isFlashcardFlipped.value }
+    rule.waitFor(20_000) { !model.isFlashcardFlipped.value }
+    rule.onNodeWithTag("tour_next").performClick()
+    rule.waitFor(20_000) { model.currentFlashcardIndex.value == 1 }
+    rule.waitFor(20_000) { model.currentFlashcardIndex.value == 0 }
+    assertTrue(model.cardMasteredSet.value.isEmpty())
   }
 
   @Test

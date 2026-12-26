@@ -4,10 +4,14 @@ import com.example.ui.components.OutlineButton
 import com.example.ui.BookDownload
 import androidx.activity.compose.BackHandler
 import androidx.compose.runtime.saveable.rememberSaveable
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.ensureActive
 import com.example.ui.components.PageTour
 import com.example.ui.components.tourSpot
+import com.example.ui.components.tourTries
+import com.example.ui.components.TourPlay
+import com.example.ui.components.TourTheme
 import com.example.ads.AdManager
 import com.example.data.ProductCatalog
 import kotlinx.coroutines.withContext
@@ -1370,7 +1374,8 @@ fun InAppPdfTextbookReader(
 
     // Reactively observe saved textbook bookmarks so bookmark state updates instantly in UI
     val bookmarkedPagesSet by viewModel.savedTextbookBookmarksSet.collectAsState()
-    val isBookmarked = "${edition.fileName}_$currentPage" in bookmarkedPagesSet
+    var tourStop by remember { mutableStateOf<String?>(null) }
+    val isBookmarked = ("${edition.fileName}_$currentPage" in bookmarkedPagesSet) != tourTries(tourStop, "book_save")
     val editionBookmarks = bookmarkedPagesSet
         .filter { it.startsWith("${edition.fileName}_") }
         .mapNotNull { it.removePrefix("${edition.fileName}_").toIntOrNull() }
@@ -1512,7 +1517,28 @@ fun InAppPdfTextbookReader(
         }
     }
 
-    if (book != null && showsBars) PageTour(viewModel, "book", listOf("book_turn", "book_zoom", "book_dark", "book_list", "book_save"))
+    if (book != null && showsBars) PageTour(viewModel, "book", listOf("book_turn", "book_zoom", "book_dark", "book_list", "book_save")) { tourStop = it }
+    TourPlay(tourStop, "book_turn") {
+        val start = currentPage
+        val next = if (start < totalPages) start + 1 else start - 1
+        try {
+            currentPage = next.coerceAtLeast(1)
+            delay(1_600)
+        } finally {
+            currentPage = start
+        }
+    }
+    TourPlay(tourStop, "book_zoom") {
+        val middle = Offset(zoom.view.width / 2f, zoom.view.height / 2f)
+        try {
+            if (!zoom.isZoomed) zoom.toggleAt(middle)
+            delay(1_300)
+            if (zoom.isZoomed) zoom.toggleAt(middle)
+        } finally {
+            zoom.reset()
+        }
+    }
+    TourTheme(tourStop, "book_dark", viewModel)
 
     // Jump to Page Dialog
     if (showJumpDialog) {

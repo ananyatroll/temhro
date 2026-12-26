@@ -1,5 +1,6 @@
 package com.example.ui.screens
 
+import kotlinx.coroutines.delay
 import com.example.ui.Effects
 import com.example.ui.Effect
 import androidx.compose.ui.platform.LocalView
@@ -10,6 +11,8 @@ import com.example.ui.components.GlassCard
 import androidx.compose.runtime.saveable.rememberSaveable
 import com.example.ui.components.PageTour
 import com.example.ui.components.tourSpot
+import com.example.ui.components.tourTries
+import com.example.ui.components.TourPlay
 import com.example.ads.AdManager
 import com.example.data.unitsInOrder
 import com.example.data.unitKey
@@ -275,7 +278,7 @@ private fun FlashcardDeck(subject: StudySubject, viewModel: StudyViewModel) {
                     viewModel.navigateToSourceNote(subject.id, card.gradeLevel, unitOf(card).orEmpty())
                 }) { Text(t("cards_open_note"), color = MaterialTheme.colorScheme.onSurface) }
             }
-            val isSaved = card.id in savedIds
+            val isSaved = (card.id in savedIds) != tourTries(tourStop, "card_save")
             IconAction(if (isSaved) Icons.Default.Bookmark else Icons.Default.BookmarkBorder, t(if (isSaved) "btn_unsave" else "btn_save"), Modifier.tourSpot("card_save"), tint = if (isSaved) accentText else mutedText) { viewModel.toggleSaveFlashcard(card.id) }
         }
 
@@ -301,6 +304,27 @@ private fun FlashcardDeck(subject: StudySubject, viewModel: StudyViewModel) {
             }
         }
     }
+    TourPlay(tourStop, "card_flip") {
+        try {
+            viewModel.isFlashcardFlipped.value = true
+            delay(2_000)
+        } finally {
+            viewModel.isFlashcardFlipped.value = false
+        }
+    }
+    // The next card comes, but nothing is remembered about this one
+    TourPlay(tourStop, "card_rate") {
+        val start = index
+        try {
+            viewModel.isFlashcardFlipped.value = true
+            delay(1_200)
+            if (deck.size > 1) goTo((start + 1) % deck.size)
+            delay(1_600)
+        } finally {
+            goTo(start)
+        }
+    }
+    TourPlay(tourStop, "card_shuffle") { viewModel.shuffleCards() }
     if (deck.isNotEmpty()) PageTour(viewModel, "cards", listOf("card_choose", "card_flip", "card_rate", "card_shuffle", "card_save")) { tourStop = it }
 }
 

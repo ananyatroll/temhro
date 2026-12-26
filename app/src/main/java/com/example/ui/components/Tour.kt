@@ -99,6 +99,11 @@ private class TourSpot(val scroller: BringIntoViewRequester, var place: LayoutCo
 
 private val spots = mutableMapOf<String, TourSpot>()
 
+internal fun spotBounds(id: String): Rect? = spots[id]?.place?.takeIf { it.isAttached }?.boundsInWindow()?.takeIf { it.width > 0f && it.height > 0f }
+
+/** What these buttons do shows on the whole page, so it stays light and the words keep to the edge. */
+private val changesThePage = setOf("note_settings", "note_size", "note_paper", "theme", "language", "book_turn", "book_zoom", "book_dark")
+
 /** Marks a real button that the tour can point at. */
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
@@ -187,7 +192,8 @@ fun PageTour(viewModel: StudyViewModel, page: String, stops: List<String>, onEnd
 @Composable
 private fun SpotTour(steps: List<String>, index: Int, viewModel: StudyViewModel, onStep: (String) -> Unit, onEnd: () -> Unit) {
     val id = steps.getOrNull(index) ?: return
-    val lang by viewModel.currentLanguage.collectAsState()
+    // The tour shows the page in another language for a moment, and its own words stay readable meanwhile
+    val lang = remember { viewModel.currentLanguage.value }
     val name by viewModel.studentName.collectAsState()
     fun t(key: String) = TranslationManager.get(key, lang)
 
@@ -236,12 +242,14 @@ private fun SpotTour(steps: List<String>, index: Int, viewModel: StudyViewModel,
     val lightGoal = hole?.inflate(gap / 4) ?: middle
     LaunchedEffect(lightGoal, size) { if (size != IntSize.Zero) light.flowTo(lightGoal) }
     val goOn by rememberUpdatedState { goTo(index + 1) }
-    val dark by animateFloatAsState(if (size == IntSize.Zero) 0f else 0.68f, tween(200), label = "tourDark")
+    val dark by animateFloatAsState(when { size == IntSize.Zero -> 0f; id in changesThePage -> 0.2f; else -> 0.68f }, tween(200), label = "tourDark")
     val cardTop = when (val spot = hole) {
         null -> (size.height - cardHeight) / 2f
         else -> when {
+            id in changesThePage -> if (spot.center.y < size.height / 2f) size.height - cardHeight - gap else gap
             spot.bottom + gap * 2 + cardHeight <= size.height -> spot.bottom + gap
             spot.top - gap * 2 - cardHeight >= 0f -> spot.top - gap - cardHeight
+            spot.center.y > size.height / 2f -> gap
             else -> size.height - cardHeight - gap
         }
     }.coerceAtLeast(0f)
