@@ -1,5 +1,7 @@
 package com.example.ui
 
+import kotlinx.coroutines.ensureActive
+import com.example.ui.screens.partOfBook
 import java.io.File
 import com.example.ui.screens.downloadTextbookToCache
 import com.example.ui.screens.TextbookEdition
@@ -50,7 +52,8 @@ class UndoOffer(val messageKey: String, val restore: () -> Unit)
 enum class StreakPage { NewDay, Look }
 
 /** [percent] of [book] is on the phone. */
-data class BookDownload(val book: TextbookEdition, val percent: Int)
+/** [rest] are the books that come after this one. */
+data class BookDownload(val book: TextbookEdition, val percent: Int, val isPaused: Boolean = false, val rest: List<TextbookEdition> = emptyList())
 
 class StudyViewModel(application: Application) : AndroidViewModel(application) {
 
@@ -1358,28 +1361,56 @@ class StudyViewModel(application: Application) : AndroidViewModel(application) {
     /** Goes up with every book that came in, so pages look again at what is on the phone. */
     val booksChanged = MutableStateFlow(0)
 
+    private var bookJob: Job? = null
+
+    private fun bookFile(book: TextbookEdition) = File(File(getApplication<Application>().filesDir, "official_textbooks"), book.fileName)
+
     fun downloadBooks(books: List<TextbookEdition>) {
         if (bookDownload.value != null || books.isEmpty()) return
+        startDownload(BookDownload(books.first(), 0, rest = books.drop(1)))
+    }
+
+    private fun startDownload(first: BookDownload) {
         bookDownloadFailed.value = false
-        bookDownload.value = BookDownload(books.first(), 0)
-        viewModelScope.launch {
-            try {
-                val folder = File(getApplication<Application>().filesDir, "official_textbooks")
-                withContext(Dispatchers.IO) {
-                    folder.mkdirs()
-                    // What is left of a download that was cut off when the app was closed
-                    folder.listFiles { file -> file.name.endsWith(".downloading") }?.forEach { it.delete() }
+        bookDownload.value = first
+        val before = bookJob
+        bookJob = viewModelScope.launch {
+            before?.join() // two downloads must never write in the same file
+            withContext(Dispatchers.IO) { bookFile(first.book).parentFile?.mkdirs() }
+            val books = listOf(first.book) + first.rest
+            books.forEachIndexed { i, book ->
+                if (i > 0) bookDownload.value = BookDownload(book, 0, rest = books.drop(i + 1))
+                val url = book.downloadUrl ?: OfficialBookLinks.urls[book.fileName]
+                val isHere = url != null && downloadTextbookToCache(url, bookFile(book)) { percent ->
+                    bookDownload.update { if (it == null || it.isPaused || it.book != book) it else it.copy(percent = percent) }
                 }
-                for (book in books) {
-                    bookDownload.value = BookDownload(book, 0)
-                    val url = book.downloadUrl ?: OfficialBookLinks.urls[book.fileName]
-                    if (url == null || !downloadTextbookToCache(url, File(folder, book.fileName)) { bookDownload.value = BookDownload(book, it) }) bookDownloadFailed.value = true
-                    booksChanged.value += 1
-                }
-            } finally {
-                bookDownload.value = null
+                ensureActive()
+                if (!isHere) bookDownloadFailed.value = true
+                booksChanged.value += 1
             }
+            bookDownload.value = null
             if (!bookDownloadFailed.value) confirm("done_book")
+        }
+    }
+
+    fun pauseBookDownload() {
+        bookDownload.value = bookDownload.value?.copy(isPaused = true) ?: return
+        bookJob?.cancel()
+    }
+
+    fun resumeBookDownload() {
+        val paused = bookDownload.value?.takeIf { it.isPaused } ?: return
+        startDownload(paused.copy(isPaused = false))
+    }
+
+    fun stopBookDownload() {
+        val stopped = bookDownload.value ?: return
+        val before = bookJob
+        before?.cancel()
+        bookDownload.value = null
+        bookJob = viewModelScope.launch(Dispatchers.IO) {
+            before?.join()
+            partOfBook(bookFile(stopped.book)).delete()
         }
     }
 

@@ -27,7 +27,7 @@ val CardBgDark = Color(0xFF1A2436)
 val PopupBgDark = Color(0xFF2A374D)
 val HolographicAqua = Color(0xFF38BDF8)
 val TextLight = Color(0xFFF8FAFC)        
-val TextMuted = Color(0xFF94A3B8)        // Neutral Secondary Text (dark surfaces only)
+val TextMuted = Color(0xFFABB8CA)        // Neutral Secondary Text (dark surfaces only)
 val TextMutedOnLight = Color(0xFF475569) // Neutral Secondary Text on light surfaces
 
 /** Filled brand surfaces: buttons and headers. Quieter at night, where the full green glares. White on it stays above 4.5:1. */
@@ -38,7 +38,7 @@ val brandFill: Color
 val onBrand = Color(0xFFF0FDF7)
 
 val dangerText: Color
-    @Composable get() = if (isDarkSurface) Color(0xFFFCA5A5) else Color(0xFFB91C1C)
+    @Composable get() = if (isDarkSurface) Color(0xFFFCA5A5) else Color(0xFF991B1B)
 
 /** Behind a chosen option or a right answer. */
 val chosenFill: Color

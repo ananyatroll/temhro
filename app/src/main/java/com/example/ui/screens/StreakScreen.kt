@@ -4,10 +4,6 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.core.Animatable
-import androidx.compose.animation.core.RepeatMode
-import androidx.compose.animation.core.animateFloat
-import androidx.compose.animation.core.infiniteRepeatable
-import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
@@ -24,7 +20,6 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Check
-import androidx.compose.material.icons.filled.LocalFireDepartment
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
@@ -33,11 +28,8 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.drawWithContent
-import androidx.compose.ui.graphics.BlendMode
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.CompositingStrategy
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.graphics.graphicsLayer
@@ -99,7 +91,7 @@ fun StreakScreen(viewModel: StudyViewModel) {
         horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(24.dp, Alignment.CenterVertically)
     ) {
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
-            Flame(Modifier.graphicsLayer { scaleX = grow.value; scaleY = grow.value; transformOrigin = TransformOrigin(0.5f, 1f) })
+            LiveFlame(Modifier.size(width = 136.dp, height = 160.dp).graphicsLayer { scaleX = grow.value; scaleY = grow.value; transformOrigin = TransformOrigin(0.5f, 1f) }, hasSparks = true)
             AnimatedContent(
                 shown, transitionSpec = { (slideInVertically(tween(320)) { it } + fadeIn(tween(320))) togetherWith (slideOutVertically(tween(320)) { -it } + fadeOut(tween(200))) },
                 label = "streakNumber"
@@ -133,19 +125,6 @@ fun StreakScreen(viewModel: StudyViewModel) {
             if (subject != null) QuietButton(t("streak_later"), "streak_close", Modifier.fillMaxWidth(), onClick = ::close)
         }
     }
-}
-
-/** The flame breathes a little. With animations switched off on the phone it stands still. */
-@Composable
-private fun Flame(modifier: Modifier) {
-    val breath by rememberInfiniteTransition(label = "flame").animateFloat(0.97f, 1.04f, infiniteRepeatable(tween(900), RepeatMode.Reverse), label = "flameBreath")
-    Icon(
-        Icons.Default.LocalFireDepartment, contentDescription = null, tint = Color.White,
-        modifier = modifier.size(144.dp).graphicsLayer {
-            scaleY = breath; scaleX = 2f - breath; transformOrigin = TransformOrigin(0.5f, 1f)
-            compositingStrategy = CompositingStrategy.Offscreen
-        }.drawWithContent { drawContent(); drawRect(flameColors, blendMode = BlendMode.SrcIn) }
-    )
 }
 
 @Composable

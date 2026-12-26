@@ -227,7 +227,7 @@ private fun SuccessContent(state: ActivationState, t: (String) -> String, onDone
             } else {
                 OverlayTexts(t("trial_started_title"), t("trial_started_desc"))
             }
-            PrimaryButton(t("activation_start"), null, "activation_done", Modifier.padding(top = 24.dp).fillMaxWidth().glassLight(ControlShape, 0.4f), onClick = onDone)
+            PrimaryButton(t("activation_start"), null, "activation_done", Modifier.padding(top = 24.dp).fillMaxWidth(), onClick = onDone)
         }
     }
 }
@@ -264,11 +264,11 @@ fun ConfirmBar(confirmation: Confirmation?, currentLang: String, onShown: () -> 
         enter = slideInVertically(spring(0.65f, 500f)) { -it } + fadeIn(tween(120)), exit = slideOutVertically(tween(160)) { -it } + fadeOut(tween(160))
     ) {
         Surface(
-            shape = CircleShape, color = popupColor, contentColor = MaterialTheme.colorScheme.onSurface, border = cardBorder,
+            shape = CircleShape, color = popupColor, contentColor = MaterialTheme.colorScheme.onSurface,
             modifier = Modifier.padding(top = 64.dp, start = 16.dp, end = 16.dp).softShadow(CircleShape).testTag("confirm_bar")
         ) {
             Row(
-                Modifier.heightIn(min = 48.dp).padding(start = 8.dp, end = 24.dp).semantics { liveRegion = LiveRegionMode.Polite },
+                Modifier.glassLight(CircleShape).heightIn(min = 48.dp).padding(start = 8.dp, end = 24.dp).semantics { liveRegion = LiveRegionMode.Polite },
                 verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)
             ) {
                 // A new key each time, so the tick is drawn again when two things are saved in a row
@@ -298,14 +298,13 @@ fun SuccessMessage(messageKey: String?, currentLang: String, onShown: () -> Unit
             exit = fadeOut() + scaleOut(targetScale = 0.95f)
         ) {
             Surface(
-                color = popupColor,
+                color = MaterialTheme.colorScheme.background,
                 contentColor = MaterialTheme.colorScheme.onSurface,
                 shape = CardShape,
-                border = cardBorder,
                 modifier = Modifier.softShadow(CardShape).testTag("success_message")
             ) {
                 Column(
-                    Modifier.padding(horizontal = 32.dp, vertical = 24.dp).semantics { liveRegion = LiveRegionMode.Polite },
+                    Modifier.behindGlass().glassLight(CardShape).padding(horizontal = 32.dp, vertical = 24.dp).semantics { liveRegion = LiveRegionMode.Polite },
                     horizontalAlignment = Alignment.CenterHorizontally
                 ) {
                     AnimatedCheck(size = 72.dp)

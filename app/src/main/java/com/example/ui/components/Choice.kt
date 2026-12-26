@@ -1,5 +1,6 @@
 package com.example.ui.components
 
+import com.example.ui.theme.CONTROL_CORNER
 import android.view.HapticFeedbackConstants
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.Animatable
@@ -100,7 +101,7 @@ fun ChoiceButton(
             .focusRing()
             .graphicsLayer { scaleX = pop.value; scaleY = pop.value }
             .drawBehind {
-                val corner = CornerRadius(12.dp.toPx())
+                val corner = CornerRadius(CONTROL_CORNER.toPx())
                 val top = EDGE.toPx()
                 if (look.face != Color.Transparent) drawRoundRect(edge, Offset(0f, top), Size(size.width, size.height - top), corner)
             }

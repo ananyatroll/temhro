@@ -252,6 +252,21 @@ class TourAndReaderTest {
   }
 
   @Test
+  fun aTouchOnTheNoteFoldsTheSettingsAway() {
+    val viewModel = viewModel().apply { activeSubject.value = biology; activeNoteIndex.value = 0; showNotesView.value = true }
+    rule.setContent { MyApplicationTheme { ContentPlayView(viewModel) } }
+    rule.waitFor(20_000) { viewModel.activeNotes.value.isNotEmpty() }
+    rule.waitForIdle()
+    rule.mainClock.autoAdvance = false
+    rule.onNodeWithTag("reader_settings").performClick()
+    rule.mainClock.advanceTimeBy(1_000)
+    rule.onNodeWithTag("paper_sepia").assertExists()
+    rule.onNodeWithTag("note_page").performClick()
+    rule.mainClock.advanceTimeBy(1_000)
+    rule.onNodeWithTag("paper_sepia").assertDoesNotExist()
+  }
+
+  @Test
   fun theCoursePopupShowsNoNumbers() {
     rule.setContent {
       MyApplicationTheme {

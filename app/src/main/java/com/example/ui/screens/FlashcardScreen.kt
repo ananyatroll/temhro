@@ -1,5 +1,6 @@
 package com.example.ui.screens
 
+import com.example.ui.components.GlassCard
 import androidx.compose.runtime.saveable.rememberSaveable
 import com.example.ui.components.PageTour
 import com.example.ui.components.tourSpot
@@ -302,9 +303,7 @@ private fun FlippableCard(card: Flashcard, isFlipped: Boolean, color: Color, que
         label = "flip"
     )
     val showsBack = rotation > 90f
-    Surface(
-        shape = CardShape,
-        color = cardColor,
+    GlassCard(
         border = BorderStroke(2.dp, if (showsBack) color else lineColor),
         modifier = Modifier
             .fillMaxSize()

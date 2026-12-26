@@ -1,5 +1,6 @@
 package com.example.ui.screens
 
+import com.example.ui.components.behindGlass
 import androidx.compose.runtime.saveable.listSaver
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.foundation.ExperimentalFoundationApi
@@ -212,7 +213,6 @@ private fun PackageDialog(
 
     PopupCard(
         onDismiss = onDismiss,
-        isGlass = true,
         actions = {
             if (product == null || !isReady) {
                 Text(t(if (choice.department.isEmpty()) "choose_department_first" else if (product == null) "choose_course_first" else "course_not_ready"), modifier = Modifier.testTag("package_hint"), style = MaterialTheme.typography.bodyMedium, color = mutedText)
@@ -225,7 +225,7 @@ private fun PackageDialog(
                     )
                 }
             }
-            PrimaryButton(t(if (choice.plan == "course") "buy_course" else "buy_${choice.family}"), null, buyTag, Modifier.fillMaxWidth().glassLight(ControlShape, 0.4f), enabled = product != null && isReady, isMain = true) { product?.let(viewModel::placeOrder) }
+            PrimaryButton(t(if (choice.plan == "course") "buy_course" else "buy_${choice.family}"), null, buyTag, Modifier.fillMaxWidth(), enabled = product != null && isReady, isMain = true) { if (product != null) { onDismiss(); viewModel.placeOrder(product) } }
             if (onTrial != null) {
                 OutlineButton(t("btn_activate_trial"), null, "modal_confirm_button", Modifier.fillMaxWidth()) {
                     if (choice.family == "university" || choice.family == "exit_exam") viewModel.saveDepartmentSetup(choice.department, "Year ${choice.year}")
@@ -354,7 +354,7 @@ private fun DepartmentPicker(choice: OrderChoice, t: (String) -> String) {
                 )
                 Icon(Icons.Default.ArrowDropDown, contentDescription = null, tint = mutedText)
             }
-            DropdownMenu(expanded = open, onDismissRequest = { open = false }, containerColor = popupColor) {
+            DropdownMenu(expanded = open, onDismissRequest = { open = false }, modifier = Modifier.behindGlass(strength = 0.35f), containerColor = popupColor) {
                 ProductCatalog.departmentNames.values.forEach { name ->
                     DropdownMenuItem(
                         text = { Text(name, color = MaterialTheme.colorScheme.onSurface) },
@@ -401,9 +401,8 @@ fun FreeTrialConfirmationModal(currentLang: String, onDismiss: () -> Unit, onCon
     fun t(key: String) = TranslationManager.get(key, currentLang)
     PopupCard(
         onDismiss = onDismiss,
-        isGlass = true,
         actions = {
-            PrimaryButton(t("btn_activate_trial"), null, "trial_confirm_button", Modifier.fillMaxWidth().glassLight(ControlShape, 0.4f), isMain = true, onClick = onConfirm)
+            PrimaryButton(t("btn_activate_trial"), null, "trial_confirm_button", Modifier.fillMaxWidth(), isMain = true, onClick = onConfirm)
             QuietButton(t("btn_cancel_back"), "trial_cancel", Modifier.fillMaxWidth(), onClick = onDismiss)
         }
     ) {

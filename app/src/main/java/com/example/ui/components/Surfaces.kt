@@ -15,11 +15,11 @@ import com.example.ui.theme.CardBgDark
 import com.example.ui.theme.PopupBgDark
 import com.example.ui.theme.isDarkSurface
 
-// Three depths. What is in front is lighter: the page, a card on it, a popup or sheet above both.
+// Three depths: the page with soft light on it, a card of glass, and above both a popup or menu.
 // The page itself is MaterialTheme.colorScheme.background.
 
 val cardColor: Color
-    @Composable get() = if (isDarkSurface) CardBgDark else Color.White
+    @Composable get() = glassFill(isDarkSurface)
 
 val popupColor: Color
     @Composable get() = if (isDarkSurface) PopupBgDark else Color.White
@@ -42,9 +42,9 @@ val controlLine: Color
 val cardBorder: BorderStroke
     @Composable get() = BorderStroke(1.dp, lineColor)
 
-/** Every page: it comes in from the right, on one calm colour. */
+/** Every page: it comes in from the right, with the light behind its glass. */
 @Composable
-fun Modifier.studyPage(): Modifier = pageEnters().background(androidx.compose.material3.MaterialTheme.colorScheme.background).keepsTaps()
+fun Modifier.studyPage(): Modifier = pageEnters().background(androidx.compose.material3.MaterialTheme.colorScheme.background).behindGlass().keepsTaps()
 
 /** A tap on an empty spot stays on this page and does not press something on the page under it. */
 fun Modifier.keepsTaps(): Modifier = pointerInput(Unit) { detectTapGestures { } }

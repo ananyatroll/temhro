@@ -1,5 +1,9 @@
 package com.example.ui.components
 
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.animation.scaleOut
+import androidx.compose.animation.scaleIn
+import androidx.compose.animation.core.Spring
 import com.example.ui.theme.PopupBgDark
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.AnimatedContent
@@ -45,14 +49,19 @@ import com.example.ui.theme.ControlShape
 import com.example.ui.theme.TextLight
 import kotlinx.coroutines.delay
 
-/** A new page comes in from the right. */
+/** How things flow: they start quickly, slow down softly, and never pass the place where they stop. */
+private fun <T> flow() = spring<T>(Spring.DampingRatioNoBouncy, 420f)
+
+/** A new page flows in from the right and grows to its size. */
 @Composable
 fun Modifier.pageEnters(): Modifier {
     val shown = remember { Animatable(0f) }
-    LaunchedEffect(Unit) { shown.animateTo(1f, tween(200, easing = FastOutSlowInEasing)) }
+    LaunchedEffect(Unit) { shown.animateTo(1f, flow()) }
     return graphicsLayer {
-        translationX = (1f - shown.value) * size.width * 0.2f
-        alpha = shown.value
+        translationX = (1f - shown.value) * size.width * 0.24f
+        scaleX = 0.95f + 0.05f * shown.value
+        scaleY = scaleX
+        alpha = (shown.value * 1.6f).coerceIn(0f, 1f)
     }
 }
 
@@ -64,11 +73,27 @@ fun Modifier.returnsFromLeft(isCovered: Boolean): Modifier {
     LaunchedEffect(isCovered) {
         if (wasCovered && !isCovered) {
             shift.snapTo(-0.12f)
-            shift.animateTo(0f, tween(200, easing = FastOutSlowInEasing))
+            shift.animateTo(0f, flow())
         }
         wasCovered = isCovered
     }
     return graphicsLayer { translationX = shift.value * size.width }
+}
+
+/** A card settles into its place like something that floats: once, and always readable meanwhile. */
+@Composable
+fun Modifier.floatsIn(): Modifier {
+    var hasCome by rememberSaveable { mutableStateOf(false) }
+    val away = remember { Animatable(if (hasCome) 0f else 1f) }
+    LaunchedEffect(Unit) {
+        hasCome = true
+        away.animateTo(0f, spring(0.72f, 260f))
+    }
+    return graphicsLayer {
+        translationY = away.value * 28.dp.toPx()
+        scaleX = 1f - 0.05f * away.value
+        scaleY = scaleX
+    }
 }
 
 /** Steps inside a page: the next one comes from the right, the one before from the left. */
@@ -79,7 +104,7 @@ fun <T> StepSlider(step: T, position: (T) -> Int, modifier: Modifier = Modifier,
         contentKey = position,
         transitionSpec = {
             val direction = if (position(targetState) >= position(initialState)) 1 else -1
-            (slideInHorizontally(tween(180)) { direction * it / 5 } + fadeIn(tween(180))) togetherWith (slideOutHorizontally(tween(140)) { -direction * it / 5 } + fadeOut(tween(100)))
+            (slideInHorizontally(flow()) { direction * it / 4 } + fadeIn(tween(180)) + scaleIn(flow(), 0.96f)) togetherWith (slideOutHorizontally(flow()) { -direction * it / 4 } + fadeOut(tween(110)) + scaleOut(flow(), 0.96f))
         },
         label = "step", modifier = modifier
     ) { content(it) }
@@ -88,7 +113,7 @@ fun <T> StepSlider(step: T, position: (T) -> Int, modifier: Modifier = Modifier,
 /** Opens like a blind, from the top down, and pushes what is below it aside. */
 @Composable
 fun Reveal(isOpen: Boolean, modifier: Modifier = Modifier, content: @Composable () -> Unit) {
-    AnimatedVisibility(isOpen, modifier, enter = expandVertically(tween(200)), exit = shrinkVertically(tween(140))) { content() }
+    AnimatedVisibility(isOpen, modifier, enter = expandVertically(spring(0.8f, 420f)) + fadeIn(tween(160)), exit = shrinkVertically(flow()) + fadeOut(tween(100))) { content() }
 }
 
 private var hasHopped = false
@@ -118,7 +143,7 @@ fun UndoBar(offer: UndoOffer?, t: (String) -> String, onUndo: () -> Unit, onExpi
             onExpire(offer)
         }
     }
-    AnimatedVisibility(offer != null, modifier, enter = slideInVertically { it } + fadeIn(), exit = slideOutVertically { it } + fadeOut()) {
+    AnimatedVisibility(offer != null, modifier, enter = slideInVertically(spring(0.7f, 380f)) { it } + fadeIn(), exit = slideOutVertically { it } + fadeOut()) {
         Surface(shape = ControlShape, color = PopupBgDark, contentColor = TextLight, modifier = Modifier.padding(16.dp).fillMaxWidth().testTag("undo_bar")) {
             Row(Modifier.heightIn(min = 56.dp).padding(start = 16.dp, end = 8.dp), verticalAlignment = Alignment.CenterVertically) {
                 Text(

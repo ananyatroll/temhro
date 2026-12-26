@@ -72,7 +72,7 @@ val isDarkSurface: Boolean
 
 /** Green text that stays readable on the current theme's surfaces. */
 val accentText: Color
-    @Composable get() = if (isDarkSurface) Color(0xFF5CC9A0) else EmeraldButton
+    @Composable get() = if (isDarkSurface) Color(0xFF5CC9A0) else Color(0xFF065F46)
 
 /** Secondary text that stays readable on the current theme's surfaces. */
 val mutedText: Color

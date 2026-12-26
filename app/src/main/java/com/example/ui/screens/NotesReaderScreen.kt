@@ -1,5 +1,9 @@
 package com.example.ui.screens
 
+import androidx.compose.ui.input.pointer.PointerEventType
+import androidx.compose.ui.input.pointer.PointerEventPass
+import androidx.compose.ui.input.pointer.pointerInput
+import com.example.ui.components.behindGlass
 import com.example.ui.components.keepsTaps
 import com.example.ui.components.PageTour
 import com.example.ui.components.tourSpot
@@ -123,9 +127,9 @@ fun NotesReader(
         }
     }
 
-    Column(Modifier.fillMaxSize().pageEnters().background(paper.background).keepsTaps()) {
+    Column(Modifier.fillMaxSize().pageEnters().background(paper.background).then(if (paper.id == "sepia") Modifier else Modifier.behindGlass(paper.isDark, 0.5f)).keepsTaps()) {
         TopBar(
-            surface = paper.background, ink = paper.text, note = paper.muted,
+            surface = paper.background, isClear = true, ink = paper.text, note = paper.muted,
             title = null,
             progress = if (totalNotes > 0) (index + 1f) / totalNotes else null,
             onBack = onClose,
@@ -142,7 +146,10 @@ fun NotesReader(
 
         if (note == null) {
             EmptyStudyPage(t("notes_empty"), Icons.Default.MenuBook, Modifier.weight(1f), t("browse_courses"), onClose)
-        } else StepSlider(index to note, { it.first }, Modifier.weight(1f)) { (_, note) -> // every note starts at the top
+        } else StepSlider(index to note, { it.first }, Modifier.weight(1f).testTag("note_page").pointerInput(Unit) {
+            // A touch on the note means the student reads again. The touch still scrolls the note.
+            awaitPointerEventScope { while (true) if (awaitPointerEvent(PointerEventPass.Initial).type == PointerEventType.Press) showSettings = false }
+        }) { (_, note) -> // every note starts at the top
             val density = LocalDensity.current
             CompositionLocalProvider(LocalDensity provides Density(density.density, density.fontScale * textScale)) {
                 Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 16.dp)) {

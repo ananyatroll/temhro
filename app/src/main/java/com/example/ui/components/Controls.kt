@@ -193,7 +193,7 @@ fun PrimaryButton(
         colors = ButtonDefaults.buttonColors(containerColor = brandFill, contentColor = onBrand),
         contentPadding = buttonPadding,
         interactionSource = source,
-        modifier = modifier.springs(source).focusRing().pressSweep(source).heightIn(min = if (isMain) 64.dp else 48.dp).testTag(tag)
+        modifier = modifier.springs(source).focusRing().pressSweep(source).glassLight(ControlShape, if (enabled) 0.4f else 0f).heightIn(min = if (isMain) 64.dp else 48.dp).testTag(tag)
     ) { ButtonContent(label, icon, isMain) }
 }
 
@@ -449,11 +449,11 @@ fun SlidingTabs(tabs: List<Pair<String, String>>, chosen: Int, modifier: Modifie
             val slow = spring<androidx.compose.ui.unit.Dp>(0.85f, 300f)
             val left by animateDpAsState(width * chosen, if (goesRight) slow else fast, label = "tabLeft")
             val right by animateDpAsState(width * (chosen + 1), if (goesRight) fast else slow, label = "tabRight")
-            Box(Modifier.offset(x = left).width((right - left).coerceAtLeast(0.dp)).fillMaxHeight().clip(LabelShape).background(brandFill))
+            Box(Modifier.offset(x = left).width((right - left).coerceAtLeast(0.dp)).fillMaxHeight().clip(ControlShape).background(brandFill))
             Row(Modifier.selectableGroup()) {
                 tabs.forEachIndexed { index, (label, tag) ->
                     Box(
-                        Modifier.weight(1f).fillMaxHeight().focusRing(LabelShape).clip(LabelShape).selectable(index == chosen, role = Role.Tab) { onChoose(index) }.testTag(tag).padding(horizontal = 8.dp),
+                        Modifier.weight(1f).fillMaxHeight().focusRing(ControlShape).clip(ControlShape).selectable(index == chosen, role = Role.Tab) { onChoose(index) }.testTag(tag).padding(horizontal = 8.dp),
                         contentAlignment = Alignment.Center
                     ) {
                         OneLineText(label, MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold), color = if (index == chosen) onBrand else MaterialTheme.colorScheme.onSurface)
@@ -548,7 +548,7 @@ fun Modifier.tapOrHold(holdLabel: String, enabled: Boolean = true, onHold: () ->
 /** What can be done with the thing that was held. Removing is always last and in red. */
 @Composable
 fun ContextMenu(isOpen: Boolean, onDismiss: () -> Unit, actions: List<MenuAction>) {
-    DropdownMenu(isOpen, onDismiss, shape = ControlShape, containerColor = popupColor) {
+    DropdownMenu(isOpen, onDismiss, Modifier.behindGlass(strength = 0.35f), shape = ControlShape, containerColor = popupColor) {
         actions.sortedBy { it.isDanger }.forEach { action ->
             val ink = if (action.isDanger) dangerText else MaterialTheme.colorScheme.onSurface
             DropdownMenuItem(

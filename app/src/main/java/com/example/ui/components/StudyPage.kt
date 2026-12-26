@@ -1,5 +1,9 @@
 package com.example.ui.components
 
+import kotlinx.coroutines.launch
+import androidx.compose.ui.layout.positionInParent
+import androidx.compose.ui.layout.onPlaced
+import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.ArrowDropDown
@@ -114,7 +118,8 @@ fun TopBar(
     progress: Float? = null,
     backTag: String = "study_page_back",
     crumbs: List<Crumb> = emptyList(),
-    surface: Color = MaterialTheme.colorScheme.background,
+    surface: Color = Color.Transparent,
+    isClear: Boolean = false, // [surface] is then already drawn by the page, and only decides the colour of the clock
     ink: Color = MaterialTheme.colorScheme.onSurface,
     note: Color = mutedText,
     actions: @Composable RowScope.() -> Unit = {}
@@ -129,7 +134,7 @@ fun TopBar(
             if (subtitle != null) Text(subtitle, style = MaterialTheme.typography.bodyMedium, color = note, maxLines = 2, overflow = TextOverflow.Ellipsis)
         }
     }
-    Surface(color = surface, contentColor = ink, modifier = modifier.fillMaxWidth().underStatusBar(surface)) {
+    Surface(color = if (isClear) Color.Transparent else surface, contentColor = ink, modifier = modifier.fillMaxWidth().underStatusBar(surface, isClear)) {
         Column(Modifier.padding(top = if (crumbs.isEmpty()) 12.dp else 4.dp, bottom = 8.dp)) {
             Row(Modifier.padding(horizontal = 4.dp), verticalAlignment = Alignment.CenterVertically) {
                 IconAction(Icons.AutoMirrored.Filled.ArrowBack, backLabel, modifier = Modifier.testTag(backTag), onClick = onBack)
@@ -153,24 +158,41 @@ fun TopBar(
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
 fun UnderlineTabs(tabs: List<Pair<String, String>>, chosen: Int, modifier: Modifier = Modifier, onChoose: (Int) -> Unit) {
-    Row(modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = 8.dp).selectableGroup()) {
+    val color = accentText
+    val density = LocalDensity.current.density
+    val places = remember(tabs.size) { mutableStateMapOf<Int, ClosedFloatingPointRange<Float>>() }
+    val left = remember { Animatable(0f) }
+    val right = remember { Animatable(0f) }
+    val goal = places[chosen]
+    LaunchedEffect(goal) {
+        if (goal == null) return@LaunchedEffect
+        if (right.value == 0f) { // first there is nothing to flow from
+            left.snapTo(goal.start)
+            right.snapTo(goal.endInclusive)
+        }
+        // The end in front is quicker, so the line stretches on its way and draws together again
+        launch { left.animateTo(goal.start, spring(0.85f, if (goal.start < left.value) 600f else 220f)) }
+        launch { right.animateTo(goal.endInclusive, spring(0.85f, if (goal.endInclusive > right.value) 600f else 220f)) }
+    }
+    Row(
+        modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).drawBehind {
+            val y = size.height - 6.dp.toPx()
+            if (right.value > left.value) drawLine(color, Offset(left.value, y), Offset(right.value, y), 3.dp.toPx(), StrokeCap.Round)
+        }.padding(horizontal = 8.dp).selectableGroup()
+    ) {
         tabs.forEachIndexed { index, (label, tag) ->
             val isChosen = index == chosen
             val place = remember { BringIntoViewRequester() }
             LaunchedEffect(isChosen) { if (isChosen) place.bringIntoView() }
-            val drawn by animateFloatAsState(if (isChosen) 1f else 0f, spring(0.6f, 500f), label = "underline")
-            val color = accentText
             Box(
-                Modifier.bringIntoViewRequester(place).pressBounce(0.92f, stiffness = Spring.StiffnessMedium).focusRing(LabelShape).clip(LabelShape).selectable(isChosen, role = Role.Tab) { onChoose(index) }
+                Modifier.onPlaced { val inset = 12.dp.value * density; val x = it.positionInParent().x + 8.dp.value * density; places[index] = (x + inset)..(x + it.size.width - inset) }.bringIntoViewRequester(place).pressBounce(0.92f, stiffness = Spring.StiffnessMedium).focusRing(LabelShape).clip(LabelShape).selectable(isChosen, role = Role.Tab) { onChoose(index) }
                     .heightIn(min = 48.dp).padding(horizontal = 12.dp).testTag(tag),
                 contentAlignment = Alignment.Center
             ) {
                 Text(
                     label, style = MaterialTheme.typography.titleSmall.copy(fontWeight = if (isChosen) FontWeight.Bold else FontWeight.Medium), maxLines = 1,
                     color = if (isChosen) color else mutedText,
-                    modifier = Modifier.drawBehind {
-                        if (drawn > 0f) drawLine(color, Offset(0f, size.height + 6.dp.toPx()), Offset(size.width * drawn, size.height + 6.dp.toPx()), 2.dp.toPx(), StrokeCap.Round)
-                    }.padding(vertical = 4.dp)
+                    modifier = Modifier.padding(vertical = 4.dp)
                 )
             }
         }
@@ -197,9 +219,7 @@ private fun Breadcrumbs(crumbs: List<Crumb>, color: Color, modifier: Modifier) {
 
 @Composable
 fun StudyCard(modifier: Modifier = Modifier, borderColor: Color? = null, content: @Composable ColumnScope.() -> Unit) {
-    Surface(shape = CardShape, color = cardColor, border = borderColor?.let { BorderStroke(1.dp, it) } ?: cardBorder, modifier = modifier.fillMaxWidth()) {
-        CompositionLocalProvider(LocalOnSurface provides true) { Column(Modifier.padding(16.dp), content = content) }
-    }
+    GlassCard(modifier.fillMaxWidth(), border = borderColor?.let { BorderStroke(1.dp, it) }) { Column(Modifier.padding(16.dp), content = content) }
 }
 
 /** A row of choices that scrolls sideways when it does not fit. */
@@ -350,7 +370,7 @@ fun GoldBadge(text: String) {
 
 /** Carries the page's colour up behind the clock and battery, and keeps those icons readable on it. */
 @Composable
-fun Modifier.underStatusBar(color: Color): Modifier {
+fun Modifier.underStatusBar(color: Color, isClear: Boolean = false): Modifier {
     val view = LocalView.current
     val height = WindowInsets.statusBars.getTop(LocalDensity.current).toFloat()
     val isDark = isDarkSurface
@@ -361,7 +381,7 @@ fun Modifier.underStatusBar(color: Color): Modifier {
         bars?.isAppearanceLightStatusBars = isLightPage
         onDispose { bars?.isAppearanceLightStatusBars = !isDark }
     }
-    return drawBehind { drawRect(color, Offset(0f, -height), Size(size.width, height + 1f)) }
+    return if (isClear) this else drawBehind { drawRect(color, Offset(0f, -height), Size(size.width, height + 1f)) }
 }
 
 /** A question that matters to few students, so its answers open only on request. */

@@ -1,10 +1,21 @@
 package com.example.ui.components
 
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.coroutineScope
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.animation.core.AnimationVector1D
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.togetherWith
+import androidx.compose.animation.slideOutHorizontally
+import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.SizeTransform
+import androidx.compose.animation.AnimatedContent
 import androidx.compose.runtime.DisposableEffect
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.core.animateRectAsState
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.ExperimentalFoundationApi
@@ -34,7 +45,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
@@ -221,7 +231,9 @@ private fun SpotTour(steps: List<String>, index: Int, viewModel: StudyViewModel,
     val gap = with(density) { 16.dp.toPx() }
     val middle = Rect(Offset(size.width / 2f, size.height / 2f), 0f)
     // Read while drawing and on a tap only, so the moving light never recomposes the page
-    val lightState = animateRectAsState(hole?.inflate(gap / 4) ?: middle, spring(0.8f, 380f), label = "tourLight")
+    val light = remember { FlowingLight() }
+    val lightGoal = hole?.inflate(gap / 4) ?: middle
+    LaunchedEffect(lightGoal, size) { if (size != IntSize.Zero) light.flowTo(lightGoal) }
     val goOn by rememberUpdatedState { goTo(index + 1) }
     val dark by animateFloatAsState(if (size == IntSize.Zero) 0f else 0.68f, tween(200), label = "tourDark")
     val cardTop = when (val spot = hole) {
@@ -234,16 +246,20 @@ private fun SpotTour(steps: List<String>, index: Int, viewModel: StudyViewModel,
     }.coerceAtLeast(0f)
     val top = animateDpAsState(with(density) { cardTop.toDp() }, spring(0.85f, 380f), label = "tourCard")
 
+    val opened = remember { Animatable(0f) }
+    LaunchedEffect(size != IntSize.Zero) { if (size != IntSize.Zero) opened.animateTo(1f, spring(0.75f, 380f)) }
+    val progress by animateFloatAsState((index + 1f) / steps.size, spring(0.9f, 200f), label = "tourProgress")
+
     Box(
         Modifier
             .fillMaxSize()
             .onGloballyPositioned { here[0] = it }
             .onSizeChanged { size = it }
             .drawBehind {
-                val light = lightState.value
+                val light = light.bounds
                 // Also behind the clock and the buttons of the phone
                 val page = Rect(-400f, -400f, this.size.width + 400f, this.size.height + 400f)
-                val corner = CornerRadius(16.dp.toPx())
+                val corner = CornerRadius(24.dp.toPx())
                 val window = Path().apply {
                     fillType = PathFillType.EvenOdd
                     addRect(page)
@@ -252,25 +268,33 @@ private fun SpotTour(steps: List<String>, index: Int, viewModel: StudyViewModel,
                 drawPath(window, Color.Black.copy(alpha = dark))
                 if (light.width > 1f) drawRoundRect(EmeraldPrimary, light.topLeft, light.size, corner, style = Stroke(3.dp.toPx()))
             }
-            .pointerInput(Unit) { detectTapGestures { if (lightState.value.contains(it)) goOn() } }
+            .pointerInput(Unit) { detectTapGestures { if (light.bounds.contains(it)) goOn() } }
             .testTag("tour")
     ) {
         Surface(
-            shape = CardShape, color = popupColor, contentColor = MaterialTheme.colorScheme.onSurface, border = cardBorder,
+            shape = CardShape, color = MaterialTheme.colorScheme.background, contentColor = MaterialTheme.colorScheme.onSurface,
             modifier = Modifier
                 .align(Alignment.TopCenter).offset { IntOffset(0, top.value.roundToPx()) }
                 .padding(horizontal = 16.dp).widthIn(max = 480.dp).fillMaxWidth()
                 .onSizeChanged { cardHeight = it.height }
+                .graphicsLayer { alpha = opened.value.coerceIn(0f, 1f); scaleX = 0.92f + 0.08f * opened.value; scaleY = scaleX }
                 .pointerInput(Unit) { detectTapGestures { } }
         ) {
-            Column(Modifier.padding(16.dp)) {
+            Column(Modifier.behindGlass().glassLight(CardShape).padding(16.dp)) {
                 LinearProgressIndicator(
-                    progress = { (index + 1f) / steps.size }, color = EmeraldPrimary, trackColor = lineColor, strokeCap = StrokeCap.Round, drawStopIndicator = {},
+                    progress = { progress }, color = EmeraldPrimary, trackColor = lineColor, strokeCap = StrokeCap.Round, drawStopIndicator = {},
                     modifier = Modifier.fillMaxWidth().height(4.dp)
                 )
-                key(id) {
+                AnimatedContent(
+                    index to id, Modifier.weight(1f, fill = false), contentKey = { it.second }, label = "tourWords",
+                    transitionSpec = {
+                        val way = if (targetState.first >= initialState.first) 1 else -1
+                        (slideInHorizontally(spring(0.85f, 320f)) { it / 3 * way } + fadeIn(tween(220, 60))) togetherWith
+                            (slideOutHorizontally(spring(0.9f, 320f)) { -it / 3 * way } + fadeOut(tween(120))) using SizeTransform(clip = false) { _, _ -> spring(0.9f, 380f) }
+                    }
+                ) { (_, id) ->
                     Column(
-                        Modifier.weight(1f, fill = false).padding(vertical = 16.dp).heightIn(max = 320.dp).verticalScroll(rememberScrollState()).semantics { liveRegion = LiveRegionMode.Polite },
+                        Modifier.fillMaxWidth().padding(vertical = 16.dp).heightIn(max = 320.dp).verticalScroll(rememberScrollState()).semantics { liveRegion = LiveRegionMode.Polite },
                         verticalArrangement = Arrangement.spacedBy(4.dp)
                     ) {
                         Text(personal(t("tour_$id"), name), style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold), modifier = Modifier.testTag("tour_title"))
@@ -287,5 +311,29 @@ private fun SpotTour(steps: List<String>, index: Int, viewModel: StudyViewModel,
                 }
             }
         }
+    }
+}
+
+/** The light runs like water: the edge in front is quick and the one behind follows, so it stretches on the way and draws together where it stops. */
+private class FlowingLight {
+    private val left = Animatable(0f)
+    private val top = Animatable(0f)
+    private val right = Animatable(0f)
+    private val bottom = Animatable(0f)
+    private var isPlaced = false
+    val bounds get() = Rect(left.value, top.value, maxOf(left.value, right.value), maxOf(top.value, bottom.value))
+
+    suspend fun flowTo(goal: Rect) = coroutineScope {
+        if (!isPlaced) { // the first light opens where it is needed
+            isPlaced = true
+            left.snapTo(goal.center.x); right.snapTo(goal.center.x)
+            top.snapTo(goal.center.y); bottom.snapTo(goal.center.y)
+        }
+        fun flow(edge: Animatable<Float, AnimationVector1D>, to: Float, isInFront: Boolean) =
+            launch { edge.animateTo(to, spring(if (isInFront) 0.78f else 0.9f, if (isInFront) 420f else 170f)) }
+        flow(left, goal.left, goal.left < left.value)
+        flow(right, goal.right, goal.right > right.value)
+        flow(top, goal.top, goal.top < top.value)
+        flow(bottom, goal.bottom, goal.bottom > bottom.value)
     }
 }

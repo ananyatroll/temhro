@@ -1,5 +1,6 @@
 package com.example
 
+import com.example.ui.components.behindGlass
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.MutableStateFlow
 import androidx.lifecycle.compose.LifecycleResumeEffect
@@ -150,6 +151,7 @@ class MainActivity : ComponentActivity() {
                     Box(
                         modifier = Modifier
                             .fillMaxSize()
+                            .behindGlass()
                             .padding(innerPadding)
                             .consumeWindowInsets(innerPadding)
                             .imePadding()
@@ -192,6 +194,7 @@ class MainActivity : ComponentActivity() {
                                         .fillMaxWidth()
                                 ) {
                                     // Step 1: Onboarding questions (Name, Language, Theme, Class Level, Goals)
+                                    androidx.compose.runtime.CompositionLocalProvider(com.example.ui.components.LocalIsCovered provides (isStudyingOrTakingExam || isPaymentOrVerification || viewModel.streakPage.collectAsState().value != null)) {
                                     Box(Modifier.fillMaxSize().returnsFromLeft(isStudyingOrTakingExam || isPaymentOrVerification)) {
                                     if (!onboardingCompleted) {
                                         StudentOnboardingScreen(viewModel = viewModel)
@@ -210,6 +213,7 @@ class MainActivity : ComponentActivity() {
                                                 else -> DashboardScreen(viewModel = viewModel)
                                             }
                                         }
+                                    }
                                     }
                                     }
 

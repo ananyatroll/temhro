@@ -329,6 +329,38 @@ class PackagePagesTest {
     }
   }
 
+  @Test
+  fun buyingTheNextStepClosesThePopup() {
+    val viewModel = viewModel("euee_natural")
+    rule.setContent { MyApplicationTheme { DashboardScreen(viewModel); ContentPlayView(viewModel) } }
+    rule.waitFor(10_000) { viewModel.subjects.value.isNotEmpty() }
+    rule.waitForIdle()
+    rule.onNode(hasScrollToNodeAction()).performScrollToNode(hasTestTag("next_step_open"))
+    rule.onNodeWithTag("next_step_open").performClick()
+    rule.waitForIdle()
+    rule.onNodeWithTag("modal_upgrade_premium_button").performClick()
+    rule.waitForIdle()
+    assertTrue(viewModel.showPaymentVerificationScreen.value)
+    rule.onNodeWithTag("modal_upgrade_premium_button").assertDoesNotExist()
+    rule.onNodeWithTag("payment_close").assertExists()
+  }
+
+  @Test
+  fun aBookDownloadCanBePausedAndStopped() {
+    val viewModel = viewModel("euee_natural")
+    val book = com.example.ui.screens.OfficialTextbookRegistry.booksFor(StudySubject("x", "Biology", "", "euee_natural")).first()
+    viewModel.bookDownload.value = com.example.ui.BookDownload(book, 40)
+    rule.setContent { MyApplicationTheme { com.example.ui.screens.OfficialTextbookScreen(StudySubject("biology", "Biology", "biology", "euee_natural"), {}, viewModel) } }
+    rule.waitForIdle()
+    tap("book_pause")
+    assertTrue(viewModel.bookDownload.value!!.isPaused)
+    rule.onNodeWithText("Paused: ${book.grade}, 40%").assertExists()
+    rule.onNodeWithTag("book_resume").assertIsEnabled()
+    tap("book_stop")
+    assertEquals(null, viewModel.bookDownload.value)
+    rule.onNodeWithTag("book_open").assertExists()
+  }
+
   private fun showDialog(viewModel: StudyViewModel, packageId: String) =
     rule.setContent { MyApplicationTheme { com.example.ui.screens.EnrollmentConfirmationModal(packageId, viewModel, {}, {}) } }
 

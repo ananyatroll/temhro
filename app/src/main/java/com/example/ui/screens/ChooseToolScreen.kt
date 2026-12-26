@@ -126,9 +126,9 @@ fun ChooseToolScreen(viewModel: StudyViewModel) {
 @Composable
 private fun PackageCard(title: String, text: String, icon: ImageVector, badge: String?, action: String?, tag: String, onOpen: (() -> Unit)?) {
     val card = Modifier.fillMaxWidth().clip(CardShape)
-    Surface(
-        shape = CardShape, color = cardColor, border = if (action != null) BorderStroke(1.5.dp, EmeraldPrimary) else cardBorder,
-        modifier = if (onOpen == null) card.testTag(tag) else if (action != null) card else card.focusRing(CardShape).clickable(role = Role.Button, onClick = onOpen).testTag(tag)
+    GlassCard(
+        border = if (action != null) BorderStroke(1.5.dp, EmeraldPrimary) else null,
+        modifier = if (onOpen == null) card.testTag(tag) else if (action != null) card else Modifier.fillMaxWidth().pressBounce().clip(CardShape).focusRing(CardShape).clickable(role = Role.Button, onClick = onOpen).testTag(tag)
     ) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp)) {

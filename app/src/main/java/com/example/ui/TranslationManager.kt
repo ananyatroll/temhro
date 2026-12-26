@@ -3,6 +3,10 @@ package com.example.ui
 object TranslationManager {
     private val translations = mapOf(
         "en" to mapOf(
+            "books_pause" to "Pause",
+            "books_resume" to "Continue",
+            "books_stop" to "Stop",
+            "books_paused" to "Paused: {book}, {percent}%",
             "grade_n" to "Grade {n}",
             "error_phone" to "Please enter a valid phone number (9 to 15 digits).",
             "error_code" to "This code is not known. Please check it and try again.",
@@ -691,6 +695,10 @@ object TranslationManager {
             // 11. COC & Semester Overhaul
         ),
         "am" to mapOf(
+            "books_pause" to "ለጊዜው አቁም",
+            "books_resume" to "ቀጥል",
+            "books_stop" to "ሰርዝ",
+            "books_paused" to "{book} ለጊዜው ቆሟል፦ {percent}%",
             "grade_n" to "ክፍል {n}",
             "error_phone" to "እባክዎ ትክክለኛ ስልክ ቁጥር ያስገቡ (ከ9 እስከ 15 አሃዝ)።",
             "error_code" to "ይህ ኮድ አይታወቅም። እባክዎ አረጋግጠው እንደገና ይሞክሩ።",
@@ -1377,6 +1385,10 @@ object TranslationManager {
             // 10. Department Selection
         ),
         "om" to mapOf(
+            "books_pause" to "Yeroof dhaabi",
+            "books_resume" to "Itti fufi",
+            "books_stop" to "Haqi",
+            "books_paused" to "{book} yeroof dhaabbateera: {percent}%",
             "grade_n" to "Kutaa {n}",
             "error_phone" to "Maaloo lakkoofsa bilbilaa sirrii galchaa (dijiitii 9 hanga 15).",
             "error_code" to "Koodiin kun hin beekamu. Maaloo mirkaneessaa irra deebi'aa yaalaa.",
@@ -2063,6 +2075,10 @@ object TranslationManager {
             // 10. Department Selection
         ),
         "ti" to mapOf(
+            "books_pause" to "ንግዚኡ ኣቋርጽ",
+            "books_resume" to "ቀጽል",
+            "books_stop" to "ሰርዝ",
+            "books_paused" to "{book} ንግዚኡ ተቋሪጹ፦ {percent}%",
             "grade_n" to "ክፍሊ {n}",
             "error_phone" to "በጃኹም ትኽክለኛ ቁጽሪ ስልኪ ኣእትዉ (ካብ 9 ክሳብ 15 ኣሃዛት)።",
             "error_code" to "እዚ ኮድ ኣይፍለጥን። በጃኹም ኣረጋጊጽኩም ደጊምኩም ፈትኑ።",
@@ -2749,6 +2765,10 @@ object TranslationManager {
             // 10. Department Selection
         ),
         "so" to mapOf(
+            "books_pause" to "Hakad",
+            "books_resume" to "Sii wad",
+            "books_stop" to "Jooji",
+            "books_paused" to "{book} waa la hakiyay: {percent}%",
             "grade_n" to "Fasalka {n}",
             "error_phone" to "Fadlan geli lambar telefoon oo sax ah (9 ilaa 15 god).",
             "error_code" to "Koodhkan lama yaqaan. Fadlan hubi oo mar kale isku day.",

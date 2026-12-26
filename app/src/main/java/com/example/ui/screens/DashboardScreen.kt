@@ -208,7 +208,7 @@ fun DashboardScreen(viewModel: StudyViewModel) {
                 }
                 if (isOpen) items(group.courses, key = { "${group.id}_${it.id}" }) { course ->
                     val locked = isLocked(group, course)
-                    SubjectHexCard(course, howFar(course), locked, viewModel, ::t, if (course.id == tourSubject?.id) Modifier.tourSpot("subject") else Modifier) { open(course, locked) }
+                    SubjectHexCard(course, howFar(course), locked, viewModel, ::t, Modifier.animateItem().then(if (course.id == tourSubject?.id) Modifier.tourSpot("subject") else Modifier)) { open(course, locked) }
                 }
                 if (group.id == "sem1" && ProductCatalog.COC_ON_SALE) wide("next_sem1") { NextStepCard("freshman_sem1", viewModel) }
             }
@@ -237,7 +237,7 @@ private fun HomeHeader(viewModel: StudyViewModel, name: String, packageId: Strin
             Spacer(Modifier.weight(1f))
             if (streak > 0) {
                 HeaderPill("home_streak", { viewModel.streakPage.value = StreakPage.Look }, Modifier.tourSpot("streak")) {
-                    Icon(Icons.Default.LocalFireDepartment, contentDescription = t("streak_label"), tint = Color(0xFFF97316), modifier = Modifier.size(24.dp))
+                    LiveFlame(Modifier.size(width = 24.dp, height = 28.dp).semantics { contentDescription = t("streak_label") })
                     CountingText(streak, MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.Bold), color = if (isDark) GoldLight else Color(0xFF9A3412))
                 }
             }
@@ -348,9 +348,8 @@ private fun SubjectHexCard(course: StudySubject, howFar: Float, isLocked: Boolea
     val place = remember { arrayOfNulls<Rect>(1) }
     val code = course.name.substringAfter(" – ", "")
     fun tap() { TappedCard.bounds = place[0]; onOpen() }
-    Surface(
-        shape = CardShape, color = cardColor,
-        border = if (isDone) BorderStroke(1.5.dp, EmeraldPrimary) else cardBorder,
+    GlassCard(
+        border = if (isDone) BorderStroke(1.5.dp, EmeraldPrimary) else null,
         // Large text needs a taller card, and all cards in a row need the same height
         modifier = modifier.fillMaxWidth().height(144.dp * LocalDensity.current.fontScale.coerceIn(1f, 1.6f)).onGloballyPositioned { place[0] = it.boundsInWindow() }.pressBounce(pressedScale = 0.96f).focusRing(CardShape).clip(CardShape)
             .tapOrHold(t("more_actions"), onHold = { if (isLocked) tap() else holds = true }, onTap = ::tap).testTag("subject_card_${course.icon}")

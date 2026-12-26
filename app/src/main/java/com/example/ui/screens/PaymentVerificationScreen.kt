@@ -103,7 +103,6 @@ fun SleekPaymentVerificationScreen(viewModel: StudyViewModel, onClose: () -> Uni
         modifier = Modifier
             .fillMaxSize()
             .studyPage()
-            .behindGlass()
             .verticalScroll(rememberScrollState())
     ) {
         TopBar(
@@ -151,7 +150,7 @@ fun SleekPaymentVerificationScreen(viewModel: StudyViewModel, onClose: () -> Uni
                 )
 
                 PrimaryButton(
-                    t("unlock_${wordsOf(product)}"), null, "payment_submit_button", Modifier.fillMaxWidth().glassLight(ControlShape, 0.4f), isMain = true,
+                    t("unlock_${wordsOf(product)}"), null, "payment_submit_button", Modifier.fillMaxWidth(), isMain = true,
                     enabled = phoneNumberOrNull(phone) != null && code.isNotBlank() && !isActivating
                 ) { viewModel.activatePremiumWithRedeemCode(phone, code, product.id) }
             }

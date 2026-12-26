@@ -71,23 +71,22 @@ object TappedCard {
 
 /**
  * Every popup of the app: the lightest surface there is. The page behind it is dimmed, and blurred on phones that can do that.
- * [isGlass] is for buying: the blurred page shines through. Phones that cannot blur get a pane that is almost solid, so the words stay readable.
+ * It is glass like the pages: the blurred page shines through. Phones that cannot blur get a pane that is almost solid, so the words stay readable.
  * With [growsFrom] it opens out of the card that was tapped. [actions] stay in sight while [content] scrolls.
  */
 @Composable
 fun PopupCard(
     onDismiss: () -> Unit,
     growsFrom: Rect? = null,
-    isGlass: Boolean = false,
     actions: (@Composable ColumnScope.() -> Unit)? = null,
     overlay: @Composable () -> Unit = {},
     content: @Composable ColumnScope.() -> Unit
 ) {
     Dialog(onDismiss, DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false)) {
-        val hasBlur = blurBehind(dim = if (isGlass) 0.25f else 0.4f)
+        val hasBlur = blurBehind(dim = 0.3f)
         val opened = remember { Animatable(0f) }
         var place by remember { mutableStateOf<Rect?>(null) }
-        LaunchedEffect(place != null) { if (place != null) opened.animateTo(1f, tween(240, easing = FastOutSlowInEasing)) }
+        LaunchedEffect(place != null) { if (place != null) opened.animateTo(1f, spring(0.78f, 360f)) }
 
         // Not clickable: a screen reader would read the whole popup as one button
         val dismiss by rememberUpdatedState(onDismiss)
@@ -97,9 +96,8 @@ fun PopupCard(
         ) {
             Surface(
                 shape = CardShape,
-                color = if (isGlass) popupColor.copy(alpha = if (hasBlur) 0.82f else 0.97f) else popupColor,
+                color = MaterialTheme.colorScheme.background.copy(alpha = if (hasBlur) 0.86f else 0.98f),
                 contentColor = MaterialTheme.colorScheme.onSurface,
-                border = if (isGlass) null else cardBorder,
                 modifier = Modifier
                     .widthIn(max = 480.dp).fillMaxWidth()
                     .onGloballyPositioned { if (place == null) place = it.boundsInWindow() }
@@ -121,7 +119,7 @@ fun PopupCard(
                     }
                     .keepsTaps()
             ) {
-                CompositionLocalProvider(LocalOnSurface provides true) { Column((if (isGlass) Modifier.behindGlass(strength = if (isDarkSurface) 0.08f else 0.25f).glassLight(CardShape, if (isDarkSurface) 0.3f else 1f) else Modifier).padding(16.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
+                CompositionLocalProvider(LocalOnSurface provides true) { Column(Modifier.behindGlass().glassLight(CardShape).padding(16.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
                     Column(Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(16.dp), content = content)
                     if (actions != null) Column(verticalArrangement = Arrangement.spacedBy(8.dp), content = actions)
                 } }

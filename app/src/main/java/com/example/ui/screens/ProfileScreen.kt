@@ -61,7 +61,7 @@ fun ProfileScreen(viewModel: StudyViewModel) {
     TopBar(t("profile_title"), { viewModel.currentTab.value = "home" }, t("btn_back"), backTag = "profile_back")
     LazyColumn(Modifier.fillMaxSize().testTag("profile_page"), contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         item {
-            Surface(shape = CardShape, color = cardColor, border = cardBorder, modifier = Modifier.fillMaxWidth()) {
+            GlassCard(Modifier.fillMaxWidth()) {
                 Column(Modifier.padding(16.dp)) {
                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
                         Box(Modifier.size(64.dp).clip(CircleShape).background(IndigoMedium), contentAlignment = Alignment.Center) {
@@ -86,7 +86,7 @@ fun ProfileScreen(viewModel: StudyViewModel) {
             }
         }
         item {
-            Surface(shape = CardShape, color = cardColor, border = cardBorder, modifier = Modifier.fillMaxWidth()) {
+            GlassCard(Modifier.fillMaxWidth()) {
                 Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
                         IconTile(packageLook(packageId).icon)
@@ -104,7 +104,7 @@ fun ProfileScreen(viewModel: StudyViewModel) {
         }
         item { SectionHeading(t("settings_app"), Modifier.padding(top = 16.dp)) }
         item {
-            Surface(shape = CardShape, color = cardColor, border = cardBorder, modifier = Modifier.fillMaxWidth()) {
+            GlassCard(Modifier.fillMaxWidth()) {
                 Column {
                     SettingRow(t("profile_language"), languageOptions.firstOrNull { it.first == lang }?.second, Icons.Default.Language, "profile_language") { choosesLanguage = true }
                     Row(
@@ -120,7 +120,7 @@ fun ProfileScreen(viewModel: StudyViewModel) {
         }
         item { SectionHeading(t("settings_study"), Modifier.padding(top = 16.dp)) }
         item {
-            Surface(shape = CardShape, color = cardColor, border = cardBorder, modifier = Modifier.fillMaxWidth()) {
+            GlassCard(Modifier.fillMaxWidth()) {
                 Column {
                     SettingRow(t("tool_package"), null, Icons.Default.SwapHoriz, "profile_change_package") { viewModel.resetEnrollment() }
                     SettingRow(t("profile_answers"), null, Icons.Default.Tune, "edit_onboarding_preferences_button") { viewModel.restartOnboarding() }
@@ -129,7 +129,7 @@ fun ProfileScreen(viewModel: StudyViewModel) {
         }
         item { SectionHeading(t("settings_about"), Modifier.padding(top = 16.dp)) }
         item {
-            Surface(shape = CardShape, color = cardColor, border = cardBorder, modifier = Modifier.fillMaxWidth()) {
+            GlassCard(Modifier.fillMaxWidth()) {
                 SettingRow(t("tour_again"), t("tour_again_note"), Icons.Default.Explore, "profile_tour", viewModel::showTourAgain)
             }
         }

@@ -268,7 +268,7 @@ private fun SavedAnswerCard(
     onUnsave: () -> Unit,
     content: @Composable () -> Unit
 ) {
-    Surface(onClick = onToggle, shape = CardShape, color = cardColor, border = cardBorder) {
+    GlassCard(onClick = onToggle) {
         Column(Modifier.fillMaxWidth().padding(start = 16.dp, top = 8.dp, bottom = 16.dp, end = 4.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(

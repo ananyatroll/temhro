@@ -1,5 +1,7 @@
 package com.example.ui.screens
 
+import com.example.ui.components.OutlineButton
+import com.example.ui.BookDownload
 import androidx.activity.compose.BackHandler
 import androidx.compose.runtime.saveable.rememberSaveable
 import kotlinx.coroutines.CancellationException
@@ -1010,13 +1012,17 @@ object OfficialTextbookRegistry {
 
 }
 
-/** Puts the book in [dest] only once it is complete and really a PDF. */
+/** What is already here of a book that is not complete yet. */
+fun partOfBook(dest: File) = File(dest.parentFile, "${dest.name}.downloading")
+
+/** Puts the book in [dest] only once it is complete and really a PDF. What came in before a pause or a lost connection is kept, and the next try goes on from there. */
 suspend fun downloadTextbookToCache(
     url: String,
     dest: File,
     onProgress: (Int) -> Unit
 ): Boolean = kotlinx.coroutines.withContext(Dispatchers.IO) {
-    val tempFile = File(dest.parentFile, "${dest.name}.${System.currentTimeMillis()}.downloading")
+    val tempFile = partOfBook(dest)
+    var here = tempFile.length()
     try {
         var currentUrl = url
         var conn: java.net.HttpURLConnection? = null
@@ -1028,9 +1034,17 @@ suspend fun downloadTextbookToCache(
                 connectTimeout = 15000
                 readTimeout = 20000
                 setRequestProperty("User-Agent", "Mozilla/5.0 (Windows NT 10.0; Win64; x64)")
+                if (here > 0) setRequestProperty("Range", "bytes=$here-")
                 connect()
             }
             val status = conn.responseCode
+            if (status == 416 && here > 0) { // the part does not fit the book on the server: start over
+                conn.disconnect()
+                tempFile.delete()
+                here = 0
+                redirectCount++
+                continue
+            }
             if (status in listOf(301, 302, 303, 307, 308)) {
                 val newLoc = conn.getHeaderField("Location")
                 if (!newLoc.isNullOrBlank()) {
@@ -1052,12 +1066,20 @@ suspend fun downloadTextbookToCache(
             return@withContext false
         }
 
-        val totalLen = conn.contentLengthLong
+        // A server that cannot go on in the middle sends the whole book again
+        val goesOn = conn.responseCode == 206 && conn.getHeaderField("Content-Range").orEmpty().startsWith("bytes $here-")
+        if (conn.responseCode == 206 && !goesOn) {
+            conn.disconnect()
+            tempFile.delete()
+            return@withContext false
+        }
+        if (!goesOn) here = 0
+        val totalLen = if (conn.contentLengthLong > 0) conn.contentLengthLong + here else -1L
         conn.inputStream.use { input ->
-            FileOutputStream(tempFile).use { output ->
+            FileOutputStream(tempFile, goesOn).use { output ->
                 val buf = ByteArray(8192)
                 var r: Int
-                var total = 0L
+                var total = here
                 while (input.read(buf).also { r = it } != -1) {
                     ensureActive()
                     output.write(buf, 0, r)
@@ -1070,6 +1092,7 @@ suspend fun downloadTextbookToCache(
             }
         }
         conn.disconnect()
+        if (totalLen > 0 && tempFile.length() < totalLen) return@withContext false
 
         // PDF Signature Validation
         var isValidPdf = false
@@ -1106,7 +1129,6 @@ suspend fun downloadTextbookToCache(
             false
         }
     } catch (e: Exception) {
-        if (tempFile.exists()) tempFile.delete()
         if (e is CancellationException) throw e
         false
     }
@@ -1211,7 +1233,7 @@ fun OfficialTextbookScreen(subject: StudySubject, onClose: () -> Unit, viewModel
                     val current = download
                     if (current != null) {
                         Text(
-                            t("books_downloading").replace("{book}", levelName(current.book.grade, ::t)).replace("{percent}", "${current.percent}"),
+                            downloadText(current, ::t),
                             style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Bold),
                             color = MaterialTheme.colorScheme.onSurface,
                             modifier = Modifier.padding(top = 16.dp, bottom = 8.dp)
@@ -1224,6 +1246,7 @@ fun OfficialTextbookScreen(subject: StudySubject, onClose: () -> Unit, viewModel
                             drawStopIndicator = {},
                             modifier = Modifier.fillMaxWidth().height(8.dp)
                         )
+                        DownloadButtons(current, viewModel, ::t, Modifier.fillMaxWidth().padding(top = 16.dp))
                     }
                     if (isDownloaded || current == null) {
                         if (!isDownloaded) {
@@ -1281,6 +1304,19 @@ fun OfficialTextbookScreen(subject: StudySubject, onClose: () -> Unit, viewModel
                 }
             }
         }
+    }
+}
+
+private fun downloadText(download: BookDownload, t: (String) -> String) =
+    t(if (download.isPaused) "books_paused" else "books_downloading").replace("{book}", levelName(download.book.grade, t)).replace("{percent}", "${download.percent}")
+
+/** Pause keeps what is already here. Stop throws it away. */
+@Composable
+private fun DownloadButtons(download: BookDownload, viewModel: StudyViewModel, t: (String) -> String, modifier: Modifier) {
+    Row(modifier, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        if (download.isPaused) PrimaryButton(t("books_resume"), Icons.Default.PlayArrow, "book_resume", Modifier.weight(1f)) { viewModel.resumeBookDownload() }
+        else OutlineButton(t("books_pause"), Icons.Default.Pause, "book_pause", Modifier.weight(1f)) { viewModel.pauseBookDownload() }
+        OutlineButton(t("books_stop"), Icons.Default.Close, "book_stop", Modifier.weight(1f)) { viewModel.stopBookDownload() }
     }
 }
 
@@ -1352,7 +1388,7 @@ fun InAppPdfTextbookReader(
     }
 
     val viewerBg = MaterialTheme.colorScheme.background
-    val barBg = cardColor
+    val barBg = MaterialTheme.colorScheme.surface
     val textColor = MaterialTheme.colorScheme.onSurface
     val textMuted = mutedText
     val barBorderColor = lineColor
@@ -1431,9 +1467,9 @@ fun InAppPdfTextbookReader(
                     ) {
                         Text("${levelName(edition.grade, ::t)}, " + t("book_page").replace("{n}", "$currentPage"), style = MaterialTheme.typography.bodyMedium, color = textMuted)
                         if (current != null) {
-                            CircularProgressIndicator(color = accentText, strokeWidth = 3.dp)
+                            if (!current.isPaused) CircularProgressIndicator(color = accentText, strokeWidth = 3.dp)
                             Text(
-                                text = t("books_downloading").replace("{book}", levelName(current.book.grade, ::t)).replace("{percent}", "${current.percent}"),
+                                text = downloadText(current, ::t),
                                 style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Bold),
                                 color = textColor
                             )
@@ -1442,6 +1478,7 @@ fun InAppPdfTextbookReader(
                                 modifier = Modifier.fillMaxWidth(0.75f),
                                 color = accentText
                             )
+                            DownloadButtons(current, viewModel, ::t, Modifier.fillMaxWidth().padding(top = 8.dp))
                         } else {
                             Icon(
                                 Icons.Default.MenuBook,

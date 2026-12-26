@@ -181,7 +181,7 @@ fun GraphScreen(viewModel: StudyViewModel, onBack: () -> Unit) {
             val labelStyle = MaterialTheme.typography.bodySmall.copy(color = mutedText)
             val axis = MaterialTheme.colorScheme.onSurface
             val grid = lineColor
-            Surface(shape = CardShape, color = cardColor, border = cardBorder, modifier = Modifier.padding(horizontal = 16.dp).fillMaxWidth()) {
+            GlassCard(Modifier.padding(horizontal = 16.dp).fillMaxWidth()) {
                 Canvas(
                     Modifier.widthIn(max = 462.dp).fillMaxWidth().aspectRatio(1.1f).clipToBounds().testTag("graph_page").semantics { contentDescription = t("graph_hint") }
                         .pointerInput(Unit) {
