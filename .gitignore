@@ -20,3 +20,4 @@ debug.keystore
 # Signing keys never go to GitHub
 *.jks
 *.keystore
+node_modules/

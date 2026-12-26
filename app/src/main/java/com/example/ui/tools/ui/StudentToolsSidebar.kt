@@ -3,6 +3,8 @@ package com.example.ui.tools.ui
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.foundation.gestures.detectTapGestures
 import com.example.ads.AdManager
+import android.content.Intent
+import com.example.DocumentActivity
 import com.example.ui.components.tourSpot
 import com.example.ui.components.RowIcon
 import androidx.compose.animation.AnimatedVisibility
@@ -111,6 +113,10 @@ private fun ToolMenu(viewModel: StudyViewModel, onClose: () -> Unit) {
             }
             SectionHeading(t("tools_more"), group)
             ToolGroup {
+                MenuRow(Icons.Default.Description, t("tool_documents"), "tool_documents", Modifier.tourSpot("documents")) {
+                    onClose()
+                    AdManager.showAdThen(context) { context.startActivity(Intent(context, DocumentActivity::class.java)) }
+                }
                 MenuRow(Icons.Default.Bookmark, t("tab_saved_materials"), "tool_saved", Modifier.tourSpot("saved")) {
                     onClose()
                     viewModel.showSavedMaterialPickerModal.value = true

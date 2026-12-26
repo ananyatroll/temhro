@@ -102,7 +102,7 @@ private val spots = mutableMapOf<String, TourSpot>()
 internal fun spotBounds(id: String): Rect? = spots[id]?.place?.takeIf { it.isAttached }?.boundsInWindow()?.takeIf { it.width > 0f && it.height > 0f }
 
 /** What these buttons do shows on the whole page, so it stays light and the words keep to the edge. */
-private val changesThePage = setOf("note_settings", "note_size", "note_paper", "theme", "language", "book_turn", "book_zoom", "book_dark")
+private val changesThePage = setOf("note_settings", "note_size", "note_paper", "theme", "language", "book_turn", "book_zoom", "book_dark", "doc_words", "doc_letters")
 
 /** Marks a real button that the tour can point at. */
 @OptIn(ExperimentalFoundationApi::class)
@@ -135,7 +135,7 @@ private fun tourSteps(viewModel: StudyViewModel): List<TourStep> {
             TourStep("cards", TourPlace.Course).takeIf { !questionsOnly && content?.flashcards != 0 },
             TourStep("book", TourPlace.Course).takeIf { hasBook },
             TourStep("timer", TourPlace.Menu), TourStep("calendar", TourPlace.Menu), TourStep("grades", TourPlace.Menu),
-            TourStep("calculator", TourPlace.Menu), TourStep("graph", TourPlace.Menu), TourStep("saved", TourPlace.Menu), TourStep("profile", TourPlace.Menu),
+            TourStep("calculator", TourPlace.Menu), TourStep("graph", TourPlace.Menu), TourStep("documents", TourPlace.Menu), TourStep("saved", TourPlace.Menu), TourStep("profile", TourPlace.Menu),
             TourStep("streak", TourPlace.Home).takeIf { hasStreak }, TourStep("theme", TourPlace.Home), TourStep("language", TourPlace.Home), TourStep("menu", TourPlace.Home)
         )
     }
@@ -163,7 +163,7 @@ fun TourGuide(viewModel: StudyViewModel) {
 fun TourOverlay(viewModel: StudyViewModel) {
     val tour = viewModel.tour.collectAsState().value ?: return
     val steps = tourSteps(viewModel).map { it.id }
-    SpotTour(steps, steps.indexOf(tour.step), viewModel, viewModel::goToTourStep, viewModel::endTour)
+    SpotTour(steps, steps.indexOf(tour.step), viewModel.currentLanguage.value, viewModel.studentName.collectAsState().value, viewModel::goToTourStep, viewModel::endTour)
 }
 
 /** The first visit to a page shows what its buttons do. [onStop] tells the page which stop it is on, and null at the end. */
@@ -171,7 +171,17 @@ fun TourOverlay(viewModel: StudyViewModel) {
 fun PageTour(viewModel: StudyViewModel, page: String, stops: List<String>, onEnd: () -> Unit = {}, onStop: (String?) -> Unit = {}) {
     val seen by viewModel.pageToursSeen.collectAsState()
     val mainTour by viewModel.tour.collectAsState()
-    if (page in seen || mainTour != null || stops.isEmpty()) return
+    if (page in seen || mainTour != null) return
+    FirstVisit(viewModel.currentLanguage.value, viewModel.studentName.collectAsState().value, stops, onStop) {
+        viewModel.endPageTour(page)
+        onEnd()
+    }
+}
+
+/** The short tour of a page that has not been seen yet. */
+@Composable
+fun FirstVisit(lang: String, name: String, stops: List<String>, onStop: (String?) -> Unit, onEnd: () -> Unit) {
+    if (stops.isEmpty()) return
     var chosen by rememberSaveable { mutableStateOf<String?>(null) }
     val first by rememberUpdatedState(stops.first())
     LaunchedEffect(Unit) {
@@ -180,9 +190,8 @@ fun PageTour(viewModel: StudyViewModel, page: String, stops: List<String>, onEnd
     }
     val stop = chosen ?: return
     LaunchedEffect(stop) { onStop(stop) }
-    SpotTour(stops, stops.indexOf(stop).coerceAtLeast(0), viewModel, { chosen = it }) {
+    SpotTour(stops, stops.indexOf(stop).coerceAtLeast(0), lang, name, { chosen = it }) {
         onStop(null)
-        viewModel.endPageTour(page)
         onEnd()
     }
 }
@@ -190,11 +199,10 @@ fun PageTour(viewModel: StudyViewModel, page: String, stops: List<String>, onEnd
 /** The page goes dark except for the thing the tour talks about, with a few words beside it. */
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
-private fun SpotTour(steps: List<String>, index: Int, viewModel: StudyViewModel, onStep: (String) -> Unit, onEnd: () -> Unit) {
+private fun SpotTour(steps: List<String>, index: Int, language: String, name: String, onStep: (String) -> Unit, onEnd: () -> Unit) {
     val id = steps.getOrNull(index) ?: return
     // The tour shows the page in another language for a moment, and its own words stay readable meanwhile
-    val lang = remember { viewModel.currentLanguage.value }
-    val name by viewModel.studentName.collectAsState()
+    val lang = remember { language }
     fun t(key: String) = TranslationManager.get(key, lang)
 
     val here = remember { arrayOfNulls<LayoutCoordinates>(1) }

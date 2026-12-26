@@ -30,3 +30,9 @@
     public static int d(...);
     public static int v(...);
 }
+
+# The reader of old Office files looks up its record classes by name; the desktop drawing it can also do is never used
+-keep class org.apache.poi.hssf.record.** { *; }
+-dontwarn java.awt.**
+-dontwarn javax.imageio.**
+-dontwarn org.apache.poi.**

@@ -11,7 +11,6 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import android.content.Context
-import androidx.compose.foundation.clickable
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.Backspace
@@ -26,9 +25,7 @@ import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.clipToBounds
-import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
@@ -174,28 +171,25 @@ fun CalculatorScreen(viewModel: StudyViewModel, onBack: () -> Unit) {
                 ChoiceChip(t("calc_radians"), !inDegrees, "calc_radians") { if (inDegrees) { inDegrees = false; changeLine() } }
                 ChoiceChip(t("calc_second"), second, "calc_second") { second = !second }
             }
-            ((if (second) secondFunctionRows else firstFunctionRows) + baseRows).forEach { row ->
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    row.forEach { key -> MathKey(key, when (key) { "⌫" -> t("calc_delete"); "C" -> t("calc_clear"); else -> key }, Modifier.weight(1f), isMain = key == "=", isNumber = key[0].isDigit() || key == ".") { press(key) } }
-                }
-            }
-            if (history.isNotEmpty()) {
-                Row(Modifier.fillMaxWidth().padding(top = 8.dp), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-                    Text(t("calc_history"), style = MaterialTheme.typography.titleSmall, color = mutedText)
-                    QuietButton(t("calc_clear"), "calc_history_clear") { history = emptyList(); store.edit().remove("history").apply() }
-                }
-                StudyCard {
-                    history.take(8).forEachIndexed { i, entry ->
-                        val line = entry.substringBefore('\u0001')
-                        val value = entry.substringAfter('\u0001').toDoubleOrNull() ?: 0.0
-                        Column(
-                            Modifier.fillMaxWidth().clip(ControlShape).clickable(role = Role.Button) { reuse(value) }
-                                .padding(vertical = 6.dp, horizontal = 4.dp).testTag("history_$i")
-                        ) {
-                            Text(line, style = MaterialTheme.typography.bodyMedium.tabular, color = mutedText, maxLines = 1)
-                            Text("= " + numberText(value), style = MaterialTheme.typography.titleMedium.tabular, color = MaterialTheme.colorScheme.onSurface, maxLines = 1)
+            val keys: @Composable (List<List<String>>) -> Unit = { rows ->
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    rows.forEach { row ->
+                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            row.forEach { key -> MathKey(key, when (key) { "⌫" -> t("calc_delete"); "C" -> t("calc_clear"); else -> key }, Modifier.weight(1f), isMain = key == "=", isNumber = key[0].isDigit() || key == ".") { press(key) } }
                         }
                     }
+                }
+            }
+            StepSlider(second, position = { if (it) 1 else 0 }) { keys(if (it) secondFunctionRows else firstFunctionRows) }
+            keys(baseRows)
+            if (history.isNotEmpty()) {
+                Row(Modifier.fillMaxWidth().padding(top = 8.dp), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+                    SectionHeading(t("calc_history"))
+                    QuietButton(t("calc_clear"), "calc_history_clear") { history = emptyList(); store.edit().remove("history").apply() }
+                }
+                history.take(8).forEachIndexed { i, entry ->
+                    val value = entry.substringAfter('\u0001').toDoubleOrNull() ?: 0.0
+                    ListRow("= " + numberText(value), entry.substringBefore('\u0001'), "history_$i", { reuse(value) }, side = 0.dp, start = {}, end = {})
                 }
             }
         }

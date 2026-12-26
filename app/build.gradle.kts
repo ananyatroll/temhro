@@ -91,6 +91,9 @@ androidComponents {
 // Some unused dependencies are commented out below instead of being removed.
 // This makes it easy to add them back in the future if needed.
 dependencies {
+  // The last versions that need nothing newer than Android 7; they read .doc, .ppt and .xls
+  implementation("org.apache.poi:poi:3.17")
+  implementation("org.apache.poi:poi-scratchpad:3.17")
   coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.5")
   implementation(platform(libs.androidx.compose.bom))
   // implementation(platform(libs.firebase.bom))

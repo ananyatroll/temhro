@@ -1,0 +1,8 @@
+{
+  "name": "temhiro-reader",
+  "private": true,
+  "description": "Builds the page that draws Word and PowerPoint files, into app/src/main/assets/reader",
+  "scripts": { "build": "node build.mjs" },
+  "dependencies": { "@aiden0z/pptx-renderer": "1.4.0", "docx-preview": "0.4.1", "jszip": "3.10.2", "rtf.js": "3.0.9" },
+  "devDependencies": { "esbuild": "^0.25.0" }
+}

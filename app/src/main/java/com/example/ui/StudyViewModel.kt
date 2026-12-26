@@ -329,6 +329,7 @@ class StudyViewModel(application: Application) : AndroidViewModel(application) {
     fun showTourAgain() {
         pageToursSeen.value = emptySet()
         sharedPrefs.edit().remove("page_tours_seen").apply()
+        com.example.ui.screens.ReaderTour.forget(getApplication())
         currentTab.value = "home"
         wantsTour.value = true
     }

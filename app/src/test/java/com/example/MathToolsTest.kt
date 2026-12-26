@@ -78,6 +78,8 @@ class MathToolsTest {
     check("angle", "°", "rad", 180.0, "3.141592654")
     check("angle", "turn", "°", 1.0, "360")
     check("data", "GB", "MB", 1.0, "1000")
+    check("data", "KB", "byte", 1.0, "1000")
+    check("data", "byte", "bit", 1.0, "8")
     check("power", "kW", "W", 2.0, "2000")
     check("force", "kgf", "N", 1.0, "9.80665")
     check("frequency", "kHz", "Hz", 2.0, "2000")
