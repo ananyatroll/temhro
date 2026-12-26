@@ -172,10 +172,20 @@ fun ProfileScreen(viewModel: StudyViewModel) {
 @Composable
 internal fun AdReport() {
     val report by AdManager.report.collectAsState()
+    val isTest by AdManager.isTest.collectAsState()
+    val context = LocalContext.current
     GlassCard(Modifier.fillMaxWidth().testTag("ad_report")) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Text("Ads, only you see this", style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold), color = MaterialTheme.colorScheme.onSurface)
             report.forEach { (part, words) -> Text("$part: $words", style = MaterialTheme.typography.bodyMedium, color = mutedText) }
+            Text(
+                if (isTest) "These are Google's test ads. If you see one, the app works and AdMob is holding back your real ads."
+                else "The test shows ads from Google that never pay. It proves if the app itself can show ads.",
+                style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurface
+            )
+            OutlineButton(if (isTest) "Back to my real ads" else "Test the ads", null, "ad_test", Modifier.fillMaxWidth()) {
+                AdManager.findActivity(context)?.let { AdManager.setTest(it, !isTest) }
+            }
         }
     }
 }
