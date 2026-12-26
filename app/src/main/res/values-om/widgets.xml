@@ -8,4 +8,8 @@
     <string name="widget_streak_label">Guyyoota walitti aananii</string>
     <string name="widget_note">Yaadannoo tokko dubbisaa</string>
     <string name="widget_questions">Gaaffilee 10 deebisaa</string>
+    <string name="widget_streak">Guyyoota walitti aananii</string>
+    <string name="widget_streak_text">Guyyoota keessan walitti aananii, har\'a eegamuu isaanii.</string>
+    <string name="widget_tasks">Hojiiwwan</string>
+    <string name="widget_tasks_text">Hojiiwwan keessan mallatteessaa, guyyoota qormaataaf hafan ilaalaa.</string>
 </resources>

@@ -32,11 +32,11 @@ class MainActivity : ComponentActivity() {
     /** The subject of the reminder that was tapped. */
     private val noticeSubject = MutableStateFlow<String?>(null)
 
-    /** The timer on the home screen of the phone was tapped. */
-    private val opensTimer = MutableStateFlow(false)
+    /** What was tapped in a widget on the home screen of the phone. */
+    private val widgetTool = MutableStateFlow<String?>(null)
 
     private fun readNotice(intent: Intent) {
-        if (intent.getStringExtra("tool") != null) opensTimer.value = true
+        intent.getStringExtra("tool")?.let { widgetTool.value = it }
         intent.removeExtra("tool")
         noticeSubject.value = intent.getStringExtra("subject") ?: return
         intent.removeExtra("subject") // turning the phone must not open it again
@@ -78,7 +78,7 @@ class MainActivity : ComponentActivity() {
                 noticeSubject.filterNotNull().collect { noticeSubject.value = null; viewModel.openSubject(it) }
             }
 
-            LaunchedEffect(Unit) { opensTimer.collect { if (it) { opensTimer.value = false; viewModel.openTimer() } } }
+            LaunchedEffect(Unit) { widgetTool.filterNotNull().collect { widgetTool.value = null; viewModel.openFromWidget(it) } }
 
             // Safety fallback so splash screen never hangs permanently
             LaunchedEffect(Unit) {

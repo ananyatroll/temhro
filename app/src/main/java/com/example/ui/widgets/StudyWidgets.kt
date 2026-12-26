@@ -7,6 +7,8 @@ import android.content.BroadcastReceiver
 import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
+import android.graphics.Paint
+import android.net.Uri
 import android.os.Build
 import android.os.Bundle
 import android.os.SystemClock
@@ -16,22 +18,33 @@ import com.example.MainActivity
 import com.example.R
 import com.example.data.AppDatabase
 import com.example.data.StudentToolsRepository
+import com.example.data.StudyTask
 import com.example.ui.NotificationHelper
-import com.example.ui.NoticeFacts
+import com.example.ui.LastLesson
 import com.example.ui.StudyDays
 import com.example.ui.components.widgetBackdrop
 import com.example.ui.noticeFacts
+import com.example.ui.screens.dayText
+import com.example.ui.tools.FocusTimer
 import com.example.ui.tools.TimerStore
 import com.example.ui.tools.clockText
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
+import java.time.DayOfWeek
+import java.time.LocalDate
+import java.time.ZoneId
+import java.time.format.TextStyle
+import java.time.temporal.TemporalAdjusters
+import java.util.Locale
 
 /** The study timer on the home screen of the phone. */
 class TimerWidget : AppWidgetProvider() {
-    override fun onUpdate(context: Context, manager: AppWidgetManager, ids: IntArray) = StudyWidgets.refreshTimer(context)
-    override fun onAppWidgetOptionsChanged(context: Context, manager: AppWidgetManager, id: Int, options: Bundle) = StudyWidgets.refreshTimer(context)
+    override fun onUpdate(context: Context, manager: AppWidgetManager, ids: IntArray) = work(context) { StudyWidgets.drawTimer(context) }
+    override fun onAppWidgetOptionsChanged(context: Context, manager: AppWidgetManager, id: Int, options: Bundle) = work(context) { StudyWidgets.drawTimer(context) }
 
     override fun onReceive(context: Context, intent: Intent) {
         when (intent.action) {
@@ -46,17 +59,48 @@ class TimerWidget : AppWidgetProvider() {
                 }
             }
             StudyWidgets.PAUSE -> if (!TimerStore.read(TimerStore.prefs(context)).isDone(System.currentTimeMillis())) TimerStore.pause(context)
+            StudyWidgets.LONGER -> TimerStore.read(TimerStore.prefs(context)).let { timer ->
+                if (!timer.isStarted) TimerStore.write(context, FocusTimer(timer.subject, if (timer.minutes >= 90) 5 else timer.minutes + 5))
+            }
             StudyWidgets.RESET -> if (!TimerStore.read(TimerStore.prefs(context)).isDone(System.currentTimeMillis())) TimerStore.reset(context)
             else -> super.onReceive(context, intent)
         }
     }
 }
 
-/** The day of the student on the home screen of the phone: the streak, what is done today, and what comes next. */
-class TodayWidget : AppWidgetProvider() {
-    override fun onUpdate(context: Context, manager: AppWidgetManager, ids: IntArray) = work(context) { StudyWidgets.drawToday(context) }
-    override fun onAppWidgetOptionsChanged(context: Context, manager: AppWidgetManager, id: Int, options: Bundle) = work(context) { StudyWidgets.drawToday(context) }
+/** The streak, what is left to do today, the next exam and the next lesson. */
+class TodayWidget : DataWidget()
+
+/** The streak alone, small: is it safe today, or does it end tonight? */
+class StreakWidget : DataWidget()
+
+/** The student's own tasks. A tap on the circle ticks one off without opening the app. */
+class TasksWidget : DataWidget() {
+    override fun onReceive(context: Context, intent: Intent) {
+        val id = intent.getStringExtra("task")
+        if (intent.action != StudyWidgets.TICK || id == null) return super.onReceive(context, intent)
+        work(context) {
+            val isDone = intent.getBooleanExtra("done", true)
+            AppDatabase.getDatabase(context).studentToolsDao().updateTaskCompletion(id, isDone)
+            // It stays in sight with its tick, so a wrong tap can be taken back
+            TimerStore.prefs(context).edit().putString("widget_ticked", if (isDone) id else null).apply()
+            StudyWidgets.drawDay(context)
+        }
+    }
+
+    override fun onUpdate(context: Context, manager: AppWidgetManager, ids: IntArray) {
+        TimerStore.prefs(context).edit().remove("widget_ticked").apply()
+        super.onUpdate(context, manager, ids)
+    }
 }
+
+abstract class DataWidget : AppWidgetProvider() {
+    override fun onUpdate(context: Context, manager: AppWidgetManager, ids: IntArray) = work(context) { StudyWidgets.drawDay(context) }
+    override fun onAppWidgetOptionsChanged(context: Context, manager: AppWidgetManager, id: Int, options: Bundle) = work(context) { StudyWidgets.drawDay(context) }
+}
+
+/** What the widgets show. All of it is what the student did or wrote down. */
+class WidgetDay(val days: StudyDays, val hasOpenedToday: Boolean, val exam: Pair<String, Int>?, val lesson: LastLesson?, val tasks: List<StudyTask>)
 
 private fun BroadcastReceiver.work(context: Context, job: suspend () -> Unit) {
     val result: BroadcastReceiver.PendingResult? = goAsync()
@@ -75,26 +119,60 @@ object StudyWidgets {
     const val START = "com.example.widget.START"
     const val PAUSE = "com.example.widget.PAUSE"
     const val RESET = "com.example.widget.RESET"
+    const val LONGER = "com.example.widget.LONGER"
+    const val TICK = "com.example.widget.TICK"
+
+    private val dayWidgets = listOf(TodayWidget::class.java, StreakWidget::class.java, TasksWidget::class.java)
 
     private fun ids(context: Context, widget: Class<*>): IntArray =
         AppWidgetManager.getInstance(context)?.getAppWidgetIds(ComponentName(context, widget)) ?: IntArray(0) // some phones have no widgets
 
+    private fun later(work: suspend () -> Unit) {
+        CoroutineScope(Dispatchers.IO).launch { runCatching { work() }.onFailure { android.util.Log.e("StudyWidgets", "Widget not updated", it) } }
+    }
+
     fun refresh(context: Context) {
         refreshTimer(context)
-        if (runCatching { ids(context, TodayWidget::class.java).isEmpty() }.getOrDefault(true)) return
-        CoroutineScope(Dispatchers.IO).launch { runCatching { drawToday(context) } }
+        if (runCatching { dayWidgets.any { ids(context, it).isNotEmpty() } }.getOrDefault(false)) later { drawDay(context) }
     }
 
     fun refreshTimer(context: Context) {
-        runCatching { ids(context, TimerWidget::class.java).forEach { id -> AppWidgetManager.getInstance(context).updateAppWidget(id, timerViews(context, sizeOf(context, id))) } }
+        if (runCatching { ids(context, TimerWidget::class.java).isNotEmpty() }.getOrDefault(false)) later { drawTimer(context) }
     }
 
-    suspend fun drawToday(context: Context) {
-        val ids = ids(context, TodayWidget::class.java)
-        if (ids.isEmpty()) return
+    // Two pictures made at the same time could end with the older one on top
+    private val drawing = Mutex()
+
+    suspend fun drawTimer(context: Context) = drawing.withLock {
+        val monday = LocalDate.now().with(TemporalAdjusters.previousOrSame(DayOfWeek.MONDAY)).atStartOfDay(ZoneId.systemDefault()).toInstant().toEpochMilli()
+        val minutes = AppDatabase.getDatabase(context).studentToolsDao().getAllStudySessions().first().filter { it.timestamp >= monday }.sumOf { it.durationMinutes }
+        draw(context, TimerWidget::class.java) { timerViews(context, minutes, it) }
+    }
+
+    suspend fun drawDay(context: Context) = drawing.withLock {
+        val day = readDay(context)
+        draw(context, TodayWidget::class.java) { todayViews(context, day, it) }
+        draw(context, StreakWidget::class.java) { streakViews(context, day, it) }
+        draw(context, TasksWidget::class.java) { taskViews(context, day, it) }
+    }
+
+    private fun draw(context: Context, widget: Class<*>, views: (Pair<Int, Int>) -> RemoteViews) =
+        ids(context, widget).forEach { id -> AppWidgetManager.getInstance(context).updateAppWidget(id, views(sizeOf(context, id))) }
+
+    suspend fun readDay(context: Context): WidgetDay {
+        val today = StudyDays.today()
+        val prefs = TimerStore.prefs(context)
         val database = AppDatabase.getDatabase(context)
-        val facts = noticeFacts(context, StudyDays.today(), database.studentToolsDao().getAllCalendarEvents().first(), database.educationDao())
-        ids.forEach { id -> AppWidgetManager.getInstance(context).updateAppWidget(id, todayViews(context, facts, sizeOf(context, id))) }
+        val events = database.studentToolsDao().getAllCalendarEvents().first()
+        val exam = events.filter { it.eventType == "Exam" && !it.isCompleted && it.dateEpochDay >= today }.minByOrNull { it.dateEpochDay }
+        val ticked = prefs.getString("widget_ticked", null)
+        return WidgetDay(
+            StudyDays.read(prefs, today),
+            hasOpenedToday = prefs.getLong("user_last_active_epoch_day", -1L) >= today,
+            exam = exam?.let { it.title.ifBlank { it.subject } to (it.dateEpochDay - today).toInt() },
+            lesson = noticeFacts(context, today, emptyList(), database.educationDao()).lesson,
+            tasks = database.studentToolsDao().getAllTasks().first().filter { !it.isCompleted || it.id == ticked }.sortedBy { it.dueDateEpochDay }
+        )
     }
 
     /** Asks the phone to put a widget on its home screen. False when the student has to do it by hand. */
@@ -127,14 +205,20 @@ object StudyWidgets {
     private fun tell(context: Context, code: Int, action: String): PendingIntent =
         PendingIntent.getBroadcast(context, code, Intent(context, TimerWidget::class.java).setAction(action), PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
 
-    fun timerViews(context: Context, size: Pair<Int, Int> = 0 to 0): RemoteViews {
+    fun timerViews(context: Context, weekMinutes: Int, size: Pair<Int, Int> = 0 to 0): RemoteViews {
         val t = NotificationHelper.textsFor(context)
         val now = System.currentTimeMillis()
         val timer = TimerStore.read(TimerStore.prefs(context)).let { if (it.isDone(now)) it.reset() else it }
         return RemoteViews(context.packageName, R.layout.widget_timer).apply {
-            val isDark = dress(context, size, listOf(R.id.widget_clock, R.id.widget_clock_still), listOf(R.id.widget_title))
+            val isDark = dress(context, size, listOf(R.id.widget_clock, R.id.widget_clock_still, R.id.widget_longer), listOf(R.id.widget_title, R.id.widget_week))
             setViewVisibility(R.id.widget_title, if (size.second in 1..129) View.GONE else View.VISIBLE) // the smallest size keeps the clock and the button
             setTextViewText(R.id.widget_title, timer.subject.ifEmpty { t("timer_title") })
+            val goal = TimerStore.prefs(context).getInt("week_goal_hours", 7)
+            setViewVisibility(R.id.widget_week, if (size.second in 1..149) View.GONE else View.VISIBLE)
+            setTextViewText(R.id.widget_week, t("widget_week").replace("{done}", String.format(Locale.US, "%.1f", weekMinutes / 60.0)).replace("{total}", "$goal"))
+            setViewVisibility(R.id.widget_longer, if (timer.isStarted) View.GONE else View.VISIBLE)
+            setContentDescription(R.id.widget_longer, t("minutes_n").replace("{n}", "+5"))
+            setOnClickPendingIntent(R.id.widget_longer, tell(context, 7007, LONGER))
             // The phone counts by itself, so nothing has to wake up for each second
             setViewVisibility(R.id.widget_clock, if (timer.isRunning) View.VISIBLE else View.GONE)
             setViewVisibility(R.id.widget_clock_still, if (timer.isRunning) View.GONE else View.VISIBLE)
@@ -147,31 +231,131 @@ object StudyWidgets {
             setInt(R.id.widget_reset, "setColorFilter", if (isDark) 0xFFF8FAFC.toInt() else 0xFF0F172A.toInt())
             setContentDescription(R.id.widget_reset, t("timer_reset"))
             setOnClickPendingIntent(R.id.widget_reset, tell(context, 7003, RESET))
-            setOnClickPendingIntent(android.R.id.background, open(context, 7004, "tool", "timer_tasks"))
+            setOnClickPendingIntent(android.R.id.background, open(context, 7004, "tool", "timer"))
         }
     }
 
-    fun todayViews(context: Context, facts: NoticeFacts, size: Pair<Int, Int> = 0 to 0): RemoteViews {
+    private fun isDark(context: Context) = TimerStore.prefs(context).getBoolean("user_is_dark_theme", false)
+    private fun warmInk(context: Context) = if (isDark(context)) 0xFFFCD34D.toInt() else 0xFF9A3412.toInt()
+
+    private fun examText(exam: Pair<String, Int>, t: (String) -> String) =
+        t(when (exam.second) { 0 -> "notice_exam_today"; 1 -> "notice_exam_tomorrow"; else -> "notice_exam_days" }).replace("{exam}", exam.first).replace("{n}", "${exam.second}")
+
+    /** What the streak needs from the student now. */
+    private fun RemoteViews.streakState(context: Context, id: Int, day: WidgetDay, t: (String) -> String) {
+        val days = day.days
+        val left = days.nextStep - days.streak
+        val isOpen = !day.hasOpenedToday && days.streak > 0
+        setTextViewText(id, when {
+            isOpen -> t("widget_streak_open")
+            days.streak == 0 -> t("widget_streak_new")
+            left == 1 -> t("widget_streak_tomorrow").replace("{goal}", "${days.nextStep}")
+            else -> t("widget_streak_next").replace("{n}", "$left").replace("{goal}", "${days.nextStep}")
+        })
+        if (isOpen) setTextColor(id, warmInk(context))
+    }
+
+    fun streakViews(context: Context, day: WidgetDay, size: Pair<Int, Int> = 0 to 0): RemoteViews {
         val t = NotificationHelper.textsFor(context)
-        val days = facts.days
-        return RemoteViews(context.packageName, R.layout.widget_today).apply {
-            dress(context, size, listOf(R.id.widget_streak, R.id.widget_note, R.id.widget_questions), listOf(R.id.widget_streak_label, R.id.widget_next, R.id.widget_count))
-            setTextViewText(R.id.widget_streak, "${days.streak}")
+        return RemoteViews(context.packageName, R.layout.widget_streak).apply {
+            dress(context, size, listOf(R.id.widget_streak), listOf(R.id.widget_streak_label, R.id.widget_state))
+            setTextViewText(R.id.widget_streak, "${day.days.streak}")
             setTextViewText(R.id.widget_streak_label, t("streak_label"))
+            setViewVisibility(R.id.widget_streak_label, if (size.second in 1..129) View.GONE else View.VISIBLE)
+            streakState(context, R.id.widget_state, day, t)
+            setOnClickPendingIntent(android.R.id.background, open(context, 7008, null, null))
+        }
+    }
+
+    fun todayViews(context: Context, day: WidgetDay, size: Pair<Int, Int> = 0 to 0): RemoteViews {
+        val t = NotificationHelper.textsFor(context)
+        val days = day.days
+        val height = if (size.second > 0) size.second else 180
+        val noteDone = days.notesToday >= StudyDays.NOTES_GOAL
+        val questionsLeft = (StudyDays.QUESTIONS_GOAL - days.questionsToday).coerceAtLeast(0)
+        return RemoteViews(context.packageName, R.layout.widget_today).apply {
+            dress(context, size, listOf(R.id.widget_streak, R.id.widget_note, R.id.widget_questions), listOf(R.id.widget_state, R.id.widget_next, R.id.widget_exam))
+            setTextViewText(R.id.widget_streak, "${days.streak}")
+            streakState(context, R.id.widget_state, day, t)
+
+            setViewVisibility(R.id.widget_days, if (height >= 160) View.VISIBLE else View.GONE)
+            removeAllViews(R.id.widget_days)
+            val monday = LocalDate.ofEpochDay(days.today).with(TemporalAdjusters.previousOrSame(DayOfWeek.MONDAY))
+            val language = Locale.forLanguageTag(TimerStore.prefs(context).getString("user_selected_lang", "en") ?: "en")
+            for (n in 0L..6L) {
+                val date = monday.plusDays(n)
+                val isToday = date.toEpochDay() == days.today
+                val isOpened = date.toEpochDay() in days.opened
+                val name = date.dayOfWeek.getDisplayName(TextStyle.SHORT, language).take(3)
+                addView(R.id.widget_days, RemoteViews(context.packageName, R.layout.widget_day).apply {
+                    setTextViewText(R.id.widget_day, name)
+                    setContentDescription(R.id.widget_day, "$name, ${t(if (isOpened) "streak_day_done" else "streak_day_open")}")
+                    setTextViewCompoundDrawables(R.id.widget_day, 0, if (isOpened) R.drawable.widget_day_done else if (isToday) R.drawable.widget_day_now else R.drawable.widget_open, 0, 0)
+                    setTextColor(R.id.widget_day, if (isToday) warmInk(context) else if (isDark(context)) 0xFFABB8CA.toInt() else 0xFF475569.toInt())
+                })
+            }
+
             fun mark(isDone: Boolean) = if (isDone) R.drawable.widget_done else R.drawable.widget_open
             setTextViewText(R.id.widget_note, t("streak_goal_note"))
-            setTextViewCompoundDrawables(R.id.widget_note, mark(days.notesToday >= StudyDays.NOTES_GOAL), 0, 0, 0)
-            setTextViewText(R.id.widget_questions, t("streak_goal_questions").replace("{n}", "${StudyDays.QUESTIONS_GOAL}"))
-            setTextViewCompoundDrawables(R.id.widget_questions, mark(days.questionsToday >= StudyDays.QUESTIONS_GOAL), 0, 0, 0)
-            setTextViewText(R.id.widget_count, "${days.questionsToday.coerceAtMost(StudyDays.QUESTIONS_GOAL)}/${StudyDays.QUESTIONS_GOAL}")
-            val next = facts.exam?.let { (exam, left) ->
-                t(when (left) { 0 -> "notice_exam_today"; 1 -> "notice_exam_tomorrow"; else -> "notice_exam_days" }).replace("{exam}", exam).replace("{n}", "$left")
-            } ?: facts.lesson?.let { it.next ?: it.subject }
-            setViewVisibility(R.id.widget_next, if (next == null) View.GONE else View.VISIBLE)
-            setTextViewText(R.id.widget_next, next.orEmpty())
+            setTextViewCompoundDrawables(R.id.widget_note, mark(noteDone), 0, 0, 0)
+            setTextViewText(R.id.widget_questions, if (questionsLeft == 0) t("streak_goal_questions").replace("{n}", "${StudyDays.QUESTIONS_GOAL}") else t("widget_questions_left").replace("{n}", "$questionsLeft"))
+            setTextViewCompoundDrawables(R.id.widget_questions, mark(questionsLeft == 0), 0, 0, 0)
+
+            // With little room only the nearer one of the two is shown, in the smallest size none
+            val lesson = day.lesson?.let { it.next ?: it.subject }
+            val hasRoom = height >= 200
+            val hasLine = height >= 130
+            val showsExam = hasLine && day.exam != null && (hasRoom || lesson == null || day.exam.second <= 7)
+            setViewVisibility(R.id.widget_exam, if (showsExam) View.VISIBLE else View.GONE)
+            setTextViewText(R.id.widget_exam, day.exam?.let { examText(it, t) }.orEmpty())
+            setViewVisibility(R.id.widget_next, if (hasLine && lesson != null && (hasRoom || !showsExam)) View.VISIBLE else View.GONE)
+            setTextViewText(R.id.widget_next, t("widget_next").replace("{next}", lesson.orEmpty()))
             setContentDescription(R.id.widget_study, t("streak_study"))
-            setOnClickPendingIntent(R.id.widget_study, open(context, 7005, "subject", facts.lesson?.subjectId))
+            setOnClickPendingIntent(R.id.widget_study, open(context, 7005, "subject", day.lesson?.subjectId))
             setOnClickPendingIntent(android.R.id.background, open(context, 7006, null, null))
+        }
+    }
+
+    fun taskViews(context: Context, day: WidgetDay, size: Pair<Int, Int> = 0 to 0): RemoteViews {
+        val t = NotificationHelper.textsFor(context)
+        val ink = if (isDark(context)) 0xFFF8FAFC.toInt() else 0xFF0F172A.toInt()
+        val height = if (size.second > 0) size.second else 180
+        val exam = day.exam.takeIf { height >= 130 }
+        val room = ((height - 72 - (if (exam != null) 20 else 0)) / 36).coerceIn(1, 8)
+        val open = day.tasks.count { !it.isCompleted }
+        return RemoteViews(context.packageName, R.layout.widget_tasks).apply {
+            dress(context, size, listOf(R.id.widget_title), listOf(R.id.widget_exam, R.id.widget_empty, R.id.widget_more))
+            setTextViewText(R.id.widget_title, if (open > 0) "${t("tasks_title")} ($open)" else t("tasks_title"))
+            setViewVisibility(R.id.widget_exam, if (exam == null) View.GONE else View.VISIBLE)
+            setTextViewText(R.id.widget_exam, exam?.let { examText(it, t) }.orEmpty())
+            setViewVisibility(R.id.widget_empty, if (day.tasks.isEmpty()) View.VISIBLE else View.GONE)
+            setTextViewText(R.id.widget_empty, t("tasks_empty"))
+            val hidden = day.tasks.size - room
+            setViewVisibility(R.id.widget_more, if (hidden > 0) View.VISIBLE else View.GONE)
+            setTextViewText(R.id.widget_more, t("widget_more").replace("{n}", "$hidden"))
+
+            removeAllViews(R.id.widget_list)
+            day.tasks.take(room).forEach { task ->
+                addView(R.id.widget_list, RemoteViews(context.packageName, R.layout.widget_task).apply {
+                    val left = (task.dueDateEpochDay - day.days.today).toInt()
+                    setTextViewText(R.id.widget_task, task.title)
+                    setTextColor(R.id.widget_task, ink)
+                    setInt(R.id.widget_task, "setPaintFlags", if (task.isCompleted) Paint.ANTI_ALIAS_FLAG or Paint.STRIKE_THRU_TEXT_FLAG else Paint.ANTI_ALIAS_FLAG)
+                    setTextViewText(R.id.widget_due, when {
+                        task.isCompleted -> t("task_done")
+                        left < 0 -> t("due_late")
+                        else -> dayText(left.toLong(), t)
+                    })
+                    setTextColor(R.id.widget_due, if (left <= 0 && !task.isCompleted) warmInk(context) else if (isDark(context)) 0xFFABB8CA.toInt() else 0xFF475569.toInt())
+                    setImageViewResource(R.id.widget_tick, if (task.isCompleted) R.drawable.widget_done else R.drawable.widget_open)
+                    setContentDescription(R.id.widget_tick, "${t("task_done")}: ${task.title}")
+                    val tick = Intent(context, TasksWidget::class.java).setAction(TICK).setData(Uri.parse("task:${Uri.encode(task.id)}")).putExtra("task", task.id).putExtra("done", !task.isCompleted)
+                    setOnClickPendingIntent(R.id.widget_tick, PendingIntent.getBroadcast(context, 7009, tick, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE))
+                })
+            }
+            setContentDescription(R.id.widget_add, t("task_add"))
+            setOnClickPendingIntent(R.id.widget_add, open(context, 7010, "tool", "add_task"))
+            setOnClickPendingIntent(android.R.id.background, open(context, 7011, "tool", "tasks"))
         }
     }
 }

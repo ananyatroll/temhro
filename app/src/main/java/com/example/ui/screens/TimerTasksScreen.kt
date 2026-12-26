@@ -56,6 +56,13 @@ fun StudyTimerScreen(viewModel: StudyViewModel, onBack: () -> Unit) {
     var showsTasks by rememberSaveable { mutableStateOf(false) }
     var addsTask by rememberSaveable { mutableStateOf(false) }
     fun t(key: String) = TranslationManager.get(key, lang)
+    val request by viewModel.toolRequest.collectAsState()
+    LaunchedEffect(request) {
+        if (request == null) return@LaunchedEffect
+        showsTasks = request != "timer"
+        addsTask = request == "add_task"
+        viewModel.toolRequest.value = null
+    }
 
     Column(Modifier.fillMaxSize().studyPage().testTag("timer_screen")) {
         TopBar(

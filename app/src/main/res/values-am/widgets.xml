@@ -8,4 +8,8 @@
     <string name="widget_streak_label">ተከታታይ ቀናት</string>
     <string name="widget_note">አንድ ማስታወሻ ያንብቡ</string>
     <string name="widget_questions">10 ጥያቄዎችን ይመልሱ</string>
+    <string name="widget_streak">ተከታታይ ቀናት</string>
+    <string name="widget_streak_text">ተከታታይ ቀናትዎ እና ዛሬ መጠበቃቸው።</string>
+    <string name="widget_tasks">ተግባራት</string>
+    <string name="widget_tasks_text">ተግባራትዎን ምልክት ያድርጉ፣ እስከ ፈተናዎ የቀሩትን ቀናት ይመልከቱ።</string>
 </resources>

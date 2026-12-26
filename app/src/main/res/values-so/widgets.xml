@@ -8,4 +8,8 @@
     <string name="widget_streak_label">Maalmo isku xigta</string>
     <string name="widget_note">Akhri hal qoraal</string>
     <string name="widget_questions">Ka jawaab 10 su\'aalood</string>
+    <string name="widget_streak">Maalmo isku xigta</string>
+    <string name="widget_streak_text">Maalmahaaga isku xigta iyo inay maanta badbaado yihiin.</string>
+    <string name="widget_tasks">Hawlaha</string>
+    <string name="widget_tasks_text">Calaamadee hawlahaaga oo arag maalmaha ka hadhay imtixaanka.</string>
 </resources>

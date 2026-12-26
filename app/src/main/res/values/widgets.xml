@@ -10,4 +10,9 @@
     <string name="widget_questions">Answer 10 questions</string>
     <string name="widget_clock_example" translatable="false">25:00</string>
     <string name="widget_streak_example" translatable="false">5</string>
+    <string name="widget_streak">Streak</string>
+    <string name="widget_streak_text">Your days in a row, and if they are safe today.</string>
+    <string name="widget_tasks">Tasks</string>
+    <string name="widget_tasks_text">Tick off your tasks and see the days to your exam.</string>
+    <string name="widget_longer" translatable="false">+5</string>
 </resources>

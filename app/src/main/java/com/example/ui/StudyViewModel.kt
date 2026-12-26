@@ -158,6 +158,7 @@ class StudyViewModel(application: Application) : AndroidViewModel(application) {
     fun addTask(task: StudyTask) {
         viewModelScope.launch {
             studentToolsRepo.insertTask(task)
+            StudyWidgets.refresh(getApplication())
         }
         confirm("done_task")
     }
@@ -165,12 +166,13 @@ class StudyViewModel(application: Application) : AndroidViewModel(application) {
     fun toggleTaskCompletion(id: String, completed: Boolean) {
         viewModelScope.launch {
             studentToolsRepo.updateTaskCompletion(id, completed)
+            StudyWidgets.refresh(getApplication())
         }
         if (completed) confirm("done_ticked")
     }
 
     fun deleteTask(task: StudyTask) {
-        viewModelScope.launch { studentToolsRepo.deleteTask(task.id) }
+        viewModelScope.launch { studentToolsRepo.deleteTask(task.id); StudyWidgets.refresh(getApplication()) }
         offerUndo { addTask(task) }
     }
 
@@ -203,6 +205,7 @@ class StudyViewModel(application: Application) : AndroidViewModel(application) {
     fun setWeekGoal(hours: Int) {
         weekGoalHours.value = hours.coerceIn(1, 60)
         sharedPrefs.edit().putInt("week_goal_hours", weekGoalHours.value).apply()
+        StudyWidgets.refreshTimer(getApplication())
     }
 
     private fun show(timer: FocusTimer) {
@@ -1224,9 +1227,12 @@ class StudyViewModel(application: Application) : AndroidViewModel(application) {
         showStudyOptionsModal.value = true
     }
 
-    /** From the timer on the home screen of the phone. */
-    fun openTimer() {
+    /** What a widget asked for: "timer", "tasks" or "add_task". */
+    val toolRequest = MutableStateFlow<String?>(null)
+
+    fun openFromWidget(what: String) {
         if (activeExamMode.value == "exam" || isExamComingBack || !isOnboardingCompleted.value) return
+        toolRequest.value = what
         openToolScreen("timer_tasks")
     }
 

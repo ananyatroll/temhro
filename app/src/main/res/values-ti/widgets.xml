@@ -8,4 +8,8 @@
     <string name="widget_streak_label">ተኸታተልቲ መዓልታት</string>
     <string name="widget_note">ሓደ መዘክር ኣንብቡ</string>
     <string name="widget_questions">10 ሕቶታት መልሱ</string>
+    <string name="widget_streak">ተኸታተልቲ መዓልታት</string>
+    <string name="widget_streak_text">ተኸታተልቲ መዓልታትኩምን ሎሚ ውሑስ ምዃኑን።</string>
+    <string name="widget_tasks">ዕማማት</string>
+    <string name="widget_tasks_text">ዕማማትኩም ምልክት ግበሩ፣ ክሳብ ፈተና ዝተረፉ መዓልታት ርኣዩ።</string>
 </resources>

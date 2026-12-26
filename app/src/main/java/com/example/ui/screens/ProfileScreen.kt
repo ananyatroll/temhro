@@ -13,6 +13,10 @@ import com.example.ui.components.ListRow
 import com.example.ui.components.QuietButton
 import com.example.ui.components.PopupCard
 import com.example.ui.widgets.TodayWidget
+import com.example.ui.widgets.TasksWidget
+import com.example.ui.widgets.StreakWidget
+import androidx.compose.material.icons.filled.Today
+import androidx.compose.material.icons.filled.TaskAlt
 import com.example.ui.widgets.TimerWidget
 import com.example.ui.widgets.StudyWidgets
 import com.example.ui.Effects
@@ -174,8 +178,12 @@ private fun WidgetDialog(t: (String) -> String, onDismiss: () -> Unit) {
     PopupCard(onDismiss, actions = { QuietButton(t("btn_cancel"), "dialog_cancel", Modifier.fillMaxWidth(), onClick = onDismiss) }) {
         Text(t("widgets_title"), style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold), modifier = Modifier.semantics { heading() })
         Column {
-            ListRow(t("widget_timer"), t("widget_timer_note"), "widget_timer", { if (StudyWidgets.offer(context, TimerWidget::class.java)) onDismiss() }, side = 0.dp, start = { RowIcon(Icons.Default.Timer) })
-            ListRow(t("widget_today"), t("widget_today_note"), "widget_today", { if (StudyWidgets.offer(context, TodayWidget::class.java)) onDismiss() }, side = 0.dp, start = { RowIcon(Icons.Default.LocalFireDepartment) })
+            listOf(
+                Triple("widget_today", Icons.Default.Today, TodayWidget::class.java), Triple("widget_tasks", Icons.Default.TaskAlt, TasksWidget::class.java),
+                Triple("widget_streak", Icons.Default.LocalFireDepartment, StreakWidget::class.java), Triple("widget_timer", Icons.Default.Timer, TimerWidget::class.java)
+            ).forEach { (key, icon, widget) ->
+                ListRow(t(key), t("${key}_note"), key, { if (StudyWidgets.offer(context, widget)) onDismiss() }, side = 0.dp, start = { RowIcon(icon) })
+            }
         }
         Text(t("widgets_by_hand"), style = MaterialTheme.typography.bodyMedium, color = mutedText)
     }
