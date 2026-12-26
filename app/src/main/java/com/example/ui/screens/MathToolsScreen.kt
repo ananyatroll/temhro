@@ -10,6 +10,9 @@ import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import android.content.Context
+import androidx.compose.foundation.clickable
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.Backspace
 import androidx.compose.material.icons.filled.Add
@@ -23,7 +26,9 @@ import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.clipToBounds
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
@@ -57,17 +62,37 @@ import kotlin.math.floor
 import kotlin.math.log10
 import kotlin.math.pow
 
-private val keyRows = listOf(
+// The 2nd key swaps the two top rows, so one keypad reaches the advanced functions too
+private val firstFunctionRows = listOf(
     listOf("sin", "cos", "tan", "ln", "log"),
-    listOf("sin⁻¹", "cos⁻¹", "tan⁻¹", "√", "^"),
+    listOf("sin⁻¹", "cos⁻¹", "tan⁻¹", "√", "^")
+)
+private val secondFunctionRows = listOf(
+    listOf("sinh", "cosh", "tanh", "eˣ", "logₙ"),
+    listOf("nCr", "nPr", "∛", ",", "mod")
+)
+private val baseRows = listOf(
     listOf("π", "e", "x!", "(", ")"),
     listOf("7", "8", "9", "⌫", "C"),
     listOf("4", "5", "6", "×", "÷"),
     listOf("1", "2", "3", "+", "−"),
     listOf("0", ".", "%", "Ans", "=")
 )
-private val functions = setOf("sin", "cos", "tan", "ln", "log", "sin⁻¹", "cos⁻¹", "tan⁻¹", "√")
+private val functions = setOf("sin", "cos", "tan", "ln", "log", "sin⁻¹", "cos⁻¹", "tan⁻¹", "√", "sinh", "cosh", "tanh")
 private val betweenTwo = setOf("+", "−", "×", "÷", "^", "x!", "%")
+
+/** What a key puts into the line. Most keys put themselves; a function also opens its bracket. */
+private fun tokenFor(key: String): String = when (key) {
+    in functions -> "$key("
+    "eˣ" -> "exp("
+    "logₙ" -> "logb("
+    "nCr" -> "ncr("
+    "nPr" -> "npr("
+    "mod" -> "mod("
+    "∛" -> "∛("
+    "x!" -> "!"
+    else -> key
+}
 
 @Composable
 fun CalculatorScreen(viewModel: StudyViewModel, onBack: () -> Unit) {
@@ -84,6 +109,17 @@ fun CalculatorScreen(viewModel: StudyViewModel, onBack: () -> Unit) {
     val typed = pieces.joinToString("")
     val result = remember(typed, inDegrees, answer, isDone) { if (isDone) answer else formulaFrom(typed, inDegrees, answer)?.at(0.0) }
 
+    val context = LocalContext.current
+    val store = remember { context.getSharedPreferences("calculator", Context.MODE_PRIVATE) }
+    // Past sums, newest first, each kept as "line\u0001value" so the value comes back exactly
+    var history by rememberSaveable { mutableStateOf(store.getString("history", "")!!.split("\n").filter { it.isNotBlank() }) }
+    var second by rememberSaveable { mutableStateOf(false) }
+
+    fun saveHistory(entry: String) {
+        history = (listOf(entry) + history).take(30)
+        store.edit().putString("history", history.joinToString("\n")).apply()
+    }
+
     fun changeLine() {
         if (isDone) answer = answerInLine
         isDone = false
@@ -93,14 +129,22 @@ fun CalculatorScreen(viewModel: StudyViewModel, onBack: () -> Unit) {
         when (key) {
             "C" -> { pieces = emptyList(); isDone = false }
             "⌫" -> { pieces = pieces.dropLast(1); changeLine() }
-            "=" -> if (!isDone && result != null && result.isFinite()) { answerInLine = answer; answer = result; isDone = true }
+            "=" -> if (!isDone && result != null && result.isFinite()) {
+                saveHistory("$typed\u0001$result")
+                answerInLine = answer; answer = result; isDone = true
+            }
             else -> {
                 // After "=" a sign goes on with the answer, and anything else starts again
                 val before = if (!isDone) pieces else if (key in betweenTwo) listOf("Ans") else emptyList()
-                pieces = before + when (key) { in functions -> "$key("; "x!" -> "!"; else -> key }
+                pieces = before + tokenFor(key)
                 isDone = false
             }
         }
+    }
+
+    // A past sum goes back in as Ans, ready to carry on with
+    fun reuse(value: Double) {
+        answer = value; answerInLine = value; pieces = listOf("Ans"); isDone = false
     }
 
     Column(Modifier.fillMaxSize().studyPage().testTag("calculator_screen")) {
@@ -128,10 +172,30 @@ fun CalculatorScreen(viewModel: StudyViewModel, onBack: () -> Unit) {
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 ChoiceChip(t("calc_degrees"), inDegrees, "calc_degrees") { if (!inDegrees) { inDegrees = true; changeLine() } }
                 ChoiceChip(t("calc_radians"), !inDegrees, "calc_radians") { if (inDegrees) { inDegrees = false; changeLine() } }
+                ChoiceChip(t("calc_second"), second, "calc_second") { second = !second }
             }
-            keyRows.forEach { row ->
+            ((if (second) secondFunctionRows else firstFunctionRows) + baseRows).forEach { row ->
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     row.forEach { key -> MathKey(key, when (key) { "⌫" -> t("calc_delete"); "C" -> t("calc_clear"); else -> key }, Modifier.weight(1f), isMain = key == "=", isNumber = key[0].isDigit() || key == ".") { press(key) } }
+                }
+            }
+            if (history.isNotEmpty()) {
+                Row(Modifier.fillMaxWidth().padding(top = 8.dp), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+                    Text(t("calc_history"), style = MaterialTheme.typography.titleSmall, color = mutedText)
+                    QuietButton(t("calc_clear"), "calc_history_clear") { history = emptyList(); store.edit().remove("history").apply() }
+                }
+                StudyCard {
+                    history.take(8).forEachIndexed { i, entry ->
+                        val line = entry.substringBefore('\u0001')
+                        val value = entry.substringAfter('\u0001').toDoubleOrNull() ?: 0.0
+                        Column(
+                            Modifier.fillMaxWidth().clip(ControlShape).clickable(role = Role.Button) { reuse(value) }
+                                .padding(vertical = 6.dp, horizontal = 4.dp).testTag("history_$i")
+                        ) {
+                            Text(line, style = MaterialTheme.typography.bodyMedium.tabular, color = mutedText, maxLines = 1)
+                            Text("= " + numberText(value), style = MaterialTheme.typography.titleMedium.tabular, color = MaterialTheme.colorScheme.onSurface, maxLines = 1)
+                        }
+                    }
                 }
             }
         }

@@ -46,10 +46,18 @@ class MathToolsTest {
       "0.1+0.2" to "0.3", "1/3" to "0.3333333333", "2^40" to "1.09951163 × 10^12", "1/10^9" to "1 × 10^−9", "sin(30" to "0.5", "2²+3³" to "31", "−5+2" to "−3", "6÷2(1+2)" to "9", "abs(-3)" to "3"
     )
     for ((typed, answer) in answers) assertEquals(typed, answer, numberText(formulaFrom(typed, inDegrees = true)!!.at(0.0)))
+    // The advanced functions the 2nd layer reaches
+    val more = mapOf(
+      "sinh(0)" to "0", "cosh(0)" to "1", "tanh(0)" to "0", "exp(1)" to "2.718281828",
+      "logb(2,8)" to "3", "root(2,9)" to "3", "ncr(5,2)" to "10", "npr(5,2)" to "20",
+      "gcd(12,18)" to "6", "lcm(4,6)" to "12", "mod(17,5)" to "2", "∛(27)" to "3", "cbrt(-8)" to "−2",
+      "floor(2.7)" to "2", "ceil(2.1)" to "3", "round(2.6)" to "3", "round(2.4)" to "2"
+    )
+    for ((typed, answer) in more) assertEquals(typed, answer, numberText(formulaFrom(typed, inDegrees = true)!!.at(0.0)))
     assertEquals("1", numberText(formulaFrom("sin(π÷2)", inDegrees = false)!!.at(0.0)))
     assertEquals("12", numberText(formulaFrom("Ans+2", inDegrees = true, answer = 10.0)!!.at(0.0)))
     assertEquals(11.0, formulaFrom("3x^2 - 1", inDegrees = false)!!.at(2.0), 1e-12)
-    for (none in listOf("1/0", "√(-4)", "tan(90)", "ln(0)", "log(-1)", "(-3)!", "2.5!", "0/0")) assertTrue(none, formulaFrom(none, inDegrees = true)!!.at(0.0).isNaN())
+    for (none in listOf("1/0", "√(-4)", "tan(90)", "ln(0)", "log(-1)", "(-3)!", "2.5!", "0/0", "ncr(5,7)", "logb(1,8)", "mod(5,0)", "root(0,4)")) assertTrue(none, formulaFrom(none, inDegrees = true)!!.at(0.0).isNaN())
     for (wrong in listOf("", "2+", "×3", "2..3", "sin", ")", "2)", "hello", "()", "^2", "(".repeat(5000))) assertNull(wrong, formulaFrom(wrong, inDegrees = true))
   }
 
@@ -67,6 +75,13 @@ class MathToolsTest {
     check("speed", "km/h", "m/s", 36.0, "10")
     check("mass", "quintal", "kg", 2.0, "200")
     check("energy", "kWh", "kJ", 1.0, "3600")
+    check("angle", "°", "rad", 180.0, "3.141592654")
+    check("angle", "turn", "°", 1.0, "360")
+    check("data", "GB", "MB", 1.0, "1000")
+    check("power", "kW", "W", 2.0, "2000")
+    check("force", "kgf", "N", 1.0, "9.80665")
+    check("frequency", "kHz", "Hz", 2.0, "2000")
+    check("fuel", "mpg", "km/L", 1.0, "0.425143707")
   }
 
   @Test
@@ -110,5 +125,20 @@ class MathToolsTest {
     rule.onNodeWithTag("result_cm").assertTextEquals("250")
     rule.onNodeWithTag("units_temperature").performScrollTo().performClick()
     rule.onNodeWithTag("result_K").assertTextEquals("275.65")
+  }
+
+  @Test
+  fun theCalculatorReachesAdvancedKeysAndRemembers() {
+    val viewModel = viewModel()
+    rule.setContent { MyApplicationTheme { CalculatorScreen(viewModel) {} } }
+    fun press(vararg keys: String) = keys.forEach { rule.onNodeWithTag("key_$it").performScrollTo().performClick() }
+    // The 2nd layer brings the comma and combinations within reach
+    rule.onNodeWithTag("calc_second").performScrollTo().performClick()
+    press("nCr", "5", ",", "2", ")", "=")
+    rule.onNodeWithTag("calc_result").assertTextEquals("= 10")
+    // The sum is remembered, and tapping it brings the answer back to carry on
+    rule.onNodeWithTag("history_0").performScrollTo().performClick()
+    rule.onNodeWithTag("calc_typed").assertTextEquals("Ans")
+    rule.onNodeWithTag("calc_result").assertTextEquals("= 10")
   }
 }
