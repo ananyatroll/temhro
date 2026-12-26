@@ -1,6 +1,7 @@
 package com.example.ui.screens
 
 import androidx.compose.foundation.layout.offset
+import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.MedicalServices
 import androidx.compose.material.icons.filled.Psychology
 import com.example.ui.components.ChoiceButton
@@ -275,7 +276,8 @@ fun OptionRow(label: String, selected: Boolean, tag: String, icon: ImageVector? 
             horizontalArrangement = Arrangement.spacedBy(16.dp)
         ) {
             if (icon != null) Icon(icon, contentDescription = null, modifier = Modifier.size(24.dp))
-            Text(label, style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold), modifier = Modifier.weight(1f))
+            Text(label, style = MaterialTheme.typography.titleMedium.copy(fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium), modifier = Modifier.weight(1f))
+            if (selected) Icon(Icons.Default.Check, contentDescription = null, modifier = Modifier.size(24.dp))
         }
     }
 }

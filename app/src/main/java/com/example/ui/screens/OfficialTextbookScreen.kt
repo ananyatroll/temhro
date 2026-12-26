@@ -10,7 +10,6 @@ import com.example.ui.components.PageTour
 import com.example.ui.components.tourSpot
 import com.example.ads.AdManager
 import com.example.data.ProductCatalog
-import com.example.ui.components.ChoiceLooks
 import kotlinx.coroutines.withContext
 import com.example.ui.components.LocalThemeWave
 import com.example.ui.components.pressBounce
@@ -1560,7 +1559,7 @@ fun InAppPdfTextbookReader(
                                         showTocModal = false
                                     },
                                 shape = ControlShape,
-                                color = if (currentUnit?.unitNumber == unit.unitNumber) ChoiceLooks.picked.face else Color.Transparent
+                                color = if (currentUnit?.unitNumber == unit.unitNumber) accentText.copy(alpha = 0.12f) else Color.Transparent
                             ) {
                                 Row(
                                     modifier = Modifier
@@ -1620,7 +1619,7 @@ fun InAppPdfTextbookReader(
                                             showTocModal = false
                                         },
                                     shape = ControlShape,
-                                    color = if (currentPage == pageNum) ChoiceLooks.picked.face else Color.Transparent
+                                    color = if (currentPage == pageNum) accentText.copy(alpha = 0.12f) else Color.Transparent
                                 ) {
                                     Row(
                                         modifier = Modifier

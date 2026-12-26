@@ -46,6 +46,7 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
+        com.example.ui.components.prepareBackdrops(resources, isDark = (resources.configuration.uiMode and android.content.res.Configuration.UI_MODE_NIGHT_MASK) == android.content.res.Configuration.UI_MODE_NIGHT_YES)
         readNotice(intent)
         if (savedInstanceState == null && android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.TIRAMISU) {
             requestPermissions(arrayOf(android.Manifest.permission.POST_NOTIFICATIONS), 101)
@@ -85,7 +86,7 @@ class MainActivity : ComponentActivity() {
                 }
             }
 
-            MyApplicationTheme(darkTheme = isDarkTheme) {
+            MyApplicationTheme(darkTheme = isDarkTheme) { androidx.compose.runtime.CompositionLocalProvider(androidx.compose.foundation.LocalIndication provides com.example.ui.components.LiquidIndication()) {
                 // Initialize Central ViewModel states
                 val progress by viewModel.userProgress.collectAsState()
                 val currentTab by viewModel.currentTab.collectAsState()
@@ -195,7 +196,7 @@ class MainActivity : ComponentActivity() {
                                 ) {
                                     // Step 1: Onboarding questions (Name, Language, Theme, Class Level, Goals)
                                     androidx.compose.runtime.CompositionLocalProvider(com.example.ui.components.LocalIsCovered provides (isStudyingOrTakingExam || isPaymentOrVerification || viewModel.streakPage.collectAsState().value != null)) {
-                                    Box(Modifier.fillMaxSize().returnsFromLeft(isStudyingOrTakingExam || isPaymentOrVerification)) {
+                                    Box(Modifier.fillMaxSize().returnsFromLeft(isStudyingOrTakingExam || isPaymentOrVerification, hides = activeToolScreen != null || showPaymentForm || (activeSub != null && (showNotes || showNotesTOC || showTextbookReader)))) {
                                     if (!onboardingCompleted) {
                                         StudentOnboardingScreen(viewModel = viewModel)
                                     } else if (progress.activePackageId == null) {
@@ -277,7 +278,7 @@ class MainActivity : ComponentActivity() {
                     }
                 }
                 }
-            }
+            } }
         }
     }
 }

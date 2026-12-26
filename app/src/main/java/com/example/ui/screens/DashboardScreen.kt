@@ -15,6 +15,7 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.foundation.Canvas
+import com.example.ui.theme.accentText
 import com.example.ui.theme.LabelShape
 import com.example.ui.components.hopsOnOpen
 import androidx.compose.animation.core.animateFloatAsState
@@ -226,7 +227,7 @@ private fun HomeHeader(viewModel: StudyViewModel, name: String, packageId: Strin
     // On a small phone, or with big letters, everything keeps its full size and only the gaps and the words go
     val isNarrow = LocalConfiguration.current.screenWidthDp / LocalDensity.current.fontScale < 400f
     Column(Modifier.padding(bottom = 8.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
-        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(if (isNarrow) 4.dp else 8.dp)) {
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(if (isNarrow) 0.dp else 4.dp)) {
             Row(
                 Modifier.offset(x = (-8).dp).focusRing().clip(ControlShape).clickable(role = Role.Button, onClick = viewModel::openToolsSidebar).height(48.dp).tourSpot("menu").padding(horizontal = 8.dp).testTag("tools_sidebar_toggle"),
                 verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)
@@ -243,10 +244,10 @@ private fun HomeHeader(viewModel: StudyViewModel, name: String, packageId: Strin
             }
             TrialPill(viewModel, isNarrow, t)
             HeaderPill("theme_toggle", { wave(viewModel::toggleDarkTheme) }, Modifier.tourSpot("theme")) {
-                SwapIcon(if (isDark) Icons.Default.DarkMode else Icons.Default.WbSunny, contentDescription = t("profile_dark"), tint = MaterialTheme.colorScheme.onSurface, modifier = Modifier.size(24.dp))
+                SwapIcon(if (isDark) Icons.Default.DarkMode else Icons.Default.WbSunny, contentDescription = t("profile_dark"), tint = accentText, modifier = Modifier.size(26.dp))
             }
             HeaderPill("language_button", { choosesLanguage = true }, Modifier.tourSpot("language")) {
-                Icon(Icons.Default.Language, contentDescription = t("pref_lang_title"), tint = MaterialTheme.colorScheme.onSurface, modifier = Modifier.size(24.dp))
+                Icon(Icons.Default.Language, contentDescription = t("pref_lang_title"), tint = accentText, modifier = Modifier.size(26.dp))
             }
         }
         Column {
@@ -274,14 +275,13 @@ fun packageTitleKey(packageId: String): String = when (ProductCatalog.familyOf(p
     else -> "pkg_euee_title"
 }
 
+/** A button at the top of a page. It has no shape of its own: the accent colour says that it can be pressed. */
 @Composable
 fun HeaderPill(tag: String, onClick: () -> Unit, modifier: Modifier = Modifier, content: @Composable RowScope.() -> Unit) {
-    Surface(onClick = onClick, shape = ControlShape, color = controlColor, border = cardBorder, modifier = modifier.focusRing().testTag(tag)) {
-        Row(
-            Modifier.height(48.dp).widthIn(min = 48.dp).padding(horizontal = 8.dp), verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(4.dp, Alignment.CenterHorizontally), content = content
-        )
-    }
+    Row(
+        modifier.pressBounce(0.88f).focusRing().clip(ControlShape).clickable(role = Role.Button, onClick = onClick).testTag(tag).height(48.dp).widthIn(min = 48.dp).padding(horizontal = 8.dp),
+        verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp, Alignment.CenterHorizontally), content = content
+    )
 }
 
 /** How much of the free trial is left. Tapping it tells the exact time and offers the full package. */

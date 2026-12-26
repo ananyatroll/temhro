@@ -29,6 +29,7 @@ import androidx.compose.animation.shrinkVertically
 import androidx.compose.animation.expandVertically
 import androidx.compose.animation.AnimatedVisibility
 import com.example.ui.theme.LabelShape
+import com.example.ui.theme.isDarkSurface
 import androidx.compose.foundation.border
 import com.example.ui.components.ChoiceLooks
 import com.example.ui.components.ChoiceButton
@@ -211,7 +212,7 @@ private fun ExamOverview(questions: List<ExamQuestion>, current: Int, answers: M
                     contentAlignment = Alignment.Center
                 ) {
                     Text("${index + 1}", color = look.ink, fontWeight = FontWeight.Bold, maxLines = 1, modifier = Modifier.padding(horizontal = 8.dp))
-                    if (isFlagged) Icon(Icons.Default.Flag, contentDescription = null, tint = dangerText, modifier = Modifier.align(Alignment.TopEnd).padding(4.dp).size(16.dp))
+                    if (isFlagged) Icon(Icons.Default.Flag, contentDescription = null, tint = if (isAnswered != isDarkSurface) Color(0xFFFCA5A5) else Color(0xFF991B1B), modifier = Modifier.align(Alignment.TopEnd).padding(4.dp).size(16.dp))
                 }
             }
         }
@@ -432,10 +433,9 @@ private fun AnswerRow(letter: String, text: String, selected: Boolean, result: B
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(16.dp)
         ) {
-            Box(Modifier.size(32.dp).border(2.dp, if (right || wrong) look.ink else look.edge, LabelShape), contentAlignment = Alignment.Center) {
-                Text(letter, fontWeight = FontWeight.Bold)
-            }
-            Text(text, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))
+            Text(letter, fontWeight = FontWeight.Bold, color = if (selected || right || wrong) look.ink else mutedText)
+            Text(text, style = MaterialTheme.typography.bodyLarge.copy(fontWeight = if (selected || right) FontWeight.Bold else FontWeight.Medium), modifier = Modifier.weight(1f))
+            if (selected || right || wrong) Icon(if (wrong) Icons.Default.Close else Icons.Default.Check, contentDescription = null, modifier = Modifier.size(24.dp))
         }
     }
 }

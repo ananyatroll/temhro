@@ -149,26 +149,6 @@ fun Modifier.focusRing(shape: Shape = ControlShape): Modifier = composed {
     onFocusChanged { hasFocus = it.hasFocus }.then(if (hasFocus) Modifier.border(3.dp, focusColor, shape) else Modifier)
 }
 
-/** The button gives a little under the finger and springs back. */
-@Composable
-private fun Modifier.springs(source: MutableInteractionSource): Modifier {
-    val isPressed by source.collectIsPressedAsState()
-    val scale by animateFloatAsState(if (isPressed) 0.96f else 1f, spring(Spring.DampingRatioMediumBouncy, Spring.StiffnessMedium), label = "press")
-    return graphicsLayer { scaleX = scale; scaleY = scale }
-}
-
-/** A light band runs across the pressed button from the left and back again. */
-@Composable
-private fun Modifier.pressSweep(source: MutableInteractionSource): Modifier {
-    val isPressed by source.collectIsPressedAsState()
-    val fill by animateFloatAsState(if (isPressed) 1f else 0f, tween(180), label = "sweep")
-    val band = LocalContentColor.current.copy(alpha = 0.14f)
-    return clip(ControlShape).drawWithContent {
-        drawContent()
-        if (fill > 0f) drawRect(band, size = Size(size.width * fill, size.height))
-    }
-}
-
 /** One line, always. Long translations get a little smaller before they are cut. */
 @Composable
 fun OneLineText(text: String, style: TextStyle, modifier: Modifier = Modifier, color: Color = Color.Unspecified) {
@@ -187,21 +167,21 @@ fun PrimaryButton(
     label: String, icon: ImageVector?, tag: String, modifier: Modifier = Modifier, enabled: Boolean = true, isMain: Boolean = false, onClick: () -> Unit
 ) {
     val source = remember { MutableInteractionSource() }
-    Button(
+    WithoutRipple { Button(
         onClick = onClick,
         enabled = enabled,
         shape = ControlShape,
         colors = ButtonDefaults.buttonColors(containerColor = brandFill, contentColor = onBrand),
         contentPadding = buttonPadding,
         interactionSource = source,
-        modifier = modifier.springs(source).focusRing().pressSweep(source).glassLight(ControlShape, if (enabled) 0.4f else 0f).heightIn(min = if (isMain) 64.dp else 48.dp).testTag(tag)
-    ) { ButtonContent(label, icon, isMain) }
+        modifier = modifier.liquidButton(source, onBrand).focusRing().glassLight(ControlShape, if (enabled) 0.4f else 0f).heightIn(min = if (isMain) 64.dp else 48.dp).testTag(tag)
+    ) { ButtonContent(label, icon, isMain) } }
 }
 
 @Composable
 fun OutlineButton(label: String, icon: ImageVector?, tag: String, modifier: Modifier = Modifier, enabled: Boolean = true, leavesApp: Boolean = false, onClick: () -> Unit) {
     val source = remember { MutableInteractionSource() }
-    OutlinedButton(
+    WithoutRipple { OutlinedButton(
         onClick = onClick,
         enabled = enabled,
         shape = ControlShape,
@@ -209,19 +189,20 @@ fun OutlineButton(label: String, icon: ImageVector?, tag: String, modifier: Modi
         colors = ButtonDefaults.outlinedButtonColors(containerColor = controlColor, contentColor = MaterialTheme.colorScheme.onSurface),
         contentPadding = buttonPadding,
         interactionSource = source,
-        modifier = modifier.springs(source).focusRing().pressSweep(source).heightIn(min = 48.dp).testTag(tag)
+        modifier = modifier.liquidButton(source).focusRing().heightIn(min = 48.dp).testTag(tag)
     ) {
         ButtonContent(label, icon, false)
         if (leavesApp) LeavingArrow(source, Modifier.padding(start = 8.dp))
-    }
+    } }
 }
 
 /** The way out of a popup, or an action that matters less. */
 @Composable
 fun QuietButton(label: String, tag: String, modifier: Modifier = Modifier, isDanger: Boolean = false, onClick: () -> Unit) {
-    TextButton(onClick = onClick, shape = ControlShape, border = BorderStroke(1.dp, if (isDanger) dangerText else controlLine), contentPadding = buttonPadding, modifier = modifier.focusRing().heightIn(min = 48.dp).testTag(tag)) {
+    val source = remember { MutableInteractionSource() }
+    WithoutRipple { TextButton(onClick = onClick, interactionSource = source, shape = ControlShape, border = BorderStroke(1.dp, if (isDanger) dangerText else controlLine), contentPadding = buttonPadding, modifier = modifier.liquidButton(source).focusRing().heightIn(min = 48.dp).testTag(tag)) {
         OneLineText(label, MaterialTheme.typography.titleMedium, color = if (isDanger) dangerText else MaterialTheme.colorScheme.onSurface)
-    }
+    } }
 }
 
 /** Diagonal arrow, only on what opens another app: when pressed it leaves up and right, and a new one follows from below. */

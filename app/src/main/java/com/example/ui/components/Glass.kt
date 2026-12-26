@@ -1,5 +1,8 @@
 package com.example.ui.components
 
+import androidx.compose.runtime.remember
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.indication
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
@@ -21,12 +24,13 @@ import androidx.compose.ui.unit.dp
 import com.example.ui.theme.CardShape
 import com.example.ui.theme.isDarkSurface
 
-/** The body of a glass pane: clear enough to see the colours behind it, milky enough to read on. */
-fun glassFill(isDark: Boolean): Color = if (isDark) Color(0xFF1A2436).copy(alpha = 0.6f) else Color.White.copy(alpha = 0.66f)
+/** The body of a glass pane: clear enough to see the colours behind it, milky enough to read on.
+ * It never looks up its own place: that would draw every card again for each step of a scroll. */
+fun glassFill(isDark: Boolean): Color = if (isDark) Color(0xFF1A2436).copy(alpha = 0.76f) else Color.White.copy(alpha = 0.76f)
 
 /** Glass: see-through, light from above in its upper part, and a rim that catches light at two corners. */
 @Composable
-fun Modifier.glass(shape: Shape, isDark: Boolean = isDarkSurface): Modifier = clip(shape).frosted(isDark).background(glassFill(isDark)).glassLight(shape, isDark = isDark)
+fun Modifier.glass(shape: Shape, isDark: Boolean = isDarkSurface): Modifier = clip(shape).background(glassFill(isDark)).glassLight(shape, isDark = isDark)
 
 /** Only the light on the glass, for something that has its own colour, such as a green button. */
 @Composable
@@ -51,13 +55,16 @@ fun GlassCard(modifier: Modifier = Modifier, onClick: (() -> Unit)? = null, bord
     val ink = MaterialTheme.colorScheme.onSurface
     val pane = @Composable {
         CompositionLocalProvider(LocalOnSurface provides true) {
-            Box(Modifier.glassLight(CardShape, hasRim = border == null), propagateMinConstraints = true) {
-                // In a layer of its own: while scrolling only this is drawn again, not the words
-                Box(Modifier.matchParentSize().graphicsLayer().frosted().background(cardColor))
-                content()
-            }
+            Box(Modifier.background(cardColor).glassLight(CardShape, hasRim = border == null), propagateMinConstraints = true) { content() }
         }
     }
     if (onClick == null) Surface(modifier.floatsIn(), CardShape, Color.Transparent, ink, border = border, content = pane)
-    else Surface(onClick, modifier.floatsIn().pressBounce(), shape = CardShape, color = Color.Transparent, contentColor = ink, border = border, content = pane)
+    else {
+        val source = remember { MutableInteractionSource() }
+        WithoutRipple {
+            Surface(onClick, modifier.floatsIn().pressBounce(), shape = CardShape, color = Color.Transparent, contentColor = ink, border = border, interactionSource = source) {
+                Box(Modifier.indication(source, LiquidIndication()), propagateMinConstraints = true) { WithRipple(pane) }
+            }
+        }
+    }
 }

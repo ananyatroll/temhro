@@ -1,5 +1,7 @@
 package com.example.ui.components
 
+import kotlin.concurrent.thread
+import android.content.res.Resources
 import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.Paint
@@ -43,13 +45,20 @@ private class Backdrop(val width: Int, val height: Int, val sharp: ImageBitmap, 
 
 private val backdrops = arrayOfNulls<Backdrop>(2)
 
-private fun backdrop(width: Int, height: Int, isDark: Boolean): Backdrop {
+/** Paints both themes beside the start of the app, so that no page has to wait for it. */
+fun prepareBackdrops(resources: Resources, isDark: Boolean) = thread(name = "backdrop") {
+    val screen = resources.configuration
+    val density = resources.displayMetrics.density
+    for (dark in listOf(isDark, !isDark)) backdrop((screen.screenWidthDp * density).roundToInt().coerceAtLeast(1), (screen.screenHeightDp * density).roundToInt().coerceAtLeast(1), dark)
+}
+
+private fun backdrop(width: Int, height: Int, isDark: Boolean): Backdrop = synchronized(backdrops) {
     val slot = if (isDark) 1 else 0
-    backdrops[slot]?.let { if (it.width == width && it.height == height) return it }
+    backdrops[slot]?.let { if (it.width == width && it.height == height) return@synchronized it }
     val scale = (720f / width).coerceAtMost(1f) // sharp enough for soft shapes, and small in memory
     val sharp = paint((width * scale).roundToInt(), (height * scale).roundToInt(), isDark)
     val soft = blurred(Bitmap.createScaledBitmap(sharp, SOFT_WIDTH, (SOFT_WIDTH * height / width).coerceAtLeast(1), true))
-    return Backdrop(width, height, sharp.asImageBitmap(), soft.asImageBitmap()).also { backdrops[slot] = it }
+    Backdrop(width, height, sharp.asImageBitmap(), soft.asImageBitmap()).also { backdrops[slot] = it }
 }
 
 private const val SOFT_WIDTH = 72
@@ -146,7 +155,7 @@ fun Modifier.behindGlass(isDark: Boolean = isDarkSurface, strength: Float = 1f, 
     }
 }
 
-/** What frosted glass lets through: the soft picture of just the place it lies on. */
+/** What frosted glass lets through: the soft picture of just the place it lies on. Only for what does not scroll, because it is drawn again whenever it moves. */
 @Composable
 fun Modifier.frosted(isDark: Boolean = isDarkSurface, strength: Float = 1f): Modifier {
     val backdrop = rememberBackdrop(isDark)

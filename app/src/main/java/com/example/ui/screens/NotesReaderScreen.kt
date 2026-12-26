@@ -206,9 +206,9 @@ private fun ReaderSettings(paper: Paper, textScale: Float, viewModel: StudyViewM
                     val selected = option.id == paper.id
                     ChoiceButton(
                         selected, "paper_${option.id}", { if (!selected) wave { viewModel.setReaderPaper(option.id) } }, Modifier.weight(1f),
-                        look = ChoiceLook(option.background, if (selected) (if (paper.isDark) Color(0xFF818CF8) else Color(0xFF4F46E5)) else paper.muted, option.text)
+                        look = ChoiceLook(option.background, if (selected) paper.text else paper.muted.copy(alpha = 0.4f), option.text)
                     ) {
-                        Box(Modifier.heightIn(min = 48.dp).padding(horizontal = 8.dp), contentAlignment = Alignment.Center) { OneLineText(t(option.labelKey), MaterialTheme.typography.bodyMedium) }
+                        Box(Modifier.heightIn(min = 48.dp).padding(horizontal = 8.dp), contentAlignment = Alignment.Center) { OneLineText(t(option.labelKey), MaterialTheme.typography.bodyMedium.copy(fontWeight = if (selected) FontWeight.Bold else FontWeight.Normal)) }
                     }
                 }
             }

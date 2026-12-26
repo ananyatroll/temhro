@@ -1,7 +1,8 @@
 package com.example.ui.components
 
+import androidx.compose.ui.graphics.CompositingStrategy
+import android.os.SystemClock
 import androidx.compose.foundation.BorderStroke
-import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.animation.scaleOut
 import androidx.compose.animation.scaleIn
 import androidx.compose.animation.core.Spring
@@ -57,20 +58,27 @@ private fun <T> flow() = spring<T>(Spring.DampingRatioNoBouncy, 420f)
 @Composable
 fun Modifier.pageEnters(): Modifier {
     val shown = remember { Animatable(0f) }
+    remember { lastPageOpened = SystemClock.uptimeMillis() }
     LaunchedEffect(Unit) { shown.animateTo(1f, flow()) }
     return graphicsLayer {
         translationX = (1f - shown.value) * size.width * 0.24f
         scaleX = 0.95f + 0.05f * shown.value
         scaleY = scaleX
         alpha = (shown.value * 1.6f).coerceIn(0f, 1f)
+        compositingStrategy = CompositingStrategy.ModulateAlpha // no second copy of the whole page while it moves
     }
 }
 
-/** Going back: the page that was covered comes in from the left. */
+/** Going back: the page that was covered comes in from the left. While a whole page [hides] it, it is not drawn at all. */
 @Composable
-fun Modifier.returnsFromLeft(isCovered: Boolean): Modifier {
+fun Modifier.returnsFromLeft(isCovered: Boolean, hides: Boolean = false): Modifier {
     val shift = remember { Animatable(0f) }
     var wasCovered by remember { mutableStateOf(false) }
+    var isHidden by remember { mutableStateOf(false) }
+    LaunchedEffect(hides) {
+        if (hides) delay(600) // until the page on top has come in
+        isHidden = hides
+    }
     LaunchedEffect(isCovered) {
         if (wasCovered && !isCovered) {
             shift.snapTo(-0.12f)
@@ -78,18 +86,19 @@ fun Modifier.returnsFromLeft(isCovered: Boolean): Modifier {
         }
         wasCovered = isCovered
     }
-    return graphicsLayer { translationX = shift.value * size.width }
+    return graphicsLayer {
+        translationX = shift.value * size.width
+        alpha = if (isHidden && hides) 0f else 1f
+    }
 }
 
-/** A card settles into its place like something that floats: once, and always readable meanwhile. */
+private var lastPageOpened = 0L
+
+/** The cards that are there when a page opens settle into their places. Those that come later, while scrolling, just stand there. */
 @Composable
 fun Modifier.floatsIn(): Modifier {
-    var hasCome by rememberSaveable { mutableStateOf(false) }
-    val away = remember { Animatable(if (hasCome) 0f else 1f) }
-    LaunchedEffect(Unit) {
-        hasCome = true
-        away.animateTo(0f, spring(0.72f, 260f))
-    }
+    val away = remember { Animatable(if (SystemClock.uptimeMillis() - lastPageOpened < 350) 1f else 0f) }
+    LaunchedEffect(Unit) { if (away.value > 0f) away.animateTo(0f, flow()) }
     return graphicsLayer {
         translationY = away.value * 28.dp.toPx()
         scaleX = 1f - 0.05f * away.value

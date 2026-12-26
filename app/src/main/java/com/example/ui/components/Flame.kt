@@ -1,5 +1,7 @@
 package com.example.ui.components
 
+import androidx.compose.ui.graphics.graphicsLayer
+import kotlinx.coroutines.delay
 import androidx.compose.foundation.Canvas
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -47,22 +49,26 @@ fun LiveFlame(modifier: Modifier, hasSparks: Boolean = false) {
     LaunchedEffect(isCovered) {
         if (isCovered || currentCoroutineContext()[MotionDurationScale]?.scaleFactor == 0f) return@LaunchedEffect
         var last = -1L
-        while (true) withInfiniteAnimationFrameMillis { now ->
-            // 30 pictures a second are enough for a fire, and leave the phone free for scrolling
-            if (last < 0) last = now
-            else if (now - last >= 30) { seconds = (seconds + (now - last).coerceAtMost(100) / 1000f) % 3600f; last = now }
+        while (true) {
+            // 25 pictures a second are enough for a fire. Between them the phone may rest, so nothing asks for a frame then
+            delay(32)
+            withInfiniteAnimationFrameMillis { now ->
+                if (last >= 0) seconds = (seconds + (now - last).coerceAtMost(100) / 1000f) % 3600f
+                last = now
+            }
         }
     }
     val path = remember { Path() }
-    Canvas(modifier) {
+    // In a layer of its own, so that only the fire is drawn again and not what stands beside it
+    Canvas(modifier.graphicsLayer()) {
         val time = seconds
         if (hasSparks) drawCircle(Brush.radialGradient(listOf(Color(0xFFF97316).copy(alpha = 0.26f + 0.05f * sin(time * 7f)), Color.Transparent), Offset(size.width / 2, size.height * 0.6f), size.height * 0.7f), size.height * 0.7f, Offset(size.width / 2, size.height * 0.6f))
-        tongues.forEach { burn(it, time, path) }
+        tongues.forEach { burn(it, time, path, if (hasSparks) 26 else 14) }
         if (hasSparks) repeat(6) { spark(it, time) }
     }
 }
 
-private fun DrawScope.burn(tongue: Tongue, time: Float, path: Path) {
+private fun DrawScope.burn(tongue: Tongue, time: Float, path: Path, steps: Int) {
     val t = time + tongue.phase
     val height = size.height * tongue.height * (0.93f + 0.045f * sin(t * 6.3f) + 0.025f * sin(t * 11.7f))
     val half = size.width * tongue.width / 2
@@ -70,16 +76,14 @@ private fun DrawScope.burn(tongue: Tongue, time: Float, path: Path) {
     fun side(v: Float, shift: Float) = half * 2.6f * sqrt(v) * (1f - v) * (1f + 0.16f * v * sin(t * 9.4f - v * 8f + shift))
     path.reset()
     path.moveTo(middle(0f), size.height)
-    for (i in 1..STEPS) { val v = step(i); path.lineTo(middle(v) + side(v, 0f), size.height - height * v) }
-    for (i in STEPS - 1 downTo 1) { val v = step(i); path.lineTo(middle(v) - side(v, 2f), size.height - height * v) }
+    for (i in 1..steps) { val v = step(i, steps); path.lineTo(middle(v) + side(v, 0f), size.height - height * v) }
+    for (i in steps - 1 downTo 1) { val v = step(i, steps); path.lineTo(middle(v) - side(v, 2f), size.height - height * v) }
     path.close()
     drawPath(path, Brush.verticalGradient(tongue.colors.asReversed(), startY = size.height - height, endY = size.height))
 }
 
-private const val STEPS = 26
-
 /** More points near the ground, where the flame is round. */
-private fun step(i: Int) = (i / STEPS.toFloat()).let { it * it }
+private fun step(i: Int, steps: Int) = (i / steps.toFloat()).let { it * it }
 
 private fun DrawScope.spark(index: Int, time: Float) {
     val life = (time * (0.42f + index * 0.05f) + index * 0.37f) % 1f

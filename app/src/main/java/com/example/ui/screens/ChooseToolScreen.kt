@@ -30,6 +30,7 @@ import com.example.data.ProductCatalog
 import com.example.ui.StudyViewModel
 import com.example.ui.TranslationManager
 import com.example.ui.components.*
+import com.example.ui.theme.accentText
 import com.example.ui.theme.*
 
 /** The package that fits the class the student chose on the welcome pages. */
@@ -89,10 +90,10 @@ fun ChooseToolScreen(viewModel: StudyViewModel) {
                     Text(t("choose_tool_desc"), style = MaterialTheme.typography.bodyLarge, color = mutedText)
                 }
                 HeaderPill("theme_toggle", { wave(viewModel::toggleDarkTheme) }) {
-                    SwapIcon(if (isDark) Icons.Default.DarkMode else Icons.Default.WbSunny, contentDescription = t("profile_dark"), tint = MaterialTheme.colorScheme.onSurface, modifier = Modifier.size(24.dp))
+                    SwapIcon(if (isDark) Icons.Default.DarkMode else Icons.Default.WbSunny, contentDescription = t("profile_dark"), tint = accentText, modifier = Modifier.size(26.dp))
                 }
                 HeaderPill("language_button", { choosesLanguage = true }) {
-                    Icon(Icons.Default.Language, contentDescription = t("pref_lang_title"), tint = MaterialTheme.colorScheme.onSurface, modifier = Modifier.size(24.dp))
+                    Icon(Icons.Default.Language, contentDescription = t("pref_lang_title"), tint = accentText, modifier = Modifier.size(26.dp))
                 }
             }
         }
