@@ -544,7 +544,7 @@ class StudyViewModel(application: Application) : AndroidViewModel(application) {
     /** What the contents page and the reader show, so a place in the one is the same place in the other. */
     private fun notesInReadingOrder(notes: List<SubjectNote>, grade: String): List<SubjectNote> {
         val hasGrades = notes.any { it.gradeLevel.startsWith("Grade") }
-        return sortNotesByUnitAndSection(if (!hasGrades || grade == "All") notes else notes.filter { it.gradeLevel == grade || it.gradeLevel == "General" })
+        return sortNotesByUnit(if (!hasGrades || grade == "All") notes else notes.filter { it.gradeLevel == grade || it.gradeLevel == "General" })
     }
 
     val activeNoteIndex = MutableStateFlow(0)

@@ -53,7 +53,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import com.example.data.SHORT_NOTES
 import com.example.data.SubjectNote
 import com.example.ui.components.studyPage
 import com.example.ui.StudyViewModel
@@ -67,30 +66,16 @@ import com.example.ui.theme.accentText
 import com.example.ui.theme.mutedText
 
 private val chapterPattern = Regex("""(?:Unit|Chapter)\s*(\d+)\s*[-:]?\s*""", RegexOption.IGNORE_CASE)
-private val sectionNumberPattern = Regex("""^\d+\.\d+\s*-\s*""")
-private val unnamedPattern = Regex("""Section \d+\.\d+|Introduction""")
-private val numberPairPattern = Regex("""\b(\d+)\.\d+""")
 
 internal class NoteChapter(val grade: String, val number: Int, val title: String, val notes: List<SubjectNote>)
 
 /** Notes come in reading order; "Unit 1" of Grade 9 and of Grade 12 are different chapters. */
 internal fun chaptersOf(notes: List<SubjectNote>): List<NoteChapter> = notes
-    .groupBy { note ->
-        val number = chapterPattern.find(note.unit) ?: numberPairPattern.find(note.title) ?: numberPairPattern.find(note.unit) ?: chapterPattern.find(note.title)
-        note.gradeLevel to (number?.groupValues?.get(1)?.toIntOrNull() ?: 1)
-    }
-    .map { (key, inChapter) ->
-        val name = inChapter.map { it.unit.replace(chapterPattern, "").trim() }.firstOrNull { it.isNotEmpty() }
-        val firstTopic = inChapter.map { it.title.replace(sectionNumberPattern, "") }.firstOrNull { !it.matches(unnamedPattern) }
-        NoteChapter(key.first, key.second, name ?: firstTopic ?: inChapter.first().unit, inChapter)
-    }
+    .groupBy { it.gradeLevel to (chapterPattern.find(it.unit)?.groupValues?.get(1)?.toIntOrNull() ?: 1) }
+    .map { (key, inChapter) -> NoteChapter(key.first, key.second, inChapter.first().unit.replace(chapterPattern, ""), inChapter) }
 
-/** A freshman course has its whole book and a short version of it. */
-internal fun levelName(level: String, t: (String) -> String) = when (level) {
-    "Freshman" -> t("notes_full")
-    SHORT_NOTES -> t("notes_short")
-    else -> if (level.startsWith("Grade ")) t("grade_n").replace("{n}", level.removePrefix("Grade ")) else level
-}
+internal fun levelName(level: String, t: (String) -> String) =
+    if (level.startsWith("Grade ")) t("grade_n").replace("{n}", level.removePrefix("Grade ")) else level
 
 /** The contents page of a subject's notes. */
 @Composable

@@ -1,7 +1,5 @@
 package com.example
 
-import com.example.data.SubjectNote
-import com.example.data.sortNotesByUnitAndSection
 import com.example.ui.NoticeFacts
 import com.example.ui.NoticeTime
 import com.example.ui.StudyDays
@@ -74,16 +72,10 @@ class FixedMistakesTest {
     assertEquals("δ > 0", sanitizeMarkdownText("\uF064 \uF03E 0"))
     assertEquals("ትምህርት ቤት", sanitizeMarkdownText("ትምህርት ቤት"))
     val rest = Regex("[\uE000-\uF8FF]|â€|âˆ|ïƒ|ï‚|\\(cid:")
-    for (file in File("src/main/assets/freshman_notes").listFiles()!!) {
+    for (file in File("../materials/chapters").listFiles()!!) {
       val found = rest.findAll(sanitizeMarkdownText(file.readText())).map { it.value }.toList()
       assertTrue("${file.name} $found", found.size <= 2)
     }
-  }
-
-  @Test
-  fun sectionTenComesAfterSectionNine() {
-    val notes = listOf("2.10", "2.9", "2.1").map { SubjectNote(id = it, subjectId = "bio", title = "$it Cells", content = "", unit = "Unit 2") }
-    assertEquals(listOf("2.1", "2.9", "2.10"), sortNotesByUnitAndSection(notes).map { it.id })
   }
 
   @Test

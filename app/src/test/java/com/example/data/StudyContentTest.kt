@@ -24,12 +24,20 @@ class StudyContentTest {
     private val app = ApplicationProvider.getApplicationContext<Application>()
 
     @Test
-    fun everyFreshmanSubjectHasNotes() {
-        for (subjectId in FreshmanNotesLoader.FRESHMAN_SUBJECT_IDS) {
-            val notes = FreshmanNotesLoader.loadNotesForSubject(app, subjectId)
-            assertTrue("No notes for $subjectId", notes.isNotEmpty())
-            assertTrue(notes.all { it.subjectId == subjectId && it.id.startsWith(subjectId) })
+    fun everyCourseHasEachChapterOnce() {
+        val ids = HashSet<String>()
+        for (subjectId in LessonFiles.setsBySubject(app).keys) {
+            val notes = LessonFiles.read(app, subjectId).notes
+            assertTrue(subjectId, notes.isNotEmpty() && notes.all { it.title.isNotBlank() && it.content.isNotBlank() })
+            for (note in notes) assertTrue("${note.id} is there twice", ids.add(note.id))
+            for ((level, inLevel) in notes.groupBy { it.gradeLevel }) {
+                assertEquals("$subjectId $level has pages out of order", inLevel.map { it.id }, sortNotesByUnit(inLevel).map { it.id })
+                val chapters = inLevel.map { it.unit }.distinct().map { it.substringBefore(":") }
+                assertEquals("$subjectId $level", List(chapters.size) { "Unit ${it + 1}" }, chapters)
+            }
         }
+        val grades = LessonFiles.read(app, "euee_soc_maths").notes.map { it.gradeLevel }.toSet()
+        assertTrue("$grades", grades.containsAll(listOf("Grade 9", "Grade 10", "Grade 11", "Grade 12")))
     }
 
     private val prefs = app.getSharedPreferences("offline_study_local_cache", 0)
@@ -75,33 +83,24 @@ class StudyContentTest {
             val notes = repository.getNotesBySubject(subject.id).first()
             val questions = repository.getQuestionsBySubject(subject.id).first()
             val cards = repository.getFlashcardsBySubject(subject.id).first()
-            assertTrue("Notes of ${subject.id}", notes.containsAll(file.notes) && file.notes.isNotEmpty())
+            assertEquals("Notes of ${subject.id}", file.notes, notes)
             assertTrue("Questions of ${subject.id}", questions.containsAll(file.questions))
             assertTrue("Cards of ${subject.id}", cards.containsAll(file.flashcards))
             for (question in questions) {
                 assertTrue(question.id, question.correctOption in listOf("A", "B", "C", "D") && question.questionText.isNotBlank())
             }
-            // Two lessons may not end up under one number unless they are about the same unit
-            val lessonUnits = file.notes.groupBy { it.gradeLevel to it.unit.substringBefore(":") }
-            assertTrue("Units of ${subject.id}", lessonUnits.values.all { unit -> unit.map { it.unit }.distinct().size == 1 })
         }
         db.close()
     }
 
     @Test
-    fun theOlderUatQuestionsAndTheFreshmanBooksAreStillThere() = runBlocking {
+    fun theOlderUatQuestionsAreStillThere() = runBlocking {
         val db = database()
         val repository = StudyRepository(db.educationDao(), app)
         repository.seedDatabaseIfEmpty()
         val older = UatQuestionsLoader.loadUatQuestions(app)
         assertTrue("${older.size}", older.size > 1150)
         for ((subjectId, questions) in older.groupBy { it.subjectId }) assertTrue(subjectId, repository.getQuestionsBySubject(subjectId).first().containsAll(questions))
-        val levels = repository.getNotesBySubject("freshman_nat_biology").first().groupBy { it.gradeLevel }
-        assertEquals(setOf("Freshman", SHORT_NOTES), levels.keys)
-        assertTrue(levels.getValue("Freshman").sumOf { it.content.length } > 5 * levels.getValue(SHORT_NOTES).sumOf { it.content.length })
-        // The book comes first and is not mixed with the short version
-        val order = sortNotesByUnitAndSection(levels.values.flatten()).map { it.gradeLevel }
-        assertEquals(order.sortedBy { it == SHORT_NOTES }, order)
         db.close()
     }
 
@@ -120,10 +119,9 @@ class StudyContentTest {
         val db = database()
         val dao = db.educationDao()
         StudyRepository(dao, app).seedDatabaseIfEmpty()
-        val notes = dao.getNotesCount()
         val card = dao.getFlashcardsBySubject("biology").first().first()
         dao.insertFlashcards(listOf(card.copy(front = "Old text", isKnown = true), Flashcard("g9bio_biology_1", "biology", "Replaced card", "")))
-        dao.insertNotes(listOf(SubjectNote("g10_old_note", "biology", "Unit 1", "Replaced note", "")))
+        dao.insertNotes(listOf(SubjectNote("g10_old_note", "biology", "Unit 1", "Replaced note", ""), SubjectNote("lesson_Grade9Biology_99", "biology", "Unit 1", "Replaced note", "")))
         prefs.edit().putInt("content_version", 4).putString("lessons_biology", "0:gone").commit()
 
         val repository = StudyRepository(dao, app)
@@ -131,7 +129,7 @@ class StudyContentTest {
         val cards = repository.getFlashcardsBySubject("biology").first()
         assertTrue("A learned card was forgotten", cards.first { it.id == card.id }.let { it.isKnown && it.front == card.front })
         assertTrue(cards.none { it.id == "g9bio_biology_1" })
-        assertEquals(notes + LessonFiles.read(app, "biology").notes.size, dao.getNotesCount())
+        assertEquals(LessonFiles.read(app, "biology").notes, repository.getNotesBySubject("biology").first())
         db.close()
     }
 

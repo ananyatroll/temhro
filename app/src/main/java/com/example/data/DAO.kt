@@ -23,10 +23,11 @@ interface EducationDao {
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insertSubjects(subjects: List<StudySubject>)
 
-    @Query("SELECT * FROM subject_notes WHERE subjectId = :subjectId")
+    /** In the order of the lesson file, which is the reading order. */
+    @Query("SELECT * FROM subject_notes WHERE subjectId = :subjectId ORDER BY rowid")
     fun getNotesBySubject(subjectId: String): Flow<List<SubjectNote>>
 
-    @Query("SELECT * FROM subject_notes WHERE subjectId = :subjectId")
+    @Query("SELECT * FROM subject_notes WHERE subjectId = :subjectId ORDER BY rowid")
     suspend fun getNotesBySubjectDirect(subjectId: String): List<SubjectNote>
 
     @Query("SELECT id, subjectId FROM subject_notes")
@@ -77,10 +78,6 @@ interface EducationDao {
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insertFlashcards(flashcards: List<Flashcard>)
 
-    /** Notes of the app itself; those from the lesson files start with lesson_. */
-    @Query("DELETE FROM subject_notes WHERE id NOT LIKE 'lesson\\_%' ESCAPE '\\'")
-    suspend fun clearBaseNotes()
-
     /** The first Grade 9-12 cards (g9bio_..., g12math_...), which the cards in the lesson files replaced. */
     @Query("DELETE FROM flashcards WHERE id GLOB 'g9[a-z]*' OR id GLOB 'g1[0-2][a-z]*'")
     suspend fun clearFirstGradeFlashcards()
@@ -88,23 +85,21 @@ interface EducationDao {
     @Query("DELETE FROM exam_questions WHERE id GLOB 'aau_uat_*'")
     suspend fun clearFirstUatQuestions()
 
-    @Query("DELETE FROM subject_notes WHERE subjectId = :subjectId AND id LIKE 'lesson\\_%' ESCAPE '\\'")
-    suspend fun clearLessonNotes(subjectId: String)
+    @Query("DELETE FROM subject_notes WHERE subjectId = :subjectId")
+    suspend fun clearNotes(subjectId: String)
 
     @Transaction
-    suspend fun replaceBaseContent(subjects: List<StudySubject>, notes: List<SubjectNote>, questions: List<ExamQuestion>, flashcards: List<Flashcard>) {
-        clearBaseNotes()
+    suspend fun replaceBaseContent(subjects: List<StudySubject>, questions: List<ExamQuestion>, flashcards: List<Flashcard>) {
         clearFirstGradeFlashcards()
         clearFirstUatQuestions()
         insertSubjects(subjects)
-        insertNotes(notes)
         insertQuestions(questions)
         insertFlashcards(keepKnown(flashcards))
     }
 
     @Transaction
     suspend fun replaceLessons(subjectId: String, lessons: Lessons) {
-        clearLessonNotes(subjectId)
+        clearNotes(subjectId)
         insertNotes(lessons.notes)
         insertQuestions(lessons.questions)
         insertFlashcards(keepKnown(lessons.flashcards))

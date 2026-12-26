@@ -3,7 +3,7 @@ package com.example.ui
 import android.content.Context
 import com.example.data.EducationDao
 import com.example.data.StudentCalendarEvent
-import com.example.data.sortNotesByUnitAndSection
+import com.example.data.sortNotesByUnit
 import com.example.ui.components.personal
 import kotlinx.coroutines.flow.first
 
@@ -88,7 +88,7 @@ suspend fun noticeFacts(context: Context, today: Long, events: List<StudentCalen
 
 private suspend fun lastLesson(subjectId: String?, noteId: String?, read: Set<String>, dao: EducationDao): LastLesson? {
     val subject = dao.getSubjects().first().firstOrNull { it.id == subjectId } ?: return null
-    val notes = sortNotesByUnitAndSection(dao.getNotesBySubjectDirect(subject.id))
+    val notes = sortNotesByUnit(dao.getNotesBySubjectDirect(subject.id))
     val at = notes.indexOfFirst { it.id == noteId }
     if (at < 0) return null
     val next = (notes.drop(at + 1) + notes.take(at)).firstOrNull { it.id !in read }

@@ -46,6 +46,7 @@ import com.example.ui.screens.PageZoom
 import com.example.ui.screens.SubjectDetailModal
 import com.example.ui.theme.MyApplicationTheme
 import com.example.ui.tools.ui.StudentToolsSidebar
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -176,8 +177,8 @@ class TourAndReaderTest {
     val saved = app.getSharedPreferences("offline_study_local_cache", 0)
     val dao = AppDatabase.getDatabase(app).educationDao()
     val facts = runBlocking {
-      StudyRepository(dao, app).seedDatabaseIfEmpty()
-      val notes = com.example.data.sortNotesByUnitAndSection(dao.getNotesBySubjectDirect("biology"))
+      StudyRepository(dao, app).run { seedDatabaseIfEmpty(); getNotesBySubject("biology").first() }
+      val notes = com.example.data.sortNotesByUnit(dao.getNotesBySubjectDirect("biology"))
       saved.edit().putLong("user_last_active_epoch_day", 90).putInt("user_daily_streak_count", 9).putString("user_selected_lang", "am").putString("student_goal", "Pass the COC for medicine")
         .putString("last_studied_subject_id", "biology").putString("last_studied_note_id", notes[2].id).putStringSet("read_notes_ids", setOf(notes[2].id, notes[3].id))
         .putInt("last_score_percent", 30).putLong("last_score_day", 98).putString("last_score_subject", "Biology").commit()

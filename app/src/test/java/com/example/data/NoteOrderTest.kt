@@ -9,14 +9,13 @@ class NoteOrderTest {
         SubjectNote(id = id, subjectId = "bio", title = title, content = "", unit = unit)
 
     @Test
-    fun ordersByUnitThenSectionAndKeepsUnnumberedLast() {
+    fun ordersByUnitAndKeepsThePagesOfAUnitInTheirOrder() {
         val notes = listOf(
-            note("none", "", "Glossary"),
-            note("u2s1", "Unit 2", "Section 2.1 Cells"),
-            note("u1s2", "Chapter 1", "1.2 Methods"),
-            note("u1s1", "Chapter 1", "1.1 Introduction"),
-            note("u3", "", "Section 3.1 Genetics")
+            note("u10", "Unit 10: Heat", "Heat"),
+            note("u2 first", "Unit 2: Cells", "Tissues"),
+            note("u1", "Unit 1: Biology", "Methods"),
+            note("u2 second", "Unit 2: Cells", "2.1 Cells")
         )
-        assertEquals(listOf("u1s1", "u1s2", "u2s1", "u3", "none"), sortNotesByUnitAndSection(notes).map { it.id })
+        assertEquals(listOf("u1", "u2 first", "u2 second", "u10"), sortNotesByUnit(notes).map { it.id })
     }
 }

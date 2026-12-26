@@ -16,7 +16,7 @@ import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.withContext
 
 /** Raise this when the notes, questions or courses in this package are added to or corrected; the lesson files have LESSONS_VERSION. */
-private const val CONTENT_VERSION = 5
+private const val CONTENT_VERSION = 6
 
 class StudyRepository(
     private val dao: EducationDao,
@@ -142,7 +142,7 @@ class StudyRepository(
         val hasNewContent = prefs.getInt("content_version", 0) < CONTENT_VERSION
 
         // The settings can outlive the database, so the rows are counted as well
-        if (hasNewContent || dao.getSubjectsCount() < 79 || dao.getNotesCount() < 400 || dao.getQuestionsCount() < 1200 || dao.getFlashcardsCount() < 170) {
+        if (hasNewContent || dao.getSubjectsCount() < 79 || dao.getQuestionsCount() < 1200 || dao.getFlashcardsCount() < 170) {
             val subjectsList = listOf(
                 // EUEE Natural Science Stream Subjects
                 StudySubject("euee_nat_maths", "Mathematics", "maths", "euee_natural"),
@@ -245,85 +245,6 @@ class StudyRepository(
                 StudySubject("exit_law", "Law Exit Exam", "civics", "exit_exam")
             )
 
-            val notesList = listOf(
-                // Biology
-                SubjectNote(
-                    "bio_note_1", "biology", "UNIT 1", "Cellular Structure & Organelles",
-                    "The cell is the basic structural, functional, and biological unit of all known organisms. " +
-                    "Eukaryotic cells contain membrane-bound organelles, including:\n\n" +
-                    "• Mitochondria: The 'powerhouse' of the cell, generating adenosine triphosphate (ATP) through cellular respiration.\n" +
-                    "• Nucleus: Coordinates activities like growth, intermediary metabolism, and protein synthesis; houses genetic material DNA.\n" +
-                    "• Ribosomes: Complex macromolecular machines responsible for synthesizing polypeptides and proteins.\n" +
-                    "• Endoplasmic Reticulum (ER): Rough ER is studded with ribosomes and is critical for protein folding and routing; Smooth ER handles lipid synthesis.\n" +
-                    "• Chloroplasts: Unique to plant cells and algae; convert solar energy into chemical energy via chlorophyll pigments in photosynthesis."
-                ),
-                SubjectNote(
-                    "bio_note_2", "biology", "UNIT 2", "Photosynthesis & Cellular Respiration",
-                    "Metabolism consists of catabolic and anabolic pathways. Two primary energy pathways in life are:\n\n" +
-                    "• Photosynthesis:\n" +
-                    "  Equation: 6CO₂ + 6H₂O + Light ➔ C₆H₁₂O₆ + 6O₂\n" +
-                    "  Takes place in chloroplast thylakoids (light-dependent reactions) and stroma (the Calvin Cycle).\n\n" +
-                    "• Cellular Respiration:\n" +
-                    "  Equation: C₆H₁₂O₆ + 6O₂ ➔ 6CO₂ + 6H₂O + ATP\n" +
-                    "  Comprises Glycolysis, the Krebs Cycle (citric acid cycle), and the Electron Transport Chain (ETC). Glycolysis occurs in the cytosol, while the Krebs Cycle and ETC occur inside mitochondria."
-                ),
-
-                // Civics
-                SubjectNote(
-                    "civ_note_1", "civics", "UNIT 1", "Constitutional Federalism",
-                    "Federalism is a system of government where sovereignty is constitutionally divided between a central authority and constituent political units.\n\n" +
-                    "Key aspects of Constitutional Federalism include:\n" +
-                    "• Division of Powers: Explicit listing of federal authority, regional authority, and shared (concurrent) areas.\n" +
-                    "• Supremacy Clause: The constitution holds supreme legal power, requiring federal and state policies to remain compliant.\n" +
-                    "• Resolution of Disputes: An independent judiciary acts as an arbiter to settle territorial disputes between the federal center and states.\n" +
-                    "• Double representation: Citizens elect lawmakers to both state parliaments and national congressional assemblies."
-                ),
-                SubjectNote(
-                    "civ_note_2", "civics", "UNIT 2", "Civic Duties and Sovereignty",
-                    "Democracy thrives on active, well-informed, and responsible civic actions.\n\n" +
-                    "Core Duties of a Democratic Citizen:\n" +
-                    "• Obeying the Constitution and legal acts: Safeguards societal order.\n" +
-                    "• Paying taxes: Equips the state with resources to build public works, clinics, and educational resources.\n" +
-                    "• Participating in voting: Choosing regional and national leaders safeguards sovereignty and human rights.\n" +
-                    "• Protection of environment and heritage: Sustaining local ecological and cultural treasures."
-                ),
-
-                // Chemistry
-                SubjectNote(
-                    "chem_note_1", "chemistry", "UNIT 1", "Atomic Structure & Chemical Bonds",
-                    "Matter holds chemical structures that determine reactions and stability.\n\n" +
-                    "• Atomic Theory: Atoms consist of a central, positively charged nucleus containing protons and neutrons, orbited by negative electrons in quantum energy levels.\n" +
-                    "• Covalent Bonds: Strong linkages formed by the sharing of valence electron pairs. Enables stable molecules like H₂O and CO₂.\n" +
-                    "• Ionic Bonds: Result from complete transfer of electrons from a donor metal to an acceptor non-metal, forming ions bound by energetic electrostatic attractions (e.g., NaCl).\n" +
-                    "• Metallic Bonds: Unique arrangements where free-flowing electrons are shared among a lattice of metal cations."
-                ),
-                SubjectNote(
-                    "chem_note_2", "chemistry", "UNIT 2", "pH Scale and Acid-Base Balancing",
-                    "Acids and bases are fundamental compound classes measured via hydrogen ion concentration (pH).\n\n" +
-                    "• Acidic pH (0–6.9): Elevated concentration of H⁺ ions. Sour taste, turns blue litmus paper red (e.g., HCl in stomach fluid, citric acid).\n" +
-                    "• Neutral pH (7): Equated to pure, balanced H₂O where [H⁺] equals [OH⁻] at standard temperature.\n" +
-                    "• Basic/Alkaline pH (7.1–14): High concentration of OH⁻ ions. Bitter, slippery feel, turns red litmus blue (e.g., ammonia, bleach)."
-                ),
-
-                // Anthropology
-                SubjectNote(
-                    "anth_note_1", "anthropology", "UNIT 1", "The Four Fields of Anthropology",
-                    "Anthropology is the comprehensive, holistic study of humanity across temporal and physical spectrums.\n\n" +
-                    "The classic subfields established by modern practice are:\n" +
-                    "1. Cultural Anthropology: Understanding social patterns, human thoughts, language dialects, customs, and kinship systems.\n" +
-                    "2. Archaeological Anthropology: Investigating extinct material items, pottery, structures, and historical locations to piece together ancestral habits.\n" +
-                    "3. Biological (Physical) Anthropology: Exploring human anatomical traits, genetic diversification, evolutionary skeletons, and primeval primates.\n" +
-                    "4. Linguistic Anthropology: Evaluating structural language, speech communication, origins of alphabets, and impact on societal connections."
-                ),
-                SubjectNote(
-                    "anth_note_2", "anthropology", "UNIT 2", "Lucy and Human Origins in Ethiopia",
-                    "Ethiopia is widely celebrated as the cradle of humankind owing to its exceptional fossilized biological links.\n\n" +
-                    "• Lucy (Dinkinesh): Discovered in Hadar, Afar in 1974 by Donald Johanson's team. Dated to approximately 3.2 million years ago.\n" +
-                    "• Classification: Australopithecus afarensis. She represents a highly complete skeletal link demonstrating evolutionary upright bipedalism, combined with small chimpanzee-sized brain cavities.\n" +
-                    "• Paleontological Context: Discoveries like Ardi (Ardipithecus ramidus) further cement the Great Rift Valley as a global goldmine for human origin research."
-                )
-            ) + FreshmanNotesLoader.getAllFreshmanNotes(context) + getUatNotes() + getEueeNotes() + getDepartmentNotes() + Grade9MathNotes.getGrade9MathNotes() + Grade9EnglishNotes.getGrade9EnglishNotes() + Grade9PhysicsNotes.getGrade9PhysicsNotes() + Grade9BiologyNotes.getGrade9BiologyNotes() + Grade9ChemistryNotes.getGrade9ChemistryNotes() + Grade9HistoryNotes.getGrade9HistoryNotes() + Grade9GeographyNotes.getGrade9GeographyNotes() + Grade9EconomicsNotes.getGrade9EconomicsNotes() + Grade10MathNotes.getGrade10MathNotes() + Grade10EnglishNotes.getGrade10EnglishNotes() + Grade10ChemistryNotes.getGrade10ChemistryNotes() + Grade10PhysicsNotes.getGrade10PhysicsNotes() + Grade10BiologyNotes.getGrade10BiologyNotes() + Grade10HistoryNotes.getGrade10HistoryNotes() + Grade10GeographyNotes.getGrade10GeographyNotes() + Grade10EconomicsNotes.getGrade10EconomicsNotes() + Grade11BiologyNotes.getGrade11BiologyNotes() + Grade11ChemistryNotes.getGrade11ChemistryNotes() + Grade11EconomicsNotes.getGrade11EconomicsNotes() + Grade11EnglishNotes.getGrade11EnglishNotes() + Grade11GeographyNotes.getGrade11GeographyNotes() + Grade11HistoryNotes.getGrade11HistoryNotes() + Grade11MathNotes.getGrade11MathNotes() + Grade11PhysicsNotes.getGrade11PhysicsNotes() + Grade12BiologyNotes.getGrade12BiologyNotes() + Grade12ChemistryNotes.getGrade12ChemistryNotes() + Grade12EconomicsNotes.getGrade12EconomicsNotes() + Grade12EnglishNotes.getGrade12EnglishNotes() + Grade12GeographyNotes.getGrade12GeographyNotes() + Grade12HistoryNotes.getGrade12HistoryNotes() + Grade12MathNotes.getGrade12MathNotes() + Grade12PhysicsNotes.getGrade12PhysicsNotes()
-
             val questionsList = listOf(
                 // Biology
                 ExamQuestion(
@@ -412,36 +333,10 @@ class StudyRepository(
                 Flashcard("anth_fc_3", "anthropology", "Bipedalism", "The evolutionary anatomical capacity to stand and walk upright on two legs.", false, false)
             ) + getEueeFlashcards() + getFreshmanFlashcards() + getDepartmentFlashcards()
 
-            dao.replaceBaseContent(subjectsList, notesList, questionsList, flashcardsList)
+            dao.replaceBaseContent(subjectsList, questionsList, flashcardsList)
             prefs.edit().putInt("content_version", CONTENT_VERSION).apply()
-            Log.d(TAG, "Put ${subjectsList.size} subjects, ${notesList.size} notes, ${questionsList.size} questions and ${flashcardsList.size} cards in the database")
+            Log.d(TAG, "Put ${subjectsList.size} subjects, ${questionsList.size} questions and ${flashcardsList.size} cards in the database")
         }
-    }
-
-    private fun getUatNotes(): List<SubjectNote> {
-        return listOf(
-            // AAU UAT Notes
-            SubjectNote("uat_verb_n1", "uat_verbal", "Unit 13", "Verbal Analogies, Synonyms & Vocabulary", 
-                "Verbal reasoning analyzes vocabulary relationships, logical analogies, and reading interpretation. Verbal analogies test structural logic (e.g., KITTEN : CAT :: PUPPY : DOG). Focus on recognizing synonym links, antonyms, and sentence completions.", "General"),
-            SubjectNote("uat_verb_n2", "uat_verbal", "Unit 14", "General English & Grammar Structure", 
-                "General English sections test structural grammar, vocabulary usage, reading comprehension, error correction, and paragraph organization. Crucial tips include managing time properly and recognizing transition markers.", "General"),
-            SubjectNote("uat_quant_n1", "uat_quantitative", "Unit 15", "Quantitative and Algebraic Models", 
-                "Quantitative reasoning tests mathematical arithmetic, geometric area formulations, percentages, sequence progression, and simple statistics. Tip: focus on speed arithmetic, fraction calculations, and solving systems of algebraic equations.", "General"),
-            SubjectNote("uat_quant_n2", "uat_quantitative", "Unit 16", "Analytical Constraints & Logic Grids", 
-                "Analytical reasoning requires organizing sets of complex data with strict constraints (e.g., ordering people in seating grids, scheduling tasks sequentially). Learn to draw logic templates to parse variables matching specific clues.", "General"),
-
-            // AASTU & ASTU Joint Science & Technology Notes
-            SubjectNote("uat_tech_math_n1", "uat_tech_maths", "Unit 12", "Calculus, Functions & Coordinate Geometry",
-                "AASTU & ASTU mathematics emphasizes differentiation rules, limits at infinity, integration techniques, coordinate geometry, and vector algebra in 2D and 3D space.", "General"),
-            SubjectNote("uat_tech_math_n2", "uat_tech_maths", "Unit 13", "Matrices, Systems of Linear Equations & Series",
-                "Matrix arithmetic, determinants, Cramer's rule, arithmetic & geometric sequences, binomial expansions, and logarithmic equations.", "General"),
-            SubjectNote("uat_tech_phy_n1", "uat_tech_physics", "Unit 14", "Classical Mechanics & Dynamics",
-                "Newton's laws of motion, work-energy theorem, rotational kinematics, moment of inertia, gravitational potential, and simple harmonic motion.", "General"),
-            SubjectNote("uat_tech_phy_n2", "uat_tech_physics", "Unit 15", "Electromagnetism & Thermodynamics",
-                "Coulomb's Law, electric circuits, Kirchhoff's laws, magnetic fields on moving charges, ideal gas equations, and heat engines.", "General"),
-            SubjectNote("uat_tech_verb_n1", "uat_tech_verbal", "Unit 12", "Technical Vocabulary & Analytical Inferences",
-                "Scientific vocabulary in STEM contexts, parsing conditional statements, analyzing technical reading passages, and deductive logical reasoning.", "General")
-        )
     }
 
     private fun getFreshmanQuestions(): List<ExamQuestion> {
@@ -688,145 +583,6 @@ class StudyRepository(
         )
     }
 
-    private fun getEueeNotes(): List<SubjectNote> {
-        return listOf(
-            // BIOLOGY (Grades 9-12)
-            SubjectNote("euee_bio_g9_n1", "euee_nat_biology", "Grade 9 - Unit 1", "Introduction to Biology & Cell Structure", 
-                "Grade 9 Biology focuses on the basics of biological science, microscope usage, and eukaryotic cell structure.\n\n" +
-                "• Eukaryotic Cell Organelles: Nucleus, Mitochondria, Ribosomes, Endoplasmic Reticulum, and Chloroplasts.\n" +
-                "• Key Concept: Cell theory states that all living organisms are composed of cells and all cells come from pre-existing cells.", "Grade 9"),
-            SubjectNote("euee_bio_g10_n1", "euee_nat_biology", "Grade 10 - Unit 2", "Human Biology & Nutrition", 
-                "Grade 10 Biology covers human digestive, circulatory, and respiratory systems.\n\n" +
-                "• Digestive Enzymes: Amylase (carbohydrates), Pepsin/Trypsin (proteins), Lipase (fats).\n" +
-                "• Cardiovascular System: The 4-chambered human heart pumps deoxygenated blood to lungs and oxygenated blood to tissues.", "Grade 10"),
-            SubjectNote("euee_bio_g11_n1", "euee_nat_biology", "Grade 11 - Unit 3", "Biomolecules & Enzyme Kinetics", 
-                "Grade 11 Biology dives deep into biological chemistry, enzymes, and cellular respiration.\n\n" +
-                "• Enzyme Function: Enzymes act as biological catalysts lowering activation energy.\n" +
-                "• Cellular Respiration: Glycolysis (cytosol) ➔ Krebs Cycle (mitochondrial matrix) ➔ ETC (inner membrane), producing ~36-38 ATP.", "Grade 11"),
-            SubjectNote("euee_bio_g12_n1", "euee_nat_biology", "Grade 12 - Unit 4", "Genetics, Evolution & Biotechnology", 
-                "Grade 12 Biology covers molecular genetics, DNA replication, protein synthesis, and evolutionary theories.\n\n" +
-                "• DNA Structure: Double helix with adenine-thymine (A-T) and guanine-cytosine (G-C) base pairs.\n" +
-                "• Central Dogma: DNA ➔ (Transcription) ➔ mRNA ➔ (Translation) ➔ Functional Protein.", "Grade 12"),
-
-            // CHEMISTRY (Grades 9-12)
-            SubjectNote("euee_chem_g9_n1", "euee_nat_chemistry", "Grade 9 - Unit 1", "Structure of Matter & Periodic Table", 
-                "Grade 9 Chemistry covers atomic structure, subatomic particles (protons, neutrons, electrons), and periodic trends.\n\n" +
-                "• Atomic Number (Z): Number of protons in nucleus.\n" +
-                "• Electronegativity: Increases across a period from left to right and decreases down a group.", "Grade 9"),
-            SubjectNote("euee_chem_g10_n1", "euee_nat_chemistry", "Grade 10 - Unit 2", "Chemical Bonding & Stoichiometry", 
-                "Grade 10 Chemistry introduces ionic, covalent, and metallic bonding, as well as mole calculations.\n\n" +
-                "• Avogadro's Number: 1 mole = 6.022 x 10²³ particles.\n" +
-                "• Stoichiometric Ratios: Balanced chemical equations dictate molar ratios between reactants and products.", "Grade 10"),
-            SubjectNote("euee_chem_g11_n1", "euee_nat_chemistry", "Grade 11 - Unit 3", "Chemical Equilibrium & Reaction Kinetics", 
-                "Grade 11 Chemistry studies reaction rates, rate laws, and Le Chatelier's Principle.\n\n" +
-                "• Le Chatelier's Principle: When a system at equilibrium is disturbed, it shifts in a direction that minimizes the disturbance.\n" +
-                "• Equilibrium Constant (Kc): Ratio of product concentrations to reactant concentrations at equilibrium.", "Grade 11"),
-            SubjectNote("euee_chem_g12_n1", "euee_nat_chemistry", "Grade 12 - Unit 4", "Organic Chemistry & Polymers", 
-                "Grade 12 Chemistry covers hydrocarbons, functional groups, and polymerization.\n\n" +
-                "• Functional Groups: Alcohols (-OH), Carboxylic Acids (-COOH), Esters (-COO-), Amines (-NH₂).\n" +
-                "• Polymerization: Addition vs Condensation polymerization (e.g., Nylon, Polyester, Polyethylene).", "Grade 12"),
-
-            // PHYSICS (Grades 9-12)
-            SubjectNote("euee_phy_g9_n1", "euee_nat_physics", "Grade 9 - Unit 1", "Physical Quantities & Vectors", 
-                "Grade 9 Physics covers fundamental scalar and vector quantities, 1D motion, and velocity-time graphs.\n\n" +
-                "• Scalars vs Vectors: Scalars have magnitude only (mass, time); Vectors have magnitude and direction (displacement, velocity, force).\n" +
-                "• Kinematics Formula: v = u + at, s = ut + ½at².", "Grade 9"),
-            SubjectNote("euee_phy_g10_n1", "euee_nat_physics", "Grade 10 - Unit 2", "Work, Energy & Work-Energy Theorem", 
-                "Grade 10 Physics studies mechanical work, kinetic/potential energy, and conservation laws.\n\n" +
-                "• Work: W = F * d * cos(θ).\n" +
-                "• Conservation of Energy: Total mechanical energy (E = KE + PE) remains constant in an isolated system without friction.", "Grade 10"),
-            SubjectNote("euee_phy_g11_n1", "euee_nat_physics", "Grade 11 - Unit 3", "Rotational Dynamics & Fluid Mechanics", 
-                "Grade 11 Physics covers torque, angular momentum, fluid dynamics, and Bernoulli's equation.\n\n" +
-                "• Torque: T = r x F = I * α (where I is moment of inertia).\n" +
-                "• Bernoulli's Principle: P + ½ρv² + ρgh = constant along a streamline.", "Grade 11"),
-            SubjectNote("euee_phy_g12_n1", "euee_nat_physics", "Grade 12 - Unit 4", "Electrostatics, Circuits & Modern Physics", 
-                "Grade 12 Physics covers Coulomb's law, electric potential, DC circuits, electromagnetic induction, and quantum photon energy.\n\n" +
-                "• Ohm's Law: V = I * R.\n" +
-                "• Photoelectric Effect: Photon energy E = h * f. Photoelectrons emitted when light frequency exceeds threshold frequency.", "Grade 12"),
-
-            // MATHEMATICS (Natural & Social Streams - Grades 9-12)
-            SubjectNote("euee_math_g9_n1", "euee_nat_maths", "Grade 9 - Unit 1", "Sets & Real Number Systems", 
-                "Grade 9 Math covers set operations, Venn diagrams, exponents, and radical simplification.\n\n" +
-                "• Set Operations: Union (A U B), Intersection (A ∩ B), Set Difference (A - B).\n" +
-                "• Real Numbers: Rational vs Irrational numbers.", "Grade 9"),
-            SubjectNote("euee_math_g10_n1", "euee_nat_maths", "Grade 10 - Unit 2", "Quadratic Equations & Trigonometry", 
-                "Grade 10 Math studies quadratic equations, parabolas, and fundamental trigonometric ratios.\n\n" +
-                "• Quadratic Formula: x = [-b ± √(b² - 4ac)] / (2a).\n" +
-                "• Trigonometric Identity: sin²(θ) + cos²(θ) = 1.", "Grade 10"),
-            SubjectNote("euee_math_g11_n1", "euee_nat_maths", "Grade 11 - Unit 3", "Sequences, Series & Logarithms", 
-                "Grade 11 Math covers arithmetic and geometric progressions, exponential and logarithmic functions.\n\n" +
-                "• Arithmetic Term: An = A1 + (n - 1)d\n" +
-                "• Geometric Infinite Sum: S = A1 / (1 - r) for |r| < 1.\n" +
-                "• Logarithm Rule: log_b(x * y) = log_b(x) + log_b(y).", "Grade 11"),
-            SubjectNote("euee_math_g12_n1", "euee_nat_maths", "Grade 12 - Unit 4", "Limits, Derivatives & Integrals", 
-                "Grade 12 Math introduces calculus, limit evaluation, derivative rules, and definite integrals.\n\n" +
-                "• Power Rule for Differentiation: d/dx(xⁿ) = n * xⁿ⁻¹.\n" +
-                "• Fundamental Theorem of Calculus: ∫_a^b f(x)dx = F(b) - F(a).", "Grade 12"),
-
-            // Duplicate math notes for social stream
-            SubjectNote("euee_soc_math_g9_n1", "euee_soc_maths", "Grade 9 - Unit 1", "Sets & Logic Statements", 
-                "Grade 9 Social Math focuses on Venn diagrams, set algebra, and basic logical statements.", "Grade 9"),
-            SubjectNote("euee_soc_math_g10_n1", "euee_soc_maths", "Grade 10 - Unit 2", "Linear Functions & Matrices", 
-                "Grade 10 Social Math covers linear equations, graphing lines, and matrix operations.", "Grade 10"),
-            SubjectNote("euee_soc_math_g11_n1", "euee_soc_maths", "Grade 11 - Unit 3", "Probability & Statistics", 
-                "Grade 11 Social Math studies permutations, combinations, mean, median, standard deviation, and normal distribution.", "Grade 11"),
-            SubjectNote("euee_soc_math_g12_n1", "euee_soc_maths", "Grade 12 - Unit 4", "Financial Math & Calculus Basics", 
-                "Grade 12 Social Math covers compound interest formulas, simple derivatives, and optimization in business models.", "Grade 12"),
-
-            // ENGLISH (Grades 9-12)
-            SubjectNote("euee_eng_g9_n1", "euee_nat_english", "Grade 9 - Unit 1", "Basic Grammar & Sentence Types", 
-                "Grade 9 English covers parts of speech, subject-verb agreement, and simple/compound/complex sentence structures.", "Grade 9"),
-            SubjectNote("euee_eng_g10_n1", "euee_nat_english", "Grade 10 - Unit 2", "Active/Passive Voice & Tenses", 
-                "Grade 10 English focuses on active to passive voice conversions, present perfect, and past continuous tenses.", "Grade 10"),
-            SubjectNote("euee_eng_g11_n1", "euee_nat_english", "Grade 11 - Unit 3", "Conditionals & Reported Speech", 
-                "Grade 11 English covers Zero, 1st, 2nd, and 3rd Conditionals, as well as direct to indirect speech rules.", "Grade 11"),
-            SubjectNote("euee_eng_g12_n1", "euee_nat_english", "Grade 12 - Unit 4", "Cohesive Devices & Discourse Markers", 
-                "Grade 12 English focuses on advanced vocabulary in context, discourse connectors (e.g., Furthermore, Nevertheless, On the contrary), and passage thesis identification.", "Grade 12"),
-
-            // Social English duplicates
-            SubjectNote("euee_soc_eng_g9_n1", "euee_soc_english", "Grade 9 - Unit 1", "Grammar & Reading Fundamentals", "Basic grammar, vocabulary, reading strategies.", "Grade 9"),
-            SubjectNote("euee_soc_eng_g10_n1", "euee_soc_english", "Grade 10 - Unit 2", "Passive Voice & Punctuation", "Passive transformations and correct comma/colon rules.", "Grade 10"),
-            SubjectNote("euee_soc_eng_g11_n1", "euee_soc_english", "Grade 11 - Unit 3", "Conditional Clauses & Phrasal Verbs", "Complex conditional structures and idiomatic phrasal verbs.", "Grade 11"),
-            SubjectNote("euee_soc_eng_g12_n1", "euee_soc_english", "Grade 12 - Unit 4", "Advanced Reading Comprehension", "Speed reading, context clues, discourse flags for national exam success.", "Grade 12"),
-
-            // HISTORY (Grades 9-12)
-            SubjectNote("euee_hist_g9_n1", "euee_soc_history", "Grade 9 - Unit 1", "Ancient Civilizations & Cradle of Humankind", 
-                "Grade 9 History explores early human origins in the Great Rift Valley (Fossil Lucy/Dinkinesh) and ancient world river valley civilizations.", "Grade 9"),
-            SubjectNote("euee_hist_g10_n1", "euee_soc_history", "Grade 10 - Unit 2", "The Aksumite Empire & Zagwe Dynasty", 
-                "Grade 10 History covers the rise and trade dominance of Aksum, coinage, King Ezana's conversion (330 AD), and the rock-hewn churches of Lalibela under the Zagwe dynasty.", "Grade 10"),
-            SubjectNote("euee_hist_g11_n1", "euee_soc_history", "Grade 11 - Unit 3", "Medieval Ethiopia & 19th Century Unification", 
-                "Grade 11 History covers the Solomonic restoration, Gondarine period, Zemene Mesafint (Era of Princes), and Emperor Tewodros II's centralizing reforms.", "Grade 11"),
-            SubjectNote("euee_hist_g12_n1", "euee_soc_history", "Grade 12 - Unit 4", "Battle of Adwa & 20th Century Pan-Africanism", 
-                "Grade 12 History covers Emperor Menelik II, the iconic 1896 Battle of Adwa victory against Italian colonialism, Emperor Haile Selassie I, OAU founding, and 20th-century geopolitical developments.", "Grade 12"),
-
-            // GEOGRAPHY (Grades 9-12)
-            SubjectNote("euee_geo_g9_n1", "euee_soc_geography", "Grade 9 - Unit 1", "Map Reading & Fundamentals of Geography", 
-                "Grade 9 Geography covers map scale calculations, contour line interpretation, latitude, longitude, and physical geography.", "Grade 9"),
-            SubjectNote("euee_geo_g10_n1", "euee_soc_geography", "Grade 10 - Unit 2", "Geological Structure & Topography of Ethiopia", 
-                "Grade 10 Geography covers the Rift Valley formation, Ethiopian highlands vs lowlands, soil types, and natural vegetation zones.", "Grade 10"),
-            SubjectNote("euee_geo_g11_n1", "euee_soc_geography", "Grade 11 - Unit 3", "Climate Zones & Drainage Systems", 
-                "Grade 11 Geography covers climate classification (Dega, Weyna Dega, Kolla, Berha), rainfall distribution, and trans-boundary river basins (Abay/Nile, Awash, Omo Gibe).", "Grade 11"),
-            SubjectNote("euee_geo_g12_n1", "euee_soc_geography", "Grade 12 - Unit 4", "Population Geography & Economic Activities", 
-                "Grade 12 Geography covers demographic trends, fertility/mortality rates, urbanization, subsistence vs commercial agriculture, and manufacturing industries in East Africa.", "Grade 12"),
-
-            // ECONOMICS (Grades 9-12)
-            SubjectNote("euee_econ_g9_n1", "euee_soc_economics", "Grade 9 - Unit 1", "Basic Concepts of Economics & Scarcity", 
-                "Grade 9 Economics introduces scarcity, choice, opportunity cost, and the Production Possibility Curve (PPC).", "Grade 9"),
-            SubjectNote("euee_econ_g10_n1", "euee_soc_economics", "Grade 10 - Unit 2", "Demand, Supply & Market Equilibrium", 
-                "Grade 10 Economics covers the Law of Demand, Law of Supply, price determination, and shift vs movement along demand curves.", "Grade 10"),
-            SubjectNote("euee_econ_g11_n1", "euee_soc_economics", "Grade 11 - Unit 3", "Microeconomics & Theory of Production", 
-                "Grade 11 Economics studies price elasticity of demand/supply, total/marginal utility, cost functions (TC, MC, ATC), and market structures (perfect competition, monopoly).", "Grade 11"),
-            SubjectNote("euee_econ_g12_n1", "euee_soc_economics", "Grade 12 - Unit 4", "Macroeconomics, GDP & Monetary Policy", 
-                "Grade 12 Economics covers Gross Domestic Product (GDP), inflation measurement, unemployment types, fiscal policy, and Central Bank monetary controls.", "Grade 12"),
-
-            // SAT / Aptitude (Exempted from Grade breakdown, classified as "General")
-            SubjectNote("euee_nat_apt_n1", "euee_nat_aptitude", "Unit 7", "Spatial & Letter Pattern Logic", 
-                "Aptitude (SAT) tests logical series, matrix puzzles, visual cube rotations, critical reasoning, and advanced verbal analogy patterns.", "EUEE"),
-            SubjectNote("euee_soc_apt_n1", "euee_soc_aptitude", "Unit 7", "Data Interpretation & Logical Reasoning", 
-                "Analyzing logic matrices, reading chart details, processing statement arguments, and calculating compound percentages rapidly.", "EUEE")
-        )
-    }
-
     private fun getEueeQuestions(): List<ExamQuestion> {
         return listOf(
             ExamQuestion("e_q1", "euee_nat_maths", "Find the sum of the infinite geometric series: 2 + 1 + 1/2 + 1/4 + ...", "3", "4", "5", "Infinite", "B", "The first term A1 = 2, and the ratio r = 1/2. The sum is S = A1 / (1 - r) = 2 / (1 - 0.5) = 4."),
@@ -907,22 +663,6 @@ class StudyRepository(
             Flashcard("e_fc_sat_2", "euee_soc_aptitude", "Analogy Principle", "Identify exact structural relationship between given word pairs before matching options.", false, false, "General")
         )
     }
-
-    private fun getDepartmentNotes(): List<SubjectNote> {
-        return listOf(
-            SubjectNote("dept_ds_note1", "dept_data_structures", "UNIT 1", "Asymmetric Time Complexity",
-                "Understand time and space complexity with Big O notation. Analyze algorithms like QuickSort, MergeSort, and Binary Search. Study linear data structures (linked lists, stacks, queues) and non-linear types (graphs and binary trees)."),
-            SubjectNote("dept_se_note1", "dept_software_engineering", "UNIT 1", "Agile Methodologies & UML",
-                "Explores Software Development Life Cycles (SDLC), Agile and Scrum frameworks, system testing, requirements elicitation, architectural designs, and structural Unified Modeling Language (UML) diagrams."),
-            SubjectNote("dept_db_note1", "dept_dbms", "UNIT 1", "Relational Database Algebra & SQL",
-                "Relational models, database schema normalizations (1NF, 2NF, 3NF, BCNF), transaction handling with ACID requirements, indices, and writing optimized relational SQL query operations."),
-            SubjectNote("dept_anat_note1", "dept_anatomy", "UNIT 1", "Cardiovascular Anatomy",
-                "Detailed study of human organ systems. Explores the muscular wall structures, heart chambers, major systemic arteries, veins, pulmonary circuits, and capillary tissue exchanges."),
-            SubjectNote("dept_acc_note1", "dept_accounting", "Unit 9", "Double-Entry Bookkeeping",
-                "Core accounting principles: debits and credits, journalizing business transactions, adjusting ledger balances, and drafting financial statements like Balance Sheets and Income Statements.", "General")
-        )
-    }
-
 
     private fun getDepartmentQuestions(): List<ExamQuestion> {
         return listOf(

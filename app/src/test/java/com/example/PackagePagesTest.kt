@@ -23,7 +23,7 @@ import com.example.data.StudyRepository
 import com.example.data.StudySubject
 import com.example.data.SubjectNote
 import com.example.data.UserProgress
-import com.example.data.sortNotesByUnitAndSection
+import com.example.data.sortNotesByUnit
 import com.example.ui.StudyViewModel
 import com.example.ui.TranslationManager
 import com.example.ui.components.personal
@@ -499,7 +499,7 @@ class PackagePagesTest {
   @Test
   fun chaptersOfDifferentGradesStayApart() {
     fun note(id: String, grade: String, unit: String) = SubjectNote(id, "biology", unit, "Title $id", "", grade)
-    val notes = sortNotesByUnitAndSection(
+    val notes = sortNotesByUnit(
       listOf(note("c", "Grade 12", "Unit 1: DNA"), note("b", "Grade 9", "Unit 2: Cells"), note("a", "Grade 9", "Unit 1: Biology"))
     )
     assertEquals(listOf("a", "b", "c"), notes.map { it.id })

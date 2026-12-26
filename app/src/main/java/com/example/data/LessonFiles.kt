@@ -5,10 +5,7 @@ import android.util.JsonReader
 import org.json.JSONObject
 
 /** Raise this after running tools/make_lessons.py, so phones take over the changed lessons. */
-const val LESSONS_VERSION = 1
-
-/** Notes written as a short version of a freshman course; the full book has its own level. */
-const val SHORT_NOTES = "Short notes"
+const val LESSONS_VERSION = 2
 
 class Lessons(val notes: List<SubjectNote>, val questions: List<ExamQuestion>, val flashcards: List<Flashcard>)
 
@@ -43,12 +40,8 @@ object LessonFiles {
                         questions += ExamQuestion(prefix + id, subjectId, text, a, b, c, d, answer, explanation, unit)
                     }
                     "cards" -> reader.rows { (id, front, back, unit) -> flashcards += Flashcard(prefix + id, subjectId, front, back, gradeLevel = cardLevel, unit = unit) }
-                    "notes" -> {
-                        var number = 0
-                        reader.rows { (unit, title, content) ->
-                            number++
-                            notes += SubjectNote("lesson_${prefix}${set}_$number", subjectId, unit, title, content, level)
-                        }
+                    "notes" -> reader.rows { (unit, title, content, id) ->
+                        notes += SubjectNote(if (prefix.isEmpty()) id else socialNoteId(id), subjectId, unit, title, content, level)
                     }
                     else -> reader.skipValue()
                 }
@@ -56,6 +49,13 @@ object LessonFiles {
             }
         }
         return Lessons(notes, questions, flashcards)
+    }
+
+    /** The ids the social copy always had, so what a student read or saved stays marked. */
+    private fun socialNoteId(id: String): String = when {
+        id.startsWith("lesson_") -> id.replaceFirst("lesson_", "lesson_soc_")
+        "_nat_" in id -> id.replaceFirst("_nat_", "_soc_")
+        else -> "${id}_soc"
     }
 
     private inline fun JsonReader.rows(use: (List<String>) -> Unit) {
