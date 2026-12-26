@@ -18,7 +18,7 @@ import java.net.ConnectException
 import java.util.concurrent.TimeUnit
 
 object TinatNetworkConfig {
-    const val BASE_URL = "https://web-production-16f9b.up.railway.app/"
+    const val BASE_URL = "https://ananyatrol.pythonanywhere.com/"
 }
 
 @JsonClass(generateAdapter = true)
