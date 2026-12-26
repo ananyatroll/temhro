@@ -203,9 +203,42 @@ def tidy(text, set_name):
     return text
 
 
+SHORT_NAMES = {word[0].lower() + word[1:]: word for word in (
+    "HTML B2B SHM VMI ETL WHERE CRM SWOT DFDs MIS JIT MRP TCP GDP CPI ICs OCEAN FEFO EOQ UNESCO MSEs ESDP PPE VAT AWhere DNA AUG HIV PCR FAO ISO CCTV MUx".split())}
+SHORT_NAMES["aWhere"] = "aWhere"
+SHORT = re.compile(r"\b(" + "|".join(SHORT_NAMES) + r")\b")
+SHORT_START = re.compile(r"(^|: |means |because )(bI|uN|iP|pR|aC|fM)(?= [a-z0-9])")
+PEOPLE = re.compile(r"\b(maslow|pavlov|piaget|freud|skinner|aristotle|vygotsky|durkheim|ethiopian|weber(?='s|, Rex))\b")
+SLIPS = (("consumer consumer goods", "consumer goods"), ("range range", "range"), ("fallacy fallacy", "fallacy"), ("media means means of", "Media are the means of"),
+         ("erectus erectus", "erectus"), ("habilis habilis", "habilis"), (". Explanation: ", ". "), (".;", ";"))
+
+
+def slips(text, set_name):
+    """Small letters at the start of names, doubled words and signs, and a full stop where a question should begin."""
+    text = SHORT.sub(lambda m: SHORT_NAMES[m[1]], text)
+    text = SHORT_START.sub(lambda m: m[1] + m[2].upper(), text)
+    if "English" not in set_name:
+        text = PEOPLE.sub(lambda m: m[1].title(), text)
+    for wrong, right in SLIPS:
+        text = text.replace(wrong, right)
+    text = re.sub(r"(practice|question|test), \. ", r"\1: ", text)
+    text = re.sub(r"(asks|item|out): \. ", r"\1: ", text)
+    text = re.sub(r"___ ([.,])(?!\.)", r"___\1", text)
+    return re.sub(r"(?<!\.)\.\.$", ".", text)
+
+
 def explained(text):
     """An explanation does not need the word Explanation in front of it."""
-    return re.sub(r"^Explanation: ", "", text)
+    text = re.sub(r"^Explanation: ", "", text)
+    return text[0].upper() + text[1:] if re.match(r"[a-z]{4,} [a-z]", text) else text
+
+
+def two_sentences(card):
+    """Cards that compare two things: a full stop between the two answers."""
+    pair = re.match(r"How does .+? differ from (.+?)(?: in .*)?\?$", card[1])
+    if pair:
+        card[2] = re.sub(r"(?<=[^.;,:]) (?=" + re.escape(pair[1]) + r": )", ". ", card[2])
+    return card
 
 
 def corrected(row, parts):
@@ -257,7 +290,7 @@ def question(row, set_name, has_labels):
         row[1] = LABEL.sub("", row[1])  # "[Hard]", "[Ch 10]" are the author's own labels
     row[1] = re.sub(r"^(In a class test, )(The|A|An|Which|What|How|If|In|When) ", lambda m: m[1] + m[2].lower() + " ", row[1])
     row[1] = re.sub(r"\[Grade \d+ Unit \d+ \| \w+\] ", "", row[1])
-    row = [row[0]] + [tidy(t, set_name) for t in row[1:6]] + [row[6], explained(tidy(row[7], set_name))] + row[8:]
+    row = [row[0]] + [slips(tidy(t, set_name), set_name) for t in row[1:6]] + [row[6], explained(slips(tidy(row[7], set_name), set_name))] + row[8:]
     row[2:6] = without_padding(row[2:6], set_name)
     row = corrected(row, QUESTION)
     row[1] = row[1].replace("`", "")
@@ -315,7 +348,7 @@ def main():
         assert all(r[6] in "ABCD" and len(set(r[2:6])) == 4 and all(r[1:6]) for r in questions), name
         raw_level = {r[3] for r in cards}
         assert len(raw_level) == 1, name
-        cards = [corrected([r[0], tidy(clean(r[1], name), name), tidy(clean(r[2], name), name)] + r[3:], CARD) for r in cards]
+        cards = [corrected(two_sentences([r[0]] + [slips(tidy(clean(t, name), name), name) for t in r[1:3]] + r[3:]), CARD) for r in cards]
         cards = [[r[0], r[1].replace("`", ""), r[2].replace("`", ""), r[4]] for r in cards]
         grade = re.match(r"Grade(\d+)", name)
         level = f"Grade {grade[1]}" if grade else "EUEE" if name.startswith("Euee") else "Freshman" if name.startswith("Freshman") else "General"
