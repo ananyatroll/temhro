@@ -65,6 +65,19 @@ class StudyContentTest {
     }
 
     /** Every subject, in parts so they can run side by side. */
+    @Test
+    fun noQuestionContradictsItsOwnExplanation() {
+        fun plain(text: String) = text.trim().trimEnd('.').lowercase()
+        for (subjectId in LessonFiles.setsBySubject(app).keys) {
+            for (question in LessonFiles.read(app, subjectId).questions) {
+                val options = mapOf("A" to question.optionA, "B" to question.optionB, "C" to question.optionC, "D" to question.optionD)
+                assertEquals(question.id, 4, options.values.toSet().size)
+                val explained = options.filterValues { plain(it) == plain(question.explanation) }.keys
+                assertTrue("${question.id} explains $explained but marks ${question.correctOption}", explained.isEmpty() || question.correctOption in explained)
+            }
+        }
+    }
+
     @Test fun euee_lessons_are_complete() = lessonsAreComplete { it.packageId.startsWith("euee") }
     @Test fun freshman_lessons_are_complete() = lessonsAreComplete { it.packageId.startsWith("freshman") }
     @Test fun other_lessons_are_complete() = lessonsAreComplete { !it.packageId.startsWith("euee") && !it.packageId.startsWith("freshman") }

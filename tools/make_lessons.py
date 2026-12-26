@@ -5,6 +5,7 @@
 
 materials/sets/     <Set>Questions.kt and <Set>Flashcards.kt, kept as they were written
 materials/chapters/ <Set>.md, the notes: every chapter once, each page with its id and title (change notes here)
+materials/corrections.json  mistakes found in the sets: id -> the parts that change (text, A to D, answer, why; front, back)
 materials/notes/    what the notes were first written from; the app does not read it
 Result            app/src/main/assets/lessons/<Set>.json and index.json (subject id -> sets)
 
@@ -13,11 +14,13 @@ Raise LESSONS_VERSION in LessonFiles.kt after running it, so phones take over th
 import json
 import re
 import sys
+from decimal import Decimal
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 SETS = ROOT / "materials/sets"
 CHAPTERS = ROOT / "materials/chapters"
+CORRECTIONS = json.loads((ROOT / "materials/corrections.json").read_text())
 OUT = ROOT / "app/src/main/assets/lessons"
 
 # The social stream reads the same Grade 9-12 maths and English books
@@ -25,16 +28,17 @@ SHARED = {"euee_nat_maths": "euee_soc_maths", "euee_nat_english": "euee_soc_engl
 
 # Code uses ^, $ and * for something else than powers and maths
 CODE_SETS = ("Programming", "ComputerScience", "Software", "InformationSciences")
+LATEX_NOTES = ("FreshmanNaturalPhysics", "FreshmanSocialMathematics")
 LATEX_SETS = ("Grade11Math", "Grade12Math", "Grade12Physics")
 
 STRING = re.compile(r'"((?:[^"\\]|\\.)*)"')
 ESCAPES = {"n": "\n", "t": "\t", "r": ""}
 SUPER = dict(zip("0123456789+-−=()nix", "⁰¹²³⁴⁵⁶⁷⁸⁹⁺⁻⁻⁼⁽⁾ⁿⁱˣ"))
-SUB = dict(zip("0123456789+-−=()aeonxk", "₀₁₂₃₄₅₆₇₈₉₊₋₋₌₍₎ₐₑₒₙₓₖ"))
+SUB = dict(zip("0123456789+-−=()aeonxkhlmpstirv", "₀₁₂₃₄₅₆₇₈₉₊₋₋₌₍₎ₐₑₒₙₓₖₕₗₘₚₛₜᵢᵣᵥ"))
 SYMBOLS = {
     "le": "≤", "ge": "≥", "ne": "≠", "times": "×", "cdot": "·", "div": "÷", "pm": "±", "approx": "≈", "to": "→", "Rightarrow": "⇒", "iff": "⇔",
     "infty": "∞", "theta": "θ", "sigma": "σ", "rho": "ρ", "in": "∈", "mid": "|", "circ": "∘", "deg": "°", "int": "∫", "sum": "Σ", "dots": "…",
-    "cdots": "…", "qquad": "   ", "left": "", "right": "",
+    "cdots": "…", "omega": "ω", "phi": "φ", "pi": "π", "tau": "τ", "lambda": "λ", "eta": "η", "Pi": "Π", "neq": "≠", "mp": "∓", "qquad": "   ", "left": "", "right": "",
 }
 
 
@@ -155,7 +159,95 @@ def clean(text, set_name):
     return text if any(name in set_name for name in CODE_SETS) else powers(text)
 
 
-LABEL = re.compile(r"^\[[^\]\n]{3,60}\]\s+(?=\S)")
+SCIENTIFIC = re.compile(r"(/ ?)?(?<![\w.])(\d+(?:\.\d+)?)e([+-]?\d+)(?!\w)")
+CITIES = re.compile(r"\b(hawassa|mekelle|modjo|adama|jimma|gondar|addis ababa|ethiopia|africa|europe|asia)\b")
+VOWEL = re.compile(r"\b([Aa]) (?=(?:8|11|18|8\d)\b(?! ?[=+])|(?:aldehyde|alkali|alkane|alkene|alkyne|alcohol|ester|ether|element|acid|inseparable|individual|example)\w*\b)")
+
+
+def scientific(match):
+    """2.0e+04 is how a computer writes it: 20000, and 1.7e-05 is 1.7 × 10⁻⁵."""
+    slash, number, power = match[1] or "", match[2], int(match[3])
+    if -4 <= power <= 6:
+        text = f"{Decimal(number).scaleb(power):f}"
+        return slash + (text.rstrip("0").rstrip(".") if "." in text else text)
+    text = f"{number} × 10{''.join(SUPER[c] for c in str(power))}"
+    return f"{slash}({text})" if slash else text
+
+
+def tidy(text, set_name):
+    """What went wrong while the sets were written, the same way in many places."""
+    if any(name in set_name for name in CODE_SETS):
+        return text
+    text = SCIENTIFIC.sub(scientific, text)
+    if "UatEngineeringPhysics" in set_name:
+        text = re.sub(r"\b(\d{4,})\.0+\b", r"\1", text)
+    if "English" not in set_name and "Aptitude" not in set_name and "Verbal" not in set_name:
+        text = CITIES.sub(lambda m: m[1].title(), text)
+        text = VOWEL.sub(r"\1n ", text)
+    if set_name in ("DeptElectricalEngineering", "DeptMechanicalEngineering"):  # the small 2 was lost: 32 x 10 was 3² x 10
+        text = re.sub(r"I2 R = (\d+)2 x", r"I² R = \1² x", text)
+        text = re.sub(r"0\.5 C V2 = (.+?) x (\d+)2 J", r"0.5 C V² = \1 x \2² J", text)
+        text = re.sub(r"0\.5 L I2 = (0\.5 x [\d.]+) x (\d+)2 =", r"0.5 L I² = \1 x \2² =", text)
+        text = re.sub(r"sqrt\(R2\+X2\) = sqrt\((\d+)2\+(\d+)2\)", r"sqrt(R²+X²) = sqrt(\1²+\2²)", text)
+        text = re.sub(r"V2/\(2g\) = (\d+)2/", r"V²/(2g) = \1²/", text)
+        text = re.sub(r"0\.5 m v2 = (0\.5 x [\d.]+) x (\d+)2 =", r"0.5 m v² = \1 x \2² =", text)
+    if "Math" in set_name or set_name in ("Grade10Physics", "ExitPsychology"):
+        if text.startswith("Substitute x=-"):
+            text = re.sub(r"(\d)x-(\d+)", r"\1(-\2)", text)
+        text = re.sub(r"(?<![\w)²³.])-(\d+(?:\.\d+)?)([²³⁴⁵⁶⁷⁸⁹])", r"(-\1)\2", text)
+        text = re.sub(r"÷ (\d+/\d+)", r"÷ (\1)", text)
+    if set_name == "FreshmanNaturalPhysics":
+        text = re.sub(r"/(\d+(?:\.\d+)?×10[⁻⁰¹²³⁴⁵⁶⁷⁸⁹]+)", r"/(\1)", text)
+    if set_name in ("Grade11Math", "Grade11Physics"):
+        text = re.sub(r"^(a cross b|\d+-\d+)\|", r"|\1|", text)
+    return text
+
+
+def explained(text):
+    """An explanation does not need the word Explanation in front of it."""
+    return re.sub(r"^Explanation: ", "", text)
+
+
+def corrected(row, parts):
+    for part, new in CORRECTIONS.get(row[0], {}).items():
+        row[parts.index(part)] = new
+        USED.add(row[0])
+    return row
+
+
+# Padding at the end of options. It says nothing, and it mostly sat on wrong options only, so it gave the answer away.
+PADDING = re.compile(r"(?:,? (?:in the context of this problem|in the setting described|in this particular scenario|for the system under discussion"
+    r"|for the case presented here|as the term is used here|when applied as stated in the question|under the conditions given"
+    r"|as the facts in the question indicate|judged on the facts presented in this item|(?:under the conditions )?(?:as )?stated in the question"
+    r"|as applied in the case above|for the organisation in the case|in this exam scenario|in the situation described|under the stated conditions"
+    r"|for the people concerned|under the conditions described|as described in the course module|as set out in the freshman module"
+    r"|in this chapter of the module|(?:used )?in the Ethiopian freshman geography course module|for most districts and regions concerned"
+    r"|in this situation|in this market situation|for the buyers described)|, under normal operating conditions)(\.?)$")
+HISTORY_PADDING = re.compile(r", (?:overall|as a rule|by itself|on its own|at the time|as described|over time|as an explanation of what happened|when judged against the evidence available"
+    r"|for (?:those people|that era|the people living at that time|the communities described in the notes)"
+    r"|as a general statement about the past|under the conditions described in the notes"
+    r"|in (?:the context described here|that context|that society|this period|general|practice|the past|the period covered by this unit|that place|this case|those days"
+    r"|the circumstances described here|the circumstances of that period))(\.?)$")
+
+
+def without_padding(options, set_name):
+    bare = []
+    for option in options:
+        while True:
+            shorter = PADDING.sub(r"\1", option)
+            if set_name == "Grade9History":
+                shorter = HISTORY_PADDING.sub(r"\1", shorter)
+            if shorter == option or len(shorter) < 2:
+                break
+            option = shorter
+        bare.append(option)
+    return bare if len({o.lower() for o in bare}) == 4 else options
+
+
+USED = set()
+QUESTION = ("id", "text", "A", "B", "C", "D", "answer", "why")
+CARD = ("id", "front", "back")
+LABEL = re.compile(r"^\[[^\]\n]{3,90}\]\s+(?=\S)")
 MATRIX = re.compile(r"\[[^\[\]]*;[^\[\]]*\]")
 
 
@@ -163,6 +255,11 @@ def question(row, set_name, has_labels):
     row = [row[0]] + [clean(t, set_name) for t in row[1:6]] + [row[6]] + [clean(t, set_name) for t in row[7:]]
     if has_labels:
         row[1] = LABEL.sub("", row[1])  # "[Hard]", "[Ch 10]" are the author's own labels
+    row[1] = re.sub(r"^(In a class test, )(The|A|An|Which|What|How|If|In|When) ", lambda m: m[1] + m[2].lower() + " ", row[1])
+    row[1] = re.sub(r"\[Grade \d+ Unit \d+ \| \w+\] ", "", row[1])
+    row = [row[0]] + [tidy(t, set_name) for t in row[1:6]] + [row[6], explained(tidy(row[7], set_name))] + row[8:]
+    row[2:6] = without_padding(row[2:6], set_name)
+    row = corrected(row, QUESTION)
     row[1] = row[1].replace("`", "")
     row[7] = row[7].replace("`", "")
     options = [o.replace("`", "") for o in row[2:6]]
@@ -193,7 +290,12 @@ def notes_of(path):
             result[-1][2].append(line)
     assert chapters == list(range(1, len(chapters) + 1)), f"Chapters of {path.name}: {chapters}"
     for note in result:
-        note[2] = "\n".join(note[2]).strip()
+        text = "\n".join(note[2]).strip().replace("\x0b", "\n")
+        if path.stem in LATEX_NOTES:
+            text = re.sub(r"\$\$(.+?)\$\$|\$([^$\n]+?)\$", lambda m: plain_maths(m[1] or m[2]), text, flags=re.S)
+            text = re.sub(r" ([≈≠±∓·→])(?=\S)", r" \1 ", text).replace("θ≈", "θ ≈ ")
+            text = re.sub(r"(?<=[ωτηθ])([=<])", r" \1", text).replace("1/2π√", "(1/2π)√").replace("f_(beat)", "f_beat")
+        note[2] = re.sub(r"(?:\s*\n\s*(?:---|•(?: —)?|âž¢|➢))+\s*$", "", text)
         assert note[2], f"Empty page {note[3]}"
     return result
 
@@ -213,7 +315,8 @@ def main():
         assert all(r[6] in "ABCD" and len(set(r[2:6])) == 4 and all(r[1:6]) for r in questions), name
         raw_level = {r[3] for r in cards}
         assert len(raw_level) == 1, name
-        cards = [[r[0], clean(r[1], name).replace("`", ""), clean(r[2], name).replace("`", ""), r[4]] for r in cards]
+        cards = [corrected([r[0], tidy(clean(r[1], name), name), tidy(clean(r[2], name), name)] + r[3:], CARD) for r in cards]
+        cards = [[r[0], r[1].replace("`", ""), r[2].replace("`", ""), r[4]] for r in cards]
         grade = re.match(r"Grade(\d+)", name)
         level = f"Grade {grade[1]}" if grade else "EUEE" if name.startswith("Euee") else "Freshman" if name.startswith("Freshman") else "General"
         cards_level = raw_level.pop()
@@ -229,6 +332,7 @@ def main():
         if grade and subject in SHARED:
             index.setdefault(SHARED[subject], []).append(name)
         print(f"{name}: {len(questions)} questions, {len(cards)} cards, {len(notes)} notes")
+    assert USED == set(CORRECTIONS), f"Corrections for nothing: {set(CORRECTIONS) - USED}"
     (OUT / "index.json").write_text(json.dumps(index, indent=1, sort_keys=True))
 
 

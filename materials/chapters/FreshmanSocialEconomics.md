@@ -1206,8 +1206,6 @@ Intuition:
 Example: Suppose Saron has 7 Birr to be spent on two goods: banana and bread. The unit price of banana is 1 Birr and the unit price of a loaf of bread is 4 Birr. The total utility she obtains from consumption of each good
 is given below.
 
-Two products, x and y, are priced at $1 and $2 respectively. It is assumed that a consumer has $10 to spend.
-
 ### Consumer equilibrium
 Two products, x and y, are priced at $1 and $2 respectively. It is assumed that a consumer has $10 to spend.
 

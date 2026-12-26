@@ -1465,8 +1465,6 @@ Critical thinking can be defined as
 ïƒ˜A wide range of  cognitive skills and intellectual
 dispositions needed to effectively identify, analyze, and evaluate arguments and truth claims.
 ïƒ˜Involving or exercising skilled judgment or observation i.e. Thinking clearly and intelligently.
-ïƒ˜A wide range of  cognitive skills and intellectual
-dispositions needed to  effectively identify, analyze, and evaluate arguments and truth claims.
 
 ïƒ˜ Critical  thinking  is  a  process  or  journey  that  helps
 us

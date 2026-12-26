@@ -55,7 +55,6 @@ import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import com.example.ui.components.TextSkeleton
-import com.example.ui.theme.ReaderBgDark
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -177,20 +176,9 @@ class PageZoom {
 
 private class SharpPart(val bitmap: Bitmap, val place: Rect)
 
-/** White paper turns into the dark page of the notes reader, black ink turns light, and other colours keep their hue. */
-private val darkPaper: ColorFilter = run {
-    val ink = Color(0xFFE2E8F0)
-    fun row(paper: Float, ink: Float, r: Float, g: Float, b: Float): List<Float> {
-        val span = ink - paper
-        return listOf(-span * r, -span * g, -span * b, 0f, 255f * ink)
-    }
-    ColorFilter.colorMatrix(ColorMatrix((
-        row(ReaderBgDark.red, ink.red, -0.574f, 1.43f, 0.144f) +
-            row(ReaderBgDark.green, ink.green, 0.426f, 0.43f, 0.144f) +
-            row(ReaderBgDark.blue, ink.blue, 0.426f, 1.43f, -0.856f) +
-            listOf(0f, 0f, 0f, 1f, 0f)
-        ).toFloatArray()))
-}
+/** In the dark the page is only a little dimmer. Its colours stay as printed, so maps, flags and photos are right. */
+private const val DIMMED = 0.85f
+private val dimmed: ColorFilter = ColorFilter.colorMatrix(ColorMatrix().apply { setToScale(DIMMED, DIMMED, DIMMED, 1f) })
 
 /** One page over the full width. Two fingers or a double tap zoom into the touched spot, a swipe turns the page. */
 @Composable
@@ -285,9 +273,9 @@ fun PdfPageView(book: PdfBook, page: Int, isDark: Boolean, zoom: PageZoom, label
     ) {
         val shown = whole
         if (shown == null) {
-            TextSkeleton(lines = 18, modifier = Modifier.background(if (isDark) ReaderBgDark else Color.White).padding(24.dp), dark = isDark)
+            TextSkeleton(lines = 18, modifier = Modifier.background(if (isDark) Color(DIMMED, DIMMED, DIMMED) else Color.White).padding(24.dp), dark = false)
         } else Canvas(Modifier.fillMaxSize()) {
-            val filter = if (isDark) darkPaper else null
+            val filter = if (isDark) dimmed else null
             fun put(bitmap: Bitmap, place: Rect) = drawImage(
                 bitmap.asImageBitmap(),
                 dstOffset = IntOffset((zoom.offset.x + place.left * zoom.scale).roundToInt(), (zoom.offset.y + place.top * zoom.scale).roundToInt()),

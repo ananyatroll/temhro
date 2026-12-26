@@ -1,0 +1,454 @@
+{
+ "g9_biology_q_675": {
+  "answer": "A"
+ },
+ "g9_biology_q_731": {
+  "answer": "A"
+ },
+ "g9_chemistry_q_193": {
+  "answer": "C"
+ },
+ "g9_chemistry_q_281": {
+  "answer": "C"
+ },
+ "g9_chemistry_q_428": {
+  "answer": "B"
+ },
+ "g9_chemistry_q_457": {
+  "answer": "A"
+ },
+ "g9_chemistry_q_516": {
+  "answer": "B"
+ },
+ "g9_chemistry_q_545": {
+  "answer": "A"
+ },
+ "g9_chemistry_q_633": {
+  "answer": "A"
+ },
+ "g9_chemistry_q_691": {
+  "answer": "B"
+ },
+ "g9_economics_q_473": {
+  "answer": "A"
+ },
+ "g9_economics_q_675": {
+  "answer": "A"
+ },
+ "g9_economics_q_707": {
+  "answer": "A"
+ },
+ "g9_economics_q_729": {
+  "answer": "A"
+ },
+ "g9_english_q_222": {
+  "answer": "C"
+ },
+ "g9_english_q_588": {
+  "answer": "A",
+  "C": "Seeds are planted in rows and watered."
+ },
+ "g9_english_q_608": {
+  "answer": "B"
+ },
+ "g9_english_q_618": {
+  "answer": "A",
+  "C": "Seeds are planted in rows and watered."
+ },
+ "g9_english_q_638": {
+  "answer": "B"
+ },
+ "g9_english_q_648": {
+  "answer": "A"
+ },
+ "g9_english_q_669": {
+  "answer": "B"
+ },
+ "g9_english_q_679": {
+  "answer": "A"
+ },
+ "g9_english_q_699": {
+  "answer": "A"
+ },
+ "g9_english_q_709": {
+  "answer": "A"
+ },
+ "g9_english_q_730": {
+  "answer": "A"
+ },
+ "g9_english_q_740": {
+  "answer": "A",
+  "why": "Everyone deserves fair treatment, don't they?"
+ },
+ "g9_math_q_213": {
+  "answer": "B"
+ },
+ "g9_math_q_443": {
+  "answer": "B"
+ },
+ "g12_geography_q_154": {
+  "B": "Storing flood water safely"
+ },
+ "g12_geography_q_200": {
+  "A": "Letting vegetation recover naturally"
+ },
+ "g12_geography_q_216": {
+  "B": "Laws apply equally to everyone"
+ },
+ "g12_geography_q_224": {
+  "C": "Records and resolves complaints fairly"
+ },
+ "g12_geography_q_254": {
+  "B": "Formalises and makes mining safer"
+ },
+ "g12_geography_q_306": {
+  "A": "Educated and employed"
+ },
+ "g12_geography_q_375": {
+  "B": "Serve farming communities well"
+ },
+ "g12_geography_q_411": {
+  "B": "Foreign firms building operations locally"
+ },
+ "g12_geography_q_418": {
+  "C": "Reaching customers beyond the village"
+ },
+ "g12_geography_q_428": {
+  "D": "Prosecuting powerful offenders fairly"
+ },
+ "g12_geography_q_484": {
+  "C": "Habitat destruction by people"
+ },
+ "g12_geography_q_662": {
+  "C": "Represent age and sex groups fairly"
+ },
+ "g12_geography_q_726": {
+  "B": "Hazards and safety precautions needed"
+ },
+ "g12_geography_q_736": {
+  "C": "Pebbles become smaller downstream"
+ },
+ "g12_geography_q_745": {
+  "D": "Participants rights and wellbeing"
+ },
+ "g12_geography_q_235": {
+  "C": "Local capacity is weak"
+ },
+ "g12_geography_q_238": {
+  "C": "Transparency and audits are weak"
+ },
+ "g12_geography_q_505": {
+  "A": "Fast growth but high water use"
+ },
+ "g11_biology_q_27": {
+  "A": "Fast exchange of substances"
+ },
+ "g10_geography_q_702": {
+  "A": "reflect infrared strongly"
+ },
+ "g10_geography_q_491": {
+  "B": "replants former forest land"
+ },
+ "g11_chemistry_q_578": {
+  "B": "paler red"
+ },
+ "freshman_nat_physical_fitness_q_615": {
+  "why": "Chylomicron, LDL and HDL are lipoprotein classes; reaction to light is not."
+ },
+ "freshman_nat_anthropology_q_96": {
+  "C": "Ethno-linguistic features stay at the site while artifacts are removed for study."
+ },
+ "g12_english_q_544": {
+  "A": "far away for towns or services"
+ },
+ "exit_cs_q_572": {
+  "B": "11 ns, from 0.9 times 1 plus 0.1 times 101 roughly",
+  "why": "AMAT = hit time + miss rate x miss penalty = 1 + 0.1x100 = 11 ns."
+ },
+ "dept_accounting_q_205": {
+  "A": "Goodwill impairment"
+ },
+ "dept_accounting_q_625": {
+  "why": "Recoverable amount is the higher of 600,000 and 700,000, that is 700,000 birr. The carrying amount of 500,000 birr is below it, so there is no impairment: 0 birr."
+ },
+ "euee_soc_english_q_455": {
+  "text": "You ___ park in front of the hospital gate in Harar. It is forbidden."
+ },
+ "g11_physics_q_475": {
+  "why": "-40 + 273 = 233 K."
+ },
+ "g11_physics_q_481": {
+  "why": "-10 + 273 = 263 K."
+ },
+ "g10_physics_q_530": {
+  "text": "Coil 400 turns, flux change 0.015 Wb in 0.05 s. Induced emf size?",
+  "why": "emf=N dPhi/dt=400x0.015/0.05=120 V."
+ },
+ "g10_physics_q_531": {
+  "text": "Coil 250 turns, flux change 0.008 Wb in 0.04 s. Induced emf size?",
+  "why": "emf=N dPhi/dt=250x0.008/0.04=50 V."
+ },
+ "g10_physics_q_533": {
+  "text": "Coil 800 turns, flux change 0.005 Wb in 0.08 s. Induced emf size?",
+  "why": "emf=N dPhi/dt=800x0.005/0.08=50 V."
+ },
+ "g10_physics_q_535": {
+  "text": "Coil 1200 turns, flux change 0.002 Wb in 0.06 s. Induced emf size?",
+  "why": "emf=N dPhi/dt=1200x0.002/0.06=40 V."
+ },
+ "g10_physics_card_370": {
+  "front": "Coil 200 turns, flux change 0.005 Wb in 0.02 s. Induced emf size?",
+  "back": "emf=N dPhi/dt=200x0.005/0.02=50 V."
+ },
+ "g10_physics_card_394": {
+  "back": "dPhi=emf x dt/N=50x0.05/500=0.005 Wb."
+ },
+ "g10_physics_card_395": {
+  "back": "dPhi=emf x dt/N=12x0.2/100=0.024 Wb."
+ },
+ "g10_physics_q_565": {
+  "C": "0.024 Wb",
+  "why": "dPhi=emf dt/N=18x0.2/150=0.024 Wb."
+ },
+ "g10_physics_q_566": {
+  "A": "0.009 Wb",
+  "B": "0.45 Wb",
+  "C": "0.045 Wb",
+  "D": "0.0045 Wb",
+  "why": "dPhi=emf dt/N=45x0.09/900=0.0045 Wb."
+ },
+ "g10_physics_q_563": {
+  "A": "0.001 Wb",
+  "D": "0.1 Wb"
+ },
+ "g10_physics_q_711": {
+  "A": "9.2 × 10⁻⁷ m",
+  "B": "4.6 × 10⁻⁷ m",
+  "C": "4.6 × 10⁻⁵ m",
+  "D": "2.3 × 10⁻⁷ m",
+  "why": "λ = c/f = (3 × 10⁸)/(6.5 × 10¹⁴) = 4.6 × 10⁻⁷ m."
+ },
+ "g10_physics_q_715": {
+  "A": "7.2 × 10⁻⁷ m",
+  "B": "3.6 × 10⁻⁷ m",
+  "C": "3.6 × 10⁻⁵ m",
+  "D": "1.8 × 10⁻⁷ m",
+  "why": "λ = c/f = (3 × 10⁸)/(8.4 × 10¹⁴) = 3.6 × 10⁻⁷ m."
+ },
+ "g10_physics_q_729": {
+  "A": "6.6 × 10⁻⁷ m",
+  "B": "3.3 × 10⁻⁵ m",
+  "C": "3.3 × 10⁻⁷ m",
+  "D": "1.6 × 10⁻⁷ m",
+  "why": "λ = c/f = (3 × 10⁸)/(9 × 10¹⁴) = 3.3 × 10⁻⁷ m."
+ },
+ "g10_physics_q_747": {
+  "A": "5.2 × 10⁻⁷ m",
+  "B": "2.6 × 10⁻⁵ m",
+  "C": "2.6 × 10⁻⁷ m",
+  "D": "1.3 × 10⁻⁷ m",
+  "why": "λ = c/f = (3 × 10⁸)/(1.15 × 10¹⁵) = 2.6 × 10⁻⁷ m."
+ },
+ "g11_physics_q_478": {
+  "A": "0.001 m",
+  "B": "0.01 m",
+  "C": "0.1 m",
+  "D": "0.002 m",
+  "why": "ΔL = αLΔT = 1 × 10⁻⁵ × 2 × 50 = 0.001 m."
+ },
+ "g11_physics_q_484": {
+  "A": "0.12 m",
+  "B": "0.012 m",
+  "C": "0.024 m",
+  "D": "0.0012 m",
+  "why": "ΔL = αLΔT = 1.2 × 10⁻⁵ × 10 × 100 = 0.012 m."
+ },
+ "g11_physics_q_490": {
+  "A": "0.04 m",
+  "B": "0.008 m",
+  "C": "0.0004 m",
+  "D": "0.004 m",
+  "why": "ΔL = αLΔT = 2 × 10⁻⁵ × 5 × 40 = 0.004 m."
+ },
+ "g11_physics_q_496": {
+  "A": "0.017 m",
+  "B": "0.17 m",
+  "C": "0.0017 m",
+  "D": "0.0034 m",
+  "why": "ΔL = αLΔT = 1.7 × 10⁻⁵ × 1 × 100 = 0.0017 m."
+ },
+ "g11_physics_q_502": {
+  "A": "0.006 m",
+  "B": "0.06 m",
+  "C": "0.012 m",
+  "D": "0.0006 m",
+  "why": "ΔL = αLΔT = 1 × 10⁻⁵ × 20 × 30 = 0.006 m."
+ },
+ "g11_physics_q_508": {
+  "A": "0.008 m",
+  "B": "0.08 m",
+  "C": "0.016 m",
+  "D": "0.0008 m",
+  "why": "ΔL = αLΔT = 2.5 × 10⁻⁵ × 4 × 80 = 0.008 m."
+ },
+ "g11_physics_q_648": {
+  "C": "0.002 F",
+  "why": "C=Q/V=0.01/5=0.002 F."
+ },
+ "g11_physics_q_652": {
+  "A": "0.002 F",
+  "why": "C=Q/V=0.02/10=0.002 F."
+ },
+ "exit_mechanical_q_453": {
+  "A": "2.88 in3/min",
+  "B": "3.6 in3/min",
+  "C": "28.8 in3/min",
+  "D": "0.30 in3/min",
+  "why": "MRR = 12 v f d = 12 x 250 x 0.012 x 0.08 = 2.88 in3/min."
+ },
+ "exit_electrical_q_491": {
+  "B": "0.016 ohm",
+  "why": "Zbase = Vbase^2/Sbase = 0.4^2/10 = 0.016 ohm."
+ },
+ "uat_quantitative_card_112": {
+  "back": "7.5%. Both = 30% of 25% = 25 x 30 / 100 = 7.5% of all students."
+ },
+ "uat_quantitative_card_263": {
+  "back": "24%. Rise = 12, and 12/50 x 100 = 24%."
+ },
+ "g10_chemistry_card_137": {
+  "back": "Moles acid = 0.0125 mol, so NaOH = 0.0125 ÷ 0.025 = 0.5 M."
+ },
+ "g10_chemistry_card_138": {
+  "back": "Moles acid = 0.0045 mol, so NaOH = 0.0045 ÷ 0.03 = 0.15 M."
+ },
+ "g10_chemistry_q_245": {
+  "why": "Moles HCl = 0.0025 mol = moles NaOH, so mass = 0.0025 × 40 = 0.1 g."
+ },
+ "euee_soc_maths_q_71": {
+  "D": "12.5%",
+  "why": "CV = sd/mean x100 = 5/40x100=12.5%."
+ },
+ "euee_soc_maths_card_244": {
+  "back": "12.5%  |  CV = sd/mean x100 = 10/80x100=12.5%."
+ },
+ "dept_management_q_749": {
+  "A": "12.5 percent",
+  "why": "(450-400)/400 x 100 = 12.5 percent."
+ },
+ "dept_marketing_q_542": {
+  "B": "2.25%",
+  "why": "CTR = 450 / 20,000 x 100 = 2.25%."
+ },
+ "dept_info_sci_q_690": {
+  "B": "1.25",
+  "why": "Percent = 100/8000*100 = 1.25."
+ },
+ "g12_physics_q_12": {
+  "why": "λ = c/f = (3 × 10⁸)/(5 × 10¹⁴) = 6 × 10⁻⁷ m = 600 nm."
+ },
+ "euee_nat_physics_card_451": {
+  "back": "About 2.4 × 10⁻⁷. Multiply 1/2 by itself 22 times."
+ },
+ "euee_nat_physics_card_452": {
+  "back": "About 1.2 × 10⁻⁷. Multiply 1/2 by itself 23 times."
+ },
+ "euee_nat_physics_card_453": {
+  "back": "About 6.0 × 10⁻⁸. Multiply 1/2 by itself 24 times."
+ },
+ "euee_nat_physics_card_454": {
+  "back": "About 3.0 × 10⁻⁸. Multiply 1/2 by itself 25 times."
+ },
+ "euee_nat_physics_card_455": {
+  "back": "About 1.5 × 10⁻⁸. Multiply 1/2 by itself 26 times."
+ },
+ "freshman_nat_computer_programming_q_7": {
+  "A": "57.0",
+  "B": "55.0",
+  "C": "56.0",
+  "D": "58.0",
+  "why": "float() converts the integer 56 to 56.0."
+ },
+ "freshman_nat_computer_programming_q_37": {
+  "A": "9.0",
+  "B": "7.0",
+  "C": "8.0",
+  "D": "6.0",
+  "why": "float() converts the integer 8 to 8.0."
+ },
+ "freshman_nat_computer_programming_q_157": {
+  "A": "4.0",
+  "B": "3.0",
+  "C": "1.0",
+  "D": "2.0",
+  "why": "float() converts the integer 2 to 2.0."
+ },
+ "freshman_nat_computer_programming_q_187": {
+  "A": "44.0",
+  "B": "46.0",
+  "C": "45.0",
+  "D": "43.0",
+  "why": "float() converts the integer 44 to 44.0."
+ },
+ "freshman_nat_computer_programming_q_232": {
+  "A": "31.0",
+  "B": "30.0",
+  "C": "28.0",
+  "D": "29.0",
+  "why": "float() converts the integer 29 to 29.0."
+ },
+ "freshman_nat_computer_programming_q_337": {
+  "A": "16.0",
+  "B": "15.0",
+  "C": "14.0",
+  "D": "13.0",
+  "why": "float() converts the integer 14 to 14.0."
+ },
+ "freshman_nat_computer_programming_q_427": {
+  "A": "19.0",
+  "B": "18.0",
+  "C": "16.0",
+  "D": "17.0",
+  "why": "float() converts the integer 17 to 17.0."
+ },
+ "freshman_nat_computer_programming_q_547": {
+  "A": "51.0",
+  "B": "49.0",
+  "C": "50.0",
+  "D": "52.0",
+  "why": "float() converts the integer 50 to 50.0."
+ },
+ "freshman_nat_computer_programming_q_562": {
+  "A": "38.0",
+  "B": "40.0",
+  "C": "39.0",
+  "D": "37.0",
+  "why": "float() converts the integer 38 to 38.0."
+ },
+ "freshman_nat_computer_programming_q_661": {
+  "A": "13.0",
+  "B": "12.0",
+  "C": "11.0",
+  "D": "10.0",
+  "why": "float() converts the integer 11 to 11.0."
+ },
+ "freshman_nat_computer_programming_q_689": {
+  "A": "22.0",
+  "B": "21.0",
+  "C": "20.0",
+  "D": "19.0",
+  "why": "float() converts the integer 20 to 20.0."
+ },
+ "freshman_nat_maths_q_329": {
+  "A": "9",
+  "B": "8",
+  "C": "10",
+  "D": "11"
+ },
+ "g9_math_q_21": {
+  "D": "5/9"
+ },
+ "g9_math_q_65": {
+  "A": "5/3"
+ }
+}

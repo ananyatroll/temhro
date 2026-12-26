@@ -5,7 +5,6 @@ import androidx.compose.foundation.gestures.detectTapGestures
 import com.example.ads.AdManager
 import com.example.ui.components.tourSpot
 import com.example.ui.components.RowIcon
-import com.example.ui.components.ListRow
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -23,7 +22,11 @@ import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -95,31 +98,51 @@ private fun ToolMenu(viewModel: StudyViewModel, onClose: () -> Unit) {
                 )
             }
             SectionHeading(t("tools_plan"), group)
-            MenuRow(Icons.Default.Timer, t("tab_timer_tasks"), if (timer.isRunning) clockText(timer.leftAt(now)) else t("tool_timer_note"), "tool_timer", Modifier.tourSpot("timer")) { open("timer_tasks") }
-            MenuRow(Icons.Default.CalendarMonth, t("tab_calendar_plan"), t("tool_calendar_note"), "tool_calendar", Modifier.tourSpot("calendar")) { open("calendar") }
-            MenuRow(Icons.Default.Grade, t("tab_target_grades"), t("tool_grades_note"), "tool_grades", Modifier.tourSpot("grades")) { open("grades") }
+            ToolGroup {
+                MenuRow(Icons.Default.Timer, if (timer.isRunning) clockText(timer.leftAt(now)) else t("tab_timer_tasks"), "tool_timer", Modifier.tourSpot("timer")) { open("timer_tasks") }
+                MenuRow(Icons.Default.CalendarMonth, t("tab_calendar_plan"), "tool_calendar", Modifier.tourSpot("calendar")) { open("calendar") }
+                MenuRow(Icons.Default.Grade, t("tab_target_grades"), "tool_grades", Modifier.tourSpot("grades")) { open("grades") }
+            }
             SectionHeading(t("tools_math"), group)
-            MenuRow(Icons.Default.Calculate, t("tool_calculator"), t("tool_calculator_note"), "tool_calculator", Modifier.tourSpot("calculator")) { open("calculator") }
-            MenuRow(Icons.Default.ShowChart, t("tool_graph"), t("tool_graph_note"), "tool_graph", Modifier.tourSpot("graph")) { open("graph") }
-            MenuRow(Icons.Default.Straighten, t("tool_units"), t("tool_units_note"), "tool_units") { open("units") }
+            ToolGroup {
+                MenuRow(Icons.Default.Calculate, t("tool_calculator"), "tool_calculator", Modifier.tourSpot("calculator")) { open("calculator") }
+                MenuRow(Icons.Default.ShowChart, t("tool_graph"), "tool_graph", Modifier.tourSpot("graph")) { open("graph") }
+                MenuRow(Icons.Default.Straighten, t("tool_units"), "tool_units") { open("units") }
+            }
             SectionHeading(t("tools_more"), group)
-            MenuRow(Icons.Default.Bookmark, t("tab_saved_materials"), t("tool_saved_note"), "tool_saved", Modifier.tourSpot("saved")) {
-                onClose()
-                viewModel.showSavedMaterialPickerModal.value = true
-            }
-            MenuRow(Icons.Default.Person, t("tool_profile"), t("tool_profile_note"), "tool_profile", Modifier.tourSpot("profile")) {
-                onClose()
-                viewModel.currentTab.value = "profile"
-            }
-            MenuRow(Icons.Default.SwapHoriz, t("tool_package"), t("tool_package_note"), "tool_package") {
-                onClose()
-                viewModel.resetEnrollment()
+            ToolGroup {
+                MenuRow(Icons.Default.Bookmark, t("tab_saved_materials"), "tool_saved", Modifier.tourSpot("saved")) {
+                    onClose()
+                    viewModel.showSavedMaterialPickerModal.value = true
+                }
+                MenuRow(Icons.Default.Person, t("tool_profile"), "tool_profile", Modifier.tourSpot("profile")) {
+                    onClose()
+                    viewModel.currentTab.value = "profile"
+                }
+                MenuRow(Icons.Default.SwapHoriz, t("tool_package"), "tool_package") {
+                    onClose()
+                    viewModel.resetEnrollment()
+                }
             }
         }
     }
 }
 
-private val group = Modifier.padding(start = 16.dp, end = 16.dp, top = 24.dp, bottom = 4.dp)
+private val group = Modifier.padding(start = 16.dp, end = 16.dp, top = 16.dp, bottom = 8.dp)
 
 @Composable
-private fun MenuRow(icon: ImageVector, title: String, note: String, tag: String, modifier: Modifier = Modifier, onClick: () -> Unit) = ListRow(title, note, tag, onClick, modifier, start = { RowIcon(icon) })
+private fun ToolGroup(content: @Composable ColumnScope.() -> Unit) =
+    Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(8.dp), content = content)
+
+/** Just the icon and the name. A little glass without a line around it is enough to see that it is a button. */
+@Composable
+private fun MenuRow(icon: ImageVector, name: String, tag: String, modifier: Modifier = Modifier, onClick: () -> Unit) {
+    Row(
+        modifier.fillMaxWidth().pressBounce(0.97f).focusRing().clip(ControlShape).background(cardColor).clickable(role = Role.Button, onClick = onClick)
+            .heightIn(min = 48.dp).padding(horizontal = 12.dp, vertical = 8.dp).testTag(tag),
+        verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp)
+    ) {
+        RowIcon(icon)
+        Text(name, style = MaterialTheme.typography.bodyLarge.copy(fontWeight = FontWeight.Medium), color = MaterialTheme.colorScheme.onSurface, modifier = Modifier.weight(1f))
+    }
+}

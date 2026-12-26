@@ -416,8 +416,7 @@ Distance between (x1,y1) and (x2,y2): sqrt((x2-x1)² + (y2-y1)²).
 Midpoint: ((x1+x2)/2, (y1+y2)/2). Slope m = (y2-y1)/(x2-x1).
 Line: y = mx + c; point-slope y - y1 = m(x - x1); general ax + by + c = 0.
 Parallel lines have equal slopes. Perpendicular slopes multiply to -1.
-Distance from point (x0,y0) to line ax + by + c = 0 is
-|a x0 + b y0 + c|/sqrt(a² + b²). Angle between lines uses their slopes.
+Distance from point (x0,y0) to line ax + by + c = 0 is |a x0 + b y0 + c|/sqrt(a² + b²). Angle between lines uses their slopes.
 
 Circle: (x - h)² + (y - k)² = r² has centre (h,k), radius r. Complete
 the square to read centre and radius from expanded form.
@@ -457,8 +456,7 @@ Sets: union A u B (in either), intersection A n B (in both), complement
 (not in A), subset, empty set. n(A u B) = n(A) + n(B) - n(A n B).
 Real numbers: natural, whole, integers, rational (p/q), irrational
 (sqrt(2), pi). Surds: sqrt(ab) = sqrt(a)sqrt(b); rationalise denominators
-by multiplying by the conjugate. Absolute value |x| is distance from 0;
-|x| = a means x = a or x = -a (a >= 0). Inequalities: multiplying or
+by multiplying by the conjugate. Absolute value |x| is distance from 0; |x| = a means x = a or x = -a (a >= 0). Inequalities: multiplying or
 dividing by a negative number flips the sign.
 
 Polynomials: degree is the highest power. Factor theorem: (x - a) is a

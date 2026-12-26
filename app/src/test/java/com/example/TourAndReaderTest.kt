@@ -134,6 +134,29 @@ class TourAndReaderTest {
   }
 
   @Test
+  fun theSidebarOpensEveryTool() {
+    val viewModel = viewModel()
+    rule.setContent { MyApplicationTheme { StudentToolsSidebar(viewModel, viewModel.isToolsSidebarOpen.collectAsState().value, viewModel::closeToolsSidebar) } }
+    fun tap(id: String) {
+      viewModel.openToolsSidebar()
+      rule.waitForIdle()
+      rule.onNodeWithTag("tool_$id").performScrollTo().performClick()
+      rule.waitForIdle()
+      assertFalse(viewModel.isToolsSidebarOpen.value)
+    }
+    for ((id, screen) in listOf("timer" to "timer_tasks", "calendar" to "calendar", "grades" to "grades", "calculator" to "calculator", "graph" to "graph", "units" to "units")) {
+      tap(id)
+      assertEquals(screen, viewModel.activeToolScreen.value)
+    }
+    tap("saved")
+    assertTrue(viewModel.showSavedMaterialPickerModal.value)
+    tap("profile")
+    assertEquals("profile", viewModel.currentTab.value)
+    tap("package")
+    waitFor { viewModel.userProgress.value?.activePackageId == null }
+  }
+
+  @Test
   fun whereTheStudentIsNowComesBeforeWhatTheyBought() {
     val viewModel = viewModel(packageId = null, bought = "euee_natural").apply { studentClassLevel.value = "University Freshman" }
     rule.setContent { MyApplicationTheme { ChooseToolScreen(viewModel) } }

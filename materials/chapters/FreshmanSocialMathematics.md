@@ -323,7 +323,7 @@ Definition
 An argument (logical deduction) is an assertion that a given set of statements p ,p ,··· ,p , called hypotheses or premises, yield
 1 2 n
 another statement q, called the conclusion.
-Such a logical deduction is denoted by: p ,p ,··· ,p (cid:96) q or
+Such a logical deduction is denoted by: p ,p ,··· ,p ⊢ q or
 1 2 n
 p
 p
@@ -338,15 +338,15 @@ ArgumentandValidity
 Example
 If Addis Ababa is in Ethiopia, then it is in Africa. Addis Ababa is not in Africa. Therefore, Addis Ababa is not in Ethiopia. Write the argument form.
 Definition
-An argument form p 1 ,p 2 ,··· ,p n (cid:96) q is said to be valid if q is true
+An argument form p 1 ,p 2 ,··· ,p n ⊢ q is said to be valid if q is true
 whenever all the premises p ,p ,··· ,p are true; otherwise it is
 1 2 n
 invalid.
 Example
 | Investigate | the validity | of the        | following argument: |
 | ----------- | ------------ | ------------- | ------------------- |
-|             | (a) p =â‡’     | q,¬q (cid:96) | ¬p                  |
-|             | (b) p =â‡’     | q,¬q =â‡’       | r (cid:96) p        |
+|             | (a) p =â‡’     | q,¬q ⊢ | ¬p                  |
+|             | (b) p =â‡’     | q,¬q =â‡’       | r ⊢ p        |
 
 ArgumentandValidity
 Rules of inferences
@@ -458,7 +458,7 @@ The sets {1,2,3}, {2,1,3} and {3,2,1} are equal.
 A = {1,2,3,4,5} and D = {x âˆˆ N 1 â‰¤ x â‰¤ 5} are equal.
 Definition
 Set B is said to be a proper subset of set A if every element of B
-is also an element of A, but B has at least one element that is not in A. In this case, we write B âŠ‚ A. That is, B âŠ‚ A â‡” (âˆ€x)(x âˆˆ B =â‡’ x âˆˆ A)âˆ§(A (cid:54)= B)
+is also an element of A, but B has at least one element that is not in A. In this case, we write B âŠ‚ A. That is, B âŠ‚ A â‡” (âˆ€x)(x âˆˆ B =â‡’ x âˆˆ A)âˆ§(A ≠ B)
 
 Definition
 | Let A be | a set. The power | set of A, P(A) | is the set whose |
@@ -575,7 +575,7 @@ The set of natural numbers is given by N = {1,2,3,···}.
 The set of integers is given by Z
 = {··· ,âˆ’3,âˆ’2,âˆ’1,0,1,2,3,···}.
 The set of rational numbers is given by (cid:110)a (cid:111)
-Q = : a âˆˆ Zâˆ§0 (cid:54)= b âˆˆ Z .
+Q = : a âˆˆ Zâˆ§0 ≠ b âˆˆ Z .
 b
 A number which can not be written as the quotient of two integers
 is an irrational number.
@@ -630,7 +630,7 @@ Closure properties:
 numbers is a real number.
 Subtraction and division are defined by:
 (cid:18) (cid:19)
-x âˆ’y = x +(âˆ’y) and x Ã·y = x. , where y (cid:54)= 0.
+x âˆ’y = x +(âˆ’y) and x Ã·y = x. , where y ≠ 0.
 y
 
 Function
@@ -655,13 +655,13 @@ Function
 EquationsandInequalities:LinearandQuadratic
 Linear Equations and Inequalities:
 Definition (Linear equation)
-A linear equation in one variable is an equation that can be put in the form ax +b = 0, where a and b are constants, and a (cid:54)= 0.
+A linear equation in one variable is an equation that can be put in the form ax +b = 0, where a and b are constants, and a ≠ 0.
 Example
 3x âˆ’5 = 0, x = 5, x +8 = 0 are linear equations.
-The solution of a linear equation ax +b = 0, where a (cid:54)= 0 is b
+The solution of a linear equation ax +b = 0, where a ≠ 0 is b
 given by x = âˆ’ .
 a
-If a (cid:54)= a , the solution of an equation of the form
+If a ≠ a , the solution of an equation of the form
 1 2
 b âˆ’b
 2 1
@@ -669,7 +669,7 @@ a 1 x +b 1 = a 2 x +b 2 is given by x = ,
 a âˆ’a
 1 2
 If a 1 = a 2 the solution of a 1 x +b 1 = a 2 x +b 2 does not exist
-| when | b (cid:54)= b , and | has many solutions | when b | = b . |
+| when | b ≠ b , and | has many solutions | when b | = b . |
 | ---- | ------------------- | ------------------ | ------ | ----- |
 |      | 1 2                 |                    |        | 1 2   |
 
@@ -702,7 +702,7 @@ types of computers. They collected Birr 41,800 on the sale of 58
 computers. If one type sold for Birr 600 and the other type sold for Birr 850, how many of each type were sold?
 Definition (Linear inequalities)
 A linear inequality is an inequality that can be put in the form
-ax +b < 0, where a, and b are constants with a (cid:54)= 0. (< can be replaced with >, â‰¤, or â‰¥.)
+ax +b < 0, where a, and b are constants with a ≠ 0. (< can be replaced with >, â‰¤, or â‰¥.)
 Example
 2x âˆ’7 > 9, 5x â‰¤ 4, 1âˆ’x â‰¥ 10 are examples of linear inequalities.
 To solve the inequalities, we use properties of order relation.
@@ -720,7 +720,7 @@ EquationsandInequalities:LinearandQuadratic
 Quadratic equations and inequalities
 Definition (Quadratic equation)
 A quadratic equation is an equation that can be put in the form
-ax2+bx +c = 0, where a, b and c are constants with a (cid:54)= 0.
+ax2+bx +c = 0, where a, b and c are constants with a ≠ 0.
 Example
 3x2+x +1 = 0, x2 = 4, x2+6x = 0 are quadratic equations.
 To solve a quadratic equation, the following properties can be used.
@@ -735,7 +735,7 @@ Solve the following equations
 (a) 4x2+10x = 6 (b) 5x2âˆ’6 = 8 (c) (x âˆ’2)2 = 6
 The quadratic formula:
 The solutions (roots) of a quadratic equation ax2+bx +c = 0,
-with a (cid:54)= 0 is given by
+with a ≠ 0 is given by
 âˆš
 b2âˆ’4ac
 âˆ’b±
@@ -750,7 +750,7 @@ Function
 EquationsandInequalities:LinearandQuadratic
 Definition (Quadratic inequalities)
 A quadratic inequality is an inequality that can be put in the form
-ax2+bx +c < 0, where a, b and c are constants with a (cid:54)= 0. (<
+ax2+bx +c < 0, where a, b and c are constants with a ≠ 0. (<
 can be replaced with >, â‰¤, or â‰¥.)
 Example
 | 2x2+5x | âˆ’3 > 0, x2+5x | +6 â‰¤ 0, | x âˆ’x2 â‰¥ 2 | are examples of |
@@ -901,7 +901,7 @@ Let f(x) and g(x) be functions.
 f f(x)
 4 (x) = The quotient of two functions(provided
 g g(x)
-g(x) (cid:54)= 0).
+g(x) ≠ 0).
 
 Function
 RealValuedfunctionsandtheirproperties
@@ -1028,7 +1028,7 @@ n nâˆ’1 1 0
 where n is non negative integer, a n ,a nâˆ’1 ,··· ,a 0 are constants.
 In a polynomial function p(x) = a xn+a xnâˆ’1+···+a x +a ,
 n nâˆ’1 1 0
-where a (cid:54)= 0,
+where a ≠ 0,
 n
 the constants a ,a ,··· ,a are called coefficients of the n nâˆ’1 0
 polynomial p,
@@ -1068,7 +1068,7 @@ If p is a polynomial of degree n , then it has at most n zeros.
 Function
 RealValuedfunctionsandtheirproperties
 Theorem (Division Algorithm)
-Let p(x) and d(x) be polynomials with d(x) (cid:54)= 0, and with the degree of d(x) less than or equal to the degree of p(x). Then
+Let p(x) and d(x) be polynomials with d(x) ≠ 0, and with the degree of d(x) less than or equal to the degree of p(x). Then
 there are polynomials q(x) and r(x) such that p(x) = d(x) q(x) + r(x) , where either r(x) = 0 or the degree
 (cid:124)(cid:123)(cid:122)(cid:125) (cid:124)(cid:123)(cid:122)(cid:125) (cid:124)(cid:123)(cid:122)(cid:125)
 divisorquotient remainder
@@ -1136,7 +1136,7 @@ Definition
 n(x)
 A rational function is a function of the form f(x) = , where
 d(x)
-n(x) and d(x) are polynomial functions and d(x) (cid:54)= 0.
+n(x) and d(x) are polynomial functions and d(x) ≠ 0.
 Example
 x5+2x3âˆ’x
 1 2+x +1
@@ -1144,7 +1144,7 @@ f(x) = , g(x) = and h(x) = are x x2+5x +6 x2+3x
 rational functions.
 n(x)
 Note that the domain of the rational function f(x) = is d(x)
-{x : d(x) (cid:54)= 0}.
+{x : d(x) ≠ 0}.
 
 <!-- page freshman_soc_maths_c2_s7: Rational and exponential functions -->
 Function
@@ -1217,7 +1217,7 @@ RealValuedfunctionsandtheirproperties
 | ---------- | --------- | ------------------ |
 |                 | x0         | xâˆ’n |
 | --------------- | ---------- | --- |
-| For x (cid:54)= | 0, = 0 and | = . |
+| For x ≠ | 0, = 0 and | = . |
 xn
 Note that 00 is undefined.
 
@@ -1225,7 +1225,7 @@ Function
 RealValuedfunctionsandtheirproperties
 Definition (Exponential function)
 bx,
-A function of the form f(x) = where b > 0 and b (cid:54)= 1, is called
+A function of the form f(x) = where b > 0 and b ≠ 1, is called
 an exponential function with base b.
 Example
 (cid:18) 1 (cid:19)x
@@ -1257,17 +1257,17 @@ Because the exponential function is 1-1, it has an inverse function.
 bx,
 | Question: | What is | the inverse of | f(x) = | where b > 0 and |
 | --------- | ------- | -------------- | ------ | --------------- |
-b (cid:54)= 1?
+b ≠ 1?
 Example
 3x.
 Determine the inverse of f(x) =
-Note: For b > 0 and b (cid:54)= 1, x = by â‡” y = log x.
+Note: For b > 0 and b ≠ 1, x = by â‡” y = log x.
 b
 
 Function
 RealValuedfunctionsandtheirproperties
 Definition (Logarithm function)
-A function of the form f(x) = log x, where b > 0 and b (cid:54)= 1, is b
+A function of the form f(x) = log x, where b > 0 and b ≠ 1, is b
 called a logarithm function with base b.
 Example
 f(x) = log x, g(x) = log x are logarithm functions.
@@ -1718,7 +1718,7 @@ det(B) = kdet(A)
 .
 (c) If A is a square matrix of order n, det(kA) = kndet(A) for some constant k.
 (d) If B is obtained from A by adding to each element of the rth row(column) of A, k times the corresponding
-element of the sth row(column), r (cid:54)= s of A, then
+element of the sth row(column), r ≠ s of A, then
 det(A) = det(B)
 
 <!-- page freshman_soc_maths_c3_s5: Adjoint and systems of linear equations -->
@@ -1746,7 +1746,7 @@ ij ij
 adjoint of A, denoted by adj(A), is the transpose of the matrix of cofactors, C = (C ) .
 ij n
 Theorem (Determinant test for invertiblity)
-A square matrix A is invertible if and only if detA (cid:54)= 0.
+A square matrix A is invertible if and only if detA ≠ 0.
 Corollary
 If A is an invertible matrix, then Aâˆ’1 = 1 adj(A)
 det(A)

@@ -95,7 +95,7 @@ Unit vectors: **i** (x-direction), **j** (y-direction), **k** (z-direction). Exa
 **A** · **B** = AB cosθ = AxBx + AyBy. Result is a scalar. If perpendicular, dot product = 0.
 
 **Cross product (vector product)**
-|**A** × **B**| = AB sinθ. Result is a vector, perpendicular to both **A** and **B**. Direction by the right-hand rule. If parallel, cross product = 0.
+Magnitude: |**A** × **B**| = AB sinθ. Result is a vector, perpendicular to both **A** and **B**. Direction by the right-hand rule. If parallel, cross product = 0.
 
 **Resolving vectors**
 Any vector can be split into x and y components. This makes addition, forces, and projectile motion easy.

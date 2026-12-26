@@ -16,7 +16,7 @@ import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.withContext
 
 /** Raise this when the notes, questions or courses in this package are added to or corrected; the lesson files have LESSONS_VERSION. */
-private const val CONTENT_VERSION = 6
+private const val CONTENT_VERSION = 7
 
 class StudyRepository(
     private val dao: EducationDao,
@@ -388,7 +388,7 @@ class StudyRepository(
         return listOf(
             ExamQuestion("uat_q1", "uat_verbal", "Select the pair that completes: FLOWERS : BOUQUET :: ______ : ______", "Stars : Galaxy", "Trees : Desert", "Soldiers : Camp", "Students : University", "A", "A group of flowers constitutes a bouquet; similarly, a group of stars constitutes a galaxy."),
             ExamQuestion("uat_q2", "uat_quantitative", "If 20% of a certain number is equal to 45, what is 80% of that same number?", "90", "180", "135", "360", "B", "If 20% is 45, then 80% (which is 20% * 4) must be equal to 45 * 4 = 180."),
-            ExamQuestion("uat_q3", "uat_quantitative", "Five students (A, B, C, D, E) stand in line. A must stand ahead of B. C stands immediately after D. If D is third, where does E stand if A is second?", "First", "Fourth", "Fifth", "Cannot be determined", "C", "A stands ahead of B, and D is third with C fourth. Since A is second, B, C, and D are after A. So E stands first or fifth. In this arrangement, with A second, E stands first."),
+            ExamQuestion("uat_q3", "uat_quantitative", "Five students (A, B, C, D, E) stand in line. A must stand ahead of B. C stands immediately after D. If D is third, where does E stand if A is second?", "First", "Fourth", "Fifth", "Cannot be determined", "A", "D is third, so C is fourth. A is second and must stand ahead of B, so B is fifth. Only the first place is left for E."),
             ExamQuestion("uat_q4", "uat_verbal", "Identify the synonym of the word 'Pernicious' as used in formal language contexts.", "Beneficial", "Harmful or destructive", "Unbelievable", "Intricate", "B", "Pernicious means having a harmful effect, especially in a gradual, passive, or subtle way."),
             // AASTU & ASTU Joint Science & Technology Questions
             ExamQuestion("uat_tech_q1", "uat_tech_maths", "Evaluate the limit: lim(x->0) [sin(5x) / x].", "0", "1", "5", "Undefined", "C", "Standard calculus trigonometric limit lim(x->0) [sin(kx)/x] = k. Hence lim(x->0) [sin(5x)/x] = 5."),

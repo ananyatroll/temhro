@@ -5,7 +5,7 @@ import android.util.JsonReader
 import org.json.JSONObject
 
 /** Raise this after running tools/make_lessons.py, so phones take over the changed lessons. */
-const val LESSONS_VERSION = 2
+const val LESSONS_VERSION = 3
 
 class Lessons(val notes: List<SubjectNote>, val questions: List<ExamQuestion>, val flashcards: List<Flashcard>)
 

@@ -220,8 +220,6 @@ effort level for cardiorespiratory fitness.
 
 <!-- page freshman_soc_physical_fitness_c1_s6: Principle of Rest, Recovery, and Periodization -->
 The principle of rest and recovery (or principle of recuperation) suggests that rest and recovery from the stress of exercise must take place in proportionate amounts to avoid too much stress.
-. One systematic approach to rest and recovery has led exercise scientists and athletes alike to divide
-the progressive fitness training phases into blocks, or periods.
 One systematic approach to rest and recovery has led exercise scientists and athletes alike to divide
 the progressive fitness training phases into blocks, or periods.
 
