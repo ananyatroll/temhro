@@ -16,6 +16,7 @@ import com.example.ui.components.IconAction
 import com.example.ui.components.TopBar
 import com.example.ui.components.PrimaryButton
 import com.example.ui.components.OutlineButton
+import com.example.ui.components.QuietButton
 import com.example.ui.components.SwapIcon
 import com.example.ui.components.CourseIcon
 import com.example.ui.components.withoutCourseCode
@@ -26,6 +27,8 @@ import androidx.compose.material.icons.filled.ExpandLess
 import androidx.compose.material.icons.filled.ExpandMore
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.semantics.Role
+import com.example.data.pastedCode
+import com.example.data.pastedPhone
 import com.example.data.phoneNumberOrNull
 import com.example.ui.theme.CardShape
 import com.example.ui.theme.ControlShape
@@ -97,6 +100,14 @@ fun SleekPaymentVerificationScreen(viewModel: StudyViewModel, onClose: () -> Uni
     val price = "${order.amount} ${order.currency}"
     var phone by rememberSaveable { mutableStateOf("") }
     var code by rememberSaveable { mutableStateOf("") }
+    // The field whose paste button found nothing to paste
+    var emptyPaste by remember { mutableStateOf<String?>(null) }
+    val clipboard = LocalClipboardManager.current
+    fun paste(field: String, onText: (String) -> Unit) {
+        val copied = clipboard.getText()?.text.orEmpty()
+        emptyPaste = if (copied.isBlank()) field else null
+        if (copied.isNotBlank()) onText(copied)
+    }
 
     BackHandler(onBack = onClose)
 
@@ -144,10 +155,15 @@ fun SleekPaymentVerificationScreen(viewModel: StudyViewModel, onClose: () -> Uni
             }
 
             PaymentCard("3. " + t("pay_step_code"), t("pay_code_hint").replace("{package}", packageName)) {
-                TextInput(phone, { phone = it }, t("phone_number_label"), "activation_phone_field", Modifier.padding(bottom = 16.dp), example = "09 12 34 56 78", keyboard = KeyboardType.Phone, ime = ImeAction.Next)
                 TextInput(
-                    code, { code = it }, t("redeem_code_label"), "activation_code_field", Modifier.padding(bottom = 16.dp), example = t("redeem_code_example"),
-                    capitals = KeyboardCapitalization.Characters, ime = ImeAction.Done, isCode = true, problem = error, problemTag = "payment_error"
+                    phone, { phone = it; emptyPaste = null }, t("phone_number_label"), "activation_phone_field", Modifier.padding(bottom = 16.dp), example = "09 12 34 56 78",
+                    keyboard = KeyboardType.Phone, ime = ImeAction.Next, problem = if (emptyPaste == "phone") t("paste_empty") else null, problemTag = "phone_paste_empty",
+                    trailing = { QuietButton(t("btn_paste"), "paste_phone_button", Modifier.padding(end = 4.dp)) { paste("phone") { phone = pastedPhone(it) } } }
+                )
+                TextInput(
+                    code, { code = it; emptyPaste = null }, t("redeem_code_label"), "activation_code_field", Modifier.padding(bottom = 16.dp), example = t("redeem_code_example"),
+                    capitals = KeyboardCapitalization.Characters, ime = ImeAction.Done, isCode = true, problem = if (emptyPaste == "code") t("paste_empty") else error, problemTag = "payment_error",
+                    trailing = { QuietButton(t("btn_paste"), "paste_code_button", Modifier.padding(end = 4.dp)) { paste("code") { code = pastedCode(it) } } }
                 )
 
                 PrimaryButton(

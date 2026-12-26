@@ -1,6 +1,8 @@
 package com.example
 
 import android.app.Application
+import android.content.ClipData
+import android.content.ClipboardManager
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertTextContains
@@ -122,6 +124,28 @@ class PackagePagesTest {
     rule.onNodeWithText("Abebe, the last exam before you graduate").assertExists()
     rule.onNodeWithText("Open my exit exam").assertExists()
     rule.onNodeWithTag("payment_total").assertTextEquals("300 ETB")
+  }
+
+  @Test
+  fun pasteButtonsFillThePhoneAndTheCode() {
+    val viewModel = viewModel("exit_exam")
+    viewModel.placeOrder(ProductCatalog.get("exit_exam")!!)
+    rule.setContent { MyApplicationTheme { SleekPaymentVerificationScreen(viewModel) {} } }
+    val clipboard = app.getSystemService(ClipboardManager::class.java)
+    fun copy(text: String) = clipboard.setPrimaryClip(ClipData.newPlainText("", text))
+
+    clipboard.clearPrimaryClip()
+    tap("paste_phone_button")
+    rule.onNodeWithTag("phone_paste_empty").assertExists()
+    copy("251911111111")
+    tap("paste_phone_button")
+    rule.onNodeWithTag("activation_phone_field").assertTextContains("251911111111")
+    rule.onNodeWithTag("phone_paste_empty").assertDoesNotExist()
+    rule.onNodeWithTag("payment_submit_button").assertIsNotEnabled()
+    copy("ABCD2345EFGH")
+    tap("paste_code_button")
+    rule.onNodeWithTag("activation_code_field").assertTextContains("ABCD2345EFGH")
+    rule.onNodeWithTag("payment_submit_button").assertIsEnabled()
   }
 
   @Test

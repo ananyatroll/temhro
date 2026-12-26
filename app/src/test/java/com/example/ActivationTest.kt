@@ -90,7 +90,7 @@ class ActivationTest {
     assertEquals(ActivationState.Checking, viewModel.activationState.value)
     waitFor { viewModel.activationState.value is ActivationState.Unlocked }
 
-    assertEquals(ActivationState.Unlocked("EUEE Prep", "0911111111"), viewModel.activationState.value)
+    assertEquals(ActivationState.Unlocked("EUEE Prep", "+251911111111"), viewModel.activationState.value)
     assertEquals(false, viewModel.showPaymentVerificationScreen.value)
     assertEquals("approved", runBlocking { repository.userProgress.first() }?.paymentStatus)
   }
