@@ -6,6 +6,13 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.animation.core.tween
+import androidx.compose.animation.core.FastOutLinearInEasing
+import androidx.compose.animation.core.LinearOutSlowInEasing
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.ui.MotionDurationScale
+import androidx.compose.ui.unit.dp
+import kotlinx.coroutines.currentCoroutineContext
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.spring
@@ -49,3 +56,20 @@ fun Modifier.pressBounce(
 }
 
 private const val SCROLL_OR_TAP = 40L
+
+/** Two small hops, a rest, and again: this is what to press next. Still for people who turned animations off. */
+@Composable
+fun Modifier.hopping(isHopping: Boolean): Modifier {
+    val height = remember { Animatable(0f) }
+    LaunchedEffect(isHopping) {
+        if (!isHopping || currentCoroutineContext()[MotionDurationScale]?.scaleFactor == 0f) { height.snapTo(0f); return@LaunchedEffect }
+        while (true) {
+            delay(1400)
+            for (top in listOf(8f, 4f)) {
+                height.animateTo(top, tween(150, easing = LinearOutSlowInEasing))
+                height.animateTo(0f, tween(150, easing = FastOutLinearInEasing))
+            }
+        }
+    }
+    return graphicsLayer { translationY = -height.value.dp.toPx() }
+}

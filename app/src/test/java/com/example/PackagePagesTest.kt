@@ -17,6 +17,7 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performScrollToNode
+import androidx.compose.ui.test.performTextInput
 import androidx.test.core.app.ApplicationProvider
 import androidx.compose.runtime.collectAsState
 import com.example.data.AppDatabase
@@ -146,6 +147,25 @@ class PackagePagesTest {
     tap("paste_code_button")
     rule.onNodeWithTag("activation_code_field").assertTextContains("ABCD2345EFGH")
     rule.onNodeWithTag("payment_submit_button").assertIsEnabled()
+  }
+
+  @Test
+  fun pasteSignHopsOnlyWhereItIsNeededNext() {
+    val viewModel = viewModel("exit_exam")
+    viewModel.placeOrder(ProductCatalog.get("exit_exam")!!)
+    rule.setContent { MyApplicationTheme { SleekPaymentVerificationScreen(viewModel) {} } }
+    rule.onNodeWithTag("payment_submit_button").performScrollTo()
+    fun moves(tag: String): Boolean {
+      rule.mainClock.autoAdvance = false
+      val places = (1..130).map { rule.mainClock.advanceTimeByFrame(); rule.onNodeWithTag(tag).fetchSemanticsNode().positionInRoot.y }
+      rule.mainClock.autoAdvance = true
+      return places.toSet().size > 3
+    }
+    assertEquals(listOf(true, false), listOf(moves("paste_phone_button"), moves("paste_code_button")))
+    rule.onNodeWithTag("activation_phone_field").performTextInput("0911111111")
+    assertEquals(listOf(false, true), listOf(moves("paste_phone_button"), moves("paste_code_button")))
+    rule.onNodeWithTag("activation_code_field").performTextInput("ABCD2345EFGH")
+    assertEquals(listOf(false, false), listOf(moves("paste_phone_button"), moves("paste_code_button")))
   }
 
   @Test

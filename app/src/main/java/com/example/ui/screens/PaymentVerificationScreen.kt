@@ -1,6 +1,7 @@
 package com.example.ui.screens
 
 import com.example.ui.components.buttonFace
+import com.example.ui.components.hopping
 import com.example.ui.components.LocalOnSurface
 import com.example.ui.components.glassLight
 import com.example.ui.components.glass
@@ -16,7 +17,6 @@ import com.example.ui.components.IconAction
 import com.example.ui.components.TopBar
 import com.example.ui.components.PrimaryButton
 import com.example.ui.components.OutlineButton
-import com.example.ui.components.QuietButton
 import com.example.ui.components.SwapIcon
 import com.example.ui.components.CourseIcon
 import com.example.ui.components.withoutCourseCode
@@ -48,6 +48,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.Send
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.ContentCopy
+import androidx.compose.material.icons.filled.ContentPaste
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -158,12 +159,12 @@ fun SleekPaymentVerificationScreen(viewModel: StudyViewModel, onClose: () -> Uni
                 TextInput(
                     phone, { phone = it; emptyPaste = null }, t("phone_number_label"), "activation_phone_field", Modifier.padding(bottom = 16.dp), example = "09 12 34 56 78",
                     keyboard = KeyboardType.Phone, ime = ImeAction.Next, problem = if (emptyPaste == "phone") t("paste_empty") else null, problemTag = "phone_paste_empty",
-                    trailing = { QuietButton(t("btn_paste"), "paste_phone_button", Modifier.padding(end = 4.dp)) { paste("phone") { phone = pastedPhone(it) } } }
+                    trailing = { IconAction(Icons.Default.ContentPaste, t("btn_paste"), Modifier.padding(end = 4.dp).hopping(phone.isEmpty()).testTag("paste_phone_button"), tint = accentText) { paste("phone") { phone = pastedPhone(it) } } }
                 )
                 TextInput(
                     code, { code = it; emptyPaste = null }, t("redeem_code_label"), "activation_code_field", Modifier.padding(bottom = 16.dp), example = t("redeem_code_example"),
                     capitals = KeyboardCapitalization.Characters, ime = ImeAction.Done, isCode = true, problem = if (emptyPaste == "code") t("paste_empty") else error, problemTag = "payment_error",
-                    trailing = { QuietButton(t("btn_paste"), "paste_code_button", Modifier.padding(end = 4.dp)) { paste("code") { code = pastedCode(it) } } }
+                    trailing = { IconAction(Icons.Default.ContentPaste, t("btn_paste"), Modifier.padding(end = 4.dp).hopping(code.isEmpty() && phone.isNotEmpty()).testTag("paste_code_button"), tint = accentText) { paste("code") { code = pastedCode(it) } } }
                 )
 
                 PrimaryButton(
