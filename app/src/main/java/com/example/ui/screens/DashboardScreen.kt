@@ -220,6 +220,7 @@ fun DashboardScreen(viewModel: StudyViewModel) {
     }
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun HomeHeader(viewModel: StudyViewModel, name: String, packageId: String, department: String, done: Pair<Int, Int>, t: (String) -> String) {
     val streak = viewModel.studyDays.collectAsState().value.streak
@@ -266,10 +267,11 @@ private fun HomeHeader(viewModel: StudyViewModel, name: String, packageId: Strin
         }
         Column {
             PageTitle(t("greeting_prefix") + name.trim().substringBefore(' '))
-            Row(Modifier.padding(top = 4.dp), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+            // The count goes under the name in a language where both are too long for one line
+            FlowRow(Modifier.fillMaxWidth().padding(top = 4.dp), horizontalArrangement = Arrangement.SpaceBetween) {
                 Text(
                     if (packageId == "department") department.substringBefore(" (") else t(packageTitleKey(packageId)),
-                    style = MaterialTheme.typography.bodyLarge, color = mutedText, modifier = Modifier.weight(1f)
+                    style = MaterialTheme.typography.bodyLarge, color = mutedText, modifier = Modifier.padding(end = 16.dp)
                 )
                 if (done.second > 0) Text(
                     t("home_count").replace("{done}", "${done.first}").replace("{total}", "${done.second}"),
