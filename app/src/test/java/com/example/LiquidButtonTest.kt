@@ -1,5 +1,6 @@
 package com.example
 
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.Column
@@ -11,6 +12,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.getBoundsInRoot
@@ -21,6 +23,8 @@ import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.width
 import com.example.ui.components.ChoiceButton
+import com.example.ui.components.Floating
+import com.example.ui.components.dropPath
 import com.example.ui.components.pressBounce
 import com.example.ui.theme.MyApplicationTheme
 import org.junit.Assert.assertEquals
@@ -77,5 +81,36 @@ class LiquidButtonTest {
         rule.onNodeWithTag("choice").performClick()
         rule.waitForIdle()
         rule.onNodeWithTag("choice").assertIsSelected()
+    }
+
+    @Test
+    fun `a floating drop follows the finger, still works and comes to rest`() {
+        var pressed = 0
+        rule.setContent { MyApplicationTheme { Box(Modifier.size(200.dp)) { Floating { Box(Modifier.size(56.dp).clickable { pressed++ }.testTag("inside")) } } } }
+        val rest = rule.onNodeWithTag("inside").getBoundsInRoot().left.value
+        rule.mainClock.autoAdvance = false
+        rule.onNodeWithTag("inside").performTouchInput { down(centerRight - Offset(4f, 0f)) }
+        rule.mainClock.advanceTimeBy(300)
+        assertTrue("it does not follow", rule.onNodeWithTag("inside").getBoundsInRoot().left.value > rest + 1f)
+        rule.onNodeWithTag("inside").performTouchInput { up() }
+        rule.mainClock.autoAdvance = true
+        rule.waitForIdle()
+        assertEquals(rest, rule.onNodeWithTag("inside").getBoundsInRoot().left.value, 0.2f)
+        assertEquals(1, pressed)
+    }
+
+    @Test
+    fun `a drop rests as a circle and is drawn out to the side of the finger`() {
+        val rest = dropPath(Size(100f, 100f), 20f, 0f, Offset.Zero, 0f, 0f).getBounds()
+        assertEquals(20f, rest.left, 0.2f)
+        assertEquals(120f, rest.right, 0.2f)
+        val drawn = dropPath(Size(100f, 100f), 20f, 0f, Offset(15f, 0f), 0f, 0f).getBounds()
+        assertEquals(135f, drawn.right, 0.5f)
+        assertTrue(drawn.left > rest.left)
+        for (size in listOf(Size(200f, 80f), Size(80f, 200f))) {
+            val pill = dropPath(size, 20f, 0f, Offset.Zero, 0f, 0f).getBounds()
+            assertEquals(size.width, pill.width, 0.5f)
+            assertEquals(size.height, pill.height, 0.5f)
+        }
     }
 }

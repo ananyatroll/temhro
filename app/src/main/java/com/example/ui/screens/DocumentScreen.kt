@@ -13,18 +13,13 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.key
 import androidx.compose.runtime.rememberUpdatedState
-import androidx.compose.ui.graphics.Shape
 import com.example.ui.components.FirstVisit
 import com.example.ui.components.TourPlay
 import com.example.ui.components.tourSpot
-import com.example.ui.components.frosted
-import com.example.ui.components.glassLight
-import com.example.ui.components.softShadow
 import com.example.ui.components.FormDialog
 import com.example.ui.components.TextInput
 import android.content.Context
@@ -89,7 +84,6 @@ import androidx.compose.material.icons.automirrored.filled.Article
 import androidx.compose.material.icons.filled.TextFields
 import kotlinx.coroutines.launch
 import androidx.compose.ui.geometry.Offset
-import androidx.compose.material3.Surface
 import androidx.compose.material.icons.filled.ZoomOut
 import androidx.compose.material.icons.filled.ZoomIn
 import androidx.compose.material.icons.filled.ErrorOutline
@@ -331,13 +325,13 @@ internal fun Paged(page: Int, count: Int, showsButtons: Boolean, t: (String) -> 
                 Modifier.fillMaxWidth().navigationBarsPadding().padding(16.dp).tourSpot("book_turn"),
                 horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically
             ) {
-                Floating(CircleShape) { IconAction(Icons.AutoMirrored.Filled.KeyboardArrowLeft, t("doc_prev"), Modifier.size(56.dp).testTag("doc_prev"), enabled = shown > 1) { onPage(shown - 1) } }
-                Floating(CircleShape) {
+                Floating(enabled = shown > 1) { IconAction(Icons.AutoMirrored.Filled.KeyboardArrowLeft, t("doc_prev"), Modifier.size(56.dp).testTag("doc_prev"), enabled = shown > 1) { onPage(shown - 1) } }
+                Floating(enabled = count > 1, news = shown) {
                     Box(Modifier.heightIn(min = 48.dp).clickable(enabled = count > 1, role = Role.Button, onClickLabel = t("book_go_to_page")) { asksPage = true }.padding(horizontal = 24.dp).testTag("doc_page"), contentAlignment = Alignment.Center) {
                         Text("$shown / $count", style = MaterialTheme.typography.titleMedium.tabular)
                     }
                 }
-                Floating(CircleShape) { IconAction(Icons.AutoMirrored.Filled.KeyboardArrowRight, t("doc_next"), Modifier.size(56.dp).testTag("doc_next"), enabled = shown < count) { onPage(shown + 1) } }
+                Floating(enabled = shown < count) { IconAction(Icons.AutoMirrored.Filled.KeyboardArrowRight, t("doc_next"), Modifier.size(56.dp).testTag("doc_next"), enabled = shown < count) { onPage(shown + 1) } }
             }
         }
     }
@@ -348,14 +342,6 @@ internal fun Paged(page: Int, count: Int, showsButtons: Boolean, t: (String) -> 
             t("book_go_to_page"), t("btn_open"), t("btn_cancel_back"), canSave = goal != null,
             onSave = { if (goal != null) onPage(goal); asksPage = false }, onDismiss = { asksPage = false }
         ) { TextInput(typed, { typed = it.filter(Char::isDigit) }, t("book_page_number").replace("{total}", "$count"), "doc_page_field", number = true) }
-    }
-}
-
-/** Frosted glass that stays readable over any page. */
-@Composable
-internal fun Floating(shape: Shape, content: @Composable () -> Unit) {
-    Surface(Modifier.softShadow(shape), shape = shape, color = MaterialTheme.colorScheme.background, contentColor = MaterialTheme.colorScheme.onSurface) {
-        Box(Modifier.frosted().glassLight(shape), contentAlignment = Alignment.Center) { content() }
     }
 }
 

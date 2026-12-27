@@ -46,6 +46,7 @@ import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.PathFillType
 import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.clipPath
 import androidx.compose.ui.graphics.graphicsLayer
@@ -317,7 +318,7 @@ private fun CameraPage(
         }
         if (isBack) QuietButton(t("scan_one_side"), "scan_one_side", Modifier.padding(top = 8.dp), onClick = onSkip)
         Row(Modifier.fillMaxWidth().padding(horizontal = 32.dp).padding(top = 16.dp), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-            Floating(CircleShape) { IconAction(Icons.Default.PhotoLibrary, t("scan_gallery"), Modifier.size(56.dp).tourSpot("scan_gallery").testTag("scan_gallery"), enabled = !isBusy && !isTaking, onClick = onPick) }
+            Floating(enabled = !isBusy && !isTaking) { IconAction(Icons.Default.PhotoLibrary, t("scan_gallery"), Modifier.size(56.dp).tourSpot("scan_gallery").testTag("scan_gallery"), enabled = !isBusy && !isTaking, onClick = onPick) }
             Shutter(t("scan_shutter"), finder.take != null && !isBusy && !isTaking) {
                 val take = finder.take ?: return@Shutter
                 val photo = work.newPhoto()
@@ -332,7 +333,7 @@ private fun CameraPage(
             }
             val setLight = finder.setLight
             if (setLight == null) Spacer(Modifier.size(56.dp))
-            else Floating(CircleShape) {
+            else Floating {
                 IconAction(if (hasLight) Icons.Default.FlashOn else Icons.Default.FlashOff, t(if (hasLight) "scan_light_off" else "scan_light_on"), Modifier.size(56.dp).testTag("scan_light")) { hasLight = !hasLight; setLight(hasLight) }
             }
         }
@@ -341,12 +342,13 @@ private fun CameraPage(
 
 @Composable
 private fun Shutter(label: String, enabled: Boolean, onClick: () -> Unit) {
-    Box(
-        Modifier.tourSpot("scan_shutter").then(if (enabled) Modifier.pressBounce(0.9f) else Modifier).focusRing(CircleShape).softShadow(CircleShape).size(80.dp).clip(CircleShape)
-            .clickable(enabled, role = Role.Button, onClick = onClick).background(brandFill.copy(alpha = if (enabled) 1f else 0.4f)).glassLight(CircleShape, 0.4f).padding(6.dp).border(3.dp, onBrand, CircleShape)
-            .semantics { contentDescription = label }.testTag("scan_shutter"),
-        contentAlignment = Alignment.Center
-    ) { androidx.compose.material3.Icon(Icons.Default.PhotoCamera, contentDescription = null, tint = onBrand, modifier = Modifier.size(28.dp)) }
+    Floating(Modifier.tourSpot("scan_shutter"), enabled, brandFill.copy(alpha = if (enabled) 1f else 0.4f).compositeOver(MaterialTheme.colorScheme.background), onBrand) {
+        Box(
+            Modifier.focusRing(CircleShape).size(80.dp).clickable(enabled, role = Role.Button, onClick = onClick).padding(6.dp).border(3.dp, onBrand, CircleShape)
+                .semantics { contentDescription = label }.testTag("scan_shutter"),
+            contentAlignment = Alignment.Center
+        ) { androidx.compose.material3.Icon(Icons.Default.PhotoCamera, contentDescription = null, modifier = Modifier.size(28.dp)) }
+    }
 }
 
 /** Glides after the paper the camera sees. */

@@ -1424,8 +1424,8 @@ fun InAppPdfTextbookReader(
             // One thin row, so the page gets the rest of the screen
             Reveal(showsBars && book != null) {
                 Surface(color = barBg, border = BorderStroke(1.dp, barBorderColor)) {
-                    Row(Modifier.fillMaxWidth().navigationBarsPadding().padding(horizontal = 4.dp).tourSpot("book_turn"), verticalAlignment = Alignment.CenterVertically) {
-                        IconAction(Icons.Default.ChevronLeft, t("btn_previous"), modifier = Modifier.testTag("book_previous"), enabled = currentPage > 1) { currentPage -= 1 }
+                    Row(Modifier.fillMaxWidth().navigationBarsPadding().padding(horizontal = 12.dp, vertical = 8.dp).tourSpot("book_turn"), verticalAlignment = Alignment.CenterVertically) {
+                        Floating(enabled = currentPage > 1) { IconAction(Icons.Default.ChevronLeft, t("btn_previous"), modifier = Modifier.testTag("book_previous"), enabled = currentPage > 1) { currentPage -= 1 } }
                         var sliding by remember { mutableStateOf<Int?>(null) }
                         Slider(
                             value = (sliding ?: currentPage).toFloat(),
@@ -1435,10 +1435,12 @@ fun InAppPdfTextbookReader(
                             modifier = Modifier.weight(1f).padding(horizontal = 8.dp),
                             colors = SliderDefaults.colors(thumbColor = barColor, activeTrackColor = barColor, inactiveTrackColor = lineColor)
                         )
-                        Box(Modifier.heightIn(min = 48.dp).buttonFace().clickable(role = Role.Button) { showJumpDialog = true }.padding(horizontal = 8.dp).testTag("book_jump"), contentAlignment = Alignment.Center) {
-                            Text("${sliding ?: currentPage} / $totalPages", style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.Bold), color = textColor)
+                        Floating(Modifier.padding(end = 8.dp), news = currentPage) {
+                            Box(Modifier.heightIn(min = 48.dp).clickable(role = Role.Button) { showJumpDialog = true }.padding(horizontal = 16.dp).testTag("book_jump"), contentAlignment = Alignment.Center) {
+                                Text("${sliding ?: currentPage} / $totalPages", style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.Bold))
+                            }
                         }
-                        IconAction(Icons.Default.ChevronRight, t("btn_next"), modifier = Modifier.testTag("book_next"), enabled = currentPage < totalPages) { currentPage += 1 }
+                        Floating(enabled = currentPage < totalPages) { IconAction(Icons.Default.ChevronRight, t("btn_next"), modifier = Modifier.testTag("book_next"), enabled = currentPage < totalPages) { currentPage += 1 } }
                     }
                 }
             }
