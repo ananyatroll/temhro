@@ -117,15 +117,19 @@ class UpdateTest {
     fun withoutThePermissionItOpensTheRightSwitchAndGoesOnAfterwards(): Unit = Site().use { site ->
         shadowOf(app.packageManager).setCanRequestPackageInstalls(false)
         Updates.site = site.url
-        Updates.look(app, isAsked = true)
+        Updates.look(app)
         waitFor { Updates.isAsking.value }
+        Updates.later(app)
+        Updates.look(app, isAsked = true)
         Updates.download(app)
         waitFor { Updates.update.value?.step == Update.Step.Ready }
+        Updates.goesOn(app)
         Updates.install(app)
         val page = shadowOf(app).nextStartedActivity
         assertEquals(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, page.action)
         assertEquals("package:${app.packageName}", page.dataString)
 
+        assertFalse("back without the permission", Updates.goesOn(app))
         // Android closes the app when it gets the permission, so everything starts again, even after a "not now" of today
         Updates.forget()
         Updates.site = site.url

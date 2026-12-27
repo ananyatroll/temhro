@@ -123,6 +123,7 @@ object Updates {
         val app = context.applicationContext
         val version = update.value?.version ?: return
         if (update.value?.step == Update.Step.Loading) return
+        prefs(app).edit().remove("update_later_code").apply() // wanted after all, so it must not hide after a restart
         job?.cancel() // a look at the website must not swallow the tap
         isWatched = true
         update.value = Update(version, Update.Step.Loading)
@@ -179,9 +180,9 @@ object Updates {
             return true
         }
         val prefs = prefs(context)
-        if (prefs.getInt(GOES_ON, 0) != update.value?.version?.code) return false
+        if (prefs.getInt(GOES_ON, 0) != update.value?.version?.code || !mayInstall(context)) return false
         prefs.edit().remove(GOES_ON).apply()
-        return mayInstall(context)
+        return true
     }
 
     /** The way that always works: the browser of the phone downloads the app. */
