@@ -25,6 +25,7 @@ import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.animateFloat
 import androidx.compose.runtime.CompositionLocalProvider
 import android.os.Build
+import android.view.Window
 import android.view.WindowManager
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.EnterExitState
@@ -115,7 +116,7 @@ fun PouredMenu(onDismiss: () -> Unit, share: Float = 0.67f, overlay: @Composable
     val button = remember { TappedCard.recent() }
     Dialog(onDismiss, DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false, dismissOnBackPress = false)) {
         val window = (LocalView.current.parent as? DialogWindowProvider)?.window
-        SideEffect { window?.setDimAmount(0.12f) }
+        SideEffect { window?.dim(0.12f) }
         Poured(button, onDismiss) { water, dismiss ->
             Box(Modifier.fillMaxSize().pointerInput(Unit) { detectTapGestures { dismiss() } }.systemBarsPadding().padding(8.dp)) {
                 var room by remember { mutableStateOf(Offset.Zero) }
@@ -133,7 +134,7 @@ fun PouredMenu(onDismiss: () -> Unit, share: Float = 0.67f, overlay: @Composable
                                 menu.place(x.roundToInt().coerceIn(0, (constraints.maxWidth - menu.width).coerceAtLeast(0)), y.roundToInt().coerceIn(0, space.coerceAtLeast(0)))
                             }
                         }
-                    }.widthIn(min = 160.dp, max = 320.dp).then(water(ControlShape, MaterialTheme.colorScheme.background.copy(alpha = 0.98f)))
+                    }.widthIn(min = 160.dp, max = 320.dp).then(water(ControlShape, MaterialTheme.colorScheme.background))
                         .keepsTaps().frosted(strength = 0.4f).width(IntrinsicSize.Max).verticalScroll(rememberScrollState()).padding(vertical = 8.dp),
                     content = content
                 )
@@ -185,6 +186,12 @@ private fun Poured(from: Rect?, onDismiss: () -> Unit, content: @Composable (wat
     }
 }
 
+/** Some phones do not dim behind a window that fills the screen unless they are told to. */
+private fun Window.dim(amount: Float) {
+    addFlags(WindowManager.LayoutParams.FLAG_DIM_BEHIND)
+    setDimAmount(amount)
+}
+
 /** Dims and blurs what is behind the popup, so only the popup is in focus. False on phones without blur. */
 @Composable
 private fun blurBehind(dim: Float): Boolean {
@@ -192,7 +199,7 @@ private fun blurBehind(dim: Float): Boolean {
     val radius = with(LocalDensity.current) { 24.dp.roundToPx() }
     val canBlur = Build.VERSION.SDK_INT >= 31 && window?.windowManager?.isCrossWindowBlurEnabled == true
     SideEffect {
-        window?.setDimAmount(if (canBlur) dim else 0.6f)
+        window?.dim(if (canBlur) dim else 0.6f)
         if (canBlur && Build.VERSION.SDK_INT >= 31) {
             window?.addFlags(WindowManager.LayoutParams.FLAG_BLUR_BEHIND)
             window?.attributes = window?.attributes?.apply { blurBehindRadius = radius }
