@@ -1,5 +1,6 @@
 package com.example.ui.screens
 
+import com.example.ui.components.WaterButton
 import androidx.compose.ui.input.pointer.PointerEventType
 import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.pointerInput
@@ -20,12 +21,10 @@ import com.example.ui.components.Crumb
 import com.example.ui.components.Reveal
 import com.example.ui.components.ValueSlider
 import com.example.ui.components.OneLineText
-import com.example.ui.components.focusRing
 import androidx.compose.foundation.selection.selectableGroup
 import com.example.ui.components.pageEnters
 import com.example.ui.components.IconAction
 import com.example.ui.components.PrimaryButton
-import com.example.ui.theme.ControlShape
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -45,9 +44,7 @@ import androidx.compose.material.icons.filled.Bookmark
 import androidx.compose.material.icons.filled.BookmarkBorder
 import androidx.compose.material.icons.filled.FormatSize
 import androidx.compose.material.icons.filled.MenuBook
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -215,10 +212,7 @@ fun NotesReader(
             verticalAlignment = Alignment.CenterVertically
         ) {
             if (index > 0) {
-                OutlinedButton(
-                    onClick = onBack, shape = ControlShape, border = BorderStroke(1.dp, paper.muted), colors = ButtonDefaults.outlinedButtonColors(contentColor = paper.text),
-                    modifier = Modifier.weight(1f).focusRing().heightIn(min = 48.dp)
-                ) { OneLineText(t("btn_previous"), MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold)) }
+                WaterButton(onBack, Modifier.weight(1f), face = Color.Transparent, edge = paper.muted, ink = paper.text, light = 0f) { OneLineText(t("btn_previous"), MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold)) }
             }
             if (totalNotes > 0) {
                 val isLast = index == totalNotes - 1

@@ -1,6 +1,5 @@
 package com.example.ui.components
 
-import androidx.compose.foundation.BorderStroke
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.coroutineScope
 import androidx.compose.ui.graphics.graphicsLayer
@@ -41,7 +40,6 @@ import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -84,7 +82,6 @@ import com.example.ui.StudyViewModel
 import com.example.ui.TranslationManager
 import com.example.ui.screens.OfficialTextbookRegistry
 import com.example.ui.theme.CardShape
-import com.example.ui.theme.ControlShape
 import com.example.ui.theme.EmeraldPrimary
 import com.example.ui.theme.accentText
 import com.example.ui.theme.mutedText
@@ -320,7 +317,7 @@ private fun SpotTour(steps: List<String>, index: Int, language: String, name: St
                 }
                 val isLast = index == steps.lastIndex
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    if (!isLast) TextButton(onClick = onEnd, shape = ControlShape, border = BorderStroke(1.dp, controlLine), modifier = Modifier.heightIn(min = 48.dp).testTag("tour_skip")) {
+                    if (!isLast) WaterButton(onEnd, Modifier.testTag("tour_skip")) {
                         Text(t("tour_skip"), style = MaterialTheme.typography.titleMedium, color = accentText)
                     }
                     Spacer(Modifier.weight(1f))

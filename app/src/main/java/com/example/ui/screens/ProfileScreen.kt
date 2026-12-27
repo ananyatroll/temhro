@@ -1,5 +1,11 @@
 package com.example.ui.screens
 
+import androidx.compose.runtime.remember
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import com.example.ui.components.controlLine
+import com.example.ui.components.controlColor
+import com.example.ui.components.water
+import com.example.ui.components.waterButton
 import androidx.compose.material.icons.filled.LocalFireDepartment
 import androidx.compose.material.icons.filled.Timer
 import androidx.compose.material.icons.filled.Widgets
@@ -25,13 +31,11 @@ import com.example.ui.Effect
 import androidx.compose.material3.Icon
 import androidx.compose.material.icons.filled.Explore
 import com.example.ui.components.LocalThemeWave
-import com.example.ui.components.pressBounce
 import com.example.ui.components.TopBar
 import com.example.ui.components.RowIcon
 import com.example.ui.theme.onBrand
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.selection.toggleable
@@ -206,8 +210,9 @@ private fun WidgetDialog(t: (String) -> String, onDismiss: () -> Unit) {
 
 @Composable
 private fun SwitchRow(title: String, icon: ImageVector, isOn: Boolean, tag: String, onChange: (Boolean) -> Unit) {
+    val source = remember { MutableInteractionSource() }
     Row(
-        Modifier.fillMaxWidth().focusRing().buttonFace().toggleable(isOn, role = Role.Switch, onValueChange = onChange).heightIn(min = 56.dp).padding(horizontal = 16.dp, vertical = 8.dp).testTag(tag),
+        Modifier.fillMaxWidth().focusRing().water(source, controlColor, controlLine, light = 1f).toggleable(isOn, source, null, role = Role.Switch, onValueChange = onChange).heightIn(min = 56.dp).padding(horizontal = 16.dp, vertical = 8.dp).testTag(tag),
         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp)
     ) {
         RowIcon(icon)
@@ -219,7 +224,7 @@ private fun SwitchRow(title: String, icon: ImageVector, isOn: Boolean, tag: Stri
 @Composable
 private fun SettingRow(title: String, note: String?, icon: ImageVector, tag: String, onClick: () -> Unit) {
     Row(
-        Modifier.fillMaxWidth().pressBounce().focusRing().buttonFace().clickable(role = Role.Button, onClick = onClick).heightIn(min = 56.dp).padding(horizontal = 16.dp, vertical = 8.dp).testTag(tag),
+        Modifier.fillMaxWidth().waterButton(onClick = onClick).heightIn(min = 56.dp).padding(horizontal = 16.dp, vertical = 8.dp).testTag(tag),
         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp)
     ) {
         RowIcon(icon)

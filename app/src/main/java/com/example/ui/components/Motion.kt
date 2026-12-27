@@ -2,7 +2,6 @@ package com.example.ui.components
 
 import androidx.compose.ui.graphics.CompositingStrategy
 import android.os.SystemClock
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.animation.scaleOut
 import androidx.compose.animation.scaleIn
 import androidx.compose.animation.core.Spring
@@ -29,7 +28,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -160,7 +158,7 @@ fun UndoBar(offer: UndoOffer?, t: (String) -> String, onUndo: () -> Unit, onExpi
                     t(last?.messageKey ?: "undo_deleted"), style = MaterialTheme.typography.bodyLarge,
                     modifier = Modifier.weight(1f).semantics { liveRegion = LiveRegionMode.Polite }
                 )
-                TextButton(onClick = onUndo, shape = ControlShape, border = BorderStroke(1.dp, Color(0xFF6EE7B7)), modifier = Modifier.heightIn(min = 48.dp).testTag("undo")) {
+                WaterButton(onUndo, Modifier.testTag("undo"), face = Color.Transparent, edge = Color(0xFF6EE7B7), ink = Color(0xFF6EE7B7), light = 0f) {
                     Text(t("btn_undo"), style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold), color = Color(0xFF6EE7B7))
                 }
             }

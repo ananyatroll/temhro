@@ -1,5 +1,6 @@
 package com.example.ui.components
 
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import com.example.ui.theme.LabelShape
 import androidx.compose.foundation.border
 import androidx.compose.ui.window.SecureFlagPolicy
@@ -150,7 +151,8 @@ private fun <T> SavedList(rows: List<Pair<StudySubject, T>>, emptyText: String, 
 @Composable
 private fun HoldCard(t: (String) -> String, onTap: () -> Unit, onRemove: () -> Unit, content: @Composable () -> Unit) {
     var holds by remember { mutableStateOf(false) }
-    Surface(color = Color.Transparent, modifier = Modifier.padding(vertical = 4.dp).focusRing().buttonFace().tapOrHold(t("more_actions"), onHold = { holds = true }, onTap = onTap)) {
+    val source = remember { MutableInteractionSource() }
+    Surface(color = Color.Transparent, modifier = Modifier.padding(vertical = 4.dp).focusRing().water(source, controlColor, controlLine, light = 1f).tapOrHold(t("more_actions"), source = source, onHold = { holds = true }, onTap = onTap)) {
         content()
         ContextMenu(
             holds, { holds = false },

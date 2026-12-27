@@ -1,12 +1,11 @@
 package com.example.ui.screens
 
+import com.example.ui.components.WaterButton
 import kotlinx.coroutines.delay
 import com.example.ui.Effects
 import com.example.ui.Effect
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.material.icons.filled.ChevronRight
-import com.example.ui.theme.ControlShape
-import com.example.ui.components.controlLine
 import com.example.ui.components.GlassCard
 import androidx.compose.runtime.saveable.rememberSaveable
 import com.example.ui.components.PageTour
@@ -60,7 +59,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -274,7 +272,7 @@ private fun FlashcardDeck(subject: StudySubject, viewModel: StudyViewModel) {
                 modifier = Modifier.weight(1f)
             )
             if ((content?.notes ?: 0) > 0) {
-                TextButton(shape = ControlShape, border = BorderStroke(1.dp, controlLine), onClick = {
+                WaterButton(onClick = {
                     viewModel.navigateToSourceNote(subject.id, card.gradeLevel, unitOf(card).orEmpty())
                 }) { Text(t("cards_open_note"), color = MaterialTheme.colorScheme.onSurface) }
             }

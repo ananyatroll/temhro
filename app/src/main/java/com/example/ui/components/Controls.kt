@@ -1,5 +1,7 @@
 package com.example.ui.components
 
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.LocalIndication
 import com.example.ui.Effect
 import com.example.ui.Effects
 import androidx.compose.material.icons.filled.ChevronRight
@@ -24,8 +26,6 @@ import androidx.compose.material.icons.filled.SouthEast
 import androidx.compose.material.icons.filled.ArrowOutward
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.interaction.InteractionSource
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.togetherWith
@@ -36,7 +36,6 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.AnimatedContent
-import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.animateIntAsState
@@ -83,7 +82,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.PlainTooltip
@@ -162,49 +160,45 @@ fun OneLineText(text: String, style: TextStyle, modifier: Modifier = Modifier, c
 
 private val buttonPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp)
 
+/** Every button with words: Material's button, with a body of water in place of its own. */
+@Composable
+fun WaterButton(
+    onClick: () -> Unit, modifier: Modifier = Modifier, enabled: Boolean = true, face: Color = controlColor, edge: Color = if (enabled) controlLine else lineColor,
+    ink: Color = MaterialTheme.colorScheme.onSurface, light: Float = 1f, rim: Float = 0f, height: Dp = 48.dp, source: MutableInteractionSource = remember { MutableInteractionSource() },
+    content: @Composable RowScope.() -> Unit
+) = WithoutRipple {
+    TextButton(
+        onClick = onClick, enabled = enabled, shape = ControlShape, contentPadding = buttonPadding, interactionSource = source,
+        colors = ButtonDefaults.textButtonColors(contentColor = ink),
+        modifier = modifier.focusRing().water(source, face, edge, ink = ink, light = light, rim = rim, taps = true).heightIn(min = height),
+        content = content
+    )
+}
+
 /** The one thing to do on a page. [isMain] is for pages that exist for this button only: welcome, buying, unlocking. */
 @Composable
 fun PrimaryButton(
     label: String, icon: ImageVector?, tag: String, modifier: Modifier = Modifier, enabled: Boolean = true, isMain: Boolean = false, onClick: () -> Unit
-) {
-    val source = remember { MutableInteractionSource() }
-    WithoutRipple { Button(
-        onClick = onClick,
-        enabled = enabled,
-        shape = ControlShape,
-        colors = ButtonDefaults.buttonColors(containerColor = brandFill, contentColor = onBrand),
-        contentPadding = buttonPadding,
-        interactionSource = source,
-        modifier = modifier.liquidButton(source, onBrand).focusRing().glassLight(ControlShape, if (enabled) 0.4f else 0f).heightIn(min = if (isMain) 64.dp else 48.dp).testTag(tag)
-    ) { ButtonContent(label, icon, isMain) } }
-}
+) = WaterButton(
+    onClick, modifier.testTag(tag), enabled, if (enabled) brandFill else MaterialTheme.colorScheme.onSurface.copy(alpha = 0.12f), Color.Unspecified, onBrand,
+    light = if (enabled) 0.2f else 0f, rim = if (enabled) 0.4f else 0f, height = if (isMain) 64.dp else 48.dp
+) { ButtonContent(label, icon, isMain) }
 
 @Composable
 fun OutlineButton(label: String, icon: ImageVector?, tag: String, modifier: Modifier = Modifier, enabled: Boolean = true, leavesApp: Boolean = false, onClick: () -> Unit) {
     val source = remember { MutableInteractionSource() }
-    WithoutRipple { OutlinedButton(
-        onClick = onClick,
-        enabled = enabled,
-        shape = ControlShape,
-        border = BorderStroke(1.dp, if (enabled) controlLine else lineColor),
-        colors = ButtonDefaults.outlinedButtonColors(containerColor = controlColor, contentColor = MaterialTheme.colorScheme.onSurface),
-        contentPadding = buttonPadding,
-        interactionSource = source,
-        modifier = modifier.liquidButton(source).focusRing().heightIn(min = 48.dp).testTag(tag)
-    ) {
+    WaterButton(onClick, modifier.testTag(tag), enabled, source = source) {
         ButtonContent(label, icon, false)
         if (leavesApp) LeavingArrow(source, Modifier.padding(start = 8.dp))
-    } }
+    }
 }
 
 /** The way out of a popup, or an action that matters less. */
 @Composable
-fun QuietButton(label: String, tag: String, modifier: Modifier = Modifier, isDanger: Boolean = false, onClick: () -> Unit) {
-    val source = remember { MutableInteractionSource() }
-    WithoutRipple { TextButton(onClick = onClick, interactionSource = source, shape = ControlShape, border = BorderStroke(1.dp, if (isDanger) dangerText else controlLine), contentPadding = buttonPadding, modifier = modifier.liquidButton(source).focusRing().heightIn(min = 48.dp).testTag(tag)) {
+fun QuietButton(label: String, tag: String, modifier: Modifier = Modifier, isDanger: Boolean = false, onClick: () -> Unit) =
+    WaterButton(onClick, modifier.testTag(tag), face = Color.Transparent, edge = if (isDanger) dangerText else controlLine) {
         OneLineText(label, MaterialTheme.typography.titleMedium, color = if (isDanger) dangerText else MaterialTheme.colorScheme.onSurface)
-    } }
-}
+    }
 
 /** Diagonal arrow, only on what opens another app: when pressed it leaves up and right, and a new one follows from below. */
 @Composable
@@ -249,8 +243,11 @@ fun IconAction(
     icon: ImageVector, label: String, modifier: Modifier = Modifier, tint: Color = Color.Unspecified, enabled: Boolean = true, onClick: () -> Unit
 ) {
     TooltipBox(TooltipDefaults.rememberPlainTooltipPositionProvider(), tooltip = { PlainTooltip { Text(label, style = MaterialTheme.typography.bodyMedium) } }, state = rememberTooltipState()) {
-        IconButton(onClick = onClick, enabled = enabled, modifier = modifier.pressBounce(0.82f, stiffness = Spring.StiffnessMedium).focusRing()) {
-            SwapIcon(icon, label, if (tint == Color.Unspecified) LocalContentColor.current else tint, turns = icon == Icons.Default.Bookmark || icon == Icons.Default.BookmarkBorder)
+        val source = remember { MutableInteractionSource() }
+        WithoutRipple {
+            IconButton(onClick, modifier.focusRing().water(source, glassUnder(LocalContentColor.current), shape = CircleShape, ink = LocalContentColor.current, rim = 1f, bare = true), enabled, interactionSource = source) {
+                SwapIcon(icon, label, if (tint == Color.Unspecified) LocalContentColor.current else tint, turns = icon == Icons.Default.Bookmark || icon == Icons.Default.BookmarkBorder)
+            }
         }
     }
 }
@@ -276,11 +273,6 @@ fun Labelled(label: String, modifier: Modifier = Modifier, content: @Composable 
     }
 }
 
-/** The outline that says: this can be pressed. For everything that opens something and is not a filled button. */
-@Composable
-fun Modifier.buttonFace(enabled: Boolean = true): Modifier =
-    clip(ControlShape).background(controlColor).border(1.dp, if (enabled) controlLine else lineColor, ControlShape)
-
 /** One line of a list: what it is, a note under it, and at the end a count or a sign. It is a button and looks like one. */
 @Composable
 fun ListRow(
@@ -288,8 +280,8 @@ fun ListRow(
     start: @Composable () -> Unit, end: (@Composable () -> Unit)? = null
 ) {
     Row(
-        modifier.fillMaxWidth().padding(horizontal = side, vertical = 4.dp).then(if (enabled) Modifier.pressBounce(0.97f, stiffness = Spring.StiffnessMedium) else Modifier).focusRing().buttonFace(enabled)
-            .clickable(enabled, role = Role.Button, onClick = onClick).heightIn(min = 56.dp).padding(horizontal = 16.dp, vertical = 8.dp).testTag(tag),
+        modifier.fillMaxWidth().padding(horizontal = side, vertical = 4.dp).waterButton(enabled, onClick = onClick)
+            .heightIn(min = 56.dp).padding(horizontal = 16.dp, vertical = 8.dp).testTag(tag),
         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp)
     ) {
         start()
@@ -519,9 +511,10 @@ class MenuAction(val icon: ImageVector, val label: String, val tag: String, val 
 /** Tap opens, holding shows the menu. */
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
-fun Modifier.tapOrHold(holdLabel: String, enabled: Boolean = true, onHold: () -> Unit, onTap: () -> Unit): Modifier {
+fun Modifier.tapOrHold(holdLabel: String, enabled: Boolean = true, source: MutableInteractionSource? = null, onHold: () -> Unit, onTap: () -> Unit): Modifier {
     val view = LocalView.current
-    return combinedClickable(enabled = enabled, role = Role.Button, onLongClickLabel = holdLabel, onLongClick = {
+    // On water the touch is seen already
+    return combinedClickable(source, if (source == null) LocalIndication.current else null, enabled, role = Role.Button, onLongClickLabel = holdLabel, onLongClick = {
         Effects.play(view, Effect.Hold)
         onHold()
     }, onClick = onTap)

@@ -1,5 +1,14 @@
 package com.example
 
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Search
+import com.example.ui.components.IconAction
+import com.example.ui.components.ListRow
+import com.example.ui.components.OutlineButton
+import com.example.ui.components.PrimaryButton
+import com.example.ui.components.QuietButton
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.size
@@ -112,5 +121,62 @@ class LiquidButtonTest {
             assertEquals(size.width, pill.width, 0.5f)
             assertEquals(size.height, pill.height, 0.5f)
         }
+    }
+
+    @Test
+    fun `every button of water still works with a quick tap and comes to rest`() {
+        val pressed = mutableListOf<String>()
+        rule.setContent {
+            MyApplicationTheme {
+                Column {
+                    PrimaryButton("Next", null, "primary") { pressed += "primary" }
+                    OutlineButton("Back", null, "outline") { pressed += "outline" }
+                    QuietButton("Later", "quiet") { pressed += "quiet" }
+                    IconAction(Icons.Default.Search, "Search", Modifier.testTag("icon")) { pressed += "icon" }
+                    ListRow("Biology", null, "row", { pressed += "row" }, start = {})
+                    PrimaryButton("Off", null, "off", enabled = false) { pressed += "off" }
+                }
+            }
+        }
+        for (tag in listOf("primary", "outline", "quiet", "icon", "row", "off")) rule.onNodeWithTag(tag, useUnmergedTree = true).performTouchInput { down(centerLeft + Offset(4f, 0f)); advanceEventTime(10); up() }
+        rule.waitForIdle()
+        assertEquals(listOf("primary", "outline", "quiet", "icon", "row"), pressed)
+    }
+
+    @Test
+    fun `an answer follows the finger, but not one that scrolls`() {
+        rule.setContent {
+            MyApplicationTheme {
+                Column(Modifier.size(200.dp).verticalScroll(rememberScrollState())) {
+                    ChoiceButton(false, "choice", {}, Modifier.fillMaxWidth()) { Box(Modifier.height(60.dp).testTag("words")) }
+                    Box(Modifier.size(600.dp))
+                }
+            }
+        }
+        fun left() = rule.onNodeWithTag("words", useUnmergedTree = true).getBoundsInRoot().left.value
+        val rest = left()
+        rule.mainClock.autoAdvance = false
+        rule.onNodeWithTag("choice").performTouchInput { down(centerRight - Offset(4f, 0f)); moveBy(Offset(0f, -60f), 10); moveBy(Offset(0f, -10f), 10) }
+        repeat(12) { rule.mainClock.advanceTimeByFrame(); assertEquals(rest, left(), 0.1f) }
+        rule.onNodeWithTag("choice").performTouchInput { up() }
+        rule.mainClock.advanceTimeBy(2_000)
+        rule.onNodeWithTag("choice").performTouchInput { down(centerRight - Offset(4f, 0f)) }
+        rule.mainClock.advanceTimeBy(500)
+        assertTrue("it does not follow", left() > rest + 1f)
+        rule.onNodeWithTag("choice").performTouchInput { up() }
+        rule.mainClock.autoAdvance = true
+        rule.waitForIdle()
+        assertEquals(rest, left(), 0.2f)
+    }
+
+    @Test
+    fun `a button of water rests with its own corners and rises only near the finger`() {
+        val size = Size(300f, 60f)
+        val rest = dropPath(size, 0f, 0f, Offset.Zero, 0f, 0f, corner = 20f, points = 300).getBounds()
+        assertEquals(300f, rest.width, 0.5f)
+        assertEquals(60f, rest.height, 0.5f)
+        val raised = dropPath(size, 0f, 0f, Offset.Zero, 0f, 0f, 20f, bulge = 4f, finger = Offset(60f, 0f), reach = 30f, points = 300).getBounds()
+        assertEquals(-4f, raised.top, 0.2f)
+        assertEquals(300f, raised.right, 0.3f)
     }
 }

@@ -1,5 +1,9 @@
 package com.example.ui.screens
 
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.material3.LocalContentColor
+import com.example.ui.components.lineColor
+import com.example.ui.components.waterButton
 import com.example.ui.components.FieldCursor
 import androidx.compose.ui.text.TextRange
 import androidx.compose.runtime.saveable.listSaver
@@ -19,7 +23,6 @@ import androidx.compose.material.icons.filled.CenterFocusStrong
 import androidx.compose.material.icons.filled.DeleteOutline
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -198,12 +201,13 @@ fun CalculatorScreen(viewModel: StudyViewModel, onBack: () -> Unit) {
 
 @Composable
 private fun MathKey(key: String, name: String, modifier: Modifier = Modifier, isMain: Boolean = false, isNumber: Boolean = false, onClick: () -> Unit) {
-    Surface(
-        onClick = onClick, shape = ControlShape, color = if (isMain) brandFill else if (isNumber) cardColor else controlColor,
-        contentColor = if (isMain) onBrand else MaterialTheme.colorScheme.onSurface, border = if (isMain) null else cardBorder,
-        modifier = modifier.pressBounce().focusRing().testTag("key_$key").semantics { contentDescription = name }
-    ) {
-        Box(Modifier.heightIn(min = 48.dp).padding(horizontal = 4.dp), contentAlignment = Alignment.Center) {
+    CompositionLocalProvider(LocalContentColor provides if (isMain) onBrand else MaterialTheme.colorScheme.onSurface) {
+        Box(
+            modifier.testTag("key_$key").semantics { contentDescription = name }
+                .waterButton(face = if (isMain) brandFill else if (isNumber) cardColor else controlColor, edge = if (isMain) Color.Unspecified else lineColor, onClick = onClick)
+                .heightIn(min = 48.dp).padding(horizontal = 4.dp),
+            contentAlignment = Alignment.Center
+        ) {
             if (key == "⌫") Icon(Icons.AutoMirrored.Filled.Backspace, contentDescription = null, modifier = Modifier.size(24.dp))
             else Text(key, style = MaterialTheme.typography.titleMedium.copy(fontWeight = if (isNumber || isMain) FontWeight.Bold else FontWeight.Medium), maxLines = 1)
         }

@@ -1,9 +1,7 @@
 package com.example.ui.screens
 
+import com.example.ui.components.waterButton
 import androidx.compose.material.icons.filled.ChevronRight
-import com.example.ui.components.buttonFace
-import com.example.ui.components.pressBounce
-import androidx.compose.ui.semantics.Role
 import com.example.ui.components.ListRow
 import com.example.ui.components.UnderlineTabs
 import com.example.ui.components.SwapIcon
@@ -18,7 +16,6 @@ import androidx.compose.material.icons.filled.Search
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.runtime.saveable.rememberSaveable
 import com.example.ui.theme.CardShape
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -156,7 +153,7 @@ fun SyllabusNotesTableOfContents(viewModel: StudyViewModel, onDismiss: () -> Uni
                         Row(
                             Modifier
                                 .fillMaxWidth()
-                                .pressBounce().focusRing().buttonFace().clickable(role = Role.Button) { if (single) open(chapter.notes.first()) else openChapter = if (isOpen) null else chapter.number }
+                                .waterButton { if (single) open(chapter.notes.first()) else openChapter = if (isOpen) null else chapter.number }
                                 .heightIn(min = 56.dp).padding(horizontal = 16.dp, vertical = 8.dp),
                             verticalAlignment = Alignment.CenterVertically,
                             horizontalArrangement = Arrangement.spacedBy(16.dp)
@@ -178,7 +175,7 @@ fun SyllabusNotesTableOfContents(viewModel: StudyViewModel, onDismiss: () -> Uni
                         Reveal(isOpen && !single) { Column(Modifier.padding(start = 24.dp, top = 8.dp, bottom = 8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                             chapter.notes.forEach { note ->
                                 Row(
-                                    Modifier.fillMaxWidth().focusRing().buttonFace().clickable(role = Role.Button) { open(note) }.heightIn(min = 48.dp).padding(horizontal = 16.dp, vertical = 8.dp),
+                                    Modifier.fillMaxWidth().waterButton { open(note) }.heightIn(min = 48.dp).padding(horizontal = 16.dp, vertical = 8.dp),
                                     verticalAlignment = Alignment.CenterVertically
                                 ) {
                                     Text(note.title, style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurface, modifier = Modifier.weight(1f))

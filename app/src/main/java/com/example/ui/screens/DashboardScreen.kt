@@ -1,5 +1,6 @@
 package com.example.ui.screens
 
+import com.example.ui.components.bareWater
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.platform.LocalConfiguration
 import com.example.ads.AdManager
@@ -10,8 +11,6 @@ import com.example.ui.components.tourSpot
 import com.example.ui.components.TourPlay
 import com.example.ui.components.TourTheme
 import androidx.compose.foundation.layout.offset
-import androidx.compose.foundation.clickable
-import androidx.compose.ui.semantics.Role
 import androidx.compose.foundation.layout.Box
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.geometry.Size
@@ -244,7 +243,7 @@ private fun HomeHeader(viewModel: StudyViewModel, name: String, packageId: Strin
     Column(Modifier.padding(bottom = 8.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(if (isNarrow) 0.dp else 4.dp)) {
             Row(
-                Modifier.offset(x = (-8).dp).focusRing().clip(ControlShape).clickable(role = Role.Button, onClick = viewModel::openToolsSidebar).height(48.dp).tourSpot("menu").padding(horizontal = 8.dp).testTag("tools_sidebar_toggle"),
+                Modifier.offset(x = (-8).dp).bareWater(onClick = viewModel::openToolsSidebar).height(48.dp).tourSpot("menu").padding(horizontal = 8.dp).testTag("tools_sidebar_toggle"),
                 verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)
             ) {
                 Icon(Icons.Default.Menu, contentDescription = t("tools_title"), tint = MaterialTheme.colorScheme.onSurface)
@@ -295,7 +294,7 @@ fun packageTitleKey(packageId: String): String = when (ProductCatalog.familyOf(p
 @Composable
 fun HeaderPill(tag: String, onClick: () -> Unit, modifier: Modifier = Modifier, content: @Composable RowScope.() -> Unit) {
     Row(
-        modifier.pressBounce(0.88f).focusRing().clip(ControlShape).clickable(role = Role.Button, onClick = onClick).testTag(tag).height(48.dp).widthIn(min = 48.dp).padding(horizontal = 8.dp),
+        modifier.bareWater(onClick = onClick).testTag(tag).height(48.dp).widthIn(min = 48.dp).padding(horizontal = 8.dp),
         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp, Alignment.CenterHorizontally), content = content
     )
 }

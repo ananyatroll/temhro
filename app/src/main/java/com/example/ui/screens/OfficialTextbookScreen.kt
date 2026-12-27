@@ -1,5 +1,10 @@
 package com.example.ui.screens
 
+import com.example.ui.components.behindGlass
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowLeft
+import com.example.ui.components.WaterButton
+import com.example.ui.components.waterButton
 import com.example.ui.components.OutlineButton
 import com.example.ui.BookDownload
 import androidx.activity.compose.BackHandler
@@ -16,21 +21,17 @@ import com.example.ads.AdManager
 import com.example.data.ProductCatalog
 import kotlinx.coroutines.withContext
 import com.example.ui.components.LocalThemeWave
-import com.example.ui.components.pressBounce
 import com.example.ui.components.Crumb
 import androidx.compose.ui.semantics.Role
 import com.example.ui.components.SwapIcon
 import com.example.ui.components.Reveal
-import com.example.ui.components.focusRing
 import com.example.ui.components.UnderlineTabs
 import com.example.ui.components.lineColor
 import com.example.ui.components.cardColor
 import com.example.ui.components.UnitNumber
 import com.example.ui.theme.dangerText
 import android.graphics.Canvas
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
@@ -1196,12 +1197,7 @@ fun OfficialTextbookScreen(subject: StudySubject, onClose: () -> Unit, viewModel
             backLabel = t("btn_back")
         ) {
             if (missing.size > 1) {
-                TextButton(
-                    onClick = { viewModel.downloadBooks(missing) },
-                    enabled = download == null, shape = ControlShape, border = BorderStroke(1.dp, if (download == null) controlLine else lineColor),
-                    colors = ButtonDefaults.textButtonColors(contentColor = accentText),
-                    modifier = Modifier.testTag("books_download_all")
-                ) {
+                WaterButton({ viewModel.downloadBooks(missing) }, Modifier.testTag("books_download_all"), enabled = download == null, ink = accentText) {
                     Icon(Icons.Default.Download, contentDescription = null, modifier = Modifier.size(24.dp))
                     Text(t("books_download_all"), fontWeight = FontWeight.Bold, modifier = Modifier.padding(start = 8.dp))
                 }
@@ -1275,7 +1271,7 @@ fun OfficialTextbookScreen(subject: StudySubject, onClose: () -> Unit, viewModel
                 Box(Modifier.padding(horizontal = 16.dp, vertical = 4.dp)) {
                     Column {
                         Row(
-                            Modifier.fillMaxWidth().pressBounce().focusRing().buttonFace().clickable(role = Role.Button) { openUnit = if (isOpen) null else unit }.heightIn(min = 56.dp).padding(horizontal = 16.dp, vertical = 8.dp),
+                            Modifier.fillMaxWidth().waterButton { openUnit = if (isOpen) null else unit }.heightIn(min = 56.dp).padding(horizontal = 16.dp, vertical = 8.dp),
                             verticalAlignment = Alignment.CenterVertically,
                             horizontalArrangement = Arrangement.spacedBy(16.dp)
                         ) {
@@ -1390,11 +1386,8 @@ fun InAppPdfTextbookReader(
         if (getOrCreateTextbookPdfFile(context, edition) == null) viewModel.downloadBooks(listOf(edition))
     }
 
-    val viewerBg = MaterialTheme.colorScheme.background
-    val barBg = MaterialTheme.colorScheme.surface
     val textColor = MaterialTheme.colorScheme.onSurface
     val textMuted = mutedText
-    val barBorderColor = lineColor
 
     fun leave() {
         AdManager.showAdThen(context, onClose)
@@ -1402,7 +1395,8 @@ fun InAppPdfTextbookReader(
     BackHandler(onBack = ::leave)
 
     Scaffold(
-        containerColor = viewerBg,
+        modifier = Modifier.behindGlass(),
+        containerColor = Color.Transparent,
         topBar = {
             Reveal(showsBars) { TopBar(
                 title = null,
@@ -1421,27 +1415,30 @@ fun InAppPdfTextbookReader(
             } }
         },
         bottomBar = {
-            // One thin row, so the page gets the rest of the screen
+            // Drops of glass like in the reader for documents, with the slider in the middle one
             Reveal(showsBars && book != null) {
-                Surface(color = barBg, border = BorderStroke(1.dp, barBorderColor)) {
-                    Row(Modifier.fillMaxWidth().navigationBarsPadding().padding(horizontal = 12.dp, vertical = 8.dp).tourSpot("book_turn"), verticalAlignment = Alignment.CenterVertically) {
-                        Floating(enabled = currentPage > 1) { IconAction(Icons.Default.ChevronLeft, t("btn_previous"), modifier = Modifier.testTag("book_previous"), enabled = currentPage > 1) { currentPage -= 1 } }
-                        var sliding by remember { mutableStateOf<Int?>(null) }
-                        Slider(
-                            value = (sliding ?: currentPage).toFloat(),
-                            onValueChange = { sliding = it.toInt().coerceIn(1, totalPages) },
-                            onValueChangeFinished = { sliding?.let { currentPage = it }; sliding = null },
-                            valueRange = 1f..totalPages.coerceAtLeast(2).toFloat(),
-                            modifier = Modifier.weight(1f).padding(horizontal = 8.dp),
-                            colors = SliderDefaults.colors(thumbColor = barColor, activeTrackColor = barColor, inactiveTrackColor = lineColor)
-                        )
-                        Floating(Modifier.padding(end = 8.dp), news = currentPage) {
-                            Box(Modifier.heightIn(min = 48.dp).clickable(role = Role.Button) { showJumpDialog = true }.padding(horizontal = 16.dp).testTag("book_jump"), contentAlignment = Alignment.Center) {
-                                Text("${sliding ?: currentPage} / $totalPages", style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.Bold))
+                Row(
+                    Modifier.fillMaxWidth().navigationBarsPadding().padding(horizontal = 16.dp, vertical = 12.dp).tourSpot("book_turn"),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Floating(enabled = currentPage > 1) { IconAction(Icons.AutoMirrored.Filled.KeyboardArrowLeft, t("btn_previous"), Modifier.size(56.dp).testTag("book_previous"), enabled = currentPage > 1) { currentPage -= 1 } }
+                    var sliding by remember { mutableStateOf<Int?>(null) }
+                    Floating(Modifier.weight(1f), news = currentPage, pulls = false) {
+                        Row(Modifier.height(56.dp).padding(start = 16.dp), verticalAlignment = Alignment.CenterVertically) {
+                            Slider(
+                                value = (sliding ?: currentPage).toFloat(),
+                                onValueChange = { sliding = it.toInt().coerceIn(1, totalPages) },
+                                onValueChangeFinished = { sliding?.let { currentPage = it }; sliding = null },
+                                valueRange = 1f..totalPages.coerceAtLeast(2).toFloat(),
+                                modifier = Modifier.weight(1f),
+                                colors = SliderDefaults.colors(thumbColor = barColor, activeTrackColor = barColor, inactiveTrackColor = lineColor)
+                            )
+                            Box(Modifier.heightIn(min = 48.dp).clickable(role = Role.Button) { showJumpDialog = true }.padding(start = 8.dp, end = 16.dp).testTag("book_jump"), contentAlignment = Alignment.Center) {
+                                Text("${sliding ?: currentPage} / $totalPages", style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.Bold), maxLines = 1)
                             }
                         }
-                        Floating(enabled = currentPage < totalPages) { IconAction(Icons.Default.ChevronRight, t("btn_next"), modifier = Modifier.testTag("book_next"), enabled = currentPage < totalPages) { currentPage += 1 } }
                     }
+                    Floating(enabled = currentPage < totalPages) { IconAction(Icons.AutoMirrored.Filled.KeyboardArrowRight, t("btn_next"), Modifier.size(56.dp).testTag("book_next"), enabled = currentPage < totalPages) { currentPage += 1 } }
                 }
             }
         }
@@ -1449,8 +1446,7 @@ fun InAppPdfTextbookReader(
         Box(
             modifier = Modifier
                 .fillMaxSize()
-                .padding(padding)
-                .background(viewerBg),
+                .padding(padding),
             contentAlignment = Alignment.Center
         ) {
             val open = book
@@ -1578,17 +1574,7 @@ fun InAppPdfTextbookReader(
                         verticalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
                         items(edition.units) { unit ->
-                            Surface(
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .clip(ControlShape)
-                                    .clickable {
-                                        currentPage = unit.pageStart.coerceIn(1, totalPages)
-                                        showTocModal = false
-                                    },
-                                shape = ControlShape,
-                                color = if (currentUnit?.unitNumber == unit.unitNumber) accentText.copy(alpha = 0.12f) else Color.Transparent
-                            ) {
+                            Box(Modifier.fillMaxWidth().waterButton(face = if (currentUnit?.unitNumber == unit.unitNumber) accentText.copy(alpha = 0.12f) else Color.Transparent) { currentPage = unit.pageStart.coerceIn(1, totalPages); showTocModal = false }) {
                                 Row(
                                     modifier = Modifier
                                         .fillMaxWidth()
@@ -1638,17 +1624,7 @@ fun InAppPdfTextbookReader(
                         ) {
                             items(editionBookmarks) { pageNum ->
                                 val pageUnit = edition.units.findLast { it.pageStart <= pageNum } ?: edition.units.firstOrNull()
-                                Surface(
-                                    modifier = Modifier
-                                        .fillMaxWidth()
-                                        .clip(ControlShape)
-                                        .clickable {
-                                            currentPage = pageNum.coerceIn(1, totalPages)
-                                            showTocModal = false
-                                        },
-                                    shape = ControlShape,
-                                    color = if (currentPage == pageNum) accentText.copy(alpha = 0.12f) else Color.Transparent
-                                ) {
+                                Box(Modifier.fillMaxWidth().waterButton(face = if (currentPage == pageNum) accentText.copy(alpha = 0.12f) else Color.Transparent) { currentPage = pageNum.coerceIn(1, totalPages); showTocModal = false }) {
                                     Row(
                                         modifier = Modifier
                                             .fillMaxWidth()

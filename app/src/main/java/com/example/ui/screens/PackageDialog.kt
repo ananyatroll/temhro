@@ -1,5 +1,6 @@
 package com.example.ui.screens
 
+import com.example.ui.components.WaterButton
 import com.example.ui.components.frosted
 import androidx.compose.runtime.saveable.listSaver
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -11,7 +12,6 @@ import com.example.ui.components.OneLineText
 import com.example.ui.components.QuietButton
 import com.example.ui.theme.tabular
 import com.example.ui.components.IconAction
-import com.example.ui.theme.ControlShape
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -35,7 +35,6 @@ import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.foundation.relocation.BringIntoViewRequester
 import androidx.compose.foundation.relocation.bringIntoViewRequester
@@ -342,11 +341,7 @@ private fun DepartmentPicker(choice: OrderChoice, t: (String) -> String) {
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         SmallTitle(t("choose_department"))
         Box {
-            OutlinedButton(
-                onClick = { open = true },
-                shape = ControlShape,
-                modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp).testTag("order_department")
-            ) {
+            WaterButton({ open = true }, Modifier.fillMaxWidth().testTag("order_department"), height = 52.dp) {
                 Text(
                     choice.department.ifEmpty { t("choose_department") },
                     color = if (choice.department.isEmpty()) mutedText else MaterialTheme.colorScheme.onSurface,

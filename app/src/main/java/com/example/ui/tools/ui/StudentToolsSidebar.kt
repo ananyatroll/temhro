@@ -1,5 +1,6 @@
 package com.example.ui.tools.ui
 
+import com.example.ui.components.waterButton
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.foundation.gestures.detectTapGestures
 import com.example.ads.AdManager
@@ -14,7 +15,6 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
@@ -28,7 +28,6 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
@@ -150,7 +149,7 @@ private fun ToolGroup(content: @Composable ColumnScope.() -> Unit) =
 @Composable
 private fun MenuRow(icon: ImageVector, name: String, tag: String, modifier: Modifier = Modifier, onClick: () -> Unit) {
     Row(
-        modifier.fillMaxWidth().pressBounce(0.97f).focusRing().clip(ControlShape).background(cardColor).clickable(role = Role.Button, onClick = onClick)
+        modifier.fillMaxWidth().waterButton(face = cardColor, edge = Color.Unspecified, onClick = onClick)
             .heightIn(min = 48.dp).padding(horizontal = 12.dp, vertical = 8.dp).testTag(tag),
         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp)
     ) {

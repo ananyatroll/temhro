@@ -14,7 +14,6 @@ import androidx.compose.ui.geometry.Rect
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.animation.core.Spring
 import com.example.ui.theme.accentText
 import androidx.compose.animation.core.spring
 import com.example.ui.theme.EmeraldPrimary
@@ -182,10 +181,11 @@ fun UnderlineTabs(tabs: List<Pair<String, String>>, chosen: Int, modifier: Modif
     ) {
         tabs.forEachIndexed { index, (label, tag) ->
             val isChosen = index == chosen
+            val source = remember { MutableInteractionSource() }
             val place = remember { BringIntoViewRequester() }
             LaunchedEffect(isChosen) { if (isChosen) place.bringIntoView() }
             Box(
-                Modifier.onPlaced { val inset = 12.dp.value * density; val x = it.positionInParent().x + 8.dp.value * density; places[index] = (x + inset)..(x + it.size.width - inset) }.bringIntoViewRequester(place).pressBounce(0.92f, stiffness = Spring.StiffnessMedium).focusRing(LabelShape).clip(LabelShape).selectable(isChosen, role = Role.Tab) { onChoose(index) }
+                Modifier.onPlaced { val inset = 12.dp.value * density; val x = it.positionInParent().x + 8.dp.value * density; places[index] = (x + inset)..(x + it.size.width - inset) }.bringIntoViewRequester(place).focusRing(LabelShape).water(source, glassUnder(color), shape = LabelShape, ink = color, rim = 0.6f, bare = true).selectable(isChosen, source, null, role = Role.Tab) { onChoose(index) }
                     .heightIn(min = 48.dp).padding(horizontal = 12.dp).testTag(tag),
                 contentAlignment = Alignment.Center
             ) {
@@ -272,11 +272,12 @@ fun Picker(title: String, options: List<PickerOption>, chosen: String, tag: Stri
     var isOpen by rememberSaveable { mutableStateOf(false) }
     var place by remember { mutableStateOf<Rect?>(null) }
     val current = options.firstOrNull { it.id == chosen } ?: options.first()
+    val source = remember { MutableInteractionSource() }
     Row(
-        modifier.focusRing(LabelShape).clip(LabelShape).clickable(role = Role.DropdownList, onClickLabel = title) { isOpen = true }
+        modifier.focusRing(LabelShape).clickable(source, null, role = Role.DropdownList, onClickLabel = title) { isOpen = true }
             .onGloballyPositioned { place = it.boundsInWindow() }
             .heightIn(min = 48.dp).padding(vertical = 4.dp)
-            .border(1.dp, controlLine, LabelShape).padding(start = 12.dp, end = 4.dp).testTag(tag),
+            .water(source, controlColor, controlLine, LabelShape, light = 1f).padding(start = 12.dp, end = 4.dp).testTag(tag),
         verticalAlignment = Alignment.CenterVertically
     ) {
         Text(
@@ -345,7 +346,7 @@ fun FoldingTitle(
 ) {
     val turn by animateFloatAsState(if (isOpen) 180f else 0f, tween(200), label = "fold")
     Row(
-        Modifier.fillMaxWidth().focusRing().buttonFace().clickable(role = Role.Button, onClick = onToggle).heightIn(min = 48.dp).testTag(tag)
+        Modifier.fillMaxWidth().waterButton(onClick = onToggle).heightIn(min = 48.dp).testTag(tag)
             .semantics { heading(); stateDescription = stateLabel }.padding(horizontal = 16.dp, vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(8.dp)
@@ -388,7 +389,7 @@ fun Modifier.underStatusBar(color: Color, isClear: Boolean = false): Modifier {
 @Composable
 fun FoldingQuestion(text: String, isOpen: Boolean, stateLabel: String, tag: String, onToggle: () -> Unit) {
     Row(
-        Modifier.fillMaxWidth().focusRing().buttonFace().clickable(role = Role.Button, onClick = onToggle).heightIn(min = 48.dp).testTag(tag).padding(horizontal = 16.dp, vertical = 8.dp),
+        Modifier.fillMaxWidth().waterButton(onClick = onToggle).heightIn(min = 48.dp).testTag(tag).padding(horizontal = 16.dp, vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)
     ) {
         Text(text, style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))

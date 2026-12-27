@@ -1,5 +1,6 @@
 package com.example.ui.components
 
+import androidx.compose.ui.graphics.drawscope.clipPath
 import com.example.ui.Effects
 import com.example.ui.Effect
 import androidx.compose.runtime.setValue
@@ -13,7 +14,6 @@ import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
-import androidx.compose.foundation.border
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.PressInteraction
 import androidx.compose.foundation.layout.Box
@@ -27,15 +27,12 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
-import com.example.ui.theme.ControlShape
 import com.example.ui.theme.isDarkSurface
 import com.example.ui.theme.mutedText
 
@@ -60,7 +57,7 @@ object ChoiceLooks {
 }
 
 /**
- * A choice: clear glass until it is picked, then solid. It gives a little under the finger.
+ * A choice: clear glass until it is picked, then solid. It is water under the finger.
  * All the movement is drawing only, so nothing around it is laid out again.
  */
 @Composable
@@ -69,7 +66,6 @@ fun ChoiceButton(
     enabled: Boolean = true, role: Role = Role.RadioButton, content: @Composable () -> Unit
 ) {
     val source = remember { MutableInteractionSource() }
-    val down = remember { Animatable(0f) }
     val pop = remember { Animatable(1f) }
     val view = LocalView.current
     val ink by animateColorAsState(look.ink, tween(160), label = "choiceInk")
@@ -86,15 +82,7 @@ fun ChoiceButton(
         settled = look.face
     }
 
-    LaunchedEffect(source) {
-        // One after the other, so that even the quickest tap goes all the way down
-        source.interactions.collect {
-            when (it) {
-                is PressInteraction.Press -> { finger[0] = it.pressPosition; down.animateTo(1f, tween(50)) }
-                is PressInteraction.Release, is PressInteraction.Cancel -> down.animateTo(0f, spring(0.4f, 600f))
-            }
-        }
-    }
+    LaunchedEffect(source) { source.interactions.collect { if (it is PressInteraction.Press) finger[0] = it.pressPosition } }
     val wasSelected = remember { booleanArrayOf(selected) }
     LaunchedEffect(selected) {
         if (selected && !wasSelected[0]) {
@@ -106,16 +94,15 @@ fun ChoiceButton(
     }
 
     Box(
-        modifier.focusRing().graphicsLayer { scaleX = pop.value + down.value * 0.01f; scaleY = pop.value - down.value * 0.06f }.clip(ControlShape)
-            .drawBehind {
+        modifier.focusRing().graphicsLayer { scaleX = pop.value; scaleY = pop.value }
+            .water(source, look.face, edge, line = if (selected) 2.dp else 1.dp, ink = ink, light = if (look.face.alpha < 1f) 1f else 0f) { body ->
                 val before = settled
-                if (before == look.face) { drawRect(look.face); return@drawBehind }
+                if (before == look.face) { drawPath(body, look.face); return@water }
                 val from = finger[0].takeIf { it.isSpecified && it.isFinite } ?: Offset(size.width / 2, size.height / 2)
                 val runsOn = look.face.alpha == 1f
-                drawRect(if (runsOn) before else look.face)
-                drawPath(liquidPath(path, from, size, if (runsOn) flow.value else 1f - flow.value), if (runsOn) look.face else before)
+                drawPath(body, if (runsOn) before else look.face)
+                clipPath(body) { drawPath(liquidPath(path, from, size, if (runsOn) flow.value else 1f - flow.value), if (runsOn) look.face else before) }
             }
-            .border(if (selected) 2.dp else 1.dp, edge, ControlShape)
             .selectable(selected, source, null, enabled = enabled, role = role, onClick = onClick).testTag(tag),
         contentAlignment = Alignment.Center, propagateMinConstraints = true
     ) { CompositionLocalProvider(LocalContentColor provides ink) { content() } }

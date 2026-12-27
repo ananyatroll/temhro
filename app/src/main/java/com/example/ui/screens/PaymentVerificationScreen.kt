@@ -1,6 +1,6 @@
 package com.example.ui.screens
 
-import com.example.ui.components.buttonFace
+import com.example.ui.components.waterButton
 import com.example.ui.components.hopping
 import com.example.ui.components.LocalOnSurface
 import com.example.ui.components.glassLight
@@ -20,13 +20,11 @@ import com.example.ui.components.OutlineButton
 import com.example.ui.components.SwapIcon
 import com.example.ui.components.CourseIcon
 import com.example.ui.components.withoutCourseCode
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.height
 import androidx.compose.material.icons.filled.ExpandLess
 import androidx.compose.material.icons.filled.ExpandMore
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.semantics.Role
 import com.example.data.pastedCode
 import com.example.data.pastedPhone
 import com.example.data.phoneNumberOrNull
@@ -175,7 +173,7 @@ private fun IncludedCourses(courses: List<String>, t: (String) -> String) {
     var isOpen by rememberSaveable { mutableStateOf(false) }
     Column(Modifier.padding(top = 8.dp)) {
         Row(
-            Modifier.fillMaxWidth().buttonFace().clickable(role = Role.Button) { isOpen = !isOpen }.heightIn(min = 48.dp).testTag("payment_included").padding(horizontal = 16.dp, vertical = 8.dp),
+            Modifier.fillMaxWidth().waterButton { isOpen = !isOpen }.heightIn(min = 48.dp).testTag("payment_included").padding(horizontal = 16.dp, vertical = 8.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
             Text(

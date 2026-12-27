@@ -1,11 +1,11 @@
 package com.example.ui.screens
 
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import com.example.ui.components.water
+import com.example.ui.components.WaterButton
 import com.example.ui.Effects
 import com.example.ui.Effect
 import androidx.compose.ui.platform.LocalView
-import androidx.compose.foundation.BorderStroke
-import com.example.ui.theme.ControlShape
-import com.example.ui.components.controlLine
 import androidx.compose.foundation.layout.defaultMinSize
 import com.example.ui.components.PageTour
 import com.example.ui.components.tourSpot
@@ -21,7 +21,6 @@ import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.material.icons.filled.Flag
 import androidx.compose.material.icons.filled.GridView
 import androidx.compose.material.icons.filled.OutlinedFlag
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.stateDescription
 import com.example.data.shortUnitName
@@ -35,7 +34,6 @@ import androidx.compose.animation.expandVertically
 import androidx.compose.animation.AnimatedVisibility
 import com.example.ui.theme.LabelShape
 import com.example.ui.theme.isDarkSurface
-import androidx.compose.foundation.border
 import com.example.ui.components.ChoiceLooks
 import com.example.ui.components.ChoiceButton
 import androidx.compose.ui.graphics.graphicsLayer
@@ -82,12 +80,10 @@ import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.MenuBook
 import androidx.compose.material.icons.filled.Quiz
 import androidx.compose.material.icons.filled.Timer
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -209,12 +205,13 @@ private fun ExamOverview(questions: List<ExamQuestion>, current: Int, answers: M
             questions.forEachIndexed { index, question ->
                 val isAnswered = question.id in answers
                 val isFlagged = question.id in flags
+                val source = remember { MutableInteractionSource() }
                 val look = if (isAnswered) ChoiceLooks.picked else ChoiceLooks.idle
                 val state = listOfNotNull(t(if (isAnswered) "exam_answered" else "exam_no_answer"), t("exam_flagged").takeIf { isFlagged }).joinToString(", ")
                 Box(
-                    Modifier.defaultMinSize(48.dp, 48.dp).focusRing(LabelShape).clip(LabelShape).background(look.face)
-                        .border(if (index == current) 3.dp else 1.dp, if (index == current) accentText else look.edge, LabelShape)
-                        .clickable(role = Role.Button) { onOpen(index) }.semantics { stateDescription = state }.testTag("exam_go_${index + 1}"),
+                    Modifier.defaultMinSize(48.dp, 48.dp).focusRing(LabelShape)
+                        .water(source, look.face, if (index == current) accentText else look.edge, LabelShape, if (index == current) 3.dp else 1.dp, look.ink)
+                        .clickable(source, null, role = Role.Button) { onOpen(index) }.semantics { stateDescription = state }.testTag("exam_go_${index + 1}"),
                     contentAlignment = Alignment.Center
                 ) {
                     Text("${index + 1}", color = look.ink, fontWeight = FontWeight.Bold, maxLines = 1, modifier = Modifier.padding(horizontal = 8.dp))
@@ -319,11 +316,7 @@ fun QuestionsArena(
             }
             // Some subjects have hundreds of questions, so a student can stop at any time
             if (mode == "practice" && index < totalQuestions - 1 && selectedAnswers.isNotEmpty()) {
-                TextButton(
-                    onClick = onSubmit, shape = ControlShape, border = BorderStroke(1.dp, controlLine),
-                    colors = ButtonDefaults.textButtonColors(contentColor = accentText),
-                    modifier = Modifier.testTag("question_finish")
-                ) { Text(t("btn_finish"), fontWeight = FontWeight.Bold) }
+                WaterButton(onSubmit, Modifier.testTag("question_finish"), ink = accentText) { Text(t("btn_finish"), fontWeight = FontWeight.Bold) }
             }
             if (question != null && !isExam) {
                 val isSaved = (question.id in savedQuestions) != tourTries(tourStop, "question_save")

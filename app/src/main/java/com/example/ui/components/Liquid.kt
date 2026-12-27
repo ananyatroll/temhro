@@ -1,14 +1,9 @@
 package com.example.ui.components
 
-import com.example.ui.Effects
-import com.example.ui.Effect
-import androidx.compose.ui.platform.LocalView
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.FastOutSlowInEasing
-import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.IndicationNodeFactory
-import androidx.compose.foundation.indication
 import androidx.compose.foundation.interaction.InteractionSource
 import androidx.compose.foundation.interaction.PressInteraction
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -17,23 +12,18 @@ import androidx.compose.material3.LocalRippleConfiguration
 import androidx.compose.material3.RippleConfiguration
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.ContentDrawScope
 import androidx.compose.ui.graphics.drawscope.clipRect
-import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.takeOrElse
 import androidx.compose.ui.node.CompositionLocalConsumerModifierNode
 import androidx.compose.ui.node.DelegatableNode
 import androidx.compose.ui.node.DrawModifierNode
 import androidx.compose.ui.node.currentValueOf
-import com.example.ui.theme.ControlShape
 import kotlin.math.PI
 import kotlin.math.cos
 import kotlin.math.hypot
@@ -116,21 +106,3 @@ fun WithoutRipple(content: @Composable () -> Unit) = CompositionLocalProvider(Lo
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun WithRipple(content: @Composable () -> Unit) = CompositionLocalProvider(LocalRippleConfiguration provides RippleConfiguration(), content = content)
-
-/** The button is pressed flat like a drop, wobbles back, and the liquid runs over it. */
-@Composable
-fun Modifier.liquidButton(source: InteractionSource, ink: Color = Color.Unspecified): Modifier {
-    val squeeze = remember { Animatable(0f) }
-    val view = LocalView.current
-    LaunchedEffect(source) {
-        var moving: Job? = null
-        source.interactions.collect {
-            val before = moving
-            when (it) {
-                is PressInteraction.Press -> { Effects.play(view, Effect.Tap); before?.cancel(); moving = launch { squeeze.animateTo(1f, tween(90)) } }
-                is PressInteraction.Release, is PressInteraction.Cancel -> moving = launch { before?.join(); squeeze.animateTo(0f, spring(0.38f, 420f)) }
-            }
-        }
-    }
-    return graphicsLayer { scaleX = 1f + 0.012f * squeeze.value; scaleY = 1f - 0.07f * squeeze.value }.clip(ControlShape).indication(source, LiquidIndication(ink))
-}
