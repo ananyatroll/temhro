@@ -94,6 +94,11 @@ dependencies {
   // The last versions that need nothing newer than Android 7; they read .doc, .ppt and .xls
   implementation("org.apache.poi:poi:3.17")
   implementation("org.apache.poi:poi-scratchpad:3.17")
+  // Google's camera library, for the scanner
+  implementation("androidx.camera:camera-camera2:1.6.2")
+  implementation("androidx.camera:camera-lifecycle:1.6.2")
+  implementation("androidx.camera:camera-view:1.6.2")
+  implementation("androidx.exifinterface:exifinterface:1.4.2")
   coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.5")
   implementation(platform(libs.androidx.compose.bom))
   // implementation(platform(libs.firebase.bom))

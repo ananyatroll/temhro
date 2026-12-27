@@ -3,5 +3,7 @@
 <data-extraction-rules>
     <cloud-backup>
         <exclude domain="file" path="official_textbooks/" />
+        <!-- ID cards and papers never leave the phone by themselves -->
+        <exclude domain="file" path="scans/" />
     </cloud-backup>
 </data-extraction-rules>

@@ -1,5 +1,12 @@
 package com.example.ui.components
 
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.WindowInsetsSides
+import androidx.compose.foundation.layout.displayCutout
+import androidx.compose.foundation.layout.only
+import androidx.compose.foundation.layout.statusBars
+import androidx.compose.foundation.layout.union
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.BorderStroke
@@ -45,6 +52,10 @@ val cardBorder: BorderStroke
 /** Every page: it comes in from the right, with the shapes behind its glass. */
 @Composable
 fun Modifier.studyPage(): Modifier = pageEnters().background(androidx.compose.material3.MaterialTheme.colorScheme.background).behindGlass().keepsTaps()
+
+/** For a page that is a window of its own: nothing lies under the clock, the battery or the camera hole. The other pages get this room from the main window. */
+@Composable
+fun Modifier.belowClock(): Modifier = windowInsetsPadding(WindowInsets.statusBars.union(WindowInsets.displayCutout).only(WindowInsetsSides.Top + WindowInsetsSides.Horizontal))
 
 /** A tap on an empty spot stays on this page and does not press something on the page under it. */
 fun Modifier.keepsTaps(): Modifier = pointerInput(Unit) { detectTapGestures { } }

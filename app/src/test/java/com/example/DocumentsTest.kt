@@ -254,4 +254,19 @@ class DocumentsTest {
       assertTrue(type, context.packageManager.queryIntentActivities(intent, 0).any { it.activityInfo.name.endsWith("DocumentActivity") })
     }
   }
+
+  @Test
+  fun nothingLiesUnderTheClock() {
+    lateinit var root: android.view.View
+    rule.setContent {
+      root = androidx.compose.ui.platform.LocalView.current
+      MyApplicationTheme { DocumentScreen(null, "en", false) {} }
+    }
+    val insets = androidx.core.view.WindowInsetsCompat.Builder()
+      .setInsets(androidx.core.view.WindowInsetsCompat.Type.statusBars(), androidx.core.graphics.Insets.of(0, 90, 0, 0)).build()
+    rule.runOnIdle { androidx.core.view.ViewCompat.dispatchApplyWindowInsets(root.rootView, insets) }
+    rule.waitForIdle()
+    val top = rule.onNodeWithTag("study_page_back").fetchSemanticsNode().boundsInRoot.top
+    assertTrue("the way back starts at $top", top >= 90f)
+  }
 }

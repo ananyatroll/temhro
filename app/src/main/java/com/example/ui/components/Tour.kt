@@ -135,7 +135,7 @@ private fun tourSteps(viewModel: StudyViewModel): List<TourStep> {
             TourStep("cards", TourPlace.Course).takeIf { !questionsOnly && content?.flashcards != 0 },
             TourStep("book", TourPlace.Course).takeIf { hasBook },
             TourStep("timer", TourPlace.Menu), TourStep("calendar", TourPlace.Menu), TourStep("grades", TourPlace.Menu),
-            TourStep("calculator", TourPlace.Menu), TourStep("graph", TourPlace.Menu), TourStep("documents", TourPlace.Menu), TourStep("saved", TourPlace.Menu), TourStep("profile", TourPlace.Menu),
+            TourStep("calculator", TourPlace.Menu), TourStep("graph", TourPlace.Menu), TourStep("documents", TourPlace.Menu), TourStep("scanner", TourPlace.Menu), TourStep("saved", TourPlace.Menu), TourStep("profile", TourPlace.Menu),
             TourStep("streak", TourPlace.Home).takeIf { hasStreak }, TourStep("theme", TourPlace.Home), TourStep("language", TourPlace.Home), TourStep("menu", TourPlace.Home)
         )
     }

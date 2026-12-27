@@ -2,11 +2,6 @@ package com.example.ui.screens
 
 import androidx.activity.compose.LocalActivity
 import android.content.pm.ActivityInfo
-import androidx.compose.foundation.layout.WindowInsets
-import androidx.compose.foundation.layout.WindowInsetsSides
-import androidx.compose.foundation.layout.displayCutout
-import androidx.compose.foundation.layout.only
-import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.material.icons.filled.ScreenRotation
 import androidx.compose.material.icons.filled.StayCurrentPortrait
 import androidx.core.view.WindowCompat
@@ -241,7 +236,7 @@ fun DocumentScreen(given: Uri?, lang: String, isDark: Boolean, openBook: (File) 
     androidx.activity.compose.BackHandler(onBack = back)
 
     Box(Modifier.fillMaxSize()) {
-    Column(Modifier.fillMaxSize().studyPage().windowInsetsPadding(WindowInsets.displayCutout.only(WindowInsetsSides.Horizontal)).testTag("document_screen")) {
+    Column(Modifier.fillMaxSize().studyPage().belowClock().testTag("document_screen")) {
         val name = remember(chosen) { chosen?.let { nameOf(context, Uri.parse(it)) } }
         Reveal(showsBars) { TopBar(name ?: t("tool_documents"), back, t("btn_back")) {
             if (opened is Opened.Pdf) IconAction(if (zoom.isZoomed) Icons.Default.ZoomOut else Icons.Default.ZoomIn, t(if (zoom.isZoomed) "book_zoom_out" else "book_zoom_in"), Modifier.tourSpot("book_zoom").testTag("doc_zoom")) {
@@ -323,7 +318,7 @@ private fun Drawing(document: Opened.Drawn, isDark: Boolean, zoom: DrawnZoom, pa
 
 /** One page at a time. The way back and the way on float in the corners, and between them stands where the student is. */
 @Composable
-private fun Paged(page: Int, count: Int, showsButtons: Boolean, t: (String) -> String, onPage: (Int) -> Unit, content: @Composable () -> Unit) {
+internal fun Paged(page: Int, count: Int, showsButtons: Boolean, t: (String) -> String, onPage: (Int) -> Unit, content: @Composable () -> Unit) {
     var asksPage by remember { mutableStateOf(false) }
     val shown = page.coerceIn(1, count.coerceAtLeast(1))
     Box(Modifier.fillMaxSize()) {
@@ -358,7 +353,7 @@ private fun Paged(page: Int, count: Int, showsButtons: Boolean, t: (String) -> S
 
 /** Frosted glass that stays readable over any page. */
 @Composable
-private fun Floating(shape: Shape, content: @Composable () -> Unit) {
+internal fun Floating(shape: Shape, content: @Composable () -> Unit) {
     Surface(Modifier.softShadow(shape), shape = shape, color = MaterialTheme.colorScheme.background, contentColor = MaterialTheme.colorScheme.onSurface) {
         Box(Modifier.frosted().glassLight(shape), contentAlignment = Alignment.Center) { content() }
     }
