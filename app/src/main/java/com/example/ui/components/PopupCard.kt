@@ -5,7 +5,7 @@ import kotlinx.coroutines.delay
 import kotlin.math.roundToInt
 import com.example.ui.theme.ControlShape
 import androidx.compose.ui.unit.toSize
-import androidx.compose.ui.layout.positionInWindow
+import androidx.compose.ui.layout.positionOnScreen
 import androidx.compose.ui.layout.onPlaced
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.graphics.drawscope.clipPath
@@ -101,7 +101,7 @@ fun PopupCard(
                         .keepsTaps().frosted(strength = 0.75f).glassLight(CardShape, hasRim = false).padding(16.dp),
                     verticalArrangement = Arrangement.spacedBy(16.dp)
                 ) {
-                    Column(Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(16.dp), content = content)
+                    Column(Modifier.weight(1f, fill = false).bounces().verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(16.dp), content = content)
                     if (actions != null) Column(verticalArrangement = Arrangement.spacedBy(8.dp), content = actions)
                 }
             }
@@ -121,7 +121,7 @@ fun PouredMenu(onDismiss: () -> Unit, share: Float = 0.67f, overlay: @Composable
             Box(Modifier.fillMaxSize().pointerInput(Unit) { detectTapGestures { dismiss() } }.systemBarsPadding().padding(8.dp)) {
                 var room by remember { mutableStateOf(Offset.Zero) }
                 Column(
-                    Modifier.onPlaced { room = it.parentLayoutCoordinates?.positionInWindow() ?: Offset.Zero }.layout { measurable, constraints ->
+                    Modifier.onPlaced { room = it.parentLayoutCoordinates?.positionOnScreen() ?: Offset.Zero }.layout { measurable, constraints ->
                         val menu = measurable.measure(constraints.copy(minWidth = 0, minHeight = 0, maxHeight = (constraints.maxHeight * share).toInt()))
                         layout(constraints.maxWidth, constraints.maxHeight) {
                             val gap = 4.dp.toPx()
@@ -135,7 +135,7 @@ fun PouredMenu(onDismiss: () -> Unit, share: Float = 0.67f, overlay: @Composable
                             }
                         }
                     }.widthIn(min = 160.dp, max = 320.dp).then(water(ControlShape, MaterialTheme.colorScheme.background))
-                        .keepsTaps().frosted(strength = 0.4f).width(IntrinsicSize.Max).verticalScroll(rememberScrollState()).padding(vertical = 8.dp),
+                        .keepsTaps().frosted(strength = 0.4f).width(IntrinsicSize.Max).bounces().verticalScroll(rememberScrollState()).padding(vertical = 8.dp),
                     content = content
                 )
             }
@@ -153,12 +153,15 @@ private fun Poured(from: Rect?, onDismiss: () -> Unit, content: @Composable (wat
     var place by remember { mutableStateOf<Rect?>(null) }
     var isClosing by remember { mutableStateOf(false) }
     LaunchedEffect(place != null) { if (place != null) pouring.open() }
+    val origin by rememberUpdatedState(from)
     val close: (() -> Unit) -> Unit = remember {
         { then ->
             if (!isClosing) {
                 isClosing = true
                 scope.launch {
                     pouring.close()
+                    // What opens next comes out of the same button, not out of the popup that is gone
+                    if (origin != null) TappedCard.bounds = origin
                     then()
                     // Still here: what was asked for could not be done
                     delay(100)
@@ -173,7 +176,7 @@ private fun Poured(from: Rect?, onDismiss: () -> Unit, content: @Composable (wat
     BackHandler(onBack = dismiss)
     CompositionLocalProvider(LocalOnSurface provides true, LocalContentColor provides MaterialTheme.colorScheme.onSurface, LocalClose provides close) {
         content({ shape, color ->
-            Modifier.onGloballyPositioned { if (place == null) place = Rect(it.positionInWindow(), it.size.toSize()) }.drawWithContent {
+            Modifier.onGloballyPositioned { place = Rect(it.positionOnScreen(), it.size.toSize()) }.drawWithContent {
                 val end = place ?: return@drawWithContent
                 val all = Rect(Offset.Zero, size)
                 val start = from?.translate(-end.topLeft) ?: Rect(all.center, 24.dp.toPx())

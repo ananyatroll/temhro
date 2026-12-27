@@ -1,7 +1,13 @@
 package com.example.ui.components
 
+import kotlin.math.abs
+import kotlin.math.exp
+import kotlin.math.pow
+import com.example.ui.theme.isDarkSurface
+import androidx.compose.ui.geometry.Rect
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.animation.core.CubicBezierEasing
 import androidx.compose.animation.core.Animatable
-import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
@@ -20,15 +26,9 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.ClipOp
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.Path
-import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.clipPath
 import androidx.compose.ui.graphics.layer.drawLayer
 import androidx.compose.ui.graphics.rememberGraphicsLayer
-import androidx.compose.ui.input.pointer.PointerEventPass
-import androidx.compose.ui.input.pointer.PointerEventType
-import androidx.compose.ui.input.pointer.pointerInput
-import androidx.compose.ui.unit.dp
-import com.example.ui.theme.EmeraldPrimary
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.launch
@@ -38,7 +38,7 @@ import kotlin.math.cos
 import kotlin.math.hypot
 import kotlin.math.sin
 
-/** Runs a change of colours so that the new ones roll out from the finger in a wave. Without a [ThemeWave] around it, the change just happens. */
+/** Runs a change of colours as water: the dark runs down over the page like ink, and the light rises from below like a glass that is filled. Without a [ThemeWave] around it, the change just happens. */
 val LocalThemeWave = staticCompositionLocalOf<(() -> Unit) -> Unit> { { change -> change() } }
 
 private enum class WavePhase { Still, TakingPicture, Rolling }
@@ -50,7 +50,7 @@ fun ThemeWave(content: @Composable () -> Unit) {
     var takesPicture by remember { mutableStateOf(false) }
     var before by remember { mutableStateOf<ImageBitmap?>(null) }
     val wave = remember { Animatable(0f) }
-    val finger = remember { arrayOf(Offset.Zero) }
+    val isDark by rememberUpdatedState(isDarkSurface)
     val pictureDrawn = remember { arrayOfNulls<CompletableDeferred<Unit>>(1) }
     val phase = remember { arrayOf(WavePhase.Still) }
 
@@ -81,9 +81,8 @@ fun ThemeWave(content: @Composable () -> Unit) {
                         wave.snapTo(0f)
                         before = picture
                         phase[0] = WavePhase.Rolling
-                        tourWaveStart?.let { finger[0] = it }
                         change()
-                        if (picture != null) wave.animateTo(1f, tween(700, easing = FastOutSlowInEasing))
+                        if (picture != null) wave.animateTo(1f, tween(1_150, easing = CubicBezierEasing(0.45f, 0.05f, 0.4f, 1f)))
                     } finally {
                         takesPicture = false
                         before = null
@@ -98,14 +97,6 @@ fun ThemeWave(content: @Composable () -> Unit) {
         Box(
             Modifier
                 .fillMaxSize()
-                .pointerInput(Unit) {
-                    awaitPointerEventScope {
-                        while (true) {
-                            val event = awaitPointerEvent(PointerEventPass.Initial)
-                            if (event.type == PointerEventType.Press) finger[0] = event.changes.first().position
-                        }
-                    }
-                }
                 .drawWithContent {
                     if (takesPicture) {
                         layer.record { this@drawWithContent.drawContent() }
@@ -113,14 +104,60 @@ fun ThemeWave(content: @Composable () -> Unit) {
                         pictureDrawn[0]?.complete(Unit)
                     } else drawContent()
                     before?.let { old ->
-                        val edge = wavePath(finger[0], size, wave.value, 14.dp.toPx())
-                        clipPath(edge, ClipOp.Difference) { drawImage(old) }
-                        val fade = 1f - wave.value
-                        drawPath(edge, EmeraldPrimary.copy(alpha = 0.25f * fade), style = Stroke(28.dp.toPx()))
-                        drawPath(edge, EmeraldPrimary.copy(alpha = 0.8f * fade), style = Stroke(3.dp.toPx()))
+                        val come = wave.value
+                        val water = if (isDark) inkPath(size, come) else fillPath(size, come)
+                        clipPath(water, ClipOp.Difference) { drawImage(old) }
+                        foam(water, sin(PI.toFloat() * come).coerceAtLeast(0f))
                     }
                 }
         ) { content() }
+    }
+}
+
+/** Ink that runs down a pane from the top. It hangs in long drops, some of them fall ahead, and at 1 it has covered everything. */
+internal fun inkPath(size: Size, progress: Float): Path {
+    val hang = sin(PI.toFloat() * progress.coerceIn(0f, 1f))
+    val long = size.height * 0.30f * hang
+    val line = progress * (size.height * 1.08f) - size.height * 0.04f
+    fun edge(x: Float): Float {
+        var y = line + size.height * 0.012f * hang * sin(x * 9f + progress * 6f)
+        for ((at, wide, reach) in drips) { val d = (x - at) / wide; y += long * reach * exp(-abs(d).pow(2.4f)) }
+        return y
+    }
+    return Path().apply {
+        moveTo(0f, -1f)
+        for (i in 0..150) lineTo(size.width * i / 150f, edge(i / 150f))
+        lineTo(size.width, -1f)
+        close()
+        for ((n, drip) in drips.withIndex()) if (n % 2 == 0) {
+            val r = size.width * drip.second * 0.42f * hang
+            val y = edge(drip.first) + long * (0.12f + 0.55f * progress) * (0.6f + drip.third)
+            addOval(Rect(size.width * drip.first - r, y - r * 1.35f, size.width * drip.first + r, y + r))
+        }
+    }
+}
+
+/** Where a drip hangs, how wide it is and how far it runs, all as shares. */
+private val drips = listOf(Triple(0.08f, 0.05f, 0.55f), Triple(0.24f, 0.07f, 0.25f), Triple(0.39f, 0.055f, 0.95f), Triple(0.56f, 0.075f, 0.4f), Triple(0.71f, 0.05f, 0.75f), Triple(0.90f, 0.07f, 0.35f))
+
+/** Water that rises from the bottom with rolling waves, and bubbles that hurry ahead. */
+internal fun fillPath(size: Size, progress: Float): Path {
+    val stir = sin(PI.toFloat() * progress.coerceIn(0f, 1f))
+    val high = size.height * 0.035f * stir
+    val line = size.height * (1.04f - 1.08f * progress)
+    return Path().apply {
+        moveTo(0f, size.height + 1f)
+        for (i in 0..100) {
+            val x = i / 100f
+            lineTo(size.width * x, line + high * (sin(x * 7f + progress * 11f) + 0.5f * sin(x * 15f - progress * 8f)))
+        }
+        lineTo(size.width, size.height + 1f)
+        close()
+        for ((n, drip) in drips.withIndex()) {
+            val r = size.width * drip.second * (0.25f + 0.35f * drip.third) * stir
+            val at = Offset(size.width * (drip.first + 0.02f * sin(progress * 14f + n)), line - high * 1.6f - r - size.height * 0.22f * drip.third * stir)
+            addOval(Rect(at, r))
+        }
     }
 }
 

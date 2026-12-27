@@ -1,5 +1,6 @@
 package com.example.ui.screens
 
+import com.example.ui.components.WaterList
 import androidx.compose.ui.graphics.Color
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.runtime.CompositionLocalProvider
@@ -28,7 +29,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Check
@@ -121,7 +121,7 @@ fun SyllabusNotesTableOfContents(viewModel: StudyViewModel, onDismiss: () -> Uni
         if (notes.size > 8) SearchBar(search, { search = it }, t("notes_search"), t("notes_search_example"), t("btn_clear_search"), "notes_search", Modifier.padding(start = 16.dp, end = 16.dp, top = 16.dp))
         if (search.isNotBlank()) {
             if (found.isEmpty()) EmptyStudyPage(t("books_no_match"), Icons.Default.Search, action = t("btn_clear_search")) { search = "" }
-            else LazyColumn(contentPadding = PaddingValues(vertical = 8.dp)) {
+            else WaterList(contentPadding = PaddingValues(vertical = 8.dp)) {
                 items(found, key = { it.id }) { note ->
                     ListRow(note.title, note.unitLabel.takeIf { it.isNotEmpty() }, "found_${note.id}", { open(note) }, Modifier.animateItem(), start = {})
                 }
@@ -131,7 +131,7 @@ fun SyllabusNotesTableOfContents(viewModel: StudyViewModel, onDismiss: () -> Uni
         if (grades.size > 1) {
             UnderlineTabs(grades.map { levelName(it, ::t) to "grade_$it" }, grades.indexOf(grade), Modifier.padding(top = 8.dp)) { chosenGrade = grades[it] }
         }
-        LazyColumn(contentPadding = PaddingValues(vertical = 8.dp)) {
+        WaterList(contentPadding = PaddingValues(vertical = 8.dp)) {
             notes.firstOrNull { it.id == lastNoteId }?.let { last ->
                 item {
                     CompositionLocalProvider(LocalContentColor provides onBrand) {

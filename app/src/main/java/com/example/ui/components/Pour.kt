@@ -1,5 +1,7 @@
 package com.example.ui.components
 
+import androidx.compose.ui.layout.positionInWindow
+import androidx.compose.ui.layout.positionOnScreen
 import android.os.SystemClock
 import androidx.compose.animation.AnimatedVisibilityScope
 import androidx.compose.animation.EnterExitState
@@ -40,13 +42,16 @@ import kotlin.math.sin
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.launch
 
+/** A popup is a window of its own, and on some phones it starts below the status bar. Only on the screen do both count from the same corner. */
+internal fun LayoutCoordinates.boundsOnScreen(): Rect = boundsInWindow().translate(positionOnScreen() - positionInWindow())
+
 /** Where the last pressed button is on the screen, so that what it opens can pour out of it. */
 object TappedCard {
     private var at = 0L
     var bounds: Rect? = null
         set(value) { field = value; at = SystemClock.uptimeMillis() }
 
-    fun press(place: LayoutCoordinates?) { if (place != null && place.isAttached) bounds = place.boundsInWindow() }
+    fun press(place: LayoutCoordinates?) { if (place != null && place.isAttached) bounds = place.boundsOnScreen() }
 
     /** Nothing when it was long ago: then what opens now was not opened by that button. */
     fun recent(): Rect? = bounds?.takeIf { SystemClock.uptimeMillis() - at < 1_500 && it.width > 0f && it.height > 0f }

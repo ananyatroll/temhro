@@ -38,14 +38,12 @@ import com.example.ui.theme.onBrand
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Switch
-import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -88,7 +86,7 @@ fun ProfileScreen(viewModel: StudyViewModel) {
 
     Column(Modifier.fillMaxSize()) {
     TopBar(t("profile_title"), { viewModel.currentTab.value = "home" }, t("btn_back"), backTag = "profile_back")
-    LazyColumn(Modifier.fillMaxSize().testTag("profile_page"), contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+    WaterList(Modifier.fillMaxSize().testTag("profile_page"), contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         item {
             GlassCard(Modifier.fillMaxWidth()) {
                 Column(Modifier.padding(16.dp)) {

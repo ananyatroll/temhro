@@ -26,14 +26,13 @@ import androidx.compose.ui.semantics.Role
 import com.example.ui.components.SwapIcon
 import com.example.ui.components.Reveal
 import com.example.ui.components.UnderlineTabs
-import com.example.ui.components.lineColor
 import com.example.ui.components.UnitNumber
 import com.example.ui.theme.dangerText
 import android.graphics.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -45,7 +44,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
@@ -1182,6 +1180,11 @@ fun OfficialTextbookScreen(subject: StudySubject, onClose: () -> Unit, viewModel
     val look = packageLook(subject.packageId)
     val isDownloaded = book in downloaded
     val missing = editions - downloaded.toSet()
+    var asksDelete by remember(book) { mutableStateOf(false) }
+    if (asksDelete) DangerDialog(
+        t("books_delete_title").replace("{book}", levelName(book.grade, ::t)), t("books_delete_note"), t("btn_delete"), t("scan_keep"),
+        onDanger = { asksDelete = false; viewModel.deleteBook(book) }
+    ) { asksDelete = false }
     val units = remember(book, search) {
         if (search.isBlank()) book.units
         else book.units.filter { unit -> (unit.keyTopics + listOf(unit.unitNumber, unit.title, unit.summary)).any { it.contains(search.trim(), ignoreCase = true) } }
@@ -1205,7 +1208,8 @@ fun OfficialTextbookScreen(subject: StudySubject, onClose: () -> Unit, viewModel
         if (editions.size > 1) {
             UnderlineTabs(editions.map { levelName(it.grade, ::t) to "book_${it.grade}" }, editions.indexOf(book), Modifier.padding(top = 8.dp)) { fileName = editions[it].fileName }
         }
-        LazyColumn(contentPadding = PaddingValues(vertical = 16.dp)) {
+        val place = remember(book) { LazyListState() }
+        WaterList(Modifier.turnsSideways(editions.indexOf(book), editions.size) { fileName = editions[it].fileName }.testTag("book_page"), place, PaddingValues(vertical = 16.dp)) {
             item {
                 StudyCard(Modifier.padding(horizontal = 16.dp)) {
                     Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
@@ -1229,13 +1233,7 @@ fun OfficialTextbookScreen(subject: StudySubject, onClose: () -> Unit, viewModel
                     }
                     val current = download
                     if (current != null) {
-                        Text(
-                            downloadText(current, ::t),
-                            style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Bold),
-                            color = MaterialTheme.colorScheme.onSurface,
-                            modifier = Modifier.padding(top = 16.dp, bottom = 8.dp)
-                        )
-                        LiquidBar(current.percent / 100f, look.color, lineColor, Modifier.fillMaxWidth().height(8.dp))
+                        DownloadTank(current, ::t, Modifier.fillMaxWidth().padding(top = 16.dp))
                         DownloadButtons(current, viewModel, ::t, Modifier.fillMaxWidth().padding(top = 16.dp))
                     }
                     if (isDownloaded || current == null) {
@@ -1251,6 +1249,7 @@ fun OfficialTextbookScreen(subject: StudySubject, onClose: () -> Unit, viewModel
                             t(if (isDownloaded) "books_read" else if (failed) "btn_try_again" else "books_download"),
                             if (isDownloaded) Icons.Default.AutoStories else Icons.Default.Download, "book_open", Modifier.fillMaxWidth().padding(top = 16.dp)
                         ) { if (isDownloaded) read(1) else viewModel.downloadBooks(listOf(book)) }
+                        if (isDownloaded) OutlineButton(t("books_delete"), Icons.Default.DeleteOutline, "book_delete", Modifier.fillMaxWidth().padding(top = 8.dp)) { asksDelete = true }
                     }
                 }
             }
@@ -1299,6 +1298,17 @@ fun OfficialTextbookScreen(subject: StudySubject, onClose: () -> Unit, viewModel
 
 private fun downloadText(download: BookDownload, t: (String) -> String) =
     t(if (download.isPaused) "books_paused" else "books_downloading").replace("{book}", levelName(download.book.grade, t)).replace("{percent}", "${download.percent}")
+
+/** The book runs in like water. A pause makes it still. */
+@Composable
+private fun DownloadTank(download: BookDownload, t: (String) -> String, modifier: Modifier) {
+    WaterTank(download.percent / 100f, !download.isPaused, 24.dp, modifier.height(128.dp), isFilling = true) { ink, _ ->
+        Text(
+            downloadText(download, t), color = ink, textAlign = TextAlign.Center,
+            style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold).tabular, modifier = Modifier.padding(horizontal = 16.dp)
+        )
+    }
+}
 
 /** Pause keeps what is already here. Stop throws it away. */
 @Composable
@@ -1456,13 +1466,7 @@ fun InAppPdfTextbookReader(
                     ) {
                         Text("${levelName(edition.grade, ::t)}, " + t("book_page").replace("{n}", "$currentPage"), style = MaterialTheme.typography.bodyMedium, color = textMuted)
                         if (current != null) {
-                            if (!current.isPaused) CircularProgressIndicator(color = accentText, strokeWidth = 3.dp)
-                            Text(
-                                text = downloadText(current, ::t),
-                                style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Bold),
-                                color = textColor
-                            )
-                            LiquidBar(current.percent / 100f, accentText, accentText.copy(alpha = 0.25f), Modifier.fillMaxWidth(0.75f).height(8.dp))
+                            DownloadTank(current, ::t, Modifier.fillMaxWidth())
                             DownloadButtons(current, viewModel, ::t, Modifier.fillMaxWidth().padding(top = 8.dp))
                         } else {
                             Icon(
@@ -1551,7 +1555,7 @@ fun InAppPdfTextbookReader(
                     ) { selectedTocTab = if (it == 0) "units" else "bookmarks" }
                 }
                 if (selectedTocTab == "units") {
-                    LazyColumn(
+                    WaterList(
                         modifier = Modifier
                             .fillMaxWidth()
                             .heightIn(max = 380.dp),
@@ -1600,7 +1604,7 @@ fun InAppPdfTextbookReader(
                             )
                         }
                     } else {
-                        LazyColumn(
+                        WaterList(
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .heightIn(max = 380.dp),

@@ -8,7 +8,6 @@ import com.example.ui.theme.tabular
 import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.core.tween
 import androidx.compose.material.icons.filled.DeleteOutline
-import com.example.ui.theme.CardShape
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -18,7 +17,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -126,7 +124,7 @@ private fun <T> SavedList(rows: List<Pair<StudySubject, T>>, emptyText: String, 
         EmptyStudyPage(emptyText, emptyIcon, action = emptyAction, onAction = onEmpty)
         return
     }
-    LazyColumn(contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+    WaterList(contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         rows.groupBy { it.first }.forEach { (subject, inSubject) ->
             item(key = "title_${subject.id}") {
                 Row(
@@ -342,7 +340,7 @@ fun SavedMaterialsPage(viewModel: StudyViewModel, onDismiss: () -> Unit) {
 
     val total = if (questionsOnly) questions else notes + questions + cards + books
     SavedPage(viewModel, "saved_materials_picker_dialog", t("prompt_saved_materials_title"), total, Icons.Default.Bookmark, onDismiss) {
-        Column(Modifier.verticalScroll(rememberScrollState()).padding(vertical = 8.dp)) {
+        Column(Modifier.bounces().verticalScroll(rememberScrollState()).padding(vertical = 8.dp)) {
             if (!questionsOnly) SavedKind(t("saved_notes_label"), notes, Icons.Default.MenuBook, "picker_saved_notes") { open(viewModel.showSavedNotesModal) }
             SavedKind(t("saved_exams_label"), questions, Icons.Default.Quiz, "picker_saved_exams") { open(viewModel.showSavedQuestionsModal) }
             if (!questionsOnly) {

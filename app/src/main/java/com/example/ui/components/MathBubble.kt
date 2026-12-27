@@ -36,7 +36,6 @@ import androidx.compose.ui.graphics.CompositingStrategy
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.pointerInput
-import androidx.compose.ui.layout.boundsInWindow
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
@@ -79,7 +78,7 @@ fun MathBubble(label: String, modifier: Modifier = Modifier, content: @Composabl
         val place = remember(room) { Animatable(home(), Offset.VectorConverter) }
         Box(
             Modifier.offset { IntOffset((GAP.toPx() + place.value.x).roundToInt(), (GAP.toPx() + place.value.y).roundToInt()) }
-                .onGloballyPositioned { bounds = it.boundsInWindow() }
+                .onGloballyPositioned { bounds = it.boundsOnScreen() }
                 .tourSpot("math_bubble")
                 .pointerInput(Unit) {
                     awaitEachGesture {

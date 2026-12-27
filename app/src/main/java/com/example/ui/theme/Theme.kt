@@ -1,5 +1,7 @@
 package com.example.ui.theme
 
+import androidx.compose.foundation.LocalOverscrollConfiguration
+import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material.ripple.RippleAlpha
@@ -46,7 +48,7 @@ private val LightColorScheme = lightColorScheme(
     error = Color(0xFFB91C1C)
 )
 
-@OptIn(ExperimentalMaterial3Api::class)
+@OptIn(ExperimentalMaterial3Api::class, ExperimentalFoundationApi::class)
 @Composable
 fun MyApplicationTheme(
     darkTheme: Boolean = isSystemInDarkTheme(),
@@ -63,7 +65,9 @@ fun MyApplicationTheme(
         // Stronger than the default, so a tap and the keyboard's place are easy to see
         val ripple = RippleConfiguration(rippleAlpha = RippleAlpha(draggedAlpha = 0.16f, focusedAlpha = 0.24f, hoveredAlpha = 0.1f, pressedAlpha = 0.18f))
         // Text that lies on the bare page has no surface to take its colour from
-        CompositionLocalProvider(LocalRippleConfiguration provides ripple, LocalContentColor provides MaterialTheme.colorScheme.onSurface, content = content)
+        CompositionLocalProvider(LocalRippleConfiguration provides ripple, LocalContentColor provides MaterialTheme.colorScheme.onSurface,
+            LocalOverscrollConfiguration provides null, // the pages bounce by themselves
+            content = content)
     }
 }
 

@@ -36,7 +36,6 @@ import androidx.compose.foundation.relocation.BringIntoViewRequester
 import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -60,11 +59,9 @@ import androidx.compose.ui.geometry.RoundRect
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.PathFillType
-import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.LayoutCoordinates
-import androidx.compose.ui.layout.boundsInWindow
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
@@ -96,7 +93,7 @@ private class TourSpot(val scroller: BringIntoViewRequester, var place: LayoutCo
 
 private val spots = mutableMapOf<String, TourSpot>()
 
-internal fun spotBounds(id: String): Rect? = spots[id]?.place?.takeIf { it.isAttached }?.boundsInWindow()?.takeIf { it.width > 0f && it.height > 0f }
+private fun spotOnScreen(id: String): Rect? = spots[id]?.place?.takeIf { it.isAttached }?.boundsOnScreen()
 
 /** What these buttons do shows on the whole page, so it stays light and the words keep to the edge. */
 private val changesThePage = setOf("note_settings", "note_size", "note_paper", "theme", "language", "book_turn", "book_zoom", "book_dark", "doc_words", "doc_letters")
@@ -148,7 +145,7 @@ fun TourGuide(viewModel: StudyViewModel) {
         return
     }
     LaunchedEffect(step.place) {
-        if (step.place != TourPlace.Home) TappedCard.bounds = spotBounds(if (step.place == TourPlace.Course) "subject" else "menu")
+        if (step.place != TourPlace.Home) TappedCard.bounds = spotOnScreen(if (step.place == TourPlace.Course) "subject" else "menu")
         viewModel.showStudyOptionsModal.value = step.place == TourPlace.Course
         viewModel.isToolsSidebarOpen.value = step.place == TourPlace.Menu
     }
@@ -225,7 +222,7 @@ private fun SpotTour(steps: List<String>, index: Int, language: String, name: St
                     hasScrolled = true
                     spot.scroller.bringIntoView()
                 }
-                hole = place.boundsInWindow().translate(-page.boundsInWindow().topLeft).takeIf { it.width > 0f && it.height > 0f }
+                hole = place.boundsOnScreen().translate(-page.boundsOnScreen().topLeft).takeIf { it.width > 0f && it.height > 0f }
             }
             now = withFrameNanos { it }
         }
@@ -304,7 +301,7 @@ private fun SpotTour(steps: List<String>, index: Int, language: String, name: St
                     }
                 ) { (_, id) ->
                     Column(
-                        Modifier.fillMaxWidth().padding(vertical = 16.dp).heightIn(max = 320.dp).verticalScroll(rememberScrollState()).semantics { liveRegion = LiveRegionMode.Polite },
+                        Modifier.fillMaxWidth().padding(vertical = 16.dp).heightIn(max = 320.dp).bounces().verticalScroll(rememberScrollState()).semantics { liveRegion = LiveRegionMode.Polite },
                         verticalArrangement = Arrangement.spacedBy(4.dp)
                     ) {
                         Text(personal(t("tour_$id"), name), style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold), modifier = Modifier.testTag("tour_title"))

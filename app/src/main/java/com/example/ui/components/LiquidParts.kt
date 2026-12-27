@@ -248,9 +248,9 @@ fun LiquidText(text: String, style: TextStyle, modifier: Modifier = Modifier, co
     )
 }
 
-/** A tank of water with rolling waves, [level] full. The words on it change their colour where they are under water. */
+/** A tank of water with rolling waves, [level] full. While it [isFilling], drops fall in from above. The words on it change their colour where they are under water. */
 @Composable
-fun WaterTank(level: Float, isMoving: Boolean, corner: Dp, modifier: Modifier = Modifier, words: @Composable (ink: Color, isCopy: Boolean) -> Unit) {
+fun WaterTank(level: Float, isMoving: Boolean, corner: Dp, modifier: Modifier = Modifier, isFilling: Boolean = false, words: @Composable (ink: Color, isCopy: Boolean) -> Unit) {
     val isDark = isDarkSurface
     val deep = brandFill
     val view = LocalView.current
@@ -296,6 +296,19 @@ fun WaterTank(level: Float, isMoving: Boolean, corner: Dp, modifier: Modifier = 
             val tank = body(size, corner.toPx())
             drawPath(tank, glass)
             clipPath(tank) {
+                if (isFilling && isMoving) for (i in 0 until 3) {
+                    val fall = (time * 0.75f + i * 0.37f) % 1f
+                    val x = size.width * (0.18f + 0.32f * i)
+                    val y = fall * fall * (size.height * (1f - height) + 10.dp.toPx())
+                    val r = (3.2f + i % 2).dp.toPx()
+                    drawPath(Path().apply {
+                        moveTo(x, y - r * 2.6f)
+                        cubicTo(x + r * 0.4f, y - r * 1.4f, x + r, y - r * 0.6f, x + r, y)
+                        cubicTo(x + r, y + r * 1.3f, x - r, y + r * 1.3f, x - r, y)
+                        cubicTo(x - r, y - r * 0.6f, x - r * 0.4f, y - r * 1.4f, x, y - r * 2.6f)
+                        close()
+                    }, deep)
+                }
                 drawPath(surface(size, density, 2.1f), deep.copy(alpha = 0.32f))
                 val front = surface(size, density, 0f)
                 val top = size.height * (1f - height)

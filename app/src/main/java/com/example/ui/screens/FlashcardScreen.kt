@@ -1,5 +1,7 @@
 package com.example.ui.screens
 
+import com.example.ui.components.bounces
+import com.example.ui.components.WaterList
 import com.example.ui.components.liquidPath
 import com.example.ui.components.foam
 import com.example.ui.components.watercolour
@@ -62,7 +64,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -144,7 +145,7 @@ private fun FlashcardSubjects(subjects: List<StudySubject>, viewModel: StudyView
         when {
             subjects.isEmpty() && isLoading -> ListSkeleton(rows = 6, modifier = Modifier.padding(16.dp))
             subjects.isEmpty() -> EmptyStudyPage(t("cards_empty"), Icons.Default.Layers, action = t("browse_courses"), onAction = ::goHome)
-            else -> LazyColumn(contentPadding = PaddingValues(vertical = 8.dp)) {
+            else -> WaterList(contentPadding = PaddingValues(vertical = 8.dp)) {
                 items(subjects.sortedBy(viewModel::isSubjectLocked), key = { it.id }) { subject ->
                     val isEmpty = withCards?.let { subject.id !in it } ?: false
                     val locked = viewModel.isSubjectLocked(subject)
@@ -380,7 +381,7 @@ private fun Side(label: String, labelColor: Color, card: Flashcard, gradeLabel: 
             if (card.gradeLevel.startsWith("Grade")) Text(gradeLabel, style = MaterialTheme.typography.titleSmall, color = mutedText)
         }
         Box(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.CenterStart) {
-            Box(Modifier.verticalScroll(rememberScrollState()).padding(vertical = 16.dp)) { words() }
+            Box(Modifier.bounces().verticalScroll(rememberScrollState()).padding(vertical = 16.dp)) { words() }
         }
         if (tapLabel != null) Text(tapLabel, style = MaterialTheme.typography.bodyMedium, color = mutedText)
     }

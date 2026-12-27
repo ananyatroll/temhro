@@ -37,7 +37,6 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.selection.SelectionContainer
@@ -347,7 +346,7 @@ internal fun Paged(page: Int, count: Int, showsButtons: Boolean, t: (String) -> 
 @Composable
 private fun Start(context: Context, t: (String) -> String, onPick: () -> Unit, onRecent: (String) -> Unit) {
     val before = remember { recents(context) }
-    LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+    WaterList(Modifier.fillMaxSize(), contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         item { Text(t("doc_hint"), style = MaterialTheme.typography.bodyLarge, color = mutedText, modifier = Modifier.padding(bottom = 8.dp)) }
         item { PrimaryButton(t("doc_open"), Icons.Default.FileOpen, "doc_open", Modifier.fillMaxWidth(), isMain = true, onClick = onPick) }
         if (before.isNotEmpty()) item { SectionHeading(t("doc_recent"), Modifier.padding(top = 16.dp)) }
@@ -369,7 +368,7 @@ private fun Words(document: Document, file: File, letters: Float, t: (String) ->
         else document.blocks.fold(mutableListOf<MutableList<Block>>()) { all, block -> all.also { if (block is Block.Page) all.add(mutableListOf()); all.last().add(block) } }
     }
     SelectionContainer {
-        LazyColumn(Modifier.fillMaxSize().testTag("doc_words"), contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 48.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        WaterList(Modifier.fillMaxSize().testTag("doc_words"), contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 48.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             if (slides.isEmpty()) itemsIndexed(document.blocks) { _, block -> Piece(block, file, letters, t) }
             else itemsIndexed(slides) { _, slide ->
                 StudyCard { Column(verticalArrangement = Arrangement.spacedBy(8.dp)) { slide.forEach { Piece(it, file, letters, t) } } }
@@ -465,7 +464,7 @@ private fun Sheets(document: Document, letters: Float, t: (String) -> String) {
         val wide = Modifier.width((widths.sum() * letters).dp)
         Cells(listOf("") + List(widths.size - 1, ::columnName), widths, letters, isHead = true)
         HorizontalDivider(wide)
-        LazyColumn(wide.weight(1f), contentPadding = PaddingValues(bottom = 48.dp)) {
+        WaterList(wide.weight(1f), contentPadding = PaddingValues(bottom = 48.dp)) {
             itemsIndexed(sheet.rows) { i, row ->
                 Cells(listOf("${i + 1}") + row, widths, letters)
                 HorizontalDivider()

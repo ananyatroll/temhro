@@ -5,6 +5,7 @@ import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.view.View
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Edit
@@ -41,6 +42,7 @@ import com.example.ui.components.MenuAction
 import com.example.ui.components.PopupCard
 import com.example.ui.components.PrimaryButton
 import com.example.ui.components.QuietButton
+import com.example.ui.components.TappedCard
 import com.example.ui.components.closing
 import com.example.ui.components.needsCalculator
 import com.example.ui.components.pourPath
@@ -143,6 +145,22 @@ class LiquidMotionTest {
         rule.waitForIdle()
         assertEquals(1, edits)
         assertFalse(isOpen)
+    }
+
+    @Test
+    fun `what a menu opens comes out of the button of the menu`() {
+        var isOpen by mutableStateOf(false)
+        var from: Rect? = null
+        rule.setContent { MyApplicationTheme { Column {
+            Box(Modifier.size(80.dp))
+            Box { PrimaryButton("More", null, "more") { isOpen = true }; ContextMenu(isOpen, { isOpen = false }, listOf(MenuAction(Icons.Default.Edit, "Edit", "edit") { from = TappedCard.recent() })) }
+        } } }
+        val button = rule.onNodeWithTag("more").fetchSemanticsNode().boundsInRoot
+        rule.onNodeWithTag("more").performClick()
+        assertTrue(TappedCard.bounds!!.contains(button.center))
+        rule.onNodeWithTag("edit").performClick()
+        rule.waitForIdle()
+        assertTrue(from!!.contains(button.center))
     }
 
     @Test

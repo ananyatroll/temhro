@@ -103,7 +103,7 @@ fun MathScreen(viewModel: StudyViewModel, onBack: () -> Unit) {
     val lang by viewModel.currentLanguage.collectAsState()
     Column(Modifier.fillMaxSize().studyPage().testTag("math_screen")) {
         TopBar(TranslationManager.get("tool_calculator", lang), onBack, TranslationManager.get("btn_back", lang))
-        Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp).widthIn(max = 560.dp).align(Alignment.CenterHorizontally)) { MathTools(lang) }
+        Column(Modifier.fillMaxSize().bounces().verticalScroll(rememberScrollState()).padding(16.dp).widthIn(max = 560.dp).align(Alignment.CenterHorizontally)) { MathTools(lang) }
     }
 }
 
@@ -186,7 +186,7 @@ private fun Calculator(t: (String) -> String) {
         StudyCard {
             val scroll = rememberScrollState()
             LaunchedEffect(scroll) { snapshotFlow { scroll.maxValue }.collect { scroll.scrollTo(it) } }
-            Row(Modifier.fillMaxWidth().horizontalScroll(scroll, reverseScrolling = false), horizontalArrangement = Arrangement.End) {
+            Row(Modifier.fillMaxWidth().bounces(false).horizontalScroll(scroll, reverseScrolling = false), horizontalArrangement = Arrangement.End) {
                 LiquidText(typed.ifEmpty { "0" }, MaterialTheme.typography.titleLarge.tabular, color = mutedText, modifier = Modifier.testTag("calc_typed"))
             }
             val shown = when {
@@ -195,7 +195,7 @@ private fun Calculator(t: (String) -> String) {
                 !result.isFinite() -> t("calc_no_answer")
                 else -> "= " + numberText(result)
             }
-            Row(Modifier.fillMaxWidth().heightIn(min = 40.dp).horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.End, verticalAlignment = Alignment.CenterVertically) {
+            Row(Modifier.fillMaxWidth().heightIn(min = 40.dp).bounces(false).horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.End, verticalAlignment = Alignment.CenterVertically) {
                 LiquidText(
                     shown, MaterialTheme.typography.displayLarge.tabular, color = if (isDone) accentText else MaterialTheme.colorScheme.onSurface,
                     modifier = Modifier.testTag("calc_result").semantics { if (isDone) liveRegion = LiveRegionMode.Polite }
@@ -324,7 +324,7 @@ private fun Graph(t: (String) -> String) {
             }
         }
         // Signs that are hard to find on a phone keyboard
-        Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        Row(Modifier.fillMaxWidth().bounces(false).horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             listOf("x", "^", "(", ")", "√(", "sin(", "cos(", "tan(", "ln(", "π", "/").forEach { sign ->
                 MathKey(sign, sign, Modifier.widthIn(min = 48.dp)) {
                     val cursor = cursors[active]

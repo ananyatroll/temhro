@@ -1,5 +1,6 @@
 package com.example.ui.screens
 
+import com.example.ui.components.bounces
 import androidx.compose.animation.fadeOut
 import com.example.ui.components.TakingTurns
 import com.example.ui.components.closing
@@ -341,7 +342,7 @@ fun QuestionsArena(
                 if (isRevealed && !wasRevealed) withTimeoutOrNull(600L) { snapshotFlow { scroll.maxValue }.collectLatest { scroll.animateScrollTo(it) } }
             }
             Column(
-                Modifier.fillMaxSize().verticalScroll(scroll).padding(16.dp),
+                Modifier.fillMaxSize().bounces().verticalScroll(scroll).padding(16.dp),
                 verticalArrangement = Arrangement.spacedBy(8.dp)
             ) {
                 Text(

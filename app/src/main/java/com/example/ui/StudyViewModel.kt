@@ -1417,6 +1417,15 @@ class StudyViewModel(application: Application) : AndroidViewModel(application) {
         }
     }
 
+    /** Takes the book off the phone. The saved pages stay marked for when it is downloaded again. */
+    fun deleteBook(book: TextbookEdition) {
+        if (bookDownload.value?.book == book) return
+        viewModelScope.launch {
+            withContext(Dispatchers.IO) { bookFile(book).delete(); partOfBook(bookFile(book)).delete() }
+            booksChanged.value += 1
+        }
+    }
+
     fun pauseBookDownload() {
         bookDownload.value = bookDownload.value?.copy(isPaused = true) ?: return
         bookJob?.cancel()

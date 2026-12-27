@@ -5,7 +5,6 @@ import com.example.ui.components.SectionHeading
 import com.example.ui.components.ListRow
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.SearchOff
@@ -48,7 +47,7 @@ fun DepartmentSelectionScreen(viewModel: StudyViewModel) {
 
     Column(Modifier.fillMaxSize().studyPage()) {
         TopBar(t("dept_select_title"), ::goBack, t("btn_back"))
-        LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(vertical = 8.dp)) {
+        WaterList(Modifier.fillMaxSize(), contentPadding = PaddingValues(vertical = 8.dp)) {
             item { SearchBar(search, { search = it }, t("search_departments"), t("search_departments_example"), t("btn_clear_search"), "department_search", Modifier.padding(horizontal = 16.dp)) }
             if (shown.isEmpty()) item { EmptyStudyPage(t("department_not_found"), Icons.Default.SearchOff, action = t("btn_clear_search")) { search = "" } }
             shown.forEach { (faculty, departments) ->

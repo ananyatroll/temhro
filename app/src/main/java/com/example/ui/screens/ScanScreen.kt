@@ -26,7 +26,6 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectDragGestures
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
@@ -40,7 +39,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.PathFillType
@@ -257,7 +255,7 @@ private fun NameDialog(title: String, start: String, t: Words, onDismiss: () -> 
 private fun StartPage(t: Words, onSheet: () -> Unit, onCard: () -> Unit, onOpen: (File) -> Unit) {
     val context = LocalContext.current
     val before = remember { Scans.all(context) }
-    LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+    WaterList(Modifier.fillMaxSize(), contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         item { Text(t("scan_hint"), style = MaterialTheme.typography.bodyLarge, color = mutedText, modifier = Modifier.padding(bottom = 8.dp)) }
         item { PrimaryButton(t("scan_sheet"), Icons.Default.DocumentScanner, "scan_sheet", Modifier.fillMaxWidth().tourSpot("scan_sheet"), isMain = true, onClick = onSheet) }
         item { OutlineButton(t("scan_card"), Icons.Default.Badge, "scan_card", Modifier.fillMaxWidth().tourSpot("scan_card"), onClick = onCard) }

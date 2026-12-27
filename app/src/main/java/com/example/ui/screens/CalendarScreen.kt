@@ -14,7 +14,6 @@ import com.example.ui.components.Labelled
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.shape.CircleShape
@@ -101,7 +100,7 @@ fun AcademicCalendarScreen(viewModel: StudyViewModel, onBack: () -> Unit) {
         } else {
             val dayEvents = events.filter { it.dateEpochDay == chosenDay }.sortedBy { it.timeString }
             val coming = events.filter { it.dateEpochDay > maxOf(chosenDay, today.toEpochDay() - 1) && kindOf(it) != STUDY }.take(5)
-            LazyColumn(contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            WaterList(contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 item {
                     MonthCard(YearMonth.from(LocalDate.ofEpochDay(monthStart)), chosenDay, events, locale, ::t, onMonth = { monthStart = it.atDay(1).toEpochDay() }) { chosenDay = it }
                 }
@@ -261,7 +260,7 @@ private fun WeekPlan(
     val time = remember { DateTimeFormatter.ofPattern("HH:mm", Locale.US) }
     fun activity(block: com.example.ui.tools.planner.StudyBlock) = t("activity_${block.activity}")
 
-    LazyColumn(contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(16.dp), modifier = Modifier.testTag("week_plan")) {
+    WaterList(contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(16.dp), modifier = Modifier.testTag("week_plan")) {
         item {
             StudyCard {
                 Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {

@@ -1,5 +1,6 @@
 package com.example.ui.screens
 
+import com.example.ui.components.bounces
 import com.example.ui.components.WaterButton
 import androidx.compose.ui.input.pointer.PointerEventType
 import androidx.compose.ui.input.pointer.PointerEventPass
@@ -185,7 +186,7 @@ fun NotesReader(
         }) { (_, note) -> // every note starts at the top
             val density = LocalDensity.current
             CompositionLocalProvider(LocalDensity provides Density(density.density, density.fontScale * textScale)) {
-                Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 16.dp)) {
+                Column(Modifier.fillMaxSize().bounces().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 16.dp)) {
                     if (note.unitLabel.isNotEmpty()) Text(note.unitLabel, style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold), color = paper.muted)
                     Text(
                         note.title,

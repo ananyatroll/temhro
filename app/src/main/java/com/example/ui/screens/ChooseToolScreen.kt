@@ -7,7 +7,6 @@ import androidx.compose.ui.semantics.heading
 import com.example.ui.components.LocalThemeWave
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.*
@@ -80,7 +79,7 @@ fun ChooseToolScreen(viewModel: StudyViewModel) {
     val now = recommendedPackageFor(classLevel)
     val first = now?.takeIf { id -> packages.any { it.first == id } } ?: packages.map { it.first }.let { ids -> ids.firstOrNull(::isBought) ?: if (now == "coc") "freshman" else ids.first() }
 
-    LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
+    WaterList(Modifier.fillMaxSize(), contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
         item {
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 Column(Modifier.weight(1f)) {

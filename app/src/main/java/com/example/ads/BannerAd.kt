@@ -41,7 +41,7 @@ import kotlinx.coroutines.delay
 
 /** The strip at the bottom of the app. It takes no room until there is an ad in it. */
 @Composable
-fun BannerAd(isVisible: Boolean, modifier: Modifier = Modifier) {
+fun BannerAd(isVisible: Boolean, holdsRoom: Boolean = false, modifier: Modifier = Modifier) {
     val isReady by AdManager.isReady.collectAsState()
     if (!isReady) return
     BoxWithConstraints(modifier.fillMaxWidth()) {
@@ -90,7 +90,7 @@ fun BannerAd(isVisible: Boolean, modifier: Modifier = Modifier) {
         }
         DisposableEffect(ad) { onDispose { ad.destroy() } }
 
-        BannerStrip(isVisible && isLoaded, size.height) { key(ad) { AndroidView({ ad }) } }
+        BannerStrip((isVisible || holdsRoom) && isLoaded, size.height) { key(ad) { AndroidView({ ad }) } }
     }
 }
 

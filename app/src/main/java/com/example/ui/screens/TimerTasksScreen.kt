@@ -4,7 +4,6 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.contentDescription
 import com.example.ui.components.Labelled
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.*
@@ -79,7 +78,7 @@ fun StudyTimerScreen(viewModel: StudyViewModel, onBack: () -> Unit) {
         StepSlider(showsTasks, { if (it) 1 else 0 }) { onTasks -> if (onTasks) {
             TaskList(tasks, viewModel, ::t) { addsTask = true }
         } else {
-            LazyColumn(contentPadding = PaddingValues(bottom = 24.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
+            WaterList(contentPadding = PaddingValues(bottom = 24.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
                 item { TimerCard(viewModel, subjects, ::t) }
                 item {
                     StudyCard(Modifier.padding(horizontal = 16.dp)) {
@@ -135,7 +134,7 @@ private fun TimerCard(viewModel: StudyViewModel, subjects: List<String>, t: (Str
 @Composable
 private fun TaskList(tasks: List<StudyTask>, viewModel: StudyViewModel, t: (String) -> String, onAdd: () -> Unit) {
     val today = LocalDate.now().toEpochDay()
-    LazyColumn(contentPadding = PaddingValues(start = 16.dp, end = 16.dp, bottom = 24.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+    WaterList(contentPadding = PaddingValues(start = 16.dp, end = 16.dp, bottom = 24.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         if (tasks.isNotEmpty()) item { PrimaryButton(t("task_add"), Icons.Default.Add, "task_add", Modifier.fillMaxWidth(), onClick = onAdd) }
         if (tasks.isEmpty()) item { EmptyStudyPage(t("tasks_empty"), Icons.Default.Checklist, action = t("task_add"), onAction = onAdd) }
         items(tasks, key = { it.id }) { task ->

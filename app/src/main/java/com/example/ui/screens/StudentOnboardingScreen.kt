@@ -1,5 +1,6 @@
 package com.example.ui.screens
 
+import com.example.ui.components.bounces
 import com.example.ui.components.LiquidBar
 import com.example.ui.components.TakingTurns
 import com.example.ui.components.StepSlider
@@ -19,8 +20,6 @@ import com.example.ui.components.OutlineButton
 import com.example.ui.theme.ControlShape
 import android.content.ActivityNotFoundException
 import androidx.activity.compose.BackHandler
-import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -55,7 +54,6 @@ import androidx.compose.material.icons.filled.WorkspacePremium
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.CheckboxDefaults
 import androidx.compose.material3.Icon
-import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -73,7 +71,6 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalFocusManager
@@ -189,7 +186,7 @@ fun StudentOnboardingScreen(viewModel: StudyViewModel) {
             WelcomeProgress(stepIndex, steps.size, t(if (stepIndex > 0) "btn_previous_question" else "btn_back"), if (stepIndex > 0) ::goBack else if (isVisitor) viewModel::leaveOnboarding else null)
 
             StepSlider(stepIndex, { it }, Modifier.weight(1f).fillMaxWidth()) { shownIndex ->
-                Column(modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(vertical = 16.dp)) {
+                Column(modifier = Modifier.fillMaxSize().bounces().verticalScroll(rememberScrollState()).padding(vertical = 16.dp)) {
                     when (WelcomeStep.valueOf(steps[shownIndex])) {
                         WelcomeStep.Language -> LanguageStep(currentLang, ::t) { viewModel.setLanguage(it) }
                         WelcomeStep.Name -> NameStep(name, ::t, onChange = { name = it }, onDone = ::goOn)

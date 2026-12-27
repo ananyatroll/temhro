@@ -4,6 +4,7 @@ import kotlin.concurrent.thread
 import android.content.res.Resources
 import android.graphics.Bitmap
 import android.graphics.BitmapShader
+import android.graphics.LinearGradient
 import android.graphics.Shader
 import android.graphics.Canvas
 import android.graphics.Paint
@@ -97,13 +98,61 @@ private fun paint(width: Int, height: Int, isDark: Boolean): Bitmap {
     return bitmap
 }
 
-/** The same picture with round corners, for a widget on the home screen of the phone. */
-fun widgetBackdrop(width: Int, height: Int, isDark: Boolean, corner: Float): Bitmap {
+/** A pane of glass with water in it, for a widget on the home screen of the phone. The water is as high as [share], and [isWarm] water belongs to the streak. */
+fun widgetBackdrop(width: Int, height: Int, isDark: Boolean, corner: Float, share: Float = 0f, isWarm: Boolean = false): Bitmap {
     val scale = (600f / maxOf(width, height)).coerceAtMost(1f) // the phone limits how much a widget may hold
     val picture = paint((width * scale).roundToInt(), (height * scale).roundToInt(), isDark)
+    val wide = picture.width.toFloat()
+    val high = picture.height.toFloat()
+    val unit = minOf(wide, high)
+    val canvas = Canvas(picture)
+    val paint = Paint(Paint.ANTI_ALIAS_FLAG)
+    // The words stand on it in the ink of the page, so the water stays light in the light and deep in the dark
+    canvas.drawColor(if (isDark) 0x260B1120 else 0x59FFFFFF)
+    if (share > 0f) {
+        val deep = when { isWarm -> if (isDark) 0xFF4A2C0A else 0xFFFBD38D; else -> if (isDark) 0xFF0B4A3C else 0xFF9ADFC4 }.toInt()
+        val shallow = when { isWarm -> if (isDark) 0xFF5C380F else 0xFFFDE5B8; else -> if (isDark) 0xFF0F5747 else 0xFFC3EEDD }.toInt()
+        val line = high * (1f - share.coerceIn(0f, 1f) * 0.88f)
+        fun water(shift: Float, up: Float) = Path().apply {
+            moveTo(0f, high)
+            for (i in 0..60) { val x = i / 60f; lineTo(wide * x, line - up + unit * 0.03f * (sin(x * 7f + shift) + 0.4f * sin(x * 13f - shift))) }
+            lineTo(wide, high)
+            close()
+        }
+        paint.color = deep
+        paint.alpha = 110
+        canvas.drawPath(water(3.4f, unit * 0.02f), paint)
+        paint.alpha = 255
+        paint.shader = LinearGradient(0f, line, 0f, high, shallow, deep, Shader.TileMode.CLAMP)
+        val front = water(0.6f, 0f)
+        canvas.drawPath(front, paint)
+        paint.shader = null
+        paint.style = Paint.Style.STROKE
+        paint.strokeWidth = unit / 110f
+        paint.color = if (isDark) 0x66FFFFFF else 0xD9FFFFFF.toInt()
+        canvas.drawPath(front, paint)
+        paint.style = Paint.Style.FILL
+        for ((x, y, r) in listOf(Triple(0.12f, 0.35f, 0.022f), Triple(0.2f, 0.75f, 0.034f), Triple(0.83f, 0.3f, 0.03f), Triple(0.91f, 0.62f, 0.018f), Triple(0.7f, 0.86f, 0.024f))) {
+            paint.color = if (isDark) 0x24FFFFFF else 0x8CFFFFFF.toInt()
+            canvas.drawCircle(wide * x, line + (high - line) * y, unit * r, paint)
+        }
+    }
+    paint.color = 0xFF000000.toInt() // what was drawn before must not make the glass thin
+    paint.shader = LinearGradient(0f, 0f, 0f, high * 0.4f, if (isDark) 0x1FFFFFFF else 0x73FFFFFF, 0x00FFFFFF, Shader.TileMode.CLAMP)
+    canvas.drawRect(0f, 0f, wide, high * 0.4f, paint)
+
     val round = Bitmap.createBitmap(picture.width, picture.height, Bitmap.Config.ARGB_8888)
-    val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply { shader = BitmapShader(picture, Shader.TileMode.CLAMP, Shader.TileMode.CLAMP) }
-    Canvas(round).drawRoundRect(0f, 0f, round.width.toFloat(), round.height.toFloat(), corner * scale, corner * scale, paint)
+    val edge = Canvas(round)
+    paint.shader = BitmapShader(picture, Shader.TileMode.CLAMP, Shader.TileMode.CLAMP)
+    edge.drawRoundRect(0f, 0f, wide, high, corner * scale, corner * scale, paint)
+    // The light along the edge of glass
+    val rim = unit / 70f
+    val bright = if (isDark) 0x8CFFFFFF.toInt() else 0xFFFFFFFF.toInt()
+    val faint = if (isDark) 0x1AFFFFFF else 0x5994A3B8
+    paint.style = Paint.Style.STROKE
+    paint.strokeWidth = rim
+    paint.shader = LinearGradient(0f, 0f, wide, high, intArrayOf(bright, faint, faint, bright), floatArrayOf(0f, 0.3f, 0.7f, 1f), Shader.TileMode.CLAMP)
+    edge.drawRoundRect(rim / 2, rim / 2, wide - rim / 2, high - rim / 2, corner * scale - rim / 2, corner * scale - rim / 2, paint)
     return round
 }
 

@@ -10,13 +10,8 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.geometry.Offset
 import com.example.ui.StudyViewModel
 import kotlinx.coroutines.delay
-
-/** Where the colours of the tour roll out from, because no finger touched the screen. */
-internal var tourWaveStart: Offset? = null
-    private set
 
 /**
  * While the tour is at [id], the page shows by itself what the thing does. The student may go on at any moment, which stops
@@ -28,12 +23,7 @@ fun TourPlay(stop: String?, id: String, steps: suspend () -> Unit) {
     LaunchedEffect(stop == id) {
         if (stop != id) return@LaunchedEffect
         delay(1_000) // the light and the words come first
-        try {
-            tourWaveStart = spotBounds(id)?.center
-            show()
-        } finally {
-            tourWaveStart = null
-        }
+        show()
     }
 }
 

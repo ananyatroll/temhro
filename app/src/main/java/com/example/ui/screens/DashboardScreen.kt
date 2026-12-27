@@ -36,7 +36,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
-import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.*
@@ -46,7 +45,6 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.geometry.Rect
-import androidx.compose.ui.layout.boundsInWindow
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
@@ -185,7 +183,7 @@ fun DashboardScreen(viewModel: StudyViewModel) {
 
     LazyVerticalGrid(
         columns = GridCells.Adaptive(minSize = 136.dp * LocalDensity.current.fontScale.coerceIn(1f, 1.6f)),
-        modifier = Modifier.fillMaxSize().testTag("home_page"),
+        modifier = Modifier.fillMaxSize().bounces().testTag("home_page"),
         contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 24.dp),
         horizontalArrangement = Arrangement.spacedBy(8.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp)
@@ -364,7 +362,7 @@ private fun SubjectHexCard(course: StudySubject, howFar: Float, isLocked: Boolea
     GlassCard(
         source = source, border = if (isDone) BorderStroke(1.5.dp, EmeraldPrimary) else null,
         // Large text needs a taller card, and all cards in a row need the same height
-        modifier = modifier.fillMaxWidth().height(144.dp * LocalDensity.current.fontScale.coerceIn(1f, 1.6f)).onGloballyPositioned { place[0] = it.boundsInWindow() }.focusRing(CardShape)
+        modifier = modifier.fillMaxWidth().height(144.dp * LocalDensity.current.fontScale.coerceIn(1f, 1.6f)).onGloballyPositioned { place[0] = it.boundsOnScreen() }.focusRing(CardShape)
             .tapOrHold(t("more_actions"), source = source, onHold = { if (isLocked) tap() else holds = true }, onTap = ::tap).testTag("subject_card_${course.icon}")
     ) {
         Box {

@@ -3,7 +3,6 @@ package com.example.ui.screens
 import com.example.ui.components.Labelled
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.*
@@ -12,7 +11,6 @@ import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -61,7 +59,7 @@ fun GradePlannerScreen(viewModel: StudyViewModel, onBack: () -> Unit) {
             EmptyStudyPage(t("grades_empty"), Icons.Default.Calculate, action = t("course_add")) { addsCourse = true }
         } else {
             val grades = GradeCalculator.analyze(course, assessments)
-            LazyColumn(contentPadding = PaddingValues(vertical = 16.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
+            WaterList(contentPadding = PaddingValues(vertical = 16.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
                 item {
                     ChipRow {
                         courses.forEach { c -> ChoiceChip(c.courseName, c.id == course.id, "course_${c.courseName}") { chosenId = c.id } }

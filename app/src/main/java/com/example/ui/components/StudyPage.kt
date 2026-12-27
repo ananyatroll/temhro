@@ -7,7 +7,6 @@ import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.ArrowDropDown
-import androidx.compose.ui.layout.boundsInWindow
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.foundation.border
 import androidx.compose.ui.geometry.Rect
@@ -15,7 +14,6 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.saveable.rememberSaveable
 import com.example.ui.theme.accentText
-import androidx.compose.animation.core.spring
 import com.example.ui.theme.EmeraldPrimary
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.ui.draw.drawWithContent
@@ -68,7 +66,6 @@ import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.Icon
-import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -81,7 +78,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
@@ -165,7 +161,7 @@ fun UnderlineTabs(tabs: List<Pair<String, String>>, chosen: Int, modifier: Modif
         launch { right.animateTo(goal.endInclusive, if (goal.endInclusive > right.value) frontSpring else backSpring) }
     }
     Row(
-        modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).drawBehind {
+        modifier.fillMaxWidth().bounces(false).horizontalScroll(rememberScrollState()).drawBehind {
             val y = size.height - 6.dp.toPx()
             val wide = places[chosen]?.let { it.endInclusive - it.start } ?: return@drawBehind
             val thick = 2.dp.toPx()
@@ -199,7 +195,7 @@ class Crumb(val label: String, val onClick: () -> Unit)
 @Composable
 private fun Breadcrumbs(crumbs: List<Crumb>, color: Color, modifier: Modifier) {
     // When not everything fits, the end is what tells where the student is
-    Row(modifier.horizontalScroll(rememberScrollState(Int.MAX_VALUE)), verticalAlignment = Alignment.CenterVertically) {
+    Row(modifier.bounces(false).horizontalScroll(rememberScrollState(Int.MAX_VALUE)), verticalAlignment = Alignment.CenterVertically) {
         crumbs.forEachIndexed { index, crumb ->
             if (index > 0) Icon(Icons.Default.ChevronRight, contentDescription = null, tint = color, modifier = Modifier.size(16.dp))
             val source = remember { MutableInteractionSource() }
@@ -221,7 +217,7 @@ fun StudyCard(modifier: Modifier = Modifier, borderColor: Color? = null, content
 fun ChipRow(modifier: Modifier = Modifier, content: @Composable RowScope.() -> Unit) {
     TakingTurns {
         Row(
-            modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = if (LocalOnSurface.current) 0.dp else 16.dp).selectableGroup(), // a card has its own edge
+            modifier.fillMaxWidth().bounces(false).horizontalScroll(rememberScrollState()).padding(horizontal = if (LocalOnSurface.current) 0.dp else 16.dp).selectableGroup(), // a card has its own edge
             horizontalArrangement = Arrangement.spacedBy(8.dp),
             content = content
         )
@@ -271,7 +267,7 @@ fun Picker(title: String, options: List<PickerOption>, chosen: String, tag: Stri
     val source = remember { MutableInteractionSource() }
     Row(
         modifier.focusRing(LabelShape).clickable(source, null, role = Role.DropdownList, onClickLabel = title) { isOpen = true }
-            .onGloballyPositioned { place = it.boundsInWindow() }
+            .onGloballyPositioned { place = it.boundsOnScreen() }
             .heightIn(min = 48.dp).padding(vertical = 4.dp)
             .water(source, controlColor, controlLine, LabelShape, light = 1f).padding(start = 12.dp, end = 4.dp).testTag(tag),
         verticalAlignment = Alignment.CenterVertically

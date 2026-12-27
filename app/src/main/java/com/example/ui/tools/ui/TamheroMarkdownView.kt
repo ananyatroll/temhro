@@ -1,5 +1,6 @@
 package com.example.ui.tools.ui
 
+import com.example.ui.components.bounces
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -246,7 +247,7 @@ private fun MarkdownTable(table: MarkdownBlock.Table, isDark: Boolean, baseColor
         shape = LabelShape, color = if (isDark) CardBgDark else Color.White, border = BorderStroke(1.dp, line),
         modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp)
     ) {
-        Column(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState())) {
+        Column(Modifier.fillMaxWidth().bounces(false).horizontalScroll(rememberScrollState())) {
             val whole = Modifier.width(widths.fold(16.dp) { all, width -> all + width })
             if (table.headers.any { it.isNotEmpty() }) {
                 Cells(table.headers, true, if (isDark) PopupBgDark else PageBgLight)

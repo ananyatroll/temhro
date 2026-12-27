@@ -1,5 +1,6 @@
 package com.example
 
+import androidx.compose.ui.geometry.Offset
 import android.app.Application
 import android.content.ClipData
 import android.content.ClipboardManager
@@ -18,6 +19,8 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.performTextInput
+import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.test.swipe
 import androidx.test.core.app.ApplicationProvider
 import androidx.compose.runtime.collectAsState
 import com.example.data.AppDatabase
@@ -403,6 +406,32 @@ class PackagePagesTest {
     tap("book_stop")
     assertEquals(null, viewModel.bookDownload.value)
     rule.onNodeWithTag("book_open").assertExists()
+  }
+
+  @Test
+  fun aBookCanBeDeletedAndASwipeBringsTheNextGrade() {
+    val viewModel = viewModel("euee_natural")
+    val subject = StudySubject("biology", "Biology", "biology", "euee_natural")
+    val books = com.example.ui.screens.OfficialTextbookRegistry.booksFor(subject)
+    assertEquals(listOf("Grade 12", "Grade 11", "Grade 10", "Grade 9"), books.map { it.grade })
+    val file = java.io.File(java.io.File(app.filesDir, "official_textbooks").apply { mkdirs() }, books[1].fileName).apply { writeText("%PDF-") }
+    rule.setContent { MyApplicationTheme { com.example.ui.screens.OfficialTextbookScreen(subject, {}, viewModel) } }
+    fun turn(x: Float) { rule.onNodeWithTag("book_page").performTouchInput { swipe(Offset(width / 2 - x / 2, height * 0.8f), Offset(width / 2 + x / 2, height * 0.8f), 120) }; rule.waitForIdle() }
+    val start = books.indexOfFirst { runCatching { rule.onNodeWithText(it.title).assertExists() }.isSuccess }
+    turn(-600f)
+    rule.onNodeWithText(books[(start + 1) % 4].title).assertExists()
+    turn(600f); turn(600f)
+    rule.onNodeWithText(books[(start + 3) % 4].title).assertExists()
+    tap("book_Grade 11")
+    tap("book_delete")
+    rule.onNodeWithText("Keep it").performClick()
+    rule.waitForIdle()
+    assertTrue(file.exists())
+    tap("book_delete")
+    rule.onNodeWithText("Delete").performClick()
+    rule.waitFor(5_000) { !file.exists() }
+    rule.waitFor(5_000) { runCatching { rule.onNodeWithTag("book_delete").assertDoesNotExist() }.isSuccess }
+    rule.onNodeWithText("Download the book").assertExists()
   }
 
   private fun showDialog(viewModel: StudyViewModel, packageId: String) =

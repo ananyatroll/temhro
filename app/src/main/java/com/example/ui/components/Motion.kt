@@ -1,7 +1,7 @@
 package com.example.ui.components
 
+import androidx.compose.ui.layout.positionOnScreen
 import com.example.ui.theme.CONTROL_CORNER
-import androidx.compose.ui.layout.positionInWindow
 import androidx.compose.ui.layout.onPlaced
 import androidx.compose.ui.graphics.drawscope.clipPath
 import androidx.compose.ui.geometry.Offset
@@ -63,7 +63,7 @@ fun Modifier.pageEnters(): Modifier {
     val button = remember { lastPageOpened = SystemClock.uptimeMillis(); TappedCard.recent() }
     var place by remember { mutableStateOf(Offset.Zero) }
     LaunchedEffect(Unit) { shown.animateTo(1f, tween(560, easing = FastOutSlowInEasing)) }
-    return onPlaced { if (shown.value < 1f) place = it.positionInWindow() }.drawWithContent {
+    return onPlaced { if (shown.value < 1f) place = it.positionOnScreen() }.drawWithContent {
         val come = shown.value
         if (come >= 1f) { drawContent(); return@drawWithContent }
         if (come <= 0f) return@drawWithContent

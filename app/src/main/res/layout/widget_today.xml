@@ -23,7 +23,7 @@
         </LinearLayout>
 
         <LinearLayout android:id="@+id/widget_days" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="6dp"
-            android:layout_marginBottom="4dp" android:orientation="horizontal" />
+            android:layout_marginBottom="4dp" android:background="@drawable/widget_glass" android:orientation="horizontal" android:paddingTop="4dp" android:paddingBottom="4dp" />
 
         <TextView android:id="@+id/widget_note" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="2dp" android:drawableLeft="@drawable/widget_done" android:drawablePadding="8dp" android:gravity="center_vertical" android:text="@string/widget_note"
             android:ellipsize="end" android:maxLines="1" android:textColor="#0F172A" android:textSize="14sp" />

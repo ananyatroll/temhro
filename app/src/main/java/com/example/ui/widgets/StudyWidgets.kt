@@ -1,5 +1,6 @@
 package com.example.ui.widgets
 
+import android.app.AlarmManager
 import android.app.PendingIntent
 import android.appwidget.AppWidgetManager
 import android.appwidget.AppWidgetProvider
@@ -63,6 +64,7 @@ class TimerWidget : AppWidgetProvider() {
                 if (!timer.isStarted) TimerStore.write(context, FocusTimer(timer.subject, if (timer.minutes >= 90) 5 else timer.minutes + 5))
             }
             StudyWidgets.RESET -> if (!TimerStore.read(TimerStore.prefs(context)).isDone(System.currentTimeMillis())) TimerStore.reset(context)
+            StudyWidgets.LEVEL -> work(context) { StudyWidgets.drawTimer(context) }
             else -> super.onReceive(context, intent)
         }
     }
@@ -121,6 +123,7 @@ object StudyWidgets {
     const val RESET = "com.example.widget.RESET"
     const val LONGER = "com.example.widget.LONGER"
     const val TICK = "com.example.widget.TICK"
+    const val LEVEL = "com.example.widget.LEVEL"
 
     private val dayWidgets = listOf(TodayWidget::class.java, StreakWidget::class.java, TasksWidget::class.java)
 
@@ -147,6 +150,10 @@ object StudyWidgets {
         val monday = LocalDate.now().with(TemporalAdjusters.previousOrSame(DayOfWeek.MONDAY)).atStartOfDay(ZoneId.systemDefault()).toInstant().toEpochMilli()
         val minutes = AppDatabase.getDatabase(context).studentToolsDao().getAllStudySessions().first().filter { it.timestamp >= monday }.sumOf { it.durationMinutes }
         draw(context, TimerWidget::class.java) { timerViews(context, minutes, it) }
+        // The water sinks while the time runs. This never wakes the phone: it is done when somebody can look
+        val timer = TimerStore.read(TimerStore.prefs(context))
+        if (timer.isRunning && ids(context, TimerWidget::class.java).isNotEmpty()) context.getSystemService(AlarmManager::class.java)
+            ?.set(AlarmManager.ELAPSED_REALTIME, SystemClock.elapsedRealtime() + (timer.minutes * 60_000L / 20).coerceAtLeast(60_000L), tell(context, 7013, LEVEL))
     }
 
     suspend fun drawDay(context: Context) = drawing.withLock {
@@ -186,11 +193,11 @@ object StudyWidgets {
         return options.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH) to options.getInt(AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT)
     }
 
-    private fun RemoteViews.dress(context: Context, size: Pair<Int, Int>, inks: List<Int>, mutedInks: List<Int>): Boolean {
+    private fun RemoteViews.dress(context: Context, size: Pair<Int, Int>, inks: List<Int>, mutedInks: List<Int>, water: Float = 0f, isWarm: Boolean = false): Boolean {
         val isDark = TimerStore.prefs(context).getBoolean("user_is_dark_theme", false)
         val density = context.resources.displayMetrics.density
         val (width, height) = size.let { (w, h) -> (if (w > 0) w else 250) to (if (h > 0) h else 130) }
-        setImageViewBitmap(R.id.widget_back, widgetBackdrop((width * density).toInt(), (height * density).toInt(), isDark, 24 * density))
+        setImageViewBitmap(R.id.widget_back, widgetBackdrop((width * density).toInt(), (height * density).toInt(), isDark, 28 * density, water, isWarm))
         inks.forEach { setTextColor(it, if (isDark) 0xFFF8FAFC.toInt() else 0xFF0F172A.toInt()) }
         mutedInks.forEach { setTextColor(it, if (isDark) 0xFFABB8CA.toInt() else 0xFF475569.toInt()) }
         return isDark
@@ -210,7 +217,8 @@ object StudyWidgets {
         val now = System.currentTimeMillis()
         val timer = TimerStore.read(TimerStore.prefs(context)).let { if (it.isDone(now)) it.reset() else it }
         return RemoteViews(context.packageName, R.layout.widget_timer).apply {
-            val isDark = dress(context, size, listOf(R.id.widget_clock, R.id.widget_clock_still, R.id.widget_longer), listOf(R.id.widget_title, R.id.widget_week))
+            val isDark = dress(context, size, listOf(R.id.widget_clock, R.id.widget_clock_still, R.id.widget_longer), listOf(R.id.widget_title, R.id.widget_week), water = timer.leftAt(now) / (timer.minutes * 60_000f))
+            setInt(R.id.widget_longer, "setBackgroundResource", if (isDark) R.drawable.widget_glass_dark else R.drawable.widget_glass)
             setViewVisibility(R.id.widget_title, if (size.second in 1..129) View.GONE else View.VISIBLE) // the smallest size keeps the clock and the button
             setTextViewText(R.id.widget_title, timer.subject.ifEmpty { t("timer_title") })
             val goal = TimerStore.prefs(context).getInt("week_goal_hours", 7)
@@ -258,7 +266,7 @@ object StudyWidgets {
     fun streakViews(context: Context, day: WidgetDay, size: Pair<Int, Int> = 0 to 0): RemoteViews {
         val t = NotificationHelper.textsFor(context)
         return RemoteViews(context.packageName, R.layout.widget_streak).apply {
-            dress(context, size, listOf(R.id.widget_streak), listOf(R.id.widget_streak_label, R.id.widget_state))
+            dress(context, size, listOf(R.id.widget_streak), listOf(R.id.widget_streak_label, R.id.widget_state), water = (day.days.streak.toFloat() / day.days.nextStep.coerceAtLeast(1)).coerceAtLeast(if (day.days.streak > 0) 0.12f else 0f), isWarm = true)
             setTextViewText(R.id.widget_streak, "${day.days.streak}")
             setTextViewText(R.id.widget_streak_label, t("streak_label"))
             setViewVisibility(R.id.widget_streak_label, if (size.second in 1..129) View.GONE else View.VISIBLE)
@@ -273,10 +281,13 @@ object StudyWidgets {
         val height = if (size.second > 0) size.second else 180
         val noteDone = days.notesToday >= StudyDays.NOTES_GOAL
         val questionsLeft = (StudyDays.QUESTIONS_GOAL - days.questionsToday).coerceAtLeast(0)
+        val done = (days.notesToday.toFloat() / StudyDays.NOTES_GOAL).coerceAtMost(1f) / 2 + (1f - questionsLeft.toFloat() / StudyDays.QUESTIONS_GOAL) / 2
         return RemoteViews(context.packageName, R.layout.widget_today).apply {
-            dress(context, size, listOf(R.id.widget_streak, R.id.widget_note, R.id.widget_questions), listOf(R.id.widget_state, R.id.widget_next, R.id.widget_exam))
+            dress(context, size, listOf(R.id.widget_streak, R.id.widget_note, R.id.widget_questions), listOf(R.id.widget_state, R.id.widget_next, R.id.widget_exam), water = done)
+            setInt(R.id.widget_days, "setBackgroundResource", if (isDark(context)) R.drawable.widget_glass_dark else R.drawable.widget_glass)
             setTextViewText(R.id.widget_streak, "${days.streak}")
             streakState(context, R.id.widget_state, day, t)
+            setViewVisibility(R.id.widget_state, if (size.first in 1..219) View.INVISIBLE else View.VISIBLE) // two letters in a row say nothing
 
             setViewVisibility(R.id.widget_days, if (height >= 160) View.VISIBLE else View.GONE)
             removeAllViews(R.id.widget_days)
@@ -290,7 +301,7 @@ object StudyWidgets {
                 addView(R.id.widget_days, RemoteViews(context.packageName, R.layout.widget_day).apply {
                     setTextViewText(R.id.widget_day, name)
                     setContentDescription(R.id.widget_day, "$name, ${t(if (isOpened) "streak_day_done" else "streak_day_open")}")
-                    setTextViewCompoundDrawables(R.id.widget_day, 0, if (isOpened) R.drawable.widget_day_done else if (isToday) R.drawable.widget_day_now else R.drawable.widget_open, 0, 0)
+                    setTextViewCompoundDrawables(R.id.widget_day, 0, if (isOpened) R.drawable.widget_day_done else if (isToday) R.drawable.widget_day_now else R.drawable.widget_day_open, 0, 0)
                     setTextColor(R.id.widget_day, if (isToday) warmInk(context) else if (isDark(context)) 0xFFABB8CA.toInt() else 0xFF475569.toInt())
                 })
             }
@@ -323,10 +334,10 @@ object StudyWidgets {
         val ink = if (isDark(context)) 0xFFF8FAFC.toInt() else 0xFF0F172A.toInt()
         val height = if (size.second > 0) size.second else 180
         val exam = day.exam.takeIf { height >= 130 }
-        val room = ((height - 72 - (if (exam != null) 20 else 0)) / 36).coerceIn(1, 8)
+        val room = ((height - 72 - (if (exam != null) 20 else 0)) / 40).coerceIn(1, 8)
         val open = day.tasks.count { !it.isCompleted }
         return RemoteViews(context.packageName, R.layout.widget_tasks).apply {
-            dress(context, size, listOf(R.id.widget_title), listOf(R.id.widget_exam, R.id.widget_empty, R.id.widget_more))
+            dress(context, size, listOf(R.id.widget_title), listOf(R.id.widget_exam, R.id.widget_empty, R.id.widget_more), water = 0.12f)
             setTextViewText(R.id.widget_title, if (open > 0) "${t("tasks_title")} ($open)" else t("tasks_title"))
             setViewVisibility(R.id.widget_exam, if (exam == null) View.GONE else View.VISIBLE)
             setTextViewText(R.id.widget_exam, exam?.let { examText(it, t) }.orEmpty())
@@ -340,6 +351,7 @@ object StudyWidgets {
             day.tasks.take(room).forEach { task ->
                 addView(R.id.widget_list, RemoteViews(context.packageName, R.layout.widget_task).apply {
                     val left = (task.dueDateEpochDay - day.days.today).toInt()
+                    setInt(R.id.widget_task_glass, "setBackgroundResource", if (isDark(context)) R.drawable.widget_glass_dark else R.drawable.widget_glass)
                     setTextViewText(R.id.widget_task, task.title)
                     setTextColor(R.id.widget_task, ink)
                     setInt(R.id.widget_task, "setPaintFlags", if (task.isCompleted) Paint.ANTI_ALIAS_FLAG or Paint.STRIKE_THRU_TEXT_FLAG else Paint.ANTI_ALIAS_FLAG)

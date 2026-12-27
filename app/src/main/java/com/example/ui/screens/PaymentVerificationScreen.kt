@@ -1,11 +1,10 @@
 package com.example.ui.screens
 
+import com.example.ui.components.bounces
 import com.example.ui.components.waterButton
 import com.example.ui.components.hopping
 import com.example.ui.components.LocalOnSurface
-import com.example.ui.components.glassLight
 import com.example.ui.components.glass
-import com.example.ui.components.behindGlass
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.graphics.Color
 import com.example.ui.components.TextInput
@@ -24,12 +23,10 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.height
 import androidx.compose.material.icons.filled.ExpandLess
 import androidx.compose.material.icons.filled.ExpandMore
-import androidx.compose.ui.draw.clip
 import com.example.data.pastedCode
 import com.example.data.pastedPhone
 import com.example.data.phoneNumberOrNull
 import com.example.ui.theme.CardShape
-import com.example.ui.theme.ControlShape
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -114,7 +111,7 @@ fun SleekPaymentVerificationScreen(viewModel: StudyViewModel, onClose: () -> Uni
         modifier = Modifier
             .fillMaxSize()
             .studyPage()
-            .verticalScroll(rememberScrollState())
+            .bounces().verticalScroll(rememberScrollState())
     ) {
         TopBar(
             title = orderTitle(product, ::t),

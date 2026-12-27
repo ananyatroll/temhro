@@ -165,7 +165,7 @@ fun ActivationOverlay(state: ActivationState?, currentLang: String, onDone: () -
             modifier = Modifier
                 .widthIn(max = 420.dp)
                 .fillMaxSize()
-                .verticalScroll(rememberScrollState())
+                .bounces().verticalScroll(rememberScrollState())
                 // Same place for the ring and the tick, so one turns into the other without a jump
                 .padding(start = 24.dp, end = 24.dp, bottom = 24.dp, top = this@BoxWithConstraints.maxHeight * 0.2f),
             horizontalAlignment = Alignment.CenterHorizontally

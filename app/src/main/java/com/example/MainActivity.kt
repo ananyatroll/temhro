@@ -152,6 +152,10 @@ class MainActivity : ComponentActivity() {
                         examMode != "exam" &&
                         !isToolsSidebarOpen
 
+                // Behind a popup the page stays as it is. Only a page that covered it makes it come back
+                val isUnderPage = activeToolScreen != null || showPaymentForm || showContentPlay || showScoreResultModal || showSavedMaterialPicker ||
+                        currentTab == "flashcards" || (activeSub != null && (showNotes || showNotesTOC || showTextbookReader))
+
                 ThemeWave {
                 Scaffold(
                     modifier = Modifier.fillMaxSize(),
@@ -204,7 +208,7 @@ class MainActivity : ComponentActivity() {
                                 ) {
                                     // Step 1: Onboarding questions (Name, Language, Theme, Class Level, Goals)
                                     androidx.compose.runtime.CompositionLocalProvider(com.example.ui.components.LocalIsCovered provides (isStudyingOrTakingExam || isPaymentOrVerification || viewModel.streakPage.collectAsState().value != null)) {
-                                    Box(Modifier.fillMaxSize().returnsFromLeft(isStudyingOrTakingExam || isPaymentOrVerification, hides = activeToolScreen != null || showPaymentForm || (activeSub != null && (showNotes || showNotesTOC || showTextbookReader)))) {
+                                    Box(Modifier.fillMaxSize().returnsFromLeft(isUnderPage, hides = activeToolScreen != null || showPaymentForm || (activeSub != null && (showNotes || showNotesTOC || showTextbookReader)))) {
                                     if (!onboardingCompleted) {
                                         StudentOnboardingScreen(viewModel = viewModel)
                                     } else if (progress.activePackageId == null) {
@@ -281,7 +285,7 @@ class MainActivity : ComponentActivity() {
                                     UndoBar(undoOffer, { key -> com.example.ui.TranslationManager.get(key, currentLang) }, viewModel::undo, viewModel::endUndo, Modifier.align(androidx.compose.ui.Alignment.BottomCenter))
                                 }
 
-                                BannerAd(isVisible = shouldShowBottomBanner)
+                                BannerAd(isVisible = shouldShowBottomBanner, holdsRoom = isToolsSidebarOpen)
                             }
 
                             // The greeting of a new day waits for the home page. Who asks for the page gets it at once
