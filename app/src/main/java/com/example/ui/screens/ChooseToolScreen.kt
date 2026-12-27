@@ -5,7 +5,6 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.heading
 import com.example.ui.components.LocalThemeWave
 import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -23,7 +22,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.example.data.ProductCatalog
@@ -128,8 +126,8 @@ fun ChooseToolScreen(viewModel: StudyViewModel) {
 private fun PackageCard(title: String, text: String, icon: ImageVector, badge: String?, action: String?, tag: String, onOpen: (() -> Unit)?) {
     val card = Modifier.fillMaxWidth().clip(CardShape)
     GlassCard(
-        border = if (action != null) BorderStroke(1.5.dp, EmeraldPrimary) else null,
-        modifier = if (onOpen == null) card.testTag(tag) else if (action != null) card else Modifier.fillMaxWidth().pressBounce().clip(CardShape).focusRing(CardShape).clickable(role = Role.Button, onClick = onOpen).testTag(tag)
+        onClick = if (action == null) onOpen else null, border = if (action != null) BorderStroke(1.5.dp, EmeraldPrimary) else null,
+        modifier = if (onOpen == null) card.testTag(tag) else if (action != null) card else Modifier.fillMaxWidth().focusRing(CardShape).testTag(tag)
     ) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp)) {

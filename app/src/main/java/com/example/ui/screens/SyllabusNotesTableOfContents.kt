@@ -1,5 +1,8 @@
 package com.example.ui.screens
 
+import androidx.compose.ui.graphics.Color
+import androidx.compose.material3.LocalContentColor
+import androidx.compose.runtime.CompositionLocalProvider
 import com.example.ui.components.waterButton
 import androidx.compose.material.icons.filled.ChevronRight
 import com.example.ui.components.ListRow
@@ -9,7 +12,6 @@ import com.example.ui.components.UnitNumber
 import com.example.ui.components.Crumb
 import com.example.ui.components.Reveal
 import com.example.ui.components.SearchBar
-import com.example.ui.components.focusRing
 import com.example.ui.components.softShadow
 import com.example.ui.theme.onBrand
 import androidx.compose.material.icons.filled.Search
@@ -36,7 +38,6 @@ import androidx.compose.material.icons.filled.MenuBook
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -133,8 +134,8 @@ fun SyllabusNotesTableOfContents(viewModel: StudyViewModel, onDismiss: () -> Uni
         LazyColumn(contentPadding = PaddingValues(vertical = 8.dp)) {
             notes.firstOrNull { it.id == lastNoteId }?.let { last ->
                 item {
-                    Surface(onClick = { open(last) }, shape = CardShape, color = look.color, contentColor = onBrand, modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp).softShadow(CardShape).focusRing(CardShape).testTag("notes_resume")) {
-                        Row(Modifier.fillMaxWidth().padding(16.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+                    CompositionLocalProvider(LocalContentColor provides onBrand) {
+                        Row(Modifier.padding(horizontal = 16.dp, vertical = 8.dp).fillMaxWidth().softShadow(CardShape).testTag("notes_resume").waterButton(face = look.color, edge = Color.Unspecified, shape = CardShape, light = 0.2f, rim = 0.5f, ink = onBrand) { open(last) }.padding(16.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
                             Icon(Icons.Default.PlayArrow, contentDescription = null, modifier = Modifier.size(32.dp))
                             Column(Modifier.weight(1f)) {
                                 Text(t("notes_resume"), style = MaterialTheme.typography.bodyMedium)

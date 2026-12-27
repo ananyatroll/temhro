@@ -1,8 +1,12 @@
 package com.example.ui.screens
 
+import com.example.ui.theme.onBrand
+import com.example.ui.theme.isDarkSurface
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import com.example.ui.components.glassFill
+import com.example.ui.components.water
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalConfiguration
-import com.example.ui.theme.ControlShape
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.contentDescription
@@ -176,11 +180,12 @@ private fun MonthCard(
                     }
                     val day = month.atDay(number).toEpochDay()
                     val chosen = day == chosenDay
+                    val source = remember { MutableInteractionSource() }
                     val spoken = (listOf(dayName.format(month.atDay(number))) + kindsByDay[day].orEmpty().map { kindLabel(it, t) }).joinToString(", ")
                     Column(
-                        Modifier.weight(1f).height(48.dp).padding(1.dp).clip(ControlShape)
-                            .background(if (chosen) brandFill else if (day == today) EmeraldPrimary.copy(alpha = 0.22f) else Color.Transparent)
-                            .selectable(chosen) { onDay(day) }.semantics { contentDescription = spoken }.testTag("day_$number"),
+                        Modifier.weight(1f).height(48.dp).padding(1.dp)
+                            .water(source, if (chosen) brandFill else if (day == today) EmeraldPrimary.copy(alpha = 0.22f) else glassFill(isDarkSurface).copy(alpha = 0.3f), ink = if (chosen) onBrand else MaterialTheme.colorScheme.onSurface, light = if (chosen) 0.2f else 0.5f, rim = 0.4f)
+                            .selectable(chosen, source, null) { onDay(day) }.semantics { contentDescription = spoken }.testTag("day_$number"),
                         horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center
                     ) {
                         Text(

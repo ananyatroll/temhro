@@ -426,11 +426,13 @@ fun SlidingTabs(tabs: List<Pair<String, String>>, chosen: Int, modifier: Modifie
             Box(Modifier.offset(x = left).width((right - left).coerceAtLeast(0.dp)).fillMaxHeight().clip(ControlShape).background(brandFill))
             Row(Modifier.selectableGroup()) {
                 tabs.forEachIndexed { index, (label, tag) ->
+                    val source = remember { MutableInteractionSource() }
+                    val ink = if (index == chosen) onBrand else MaterialTheme.colorScheme.onSurface
                     Box(
-                        Modifier.weight(1f).fillMaxHeight().focusRing(ControlShape).clip(ControlShape).selectable(index == chosen, role = Role.Tab) { onChoose(index) }.testTag(tag).padding(horizontal = 8.dp),
+                        Modifier.weight(1f).fillMaxHeight().focusRing(ControlShape).water(source, glassUnder(ink), ink = ink, rim = 0.6f, bare = true).selectable(index == chosen, source, null, role = Role.Tab) { onChoose(index) }.testTag(tag).padding(horizontal = 8.dp),
                         contentAlignment = Alignment.Center
                     ) {
-                        OneLineText(label, MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold), color = if (index == chosen) onBrand else MaterialTheme.colorScheme.onSurface)
+                        OneLineText(label, MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold), color = ink)
                     }
                 }
             }

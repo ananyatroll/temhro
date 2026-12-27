@@ -1,8 +1,11 @@
 package com.example.ui.components
 
+import androidx.compose.material3.LocalContentColor
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.foundation.clickable
 import androidx.compose.runtime.remember
 import androidx.compose.foundation.interaction.MutableInteractionSource
-import androidx.compose.foundation.indication
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
@@ -49,22 +52,26 @@ fun Modifier.glassLight(shape: Shape, strength: Float = 1f, isDark: Boolean = is
         }
     }
 
-/** A pane of glass with something on it. [border] is for a card that means something: chosen, done, first. */
+/**
+ * A pane of glass with something on it. [border] is for a card that means something: chosen, done, first.
+ * One that can be pressed is of water: with [onClick], or with the [source] of a press that its [modifier] listens for.
+ */
 @Composable
-fun GlassCard(modifier: Modifier = Modifier, onClick: (() -> Unit)? = null, border: BorderStroke? = null, content: @Composable () -> Unit) {
+fun GlassCard(modifier: Modifier = Modifier, onClick: (() -> Unit)? = null, border: BorderStroke? = null, source: MutableInteractionSource? = null, content: @Composable () -> Unit) {
     val ink = MaterialTheme.colorScheme.onSurface
-    val pane = @Composable {
-        CompositionLocalProvider(LocalOnSurface provides true) {
-            Box(Modifier.background(cardColor).glassLight(CardShape, hasRim = border == null), propagateMinConstraints = true) { content() }
-        }
-    }
-    if (onClick == null) Surface(modifier.floatsIn(), CardShape, Color.Transparent, ink, border = border, content = pane)
-    else {
-        val source = remember { MutableInteractionSource() }
-        WithoutRipple {
-            Surface(onClick, modifier.floatsIn().pressBounce(), shape = CardShape, color = Color.Transparent, contentColor = ink, border = border, interactionSource = source) {
-                Box(Modifier.indication(source, LiquidIndication()), propagateMinConstraints = true) { WithRipple(pane) }
+    if (onClick == null && source == null) {
+        Surface(modifier.floatsIn(), CardShape, Color.Transparent, ink, border = border) {
+            CompositionLocalProvider(LocalOnSurface provides true) {
+                Box(Modifier.background(cardColor).glassLight(CardShape, hasRim = border == null), propagateMinConstraints = true) { content() }
             }
         }
+        return
     }
+    val pressed = source ?: remember { MutableInteractionSource() }
+    val edge = (border?.brush as? SolidColor)?.value ?: Color.Unspecified
+    Box(
+        modifier.floatsIn().water(pressed, cardColor, edge, CardShape, border?.width ?: 1.dp, light = 1f, rim = if (border == null) 1f else 0f)
+            .then(if (onClick != null) Modifier.clickable(pressed, null, role = Role.Button, onClick = onClick) else Modifier),
+        propagateMinConstraints = true
+    ) { CompositionLocalProvider(LocalOnSurface provides true, LocalContentColor provides ink) { content() } }
 }

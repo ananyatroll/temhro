@@ -262,10 +262,10 @@ fun Modifier.water(
 @Composable
 fun Modifier.waterButton(
     enabled: Boolean = true, face: Color = controlColor, edge: Color = if (enabled) controlLine else lineColor, shape: CornerBasedShape = ControlShape,
-    bare: Boolean = false, rim: Float = 0f, label: String? = null, role: Role = Role.Button, onClick: () -> Unit
+    bare: Boolean = false, light: Float = 1f, rim: Float = 0f, ink: Color = MaterialTheme.colorScheme.onSurface, label: String? = null, role: Role = Role.Button, onClick: () -> Unit
 ): Modifier {
     val source = remember { MutableInteractionSource() }
-    return focusRing(shape).water(source, face, edge, shape, light = 1f, rim = rim, bare = bare).clickable(source, null, enabled, onClickLabel = label, role = role, onClick = onClick)
+    return focusRing(shape).water(source, face, edge, shape, ink = ink, light = light, rim = rim, bare = bare).clickable(source, null, enabled, onClickLabel = label, role = role, onClick = onClick)
 }
 
 /** A drop that light words and dark words can both be read on. */

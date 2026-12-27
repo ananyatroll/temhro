@@ -334,15 +334,16 @@ private fun FlippableCard(card: Flashcard, isFlipped: Boolean, color: Color, que
         label = "flip"
     )
     val showsBack = rotation > 90f
+    val source = remember { MutableInteractionSource() }
     GlassCard(
-        border = BorderStroke(2.dp, if (showsBack) color else lineColor),
+        source = source, border = BorderStroke(2.dp, if (showsBack) color else lineColor),
         modifier = Modifier
             .fillMaxSize()
             .graphicsLayer {
                 rotationY = rotation
                 cameraDistance = 14f * density
             }
-            .clickable(remember { MutableInteractionSource() }, indication = null, onClick = onFlip)
+            .clickable(source, indication = null, onClick = onFlip)
             .testTag("flashcard")
     ) {
         Column(

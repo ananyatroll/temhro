@@ -1,5 +1,9 @@
 package com.example.ui.screens
 
+import androidx.compose.material3.LocalContentColor
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import com.example.ui.components.waterButton
 import com.example.ui.components.bareWater
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.platform.LocalConfiguration
@@ -34,7 +38,6 @@ import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -337,11 +340,8 @@ private fun TrialPill(viewModel: StudyViewModel, isNarrow: Boolean, t: (String) 
 /** The one solid emerald thing on the page, so the eye lands on it first. */
 @Composable
 private fun UpNextCard(course: StudySubject, howFar: Float, t: (String) -> String, onOpen: () -> Unit) {
-    Surface(
-        onClick = onOpen, shape = CardShape, color = brandFill, contentColor = onBrand,
-        modifier = Modifier.tourSpot("next").fillMaxWidth().softShadow(CardShape).focusRing(CardShape).pressBounce().testTag("up_next_open")
-    ) {
-        Row(Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+    CompositionLocalProvider(LocalContentColor provides onBrand) {
+        Row(Modifier.tourSpot("next").fillMaxWidth().softShadow(CardShape).testTag("up_next_open").waterButton(face = brandFill, edge = Color.Unspecified, shape = CardShape, light = 0.2f, rim = 0.5f, ink = onBrand, onClick = onOpen).padding(16.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
             CourseIcon(course.name, size = 48.dp)
             Column(Modifier.weight(1f)) {
                 Text(t(if (howFar > 0f) "home_continue" else "home_start"), style = MaterialTheme.typography.bodyMedium)
@@ -360,14 +360,15 @@ private fun UpNextCard(course: StudySubject, howFar: Float, t: (String) -> Strin
 private fun SubjectHexCard(course: StudySubject, howFar: Float, isLocked: Boolean, viewModel: StudyViewModel, t: (String) -> String, modifier: Modifier, onOpen: () -> Unit) {
     var holds by remember { mutableStateOf(false) }
     val isDone = howFar >= 0.999f
+    val source = remember { MutableInteractionSource() }
     val place = remember { arrayOfNulls<Rect>(1) }
     val code = course.name.substringAfter(" – ", "")
     fun tap() { TappedCard.bounds = place[0]; onOpen() }
     GlassCard(
-        border = if (isDone) BorderStroke(1.5.dp, EmeraldPrimary) else null,
+        source = source, border = if (isDone) BorderStroke(1.5.dp, EmeraldPrimary) else null,
         // Large text needs a taller card, and all cards in a row need the same height
-        modifier = modifier.fillMaxWidth().height(144.dp * LocalDensity.current.fontScale.coerceIn(1f, 1.6f)).onGloballyPositioned { place[0] = it.boundsInWindow() }.pressBounce(pressedScale = 0.96f).focusRing(CardShape).clip(CardShape)
-            .tapOrHold(t("more_actions"), onHold = { if (isLocked) tap() else holds = true }, onTap = ::tap).testTag("subject_card_${course.icon}")
+        modifier = modifier.fillMaxWidth().height(144.dp * LocalDensity.current.fontScale.coerceIn(1f, 1.6f)).onGloballyPositioned { place[0] = it.boundsInWindow() }.focusRing(CardShape)
+            .tapOrHold(t("more_actions"), source = source, onHold = { if (isLocked) tap() else holds = true }, onTap = ::tap).testTag("subject_card_${course.icon}")
     ) {
         Box {
             ProgressRing(howFar, isLocked, t, Modifier.align(Alignment.TopEnd).padding(8.dp))
