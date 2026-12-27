@@ -24,12 +24,14 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Outline
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.graphics.drawscope.clipPath
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.pointerInput
@@ -186,10 +188,12 @@ fun Floating(modifier: Modifier = Modifier, enabled: Boolean = true, color: Colo
                 layout(constraints.maxWidth, constraints.maxHeight) { body.place(-more, -more) }
             }.graphicsLayer {
                 shape = water.shape()
-                clip = true
                 shadowElevation = 8.dp.toPx()
                 ambientShadowColor = shade
                 spotShadowColor = shade
+            }.drawWithContent {
+                // Before Android 13 a layer cannot cut out a shape like this one by itself
+                clipPath((water.shape().createOutline(size, layoutDirection, this) as Outline.Generic).path) { this@drawWithContent.drawContent() }
             }.background(if (isGlass) MaterialTheme.colorScheme.background else color).then(if (isGlass) Modifier.frosted() else Modifier)
                 .drawBehind {
                     val seen = water.press.value.coerceIn(0f, 1f)

@@ -29,6 +29,7 @@ import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.positionInWindow
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize
 import com.example.ui.theme.EmeraldPrimary
@@ -171,8 +172,10 @@ fun Modifier.behindGlass(isDark: Boolean = isDarkSurface, strength: Float = 1f, 
 @Composable
 fun Modifier.frosted(isDark: Boolean = isDarkSurface, strength: Float = 1f): Modifier {
     val backdrop = rememberBackdrop(isDark)
+    val view = LocalView.current
     var place by remember { mutableStateOf(Offset.Zero) }
     return onGloballyPositioned { place = it.positionInWindow() }.drawBehind {
-        clipRect { lay(backdrop.soft, -place, backdrop.width.toFloat(), backdrop.height.toFloat(), strength) }
+        // The size Android gives leaves out its own bars, and glass can lie down there too
+        clipRect { lay(backdrop.soft, -place, backdrop.width.toFloat(), maxOf(backdrop.height, view.rootView.height).toFloat(), strength) }
     }
 }
