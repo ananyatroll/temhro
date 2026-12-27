@@ -346,10 +346,7 @@ private fun UpNextCard(course: StudySubject, howFar: Float, t: (String) -> Strin
             Column(Modifier.weight(1f)) {
                 Text(t(if (howFar > 0f) "home_continue" else "home_start"), style = MaterialTheme.typography.bodyMedium)
                 Text(course.name.withoutCourseCode, style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold))
-                if (howFar > 0f) LinearProgressIndicator(
-                    progress = { howFar }, color = onBrand, trackColor = onBrand.copy(alpha = 0.3f), strokeCap = StrokeCap.Round, drawStopIndicator = {},
-                    modifier = Modifier.fillMaxWidth().padding(top = 8.dp).height(8.dp)
-                )
+                if (howFar > 0f) LiquidBar(howFar, onBrand, onBrand.copy(alpha = 0.3f), Modifier.fillMaxWidth().padding(top = 8.dp).height(8.dp))
             }
             Icon(Icons.Default.PlayArrow, contentDescription = null, modifier = Modifier.size(32.dp))
         }

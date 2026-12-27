@@ -262,7 +262,6 @@ private fun SpotTour(steps: List<String>, index: Int, language: String, name: St
 
     val opened = remember { Animatable(0f) }
     LaunchedEffect(size != IntSize.Zero) { if (size != IntSize.Zero) opened.animateTo(1f, spring(0.75f, 380f)) }
-    val progress by animateFloatAsState((index + 1f) / steps.size, spring(0.9f, 200f), label = "tourProgress")
 
     Box(
         Modifier
@@ -295,10 +294,7 @@ private fun SpotTour(steps: List<String>, index: Int, language: String, name: St
                 .pointerInput(Unit) { detectTapGestures { } }
         ) {
             Column(Modifier.frosted().glassLight(CardShape).padding(16.dp)) {
-                LinearProgressIndicator(
-                    progress = { progress }, color = EmeraldPrimary, trackColor = lineColor, strokeCap = StrokeCap.Round, drawStopIndicator = {},
-                    modifier = Modifier.fillMaxWidth().height(4.dp)
-                )
+                LiquidBar((index + 1f) / steps.size, EmeraldPrimary, lineColor, Modifier.fillMaxWidth().height(4.dp))
                 AnimatedContent(
                     index to id, Modifier.weight(1f, fill = false), contentKey = { it.second }, label = "tourWords",
                     transitionSpec = {

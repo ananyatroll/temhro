@@ -1,5 +1,13 @@
 package com.example.ui.components
 
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.graphics.drawscope.clipPath
+import androidx.compose.ui.graphics.drawscope.DrawScope
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.LocalIndication
 import com.example.ui.Effect
@@ -402,31 +410,37 @@ fun SearchBar(value: String, onValueChange: (String) -> Unit, label: String, exa
     }
 }
 
-/** Two or three views of the same page. The highlight slides over and stretches on its way. */
+/** Two or three views of the same page. The mark flows to the one that is chosen: it is drawn out on its way and swings when it lands. */
 @Composable
 fun SlidingTabs(tabs: List<Pair<String, String>>, chosen: Int, modifier: Modifier = Modifier, onChoose: (Int) -> Unit) {
+    val front = remember { Animatable(chosen.toFloat()) }
+    val back = remember { Animatable(chosen.toFloat()) }
+    LaunchedEffect(chosen) { front.animateTo(chosen.toFloat(), frontSpring) }
+    LaunchedEffect(chosen) { back.animateTo(chosen.toFloat(), backSpring) }
+    val fill = brandFill
+    val style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold)
+
+    fun DrawScope.mark(): Path {
+        val wide = size.width / tabs.size
+        // Against the wall it is pressed together instead of leaving the tube
+        fun at(place: Float) = Rect((place * wide).coerceAtLeast(0f), 0f, ((place + 1) * wide).coerceAtMost(size.width), size.height)
+        return flowPath(at(back.value), at(front.value), ControlShape.topStart.toPx(Size(wide, size.height), this), 14.dp.toPx())
+    }
     Surface(shape = ControlShape, color = controlColor, border = cardBorder, modifier = modifier.fillMaxWidth()) {
-        BoxWithConstraints(Modifier.padding(4.dp).height(48.dp)) {
-            val width = maxWidth / tabs.size
-            var before by remember { mutableStateOf(chosen) }
-            val goesRight = chosen >= before
-            LaunchedEffect(chosen) { before = chosen }
-            val fast = spring<androidx.compose.ui.unit.Dp>(0.85f, 700f)
-            val slow = spring<androidx.compose.ui.unit.Dp>(0.85f, 300f)
-            val left by animateDpAsState(width * chosen, if (goesRight) slow else fast, label = "tabLeft")
-            val right by animateDpAsState(width * (chosen + 1), if (goesRight) fast else slow, label = "tabRight")
-            Box(Modifier.offset(x = left).width((right - left).coerceAtLeast(0.dp)).fillMaxHeight().clip(ControlShape).background(brandFill))
+        Box(Modifier.padding(4.dp).height(48.dp)) {
             Row(Modifier.selectableGroup()) {
                 tabs.forEachIndexed { index, (label, tag) ->
                     val source = remember { MutableInteractionSource() }
-                    val ink = if (index == chosen) onBrand else MaterialTheme.colorScheme.onSurface
+                    val ink = MaterialTheme.colorScheme.onSurface
                     Box(
                         Modifier.weight(1f).fillMaxHeight().focusRing(ControlShape).water(source, glassUnder(ink), ink = ink, rim = 0.6f, bare = true).selectable(index == chosen, source, null, role = Role.Tab) { onChoose(index) }.testTag(tag).padding(horizontal = 8.dp),
                         contentAlignment = Alignment.Center
-                    ) {
-                        OneLineText(label, MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold), color = ink)
-                    }
+                    ) { OneLineText(label, style, color = ink) }
                 }
+            }
+            // The words once more, in the colour for on the mark, and only as far as the mark reaches
+            Row(Modifier.fillMaxSize().clearAndSetSemantics { }.drawWithContent { val mark = mark(); drawPath(mark, fill); clipPath(mark) { this@drawWithContent.drawContent() } }) {
+                tabs.forEach { (label, _) -> Box(Modifier.weight(1f).fillMaxHeight().padding(horizontal = 8.dp), contentAlignment = Alignment.Center) { OneLineText(label, style, color = onBrand) } }
             }
         }
     }

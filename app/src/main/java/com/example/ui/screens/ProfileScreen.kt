@@ -217,7 +217,7 @@ private fun SwitchRow(title: String, icon: ImageVector, isOn: Boolean, tag: Stri
     ) {
         RowIcon(icon)
         Text(title, style = MaterialTheme.typography.bodyLarge.copy(fontWeight = FontWeight.SemiBold), color = MaterialTheme.colorScheme.onSurface, modifier = Modifier.weight(1f))
-        Switch(isOn, onCheckedChange = null, colors = SwitchDefaults.colors(checkedTrackColor = brandFill, checkedThumbColor = onBrand))
+        LiquidSwitch(isOn)
     }
 }
 

@@ -1,5 +1,6 @@
 package com.example.ui.screens
 
+import com.example.ui.components.TakingTurns
 import com.example.ui.components.LocalClose
 import com.example.ui.components.PouredMenu
 import com.example.ui.components.closing
@@ -286,14 +287,14 @@ private fun OrderOptions(choice: OrderChoice, withLessons: Set<String>, t: (Stri
     if (choice.family == "university") {
         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
             SmallTitle(t("choose_year"))
-            Row(Modifier.fillMaxWidth().selectableGroup(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            TakingTurns { Row(Modifier.fillMaxWidth().selectableGroup(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 (2..5).forEach { year ->
                     val selected = choice.year == year
                     ChoiceButton(selected, "order_year_$year", { choice.year = year }, Modifier.weight(1f)) {
                         Box(Modifier.heightIn(min = 48.dp), contentAlignment = Alignment.Center) { Text("$year", fontWeight = FontWeight.Bold) }
                     }
                 }
-            }
+            } }
         }
     }
     if (choice.family == "university" || choice.family == "freshman") {
@@ -367,9 +368,11 @@ private fun SmallTitle(text: String) =
 
 @Composable
 private fun Choices(title: String, rows: @Composable () -> Unit) {
-    Column(Modifier.selectableGroup(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        SmallTitle(title)
-        rows()
+    TakingTurns {
+        Column(Modifier.selectableGroup(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            SmallTitle(title)
+            rows()
+        }
     }
 }
 

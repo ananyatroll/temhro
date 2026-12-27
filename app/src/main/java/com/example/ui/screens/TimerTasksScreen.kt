@@ -76,7 +76,7 @@ fun StudyTimerScreen(viewModel: StudyViewModel, onBack: () -> Unit) {
         SlidingTabs(
             listOf(t("timer_title") to "tab_timer", "${t("tasks_title")} (${tasks.count { !it.isCompleted }})" to "tab_tasks"), if (showsTasks) 1 else 0, Modifier.padding(16.dp)
         ) { showsTasks = it == 1 }
-        if (showsTasks) {
+        StepSlider(showsTasks, { if (it) 1 else 0 }) { onTasks -> if (onTasks) {
             TaskList(tasks, viewModel, ::t) { addsTask = true }
         } else {
             LazyColumn(contentPadding = PaddingValues(bottom = 24.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
@@ -87,7 +87,7 @@ fun StudyTimerScreen(viewModel: StudyViewModel, onBack: () -> Unit) {
                     }
                 }
             }
-        }
+        } }
     }
     if (addsTask) AddTaskDialog(subjects, ::t, onDismiss = { addsTask = false }) { viewModel.addTask(it); addsTask = false }
 }

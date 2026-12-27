@@ -170,7 +170,8 @@ private fun MonthCard(
         Spacer(Modifier.height(8.dp))
         val dayName = remember(locale) { DateTimeFormatter.ofPattern("EEEE d MMMM", locale) }
         val before = month.atDay(1).dayOfWeek.value - 1
-        for (week in 0 until (before + month.lengthOfMonth() + 6) / 7) {
+        val mark = brandFill
+        TakingTurns { Column { for (week in 0 until (before + month.lengthOfMonth() + 6) / 7) {
             Row {
                 for (column in 0 until 7) {
                     val number = week * 7 + column - before + 1
@@ -180,12 +181,16 @@ private fun MonthCard(
                     }
                     val day = month.atDay(number).toEpochDay()
                     val chosen = day == chosenDay
+                    val own = if (day == today) EmeraldPrimary.copy(alpha = 0.22f) else glassFill(isDarkSurface).copy(alpha = 0.3f)
                     val source = remember { MutableInteractionSource() }
+                    val fill = rememberFill(if (chosen) ChoiceLook(mark, mark, onBrand) else ChoiceLook(own, own, MaterialTheme.colorScheme.onSurface), source)
                     val spoken = (listOf(dayName.format(month.atDay(number))) + kindsByDay[day].orEmpty().map { kindLabel(it, t) }).joinToString(", ")
                     Column(
                         Modifier.weight(1f).height(48.dp).padding(1.dp)
-                            .water(source, if (chosen) brandFill else if (day == today) EmeraldPrimary.copy(alpha = 0.22f) else glassFill(isDarkSurface).copy(alpha = 0.3f), ink = if (chosen) onBrand else MaterialTheme.colorScheme.onSurface, light = if (chosen) 0.2f else 0.5f, rim = 0.4f)
-                            .selectable(chosen, source, null) { onDay(day) }.semantics { contentDescription = spoken }.testTag("day_$number"),
+                            .water(source, own, ink = if (chosen) onBrand else MaterialTheme.colorScheme.onSurface, light = if (chosen) 0.2f else 0.5f, rim = 0.4f) { body ->
+                                with(fill) { each { drawPath(body, it.face) } }
+                            }
+                            .selectable(chosen, source, null) { onDay(day) }.semantics { contentDescription = spoken }.testTag("day_$number").wordsOn(fill),
                         horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center
                     ) {
                         Text(
@@ -198,7 +203,7 @@ private fun MonthCard(
                     }
                 }
             }
-        }
+        } } }
     }
 }
 

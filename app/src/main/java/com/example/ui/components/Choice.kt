@@ -1,22 +1,12 @@
 package com.example.ui.components
 
-import androidx.compose.ui.graphics.drawscope.clipPath
 import com.example.ui.Effects
 import com.example.ui.Effect
-import androidx.compose.runtime.setValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.ui.graphics.ClipOp
-import androidx.compose.ui.graphics.Path
-import androidx.compose.ui.geometry.isSpecified
-import androidx.compose.ui.geometry.isFinite
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.interaction.MutableInteractionSource
-import androidx.compose.foundation.interaction.PressInteraction
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.material3.LocalContentColor
@@ -82,21 +72,10 @@ fun ChoiceButton(
     val source = remember { MutableInteractionSource() }
     val pop = remember { Animatable(1f) }
     val view = LocalView.current
-    val ink by animateColorAsState(look.ink, tween(160), label = "choiceInk")
-    val edge by animateColorAsState(look.edge, tween(160), label = "choiceEdge")
-    // The new colour runs over the old one from the finger, or runs off again
-    val finger = remember { arrayOf(Offset.Unspecified) }
-    val path = remember { Path() }
-    var settled by remember { mutableStateOf(look) }
-    val flow = remember { Animatable(1f) }
-    LaunchedEffect(look) {
-        if (settled == look) return@LaunchedEffect
-        flow.snapTo(0f)
-        flow.animateTo(1f, tween(460, easing = FastOutSlowInEasing))
-        settled = look
-    }
+    val fill = rememberFill(look, source)
+    val ink by animateColorAsState(fill.shown.ink, tween(160), label = "choiceInk")
+    val edge by animateColorAsState(fill.shown.edge, tween(160), label = "choiceEdge")
 
-    LaunchedEffect(source) { source.interactions.collect { if (it is PressInteraction.Press) finger[0] = it.pressPosition } }
     val wasSelected = remember { booleanArrayOf(selected) }
     LaunchedEffect(selected) {
         if (selected && !wasSelected[0]) {
@@ -109,16 +88,11 @@ fun ChoiceButton(
 
     Box(
         modifier.focusRing().graphicsLayer { scaleX = pop.value; scaleY = pop.value }
-            .water(source, look.face, edge, line = if (selected) 2.dp else 1.dp, ink = ink, light = if (look.face.alpha < 1f) 1f else 0f) { body ->
-                fun face(look: ChoiceLook) { drawPath(body, look.face); if (look.wash != Color.Unspecified) watercolour(body, look.wash) }
-                val before = settled
-                if (before == look) { face(look); return@water }
-                val from = finger[0].takeIf { it.isSpecified && it.isFinite } ?: Offset(size.width / 2, size.height / 2)
-                val drop = liquidPath(path, from, size, if (look.covers) flow.value else 1f - flow.value)
-                clipPath(drop, ClipOp.Difference) { face(if (look.covers) before else look) }
-                clipPath(drop) { face(if (look.covers) look else before) }
+            .water(source, look.face, edge, line = if (selected && fill.shown == look) 2.dp else 1.dp, ink = ink, light = if (look.face.alpha < 1f && !fill.isMoving) 1f else 0f) { body ->
+                // The new colour runs over the old one from the finger, or runs off again
+                with(fill) { each { drawPath(body, it.face); if (it.wash != Color.Unspecified) watercolour(body, it.wash) } }
             }
-            .selectable(selected, source, null, enabled = enabled, role = role, onClick = onClick).testTag(tag),
+            .selectable(selected, source, null, enabled = enabled, role = role, onClick = onClick).testTag(tag).wordsOn(fill),
         contentAlignment = Alignment.Center, propagateMinConstraints = true
     ) { CompositionLocalProvider(LocalContentColor provides ink) { content() } }
 }

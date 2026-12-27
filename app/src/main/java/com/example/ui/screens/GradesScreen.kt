@@ -78,11 +78,7 @@ fun GradePlannerScreen(viewModel: StudyViewModel, onBack: () -> Unit) {
                             Fact(t("grades_now"), grades.average?.let { "${show(it)}% (${GradeCalculator.letter(it)})" } ?: "-", Modifier.weight(1f))
                             Fact(t("grades_target"), "${show(course.targetGradePct)}% (${GradeCalculator.letter(course.targetGradePct)})", Modifier.weight(1f))
                         }
-                        LinearProgressIndicator(
-                            progress = { (grades.doneWeight / 100).toFloat().coerceIn(0f, 1f) },
-                            color = EmeraldPrimary, trackColor = lineColor, strokeCap = StrokeCap.Round, drawStopIndicator = {},
-                            modifier = Modifier.fillMaxWidth().height(8.dp)
-                        )
+                        LiquidBar((grades.doneWeight / 100).toFloat(), EmeraldPrimary, lineColor, Modifier.fillMaxWidth().height(8.dp))
                         Text(
                             t("grades_done").replace("{n}", show(grades.doneWeight)), style = MaterialTheme.typography.bodyMedium, color = mutedText,
                             modifier = Modifier.padding(top = 8.dp)

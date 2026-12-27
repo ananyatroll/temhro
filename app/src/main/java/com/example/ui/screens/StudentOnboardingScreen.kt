@@ -1,5 +1,7 @@
 package com.example.ui.screens
 
+import com.example.ui.components.LiquidBar
+import com.example.ui.components.TakingTurns
 import com.example.ui.components.StepSlider
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.MedicalServices
@@ -210,7 +212,6 @@ fun StudentOnboardingScreen(viewModel: StudyViewModel) {
 
 @Composable
 private fun WelcomeProgress(index: Int, total: Int, backLabel: String, onBack: (() -> Unit)?) {
-    val progress by animateFloatAsState((index + 1f) / total, tween(300), label = "welcomeProgress")
     Row(
         modifier = Modifier.fillMaxWidth().height(56.dp),
         verticalAlignment = Alignment.CenterVertically,
@@ -219,14 +220,7 @@ private fun WelcomeProgress(index: Int, total: Int, backLabel: String, onBack: (
         if (onBack != null) {
             IconAction(Icons.AutoMirrored.Filled.ArrowBack, backLabel, modifier = Modifier.testTag("onboarding_back"), tint = primaryText, onClick = onBack)
         }
-        LinearProgressIndicator(
-            progress = { progress },
-            modifier = Modifier.weight(1f).height(8.dp),
-            color = EmeraldPrimary,
-            trackColor = lineColor,
-            strokeCap = StrokeCap.Round,
-            drawStopIndicator = {}
-        )
+        LiquidBar((index + 1f) / total, EmeraldPrimary, lineColor, Modifier.weight(1f).height(8.dp))
         Text("${index + 1}/$total", style = MaterialTheme.typography.labelLarge, color = mutedText)
     }
 }
@@ -250,7 +244,7 @@ private fun Question(title: String, hint: String? = null) {
 
 @Composable
 private fun Options(content: @Composable ColumnScope.() -> Unit) {
-    Column(Modifier.fillMaxWidth().selectableGroup(), verticalArrangement = Arrangement.spacedBy(8.dp), content = content)
+    TakingTurns { Column(Modifier.fillMaxWidth().selectableGroup(), verticalArrangement = Arrangement.spacedBy(8.dp), content = content) }
 }
 
 @Composable

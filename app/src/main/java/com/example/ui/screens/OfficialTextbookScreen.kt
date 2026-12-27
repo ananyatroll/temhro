@@ -1235,14 +1235,7 @@ fun OfficialTextbookScreen(subject: StudySubject, onClose: () -> Unit, viewModel
                             color = MaterialTheme.colorScheme.onSurface,
                             modifier = Modifier.padding(top = 16.dp, bottom = 8.dp)
                         )
-                        LinearProgressIndicator(
-                            progress = { current.percent / 100f },
-                            color = look.color,
-                            trackColor = lineColor,
-                            strokeCap = StrokeCap.Round,
-                            drawStopIndicator = {},
-                            modifier = Modifier.fillMaxWidth().height(8.dp)
-                        )
+                        LiquidBar(current.percent / 100f, look.color, lineColor, Modifier.fillMaxWidth().height(8.dp))
                         DownloadButtons(current, viewModel, ::t, Modifier.fillMaxWidth().padding(top = 16.dp))
                     }
                     if (isDownloaded || current == null) {
@@ -1469,11 +1462,7 @@ fun InAppPdfTextbookReader(
                                 style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Bold),
                                 color = textColor
                             )
-                            LinearProgressIndicator(
-                                progress = { current.percent / 100f },
-                                modifier = Modifier.fillMaxWidth(0.75f),
-                                color = accentText
-                            )
+                            LiquidBar(current.percent / 100f, accentText, accentText.copy(alpha = 0.25f), Modifier.fillMaxWidth(0.75f).height(8.dp))
                             DownloadButtons(current, viewModel, ::t, Modifier.fillMaxWidth().padding(top = 8.dp))
                         } else {
                             Icon(

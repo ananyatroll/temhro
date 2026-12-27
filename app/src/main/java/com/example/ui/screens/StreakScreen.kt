@@ -165,9 +165,6 @@ private fun DayGoal(label: String, done: Int, goal: Int) {
             Text(label, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))
             Text("${done.coerceAtMost(goal)}/$goal", style = MaterialTheme.typography.titleSmall.tabular, color = if (done >= goal) accentText else mutedText)
         }
-        LinearProgressIndicator(
-            progress = { (done.toFloat() / goal).coerceIn(0f, 1f) }, color = EmeraldPrimary, trackColor = lineColor, strokeCap = StrokeCap.Round, drawStopIndicator = {},
-            modifier = Modifier.fillMaxWidth().height(8.dp)
-        )
+        LiquidBar(done.toFloat() / goal, EmeraldPrimary, lineColor, Modifier.fillMaxWidth().height(8.dp))
     }
 }

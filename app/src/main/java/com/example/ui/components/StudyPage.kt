@@ -138,12 +138,7 @@ fun TopBar(
             }
             if (crumbs.isNotEmpty() && title != null) Title(Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 4.dp))
             if (progress != null) {
-                val shown by animateFloatAsState(progress.coerceIn(0f, 1f), tween(400), label = "studyProgress")
-                LinearProgressIndicator(
-                    progress = { shown },
-                    modifier = Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 8.dp).height(4.dp),
-                    color = EmeraldPrimary, trackColor = note.copy(alpha = 0.25f), strokeCap = StrokeCap.Round, gapSize = 0.dp, drawStopIndicator = {}
-                )
+                LiquidBar(progress, EmeraldPrimary, note.copy(alpha = 0.25f), Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 8.dp).height(4.dp))
             }
         }
     }
@@ -166,13 +161,16 @@ fun UnderlineTabs(tabs: List<Pair<String, String>>, chosen: Int, modifier: Modif
             right.snapTo(goal.endInclusive)
         }
         // The end in front is quicker, so the line stretches on its way and draws together again
-        launch { left.animateTo(goal.start, spring(0.85f, if (goal.start < left.value) 600f else 220f)) }
-        launch { right.animateTo(goal.endInclusive, spring(0.85f, if (goal.endInclusive > right.value) 600f else 220f)) }
+        launch { left.animateTo(goal.start, if (goal.start < left.value) frontSpring else backSpring) }
+        launch { right.animateTo(goal.endInclusive, if (goal.endInclusive > right.value) frontSpring else backSpring) }
     }
     Row(
         modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).drawBehind {
             val y = size.height - 6.dp.toPx()
-            if (right.value > left.value) drawLine(color, Offset(left.value, y), Offset(right.value, y), 3.dp.toPx(), StrokeCap.Round)
+            val wide = places[chosen]?.let { it.endInclusive - it.start } ?: return@drawBehind
+            val thick = 2.dp.toPx()
+            fun end(from: Float) = Rect(from, y - thick, from + minOf(wide, right.value - left.value), y + thick)
+            if (right.value > left.value) drawPath(flowPath(end(left.value), end(right.value - minOf(wide, right.value - left.value)), thick, thick), color)
         }.padding(horizontal = 8.dp).selectableGroup()
     ) {
         tabs.forEachIndexed { index, (label, tag) ->
@@ -221,11 +219,13 @@ fun StudyCard(modifier: Modifier = Modifier, borderColor: Color? = null, content
 /** A row of choices that scrolls sideways when it does not fit. */
 @Composable
 fun ChipRow(modifier: Modifier = Modifier, content: @Composable RowScope.() -> Unit) {
-    Row(
-        modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = if (LocalOnSurface.current) 0.dp else 16.dp).selectableGroup(), // a card has its own edge
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
-        content = content
-    )
+    TakingTurns {
+        Row(
+            modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = if (LocalOnSurface.current) 0.dp else 16.dp).selectableGroup(), // a card has its own edge
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            content = content
+        )
+    }
 }
 
 /** The line runs through the words from left to right. */

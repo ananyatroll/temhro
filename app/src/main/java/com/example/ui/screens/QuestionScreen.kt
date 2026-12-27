@@ -1,6 +1,7 @@
 package com.example.ui.screens
 
 import androidx.compose.animation.fadeOut
+import com.example.ui.components.TakingTurns
 import com.example.ui.components.closing
 import com.example.ui.components.poured
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -175,13 +176,13 @@ fun ExamStartPopup(subject: StudySubject, sizes: List<Int>, currentLang: String,
         }
         if (sizes.size > 1) Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Text(t("exam_length"), style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold))
-            Row(Modifier.selectableGroup(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            TakingTurns { Row(Modifier.selectableGroup(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 sizes.forEach { option ->
                     ChoiceButton(option == size, "exam_size_$option", { chosen = option }, Modifier.weight(1f)) {
                         Box(Modifier.heightIn(min = 48.dp).fillMaxWidth(), contentAlignment = Alignment.Center) { Text("$option", style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold)) }
                     }
                 }
-            }
+            } }
         }
         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Text(
@@ -356,7 +357,7 @@ fun QuestionsArena(
                     color = MaterialTheme.colorScheme.onSurface,
                     modifier = Modifier.padding(bottom = 16.dp)
                 )
-                Column(Modifier.tourSpot("question_answer").selectableGroup(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                TakingTurns { Column(Modifier.tourSpot("question_answer").selectableGroup(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     listOf("A" to question.optionA, "B" to question.optionB, "C" to question.optionC, "D" to question.optionD)
                         .filter { it.second.isNotBlank() }
                         .forEach { (letter, text) ->
@@ -369,7 +370,7 @@ fun QuestionsArena(
                                 result = if (isRevealed || isTried) isRight else null
                             ) { if (!isRevealed) onSelectOption(question.id, letter) }
                         }
-                }
+                } }
                 // Opens like a blind, from the top down
                 Reveal(isRevealed) {
                     Column(Modifier.padding(top = 16.dp)) {
