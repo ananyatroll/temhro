@@ -1,5 +1,22 @@
 package com.example.ui.components
 
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.delay
+import kotlin.math.roundToInt
+import com.example.ui.theme.ControlShape
+import androidx.compose.ui.unit.toSize
+import androidx.compose.ui.layout.positionInWindow
+import androidx.compose.ui.layout.onPlaced
+import androidx.compose.ui.layout.layout
+import androidx.compose.ui.graphics.drawscope.clipPath
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.material3.LocalContentColor
+import androidx.compose.foundation.shape.CornerBasedShape
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.IntrinsicSize
+import androidx.activity.compose.BackHandler
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.foundation.gestures.detectTapGestures
@@ -12,8 +29,6 @@ import android.view.WindowManager
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.EnterExitState
 import androidx.compose.animation.animateColorAsState
-import androidx.compose.animation.core.Animatable
-import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.animateDp
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
@@ -22,7 +37,6 @@ import androidx.compose.animation.scaleIn
 import androidx.compose.animation.scaleOut
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -37,7 +51,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
@@ -50,82 +63,125 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.blur
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.layout.boundsInWindow
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.util.lerp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import androidx.compose.ui.window.DialogWindowProvider
 import com.example.ui.theme.CardShape
 
-/** Where the last tapped card is on the screen, so its popup can grow out of it. */
-object TappedCard {
-    var bounds: Rect? = null
-}
-
 /**
  * Every popup of the app: the lightest surface there is. The page behind it is dimmed, and blurred on phones that can do that.
  * It is glass like the pages: the blurred page shines through. Phones that cannot blur get a pane that is almost solid, so the words stay readable.
- * With [growsFrom] it opens out of the card that was tapped. [actions] stay in sight while [content] scrolls.
+ * It pours out of the button that was pressed, [growsFrom], and runs back into it. [actions] stay in sight while [content] scrolls.
  */
 @Composable
 fun PopupCard(
     onDismiss: () -> Unit,
-    growsFrom: Rect? = null,
+    growsFrom: Rect? = remember { TappedCard.recent() },
     actions: (@Composable ColumnScope.() -> Unit)? = null,
     overlay: @Composable () -> Unit = {},
     content: @Composable ColumnScope.() -> Unit
 ) {
-    Dialog(onDismiss, DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false)) {
+    Dialog(onDismiss, DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false, dismissOnBackPress = false)) {
         val hasBlur = blurBehind(dim = 0.3f)
-        val opened = remember { Animatable(0f) }
-        var place by remember { mutableStateOf<Rect?>(null) }
-        LaunchedEffect(place != null) { if (place != null) opened.animateTo(1f, spring(0.78f, 360f)) }
-
-        // Not clickable: a screen reader would read the whole popup as one button
-        val dismiss by rememberUpdatedState(onDismiss)
-        Box(
-            Modifier.fillMaxSize().pointerInput(Unit) { detectTapGestures { dismiss() } }.systemBarsPadding().imePadding().padding(16.dp),
-            contentAlignment = Alignment.Center
-        ) {
-            Surface(
-                shape = CardShape,
-                color = MaterialTheme.colorScheme.background.copy(alpha = if (hasBlur) 0.86f else 0.98f),
-                contentColor = MaterialTheme.colorScheme.onSurface,
-                modifier = Modifier
-                    .widthIn(max = 480.dp).fillMaxWidth()
-                    .onGloballyPositioned { if (place == null) place = it.boundsInWindow() }
-                    .graphicsLayer {
-                        val end = place
-                        val start = growsFrom
-                        alpha = (opened.value * 2.5f).coerceAtMost(1f)
-                        if (end != null && start != null && end.width > 0f && end.height > 0f) {
-                            transformOrigin = TransformOrigin(0f, 0f)
-                            scaleX = lerp(start.width / end.width, 1f, opened.value)
-                            scaleY = lerp(start.height / end.height, 1f, opened.value)
-                            translationX = lerp(start.left - end.left, 0f, opened.value)
-                            translationY = lerp(start.top - end.top, 0f, opened.value)
-                        } else {
-                            val scale = lerp(0.94f, 1f, opened.value)
-                            scaleX = scale
-                            scaleY = scale
-                        }
-                    }
-                    .keepsTaps()
+        Poured(growsFrom, onDismiss) { water, dismiss ->
+            // Not clickable: a screen reader would read the whole popup as one button
+            Box(
+                Modifier.fillMaxSize().pointerInput(Unit) { detectTapGestures { dismiss() } }.systemBarsPadding().imePadding().padding(16.dp),
+                contentAlignment = Alignment.Center
             ) {
-                CompositionLocalProvider(LocalOnSurface provides true) { Column(Modifier.frosted(strength = 0.75f).glassLight(CardShape).padding(16.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
+                Column(
+                    Modifier.widthIn(max = 480.dp).fillMaxWidth().then(water(CardShape, MaterialTheme.colorScheme.background.copy(alpha = if (hasBlur) 0.86f else 0.98f)))
+                        .keepsTaps().frosted(strength = 0.75f).glassLight(CardShape, hasRim = false).padding(16.dp),
+                    verticalArrangement = Arrangement.spacedBy(16.dp)
+                ) {
                     Column(Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(16.dp), content = content)
                     if (actions != null) Column(verticalArrangement = Arrangement.spacedBy(8.dp), content = actions)
-                } }
+                }
             }
         }
         overlay()
+    }
+}
+
+/** A small menu that pours out of the button that was pressed and stays beside it. */
+@Composable
+fun PouredMenu(onDismiss: () -> Unit, share: Float = 0.67f, overlay: @Composable () -> Unit = {}, content: @Composable ColumnScope.() -> Unit) {
+    val button = remember { TappedCard.recent() }
+    Dialog(onDismiss, DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false, dismissOnBackPress = false)) {
+        val window = (LocalView.current.parent as? DialogWindowProvider)?.window
+        SideEffect { window?.setDimAmount(0.12f) }
+        Poured(button, onDismiss) { water, dismiss ->
+            Box(Modifier.fillMaxSize().pointerInput(Unit) { detectTapGestures { dismiss() } }.systemBarsPadding().padding(8.dp)) {
+                var room by remember { mutableStateOf(Offset.Zero) }
+                Column(
+                    Modifier.onPlaced { room = it.parentLayoutCoordinates?.positionInWindow() ?: Offset.Zero }.layout { measurable, constraints ->
+                        val menu = measurable.measure(constraints.copy(minWidth = 0, minHeight = 0, maxHeight = (constraints.maxHeight * share).toInt()))
+                        layout(constraints.maxWidth, constraints.maxHeight) {
+                            val gap = 4.dp.toPx()
+                            val space = constraints.maxHeight - menu.height
+                            val at = button?.translate(-room)
+                            if (at == null) menu.place((constraints.maxWidth - menu.width) / 2, space / 2)
+                            else {
+                                val x = if (at.center.x > constraints.maxWidth / 2) at.right - menu.width else at.left
+                                val y = if (at.bottom + gap <= space) at.bottom + gap else at.top - gap - menu.height
+                                menu.place(x.roundToInt().coerceIn(0, (constraints.maxWidth - menu.width).coerceAtLeast(0)), y.roundToInt().coerceIn(0, space.coerceAtLeast(0)))
+                            }
+                        }
+                    }.widthIn(min = 160.dp, max = 320.dp).then(water(ControlShape, MaterialTheme.colorScheme.background.copy(alpha = 0.98f)))
+                        .keepsTaps().frosted(strength = 0.4f).width(IntrinsicSize.Max).verticalScroll(rememberScrollState()).padding(vertical = 8.dp),
+                    content = content
+                )
+            }
+        }
+        overlay()
+    }
+}
+
+/** Opens, and closes again before [onDismiss] takes the popup away. */
+@Composable
+private fun Poured(from: Rect?, onDismiss: () -> Unit, content: @Composable (water: @Composable (CornerBasedShape, Color) -> Modifier, dismiss: () -> Unit) -> Unit) {
+    val pouring = remember { Pouring() }
+    val scope = rememberCoroutineScope()
+    val isDark = isDarkSurface
+    var place by remember { mutableStateOf<Rect?>(null) }
+    var isClosing by remember { mutableStateOf(false) }
+    LaunchedEffect(place != null) { if (place != null) pouring.open() }
+    val close: (() -> Unit) -> Unit = remember {
+        { then ->
+            if (!isClosing) {
+                isClosing = true
+                scope.launch {
+                    pouring.close()
+                    then()
+                    // Still here: what was asked for could not be done
+                    delay(100)
+                    isClosing = false
+                    pouring.open()
+                }
+            }
+        }
+    }
+    val leave by rememberUpdatedState(onDismiss)
+    val dismiss = remember { { close { leave() } } }
+    BackHandler(onBack = dismiss)
+    CompositionLocalProvider(LocalOnSurface provides true, LocalContentColor provides MaterialTheme.colorScheme.onSurface, LocalClose provides close) {
+        content({ shape, color ->
+            Modifier.onGloballyPositioned { if (place == null) place = Rect(it.positionInWindow(), it.size.toSize()) }.drawWithContent {
+                val end = place ?: return@drawWithContent
+                val all = Rect(Offset.Zero, size)
+                val start = from?.translate(-end.topLeft) ?: Rect(all.center, 24.dp.toPx())
+                val path = pouring.path(start, all, shape.topStart.toPx(size, this), 7.dp.toPx())
+                drawPath(path, color)
+                clipPath(path) { this@drawWithContent.drawContent() }
+                glassRim(path, 1f, isDark)
+            }.graphicsLayer { alpha = pouring.words }
+        }, dismiss)
     }
 }
 

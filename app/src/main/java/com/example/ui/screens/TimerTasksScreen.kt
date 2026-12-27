@@ -13,7 +13,7 @@ import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.unit.sp
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -105,39 +105,28 @@ private fun TimerCard(viewModel: StudyViewModel, subjects: List<String>, t: (Str
     }
     val left = timer.leftAt(now)
 
-    Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
-        if (!timer.isStarted) {
-            ValueSlider(
-                t("timer_length"), t("minutes_n").replace("{n}", "${timer.minutes}"), timer.minutes.toFloat(), 5f..90f, steps = 16, tag = "timer_length", modifier = Modifier.padding(horizontal = 16.dp)
-            ) { viewModel.chooseTimer(Math.round(it / 5) * 5) }
-            SubjectChips(subjects, timer.subject, t("subject_general")) { viewModel.chooseTimerSubject(it) }
+    Column(Modifier.padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
+        // The time is the water in the tank: it runs out while the student studies
+        WaterTank(left / (timer.minutes * 60_000f) * 0.86f, timer.isRunning, 36.dp, Modifier.fillMaxWidth().height(264.dp).testTag("timer_tank")) { ink, isCopy ->
+            Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                LiquidText(clockText(left), MaterialTheme.typography.displayLarge.copy(fontSize = 68.sp, lineHeight = 76.sp, fontWeight = FontWeight.ExtraBold).tabular, if (isCopy) Modifier else Modifier.testTag("timer_clock"), ink)
+                Text(
+                    timer.subject.ifEmpty { t("subject_general") }, style = MaterialTheme.typography.titleMedium, color = ink, textAlign = TextAlign.Center,
+                    maxLines = 2, modifier = Modifier.widthIn(max = 260.dp)
+                )
+            }
         }
-        StudyCard(Modifier.padding(horizontal = 16.dp)) {
-            Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(16.dp)) {
-                Box(Modifier.padding(top = 8.dp).size(210.dp), contentAlignment = Alignment.Center) {
-                    CircularProgressIndicator(
-                        progress = { left / (timer.minutes * 60_000f) },
-                        modifier = Modifier.fillMaxSize(),
-                        color = EmeraldPrimary,
-                        trackColor = lineColor,
-                        strokeWidth = 12.dp,
-                        strokeCap = StrokeCap.Round,
-                        gapSize = 0.dp
-                    )
-                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                        Text(clockText(left), style = MaterialTheme.typography.displayLarge.tabular, modifier = Modifier.testTag("timer_clock"))
-                        Text(
-                            timer.subject.ifEmpty { t("subject_general") },
-                            style = MaterialTheme.typography.bodyMedium, color = mutedText, textAlign = TextAlign.Center,
-                            maxLines = 2, modifier = Modifier.widthIn(max = 150.dp)
-                        )
-                    }
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            if (timer.isStarted) OutlineButton(t("timer_reset"), Icons.Default.Refresh, "timer_reset", Modifier.weight(1f)) { viewModel.resetTimerSession() }
+            if (timer.isRunning) PrimaryButton(t("timer_pause_btn"), Icons.Default.Pause, "timer_pause", Modifier.weight(1f)) { viewModel.pauseTimerSession() }
+            else PrimaryButton(t(if (timer.isStarted) "timer_resume" else "timer_start"), Icons.Default.PlayArrow, "timer_start", Modifier.weight(1f)) { viewModel.startTimerSession() }
+        }
+        Reveal(!timer.isStarted) {
+            Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
+                StudyCard {
+                    ValueSlider(t("timer_length"), t("minutes_n").replace("{n}", "${timer.minutes}"), timer.minutes.toFloat(), 5f..90f, steps = 16, tag = "timer_length") { viewModel.chooseTimer(Math.round(it / 5) * 5) }
                 }
-                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    if (timer.isStarted) OutlineButton(t("timer_reset"), Icons.Default.Refresh, "timer_reset", Modifier.weight(1f)) { viewModel.resetTimerSession() }
-                    if (timer.isRunning) PrimaryButton(t("timer_pause_btn"), Icons.Default.Pause, "timer_pause", Modifier.weight(1f)) { viewModel.pauseTimerSession() }
-                    else PrimaryButton(t(if (timer.isStarted) "timer_resume" else "timer_start"), Icons.Default.PlayArrow, "timer_start", Modifier.weight(1f)) { viewModel.startTimerSession() }
-                }
+                Box(Modifier.toTheEdge()) { SubjectChips(subjects, timer.subject, t("subject_general")) { viewModel.chooseTimerSubject(it) } }
             }
         }
     }

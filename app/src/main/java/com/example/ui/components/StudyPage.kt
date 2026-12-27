@@ -22,12 +22,9 @@ import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.animation.core.Animatable
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.foundation.interaction.MutableInteractionSource
-import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.material.icons.filled.ExpandLess
 import androidx.compose.material.icons.filled.ChevronRight
 import com.example.ui.theme.LabelShape
-import com.example.ui.theme.CardShape
-import com.example.ui.theme.ControlShape
 import android.app.Activity
 import android.content.ContextWrapper
 import androidx.compose.foundation.layout.WindowInsets
@@ -57,7 +54,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
@@ -287,12 +283,13 @@ fun Picker(title: String, options: List<PickerOption>, chosen: String, tag: Stri
         Icon(Icons.Default.ArrowDropDown, contentDescription = null, tint = mutedText)
     }
     if (isOpen) PopupCard(onDismiss = { isOpen = false }, growsFrom = place) {
+        val close = LocalClose.current
         Text(title, style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold), modifier = Modifier.semantics { heading() })
         Column(Modifier.selectableGroup()) {
             options.forEach { option ->
                 val isChosen = option.id == current.id
                 Row(
-                    Modifier.fillMaxWidth().focusRing(LabelShape).clip(LabelShape).selectable(isChosen, role = Role.RadioButton) { isOpen = false; onChoose(option.id) }
+                    Modifier.fillMaxWidth().focusRing(LabelShape).clip(LabelShape).selectable(isChosen, role = Role.RadioButton) { close { isOpen = false; onChoose(option.id) } }
                         .heightIn(min = 48.dp).padding(horizontal = 8.dp, vertical = 8.dp).testTag("${tag}_${option.id}"),
                     horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically
                 ) {

@@ -66,7 +66,6 @@ import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.withStyle
@@ -326,7 +325,7 @@ internal fun Paged(page: Int, count: Int, showsButtons: Boolean, t: (String) -> 
                 horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically
             ) {
                 Floating(enabled = shown > 1) { IconAction(Icons.AutoMirrored.Filled.KeyboardArrowLeft, t("doc_prev"), Modifier.size(56.dp).testTag("doc_prev"), enabled = shown > 1) { onPage(shown - 1) } }
-                Floating(enabled = count > 1, news = shown) {
+                Floating(enabled = count > 1) {
                     Box(Modifier.heightIn(min = 48.dp).clickable(enabled = count > 1, role = Role.Button, onClickLabel = t("book_go_to_page")) { asksPage = true }.padding(horizontal = 24.dp).testTag("doc_page"), contentAlignment = Alignment.Center) {
                         Text("$shown / $count", style = MaterialTheme.typography.titleMedium.tabular)
                     }

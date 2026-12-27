@@ -1,5 +1,6 @@
 package com.example.ui.screens
 
+import com.example.ui.components.StepSlider
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.MedicalServices
 import androidx.compose.material.icons.filled.Psychology
@@ -16,14 +17,8 @@ import com.example.ui.components.OutlineButton
 import com.example.ui.theme.ControlShape
 import android.content.ActivityNotFoundException
 import androidx.activity.compose.BackHandler
-import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
-import androidx.compose.animation.slideInHorizontally
-import androidx.compose.animation.slideOutHorizontally
-import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -191,16 +186,7 @@ fun StudentOnboardingScreen(viewModel: StudyViewModel) {
         Column(modifier = Modifier.widthIn(max = 560.dp).fillMaxSize().padding(horizontal = 16.dp)) {
             WelcomeProgress(stepIndex, steps.size, t(if (stepIndex > 0) "btn_previous_question" else "btn_back"), if (stepIndex > 0) ::goBack else if (isVisitor) viewModel::leaveOnboarding else null)
 
-            AnimatedContent(
-                targetState = stepIndex,
-                transitionSpec = {
-                    val direction = if (targetState > initialState) 1 else -1
-                    (slideInHorizontally(tween(200)) { direction * it / 4 } + fadeIn(tween(200))) togetherWith
-                        (slideOutHorizontally(tween(160)) { -direction * it / 4 } + fadeOut(tween(160)))
-                },
-                label = "welcomeStep",
-                modifier = Modifier.weight(1f).fillMaxWidth()
-            ) { shownIndex ->
+            StepSlider(stepIndex, { it }, Modifier.weight(1f).fillMaxWidth()) { shownIndex ->
                 Column(modifier = Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(vertical = 16.dp)) {
                     when (WelcomeStep.valueOf(steps[shownIndex])) {
                         WelcomeStep.Language -> LanguageStep(currentLang, ::t) { viewModel.setLanguage(it) }

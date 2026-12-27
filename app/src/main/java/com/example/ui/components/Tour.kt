@@ -132,7 +132,7 @@ private fun tourSteps(viewModel: StudyViewModel): List<TourStep> {
             TourStep("cards", TourPlace.Course).takeIf { !questionsOnly && content?.flashcards != 0 },
             TourStep("book", TourPlace.Course).takeIf { hasBook },
             TourStep("timer", TourPlace.Menu), TourStep("calendar", TourPlace.Menu), TourStep("grades", TourPlace.Menu),
-            TourStep("calculator", TourPlace.Menu), TourStep("graph", TourPlace.Menu), TourStep("documents", TourPlace.Menu), TourStep("scanner", TourPlace.Menu), TourStep("saved", TourPlace.Menu), TourStep("profile", TourPlace.Menu),
+            TourStep("calculator", TourPlace.Menu), TourStep("documents", TourPlace.Menu), TourStep("scanner", TourPlace.Menu), TourStep("saved", TourPlace.Menu), TourStep("profile", TourPlace.Menu),
             TourStep("streak", TourPlace.Home).takeIf { hasStreak }, TourStep("theme", TourPlace.Home), TourStep("language", TourPlace.Home), TourStep("menu", TourPlace.Home)
         )
     }
@@ -148,14 +148,14 @@ fun TourGuide(viewModel: StudyViewModel) {
         return
     }
     LaunchedEffect(step.place) {
-        if (step.place == TourPlace.Course) TappedCard.bounds = spots["subject"]?.place?.takeIf { it.isAttached }?.boundsInWindow()
+        if (step.place != TourPlace.Home) TappedCard.bounds = spotBounds(if (step.place == TourPlace.Course) "subject" else "menu")
         viewModel.showStudyOptionsModal.value = step.place == TourPlace.Course
         viewModel.isToolsSidebarOpen.value = step.place == TourPlace.Menu
     }
-    if (step.place != TourPlace.Course) TourOverlay(viewModel)
+    if (step.place == TourPlace.Home) TourOverlay(viewModel)
 }
 
-/** The course popup is its own window and needs its own overlay. */
+/** The course popup and the menu are windows of their own and need their own overlay. */
 @Composable
 fun TourOverlay(viewModel: StudyViewModel) {
     val tour = viewModel.tour.collectAsState().value ?: return

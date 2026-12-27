@@ -125,7 +125,7 @@ fun ThemeWave(content: @Composable () -> Unit) {
 }
 
 /** A circle with a rolling edge that has covered the whole page when [progress] is 1. */
-private fun wavePath(center: Offset, size: Size, progress: Float, height: Float): Path {
+internal fun wavePath(center: Offset, size: Size, progress: Float, height: Float): Path {
     val farthest = hypot(maxOf(center.x, size.width - center.x), maxOf(center.y, size.height - center.y))
     val radius = progress * (farthest + height * 2)
     val swell = height * (radius / (height * 8)).coerceAtMost(1f)

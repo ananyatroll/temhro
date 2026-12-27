@@ -1,5 +1,6 @@
 package com.example.ui.screens
 
+import com.example.ui.components.closing
 import com.example.ads.AdManager
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.heading
@@ -11,7 +12,6 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.Icon
-import androidx.compose.material3.Surface
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.*
@@ -151,7 +151,7 @@ private fun PackageCard(title: String, text: String, icon: ImageVector, badge: S
 fun LanguageDialog(viewModel: StudyViewModel, onDismiss: () -> Unit) {
     val lang by viewModel.currentLanguage.collectAsState()
     fun t(key: String) = TranslationManager.get(key, lang)
-    PopupCard(onDismiss, actions = { QuietButton(t("btn_cancel"), "dialog_cancel", Modifier.fillMaxWidth(), onClick = onDismiss) }) {
+    PopupCard(onDismiss, actions = { QuietButton(t("btn_cancel"), "dialog_cancel", Modifier.fillMaxWidth(), onClick = closing(onDismiss)) }) {
         Text(t("pref_lang_title"), style = MaterialTheme.typography.titleLarge, modifier = Modifier.semantics { heading() })
         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
             languageOptions.forEach { (code, label) ->

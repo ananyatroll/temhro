@@ -1,9 +1,17 @@
 package com.example.ui.components
 
-import androidx.compose.ui.graphics.CompositingStrategy
+import com.example.ui.theme.CONTROL_CORNER
+import androidx.compose.ui.layout.positionInWindow
+import androidx.compose.ui.layout.onPlaced
+import androidx.compose.ui.graphics.drawscope.clipPath
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.material3.LocalContentColor
+import androidx.compose.foundation.layout.Box
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.EnterExitState
 import android.os.SystemClock
-import androidx.compose.animation.scaleOut
-import androidx.compose.animation.scaleIn
 import androidx.compose.animation.core.Spring
 import com.example.ui.theme.PopupBgDark
 import androidx.compose.animation.core.spring
@@ -16,9 +24,7 @@ import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkVertically
-import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.slideInVertically
-import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.animation.slideOutVertically
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.layout.Row
@@ -26,7 +32,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -45,32 +50,33 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.example.ui.UndoOffer
-import com.example.ui.theme.ControlShape
 import com.example.ui.theme.TextLight
 import kotlinx.coroutines.delay
 
 /** How things flow: they start quickly, slow down softly, and never pass the place where they stop. */
 private fun <T> flow() = spring<T>(Spring.DampingRatioNoBouncy, 420f)
 
-/** A new page flows in from the right and grows to its size. */
+/** A new page pours out of the button that opened it, and without one it comes in with the tide. */
 @Composable
 fun Modifier.pageEnters(): Modifier {
     val shown = remember { Animatable(0f) }
-    remember { lastPageOpened = SystemClock.uptimeMillis() }
-    LaunchedEffect(Unit) { shown.animateTo(1f, flow()) }
-    return graphicsLayer {
-        translationX = (1f - shown.value) * size.width * 0.24f
-        scaleX = 0.95f + 0.05f * shown.value
-        scaleY = scaleX
-        alpha = (shown.value * 1.6f).coerceIn(0f, 1f)
-        compositingStrategy = CompositingStrategy.ModulateAlpha // no second copy of the whole page while it moves
+    val button = remember { lastPageOpened = SystemClock.uptimeMillis(); TappedCard.recent() }
+    var place by remember { mutableStateOf(Offset.Zero) }
+    LaunchedEffect(Unit) { shown.animateTo(1f, tween(560, easing = FastOutSlowInEasing)) }
+    return onPlaced { if (shown.value < 1f) place = it.positionInWindow() }.drawWithContent {
+        val come = shown.value
+        if (come >= 1f) { drawContent(); return@drawWithContent }
+        if (come <= 0f) return@drawWithContent
+        val wet = if (button != null) wavePath(button.center - place, size, come, 14.dp.toPx()) else tidePath(size, come, true, 28.dp.toPx())
+        clipPath(wet) { this@drawWithContent.drawContent() }
+        foam(wet, 1f - come)
     }
 }
 
-/** Going back: the page that was covered comes in from the left. While a whole page [hides] it, it is not drawn at all. */
+/** Going back: the page that was covered comes in with the tide from the left. While a whole page [hides] it, it is not drawn at all. */
 @Composable
 fun Modifier.returnsFromLeft(isCovered: Boolean, hides: Boolean = false): Modifier {
-    val shift = remember { Animatable(0f) }
+    val back = remember { Animatable(1f) }
     var wasCovered by remember { mutableStateOf(false) }
     var isHidden by remember { mutableStateOf(false) }
     LaunchedEffect(hides) {
@@ -79,15 +85,12 @@ fun Modifier.returnsFromLeft(isCovered: Boolean, hides: Boolean = false): Modifi
     }
     LaunchedEffect(isCovered) {
         if (wasCovered && !isCovered) {
-            shift.snapTo(-0.12f)
-            shift.animateTo(0f, flow())
+            back.snapTo(0f)
+            back.animateTo(1f, tween(460, easing = FastOutSlowInEasing))
         }
         wasCovered = isCovered
     }
-    return graphicsLayer {
-        translationX = shift.value * size.width
-        alpha = if (isHidden && hides) 0f else 1f
-    }
+    return graphicsLayer { alpha = if (isHidden && hides) 0f else 1f }.tide({ back.value }, { false }, isNew = true)
 }
 
 private var lastPageOpened = 0L
@@ -104,24 +107,39 @@ fun Modifier.floatsIn(): Modifier {
     }
 }
 
-/** Steps inside a page: the next one comes from the right, the one before from the left. */
+/** Steps inside a page: the next one comes in with a tide from the right, the one before from the left. */
 @Composable
 fun <T> StepSlider(step: T, position: (T) -> Int, modifier: Modifier = Modifier, content: @Composable (T) -> Unit) {
+    val goesOn = remember { booleanArrayOf(true) }
     AnimatedContent(
         targetState = step,
         contentKey = position,
         transitionSpec = {
-            val direction = if (position(targetState) >= position(initialState)) 1 else -1
-            (slideInHorizontally(flow()) { direction * it / 4 } + fadeIn(tween(180)) + scaleIn(flow(), 0.96f)) togetherWith (slideOutHorizontally(flow()) { -direction * it / 4 } + fadeOut(tween(110)) + scaleOut(flow(), 0.96f))
+            goesOn[0] = position(targetState) >= position(initialState)
+            // The tide does it all; these only keep the old step until it is covered
+            fadeIn(tween(STEP), 0.99f) togetherWith fadeOut(tween(STEP), 0.99f)
         },
         label = "step", modifier = modifier
-    ) { content(it) }
+    ) { shown ->
+        val come by transition.animateFloat({ tween(STEP, easing = FastOutSlowInEasing) }, label = "tide") { if (it == EnterExitState.Visible) 1f else 0f }
+        val isNew = transition.targetState == EnterExitState.Visible
+        Box(
+            Modifier.tide({ if (isNew) come else 1f - come }, { goesOn[0] }, isNew)
+                .graphicsLayer { translationX = (1f - come) * (if (isNew == goesOn[0]) 40.dp.toPx() else -40.dp.toPx()) },
+            propagateMinConstraints = true
+        ) { content(shown) }
+    }
 }
 
-/** Opens like a blind, from the top down, and pushes what is below it aside. */
+private const val STEP = 480
+
+/** Opens like a blind of water, from the top down, and pushes what is below it aside. */
 @Composable
 fun Reveal(isOpen: Boolean, modifier: Modifier = Modifier, content: @Composable () -> Unit) {
-    AnimatedVisibility(isOpen, modifier, enter = expandVertically(spring(0.8f, 420f)) + fadeIn(tween(160)), exit = shrinkVertically(flow()) + fadeOut(tween(100))) { content() }
+    AnimatedVisibility(isOpen, modifier, enter = expandVertically(spring(0.8f, 420f), Alignment.Top) + fadeIn(tween(120)), exit = shrinkVertically(flow(), Alignment.Top) + fadeOut(tween(160))) {
+        val come by transition.animateFloat({ spring(Spring.DampingRatioNoBouncy, 380f) }, label = "blind") { if (it == EnterExitState.Visible) 1f else 0f }
+        Box(Modifier.wavyEnd { come }, propagateMinConstraints = true) { content() }
+    }
 }
 
 private var hasHopped = false
@@ -152,8 +170,8 @@ fun UndoBar(offer: UndoOffer?, t: (String) -> String, onUndo: () -> Unit, onExpi
         }
     }
     AnimatedVisibility(offer != null, modifier, enter = slideInVertically(spring(0.7f, 380f)) { it } + fadeIn(), exit = slideOutVertically { it } + fadeOut()) {
-        Surface(shape = ControlShape, color = PopupBgDark, contentColor = TextLight, modifier = Modifier.padding(16.dp).fillMaxWidth().testTag("undo_bar")) {
-            Row(Modifier.heightIn(min = 56.dp).padding(start = 16.dp, end = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+        CompositionLocalProvider(LocalContentColor provides TextLight) {
+            Row(Modifier.padding(16.dp).fillMaxWidth().testTag("undo_bar").then(poured(PopupBgDark, CONTROL_CORNER)).heightIn(min = 56.dp).padding(start = 16.dp, end = 8.dp), verticalAlignment = Alignment.CenterVertically) {
                 Text(
                     t(last?.messageKey ?: "undo_deleted"), style = MaterialTheme.typography.bodyLarge,
                     modifier = Modifier.weight(1f).semantics { liveRegion = LiveRegionMode.Polite }

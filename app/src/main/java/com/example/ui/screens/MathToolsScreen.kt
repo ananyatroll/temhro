@@ -1,5 +1,8 @@
 package com.example.ui.screens
 
+import androidx.compose.runtime.saveable.rememberSaveableStateHolder
+import androidx.compose.ui.semantics.heading
+import androidx.compose.material.icons.filled.Close
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.material3.LocalContentColor
 import com.example.ui.components.lineColor
@@ -94,10 +97,42 @@ private fun tokenFor(key: String): String = when (key) {
     else -> key
 }
 
+/** One tool for everything with numbers: the sums, the graphs and the units. Each keeps what was typed while another is open. */
 @Composable
-fun CalculatorScreen(viewModel: StudyViewModel, onBack: () -> Unit) {
+fun MathScreen(viewModel: StudyViewModel, onBack: () -> Unit) {
     val lang by viewModel.currentLanguage.collectAsState()
+    Column(Modifier.fillMaxSize().studyPage().testTag("math_screen")) {
+        TopBar(TranslationManager.get("tool_calculator", lang), onBack, TranslationManager.get("btn_back", lang))
+        Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp).widthIn(max = 560.dp).align(Alignment.CenterHorizontally)) { MathTools(lang) }
+    }
+}
+
+/** The same tool on top of a page that is being studied. */
+@Composable
+fun MathPopup(viewModel: StudyViewModel, onClose: () -> Unit) {
+    val lang by viewModel.currentLanguage.collectAsState()
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        Text(TranslationManager.get("tool_calculator", lang), style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold), modifier = Modifier.weight(1f).semantics { heading() })
+        IconAction(Icons.Default.Close, TranslationManager.get("btn_close_panel", lang), modifier = Modifier.testTag("math_close"), tint = mutedText, onClick = onClose)
+    }
+    MathTools(lang)
+}
+
+@Composable
+private fun MathTools(lang: String) {
     fun t(key: String) = TranslationManager.get(key, lang)
+    var tab by rememberSaveable { mutableIntStateOf(0) }
+    val kept = rememberSaveableStateHolder()
+    Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
+        SlidingTabs(listOf(t("math_calc") to "math_calc", t("tool_graph") to "math_graph", t("math_units") to "math_units"), tab) { tab = it }
+        StepSlider(tab, { it }) { shown ->
+            kept.SaveableStateProvider(shown) { when (shown) { 0 -> Calculator(::t); 1 -> Graph(::t); else -> Units(::t) } }
+        }
+    }
+}
+
+@Composable
+private fun Calculator(t: (String) -> String) {
     // Each key is one piece, so one tap on ⌫ takes away a whole "sin("
     var pieces by rememberSaveable { mutableStateOf(listOf<String>()) }
     var answer by rememberSaveable { mutableDoubleStateOf(0.0) }
@@ -147,53 +182,50 @@ fun CalculatorScreen(viewModel: StudyViewModel, onBack: () -> Unit) {
         answer = value; answerInLine = value; pieces = listOf("Ans"); isDone = false
     }
 
-    Column(Modifier.fillMaxSize().studyPage().testTag("calculator_screen")) {
-        TopBar(t("tool_calculator"), onBack, t("btn_back"))
-        Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(16.dp).widthIn(max = 560.dp).align(Alignment.CenterHorizontally), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            StudyCard {
-                val scroll = rememberScrollState()
-                LaunchedEffect(typed) { scroll.scrollTo(scroll.maxValue) }
-                Row(Modifier.fillMaxWidth().horizontalScroll(scroll, reverseScrolling = false), horizontalArrangement = Arrangement.End) {
-                    Text(typed.ifEmpty { "0" }, style = MaterialTheme.typography.titleLarge.tabular, color = mutedText, maxLines = 1, modifier = Modifier.testTag("calc_typed"))
-                }
-                val shown = when {
-                    typed.isEmpty() -> ""
-                    result == null -> "" // still typing
-                    !result.isFinite() -> t("calc_no_answer")
-                    else -> "= " + numberText(result)
-                }
-                Row(Modifier.fillMaxWidth().heightIn(min = 40.dp).horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.End, verticalAlignment = Alignment.CenterVertically) {
-                    Text(
-                        shown, style = MaterialTheme.typography.displayLarge.tabular, color = if (isDone) accentText else MaterialTheme.colorScheme.onSurface, maxLines = 1,
-                        modifier = Modifier.testTag("calc_result").semantics { if (isDone) liveRegion = LiveRegionMode.Polite }
-                    )
-                }
+    Column(Modifier.testTag("calculator_screen"), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        StudyCard {
+            val scroll = rememberScrollState()
+            LaunchedEffect(scroll) { snapshotFlow { scroll.maxValue }.collect { scroll.scrollTo(it) } }
+            Row(Modifier.fillMaxWidth().horizontalScroll(scroll, reverseScrolling = false), horizontalArrangement = Arrangement.End) {
+                LiquidText(typed.ifEmpty { "0" }, MaterialTheme.typography.titleLarge.tabular, color = mutedText, modifier = Modifier.testTag("calc_typed"))
             }
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                ChoiceChip(t("calc_degrees"), inDegrees, "calc_degrees") { if (!inDegrees) { inDegrees = true; changeLine() } }
-                ChoiceChip(t("calc_radians"), !inDegrees, "calc_radians") { if (inDegrees) { inDegrees = false; changeLine() } }
-                ChoiceChip(t("calc_second"), second, "calc_second") { second = !second }
+            val shown = when {
+                typed.isEmpty() -> ""
+                result == null -> "" // still typing
+                !result.isFinite() -> t("calc_no_answer")
+                else -> "= " + numberText(result)
             }
-            val keys: @Composable (List<List<String>>) -> Unit = { rows ->
-                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    rows.forEach { row ->
-                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            row.forEach { key -> MathKey(key, when (key) { "⌫" -> t("calc_delete"); "C" -> t("calc_clear"); else -> key }, Modifier.weight(1f), isMain = key == "=", isNumber = key[0].isDigit() || key == ".") { press(key) } }
-                        }
+            Row(Modifier.fillMaxWidth().heightIn(min = 40.dp).horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.End, verticalAlignment = Alignment.CenterVertically) {
+                LiquidText(
+                    shown, MaterialTheme.typography.displayLarge.tabular, color = if (isDone) accentText else MaterialTheme.colorScheme.onSurface,
+                    modifier = Modifier.testTag("calc_result").semantics { if (isDone) liveRegion = LiveRegionMode.Polite }
+                )
+            }
+        }
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            ChoiceChip(t("calc_degrees"), inDegrees, "calc_degrees") { if (!inDegrees) { inDegrees = true; changeLine() } }
+            ChoiceChip(t("calc_radians"), !inDegrees, "calc_radians") { if (inDegrees) { inDegrees = false; changeLine() } }
+            ChoiceChip(t("calc_second"), second, "calc_second") { second = !second }
+        }
+        val keys: @Composable (List<List<String>>) -> Unit = { rows ->
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                rows.forEach { row ->
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        row.forEach { key -> MathKey(key, when (key) { "⌫" -> t("calc_delete"); "C" -> t("calc_clear"); else -> key }, Modifier.weight(1f), isMain = key == "=", isNumber = key[0].isDigit() || key == ".") { press(key) } }
                     }
                 }
             }
-            StepSlider(second, position = { if (it) 1 else 0 }) { keys(if (it) secondFunctionRows else firstFunctionRows) }
-            keys(baseRows)
-            if (history.isNotEmpty()) {
-                Row(Modifier.fillMaxWidth().padding(top = 8.dp), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-                    SectionHeading(t("calc_history"))
-                    QuietButton(t("calc_clear"), "calc_history_clear") { history = emptyList(); store.edit().remove("history").apply() }
-                }
-                history.take(8).forEachIndexed { i, entry ->
-                    val value = entry.substringAfter('\u0001').toDoubleOrNull() ?: 0.0
-                    ListRow("= " + numberText(value), entry.substringBefore('\u0001'), "history_$i", { reuse(value) }, side = 0.dp, start = {}, end = {})
-                }
+        }
+        StepSlider(second, position = { if (it) 1 else 0 }) { keys(if (it) secondFunctionRows else firstFunctionRows) }
+        keys(baseRows)
+        if (history.isNotEmpty()) {
+            Row(Modifier.fillMaxWidth().padding(top = 8.dp), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+                SectionHeading(t("calc_history"))
+                QuietButton(t("calc_clear"), "calc_history_clear") { history = emptyList(); store.edit().remove("history").apply() }
+            }
+            history.take(8).forEachIndexed { i, entry ->
+                val value = entry.substringAfter('\u0001').toDoubleOrNull() ?: 0.0
+                ListRow("= " + numberText(value), entry.substringBefore('\u0001'), "history_$i", { reuse(value) }, side = 0.dp, start = {}, end = {})
             }
         }
     }
@@ -222,9 +254,7 @@ private val windowSaver = listSaver<Window, Double>({ listOf(it.x, it.y, it.widt
 private const val MAX_LINES = 3
 
 @Composable
-fun GraphScreen(viewModel: StudyViewModel, onBack: () -> Unit) {
-    val lang by viewModel.currentLanguage.collectAsState()
-    fun t(key: String) = TranslationManager.get(key, lang)
+private fun Graph(t: (String) -> String) {
     var typed by rememberSaveable { mutableStateOf(listOf("x^2 - 4")) }
     var active by rememberSaveable { mutableIntStateOf(0) }
     var window by rememberSaveable(stateSaver = windowSaver) { mutableStateOf(Window()) }
@@ -234,77 +264,77 @@ fun GraphScreen(viewModel: StudyViewModel, onBack: () -> Unit) {
     val colors = if (isDarkSurface) listOf(Color(0xFF34D399), Color(0xFFFBBF24), Color(0xFF93C5FD)) else listOf(Color(0xFF047857), Color(0xFFB45309), Color(0xFF1D4ED8))
     fun change(index: Int, text: String) { typed = typed.toMutableList().also { it[index] = text } }
 
-    Column(Modifier.fillMaxSize().studyPage().testTag("graph_screen")) {
-        TopBar(t("tool_graph"), onBack, t("btn_back"), actions = {
-            IconAction(Icons.Default.CenterFocusStrong, t("graph_reset"), modifier = Modifier.testTag("graph_reset")) { window = Window(); marked = null }
-        })
-        Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(vertical = 16.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
-            val measurer = rememberTextMeasurer()
-            val labelStyle = MaterialTheme.typography.bodySmall.copy(color = mutedText)
-            val axis = MaterialTheme.colorScheme.onSurface
-            val grid = lineColor
-            GlassCard(Modifier.padding(horizontal = 16.dp).fillMaxWidth()) {
-                Canvas(
-                    Modifier.widthIn(max = 462.dp).fillMaxWidth().aspectRatio(1.1f).clipToBounds().testTag("graph_page").semantics { contentDescription = t("graph_hint") }
-                        .pointerInput(Unit) {
-                            detectTransformGestures { _, move, zoom, _ ->
-                                val unit = window.width / size.width
-                                window = Window(window.x - move.x * unit, window.y + move.y * unit, (window.width / zoom).coerceIn(0.01, 100_000.0))
-                            }
-                        }
-                        .pointerInput(Unit) { detectTapGestures { marked = window.x + (it.x - size.width / 2.0) * window.width / size.width } }
-                ) {
-                    drawGrid(window, measurer, labelStyle, grid, axis)
-                    formulas.forEachIndexed { index, formula -> if (formula != null) drawFormula(formula, window, colors[index]) }
-                    marked?.let { x ->
-                        val across = ((x - window.x) / window.width * size.width + size.width / 2).toFloat()
-                        drawLine(axis.copy(alpha = 0.4f), Offset(across, 0f), Offset(across, size.height), 1.dp.toPx())
-                        formulas.forEachIndexed { index, formula ->
-                            val y = formula?.at(x) ?: Double.NaN
-                            if (y.isFinite()) drawCircle(colors[index], 6.dp.toPx(), Offset(across, down(y, window)))
+    Column(Modifier.testTag("graph_screen"), verticalArrangement = Arrangement.spacedBy(16.dp)) {
+        val measurer = rememberTextMeasurer()
+        val labelStyle = MaterialTheme.typography.bodySmall.copy(color = mutedText)
+        val axis = MaterialTheme.colorScheme.onSurface
+        val grid = lineColor
+        GlassCard(Modifier.fillMaxWidth()) {
+            Canvas(
+                Modifier.widthIn(max = 462.dp).fillMaxWidth().aspectRatio(1.1f).clipToBounds().testTag("graph_page").semantics { contentDescription = t("graph_hint") }
+                    .pointerInput(Unit) {
+                        detectTransformGestures { _, move, zoom, _ ->
+                            val unit = window.width / size.width
+                            window = Window(window.x - move.x * unit, window.y + move.y * unit, (window.width / zoom).coerceIn(0.01, 100_000.0))
                         }
                     }
-                }
-            }
-            val x = marked
-            if (x == null) {
-                Text(t("graph_hint"), style = MaterialTheme.typography.bodyMedium, color = mutedText, modifier = Modifier.padding(horizontal = 16.dp))
-            } else Column(Modifier.padding(horizontal = 16.dp).testTag("graph_values")) {
-                val near = nearest(x, window)
-                formulas.forEachIndexed { index, formula ->
-                    if (formula != null) Text(
-                        "x = ${numberText(near)}, y = ${formula.at(near).let { if (it.isFinite()) numberText(roundTo(it, window)) else t("calc_no_answer") }}",
-                        style = MaterialTheme.typography.titleMedium.tabular, color = colors[index]
-                    )
-                }
-            }
-            typed.forEachIndexed { index, text ->
-                Row(Modifier.padding(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Box(Modifier.padding(top = 48.dp).size(16.dp)) { Canvas(Modifier.fillMaxSize()) { drawCircle(colors[index]) } }
-                    TextInput(
-                        text, { change(index, it) }, "y =", "graph_formula_$index", Modifier.weight(1f), example = "sin(x)", onFocus = { active = index }, cursor = cursors[index],
-                        problem = if (text.isNotBlank() && formulas[index] == null) t("graph_problem") else null, problemTag = "graph_problem_$index"
-                    )
-                    if (typed.size > 1) IconAction(Icons.Default.DeleteOutline, t("btn_delete"), modifier = Modifier.padding(top = 32.dp).testTag("graph_remove_$index"), tint = mutedText) {
-                        typed = typed.filterIndexed { i, _ -> i != index }
-                        cursors.forEach { it.selection = null }
-                        active = (if (index < active) active - 1 else active).coerceIn(0, typed.lastIndex)
+                    .pointerInput(Unit) { detectTapGestures { marked = window.x + (it.x - size.width / 2.0) * window.width / size.width } }
+            ) {
+                drawGrid(window, measurer, labelStyle, grid, axis)
+                formulas.forEachIndexed { index, formula -> if (formula != null) drawFormula(formula, window, colors[index]) }
+                marked?.let { x ->
+                    val across = ((x - window.x) / window.width * size.width + size.width / 2).toFloat()
+                    drawLine(axis.copy(alpha = 0.4f), Offset(across, 0f), Offset(across, size.height), 1.dp.toPx())
+                    formulas.forEachIndexed { index, formula ->
+                        val y = formula?.at(x) ?: Double.NaN
+                        if (y.isFinite()) drawCircle(colors[index], 6.dp.toPx(), Offset(across, down(y, window)))
                     }
                 }
             }
-            // Signs that are hard to find on a phone keyboard
-            Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                listOf("x", "^", "(", ")", "√(", "sin(", "cos(", "tan(", "ln(", "π", "/").forEach { sign ->
-                    MathKey(sign, sign, Modifier.widthIn(min = 48.dp)) {
-                        val cursor = cursors[active]
-                        val at = cursor.selected(typed[active])
-                        change(active, typed[active].replaceRange(at.min, at.max, sign))
-                        cursor.selection = TextRange(at.min + sign.length)
-                    }
-                }
-            }
-            if (typed.size < MAX_LINES) OutlineButton(t("graph_add"), Icons.Default.Add, "graph_add", Modifier.padding(horizontal = 16.dp).fillMaxWidth()) { typed = typed + ""; active = typed.lastIndex }
         }
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Box(Modifier.weight(1f)) {
+                val x = marked
+                if (x == null) {
+                    Text(t("graph_hint"), style = MaterialTheme.typography.bodyMedium, color = mutedText, modifier = Modifier)
+                } else Column(Modifier.testTag("graph_values")) {
+                    val near = nearest(x, window)
+                    formulas.forEachIndexed { index, formula ->
+                        if (formula != null) Text(
+                            "x = ${numberText(near)}, y = ${formula.at(near).let { if (it.isFinite()) numberText(roundTo(it, window)) else t("calc_no_answer") }}",
+                            style = MaterialTheme.typography.titleMedium.tabular, color = colors[index]
+                        )
+                    }
+                }
+            }
+            IconAction(Icons.Default.CenterFocusStrong, t("graph_reset"), modifier = Modifier.testTag("graph_reset")) { window = Window(); marked = null }
+        }
+        typed.forEachIndexed { index, text ->
+            Row(Modifier, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Box(Modifier.padding(top = 48.dp).size(16.dp)) { Canvas(Modifier.fillMaxSize()) { drawCircle(colors[index]) } }
+                TextInput(
+                    text, { change(index, it) }, "y =", "graph_formula_$index", Modifier.weight(1f), example = "sin(x)", onFocus = { active = index }, cursor = cursors[index],
+                    problem = if (text.isNotBlank() && formulas[index] == null) t("graph_problem") else null, problemTag = "graph_problem_$index"
+                )
+                if (typed.size > 1) IconAction(Icons.Default.DeleteOutline, t("btn_delete"), modifier = Modifier.padding(top = 32.dp).testTag("graph_remove_$index"), tint = mutedText) {
+                    typed = typed.filterIndexed { i, _ -> i != index }
+                    cursors.forEach { it.selection = null }
+                    active = (if (index < active) active - 1 else active).coerceIn(0, typed.lastIndex)
+                }
+            }
+        }
+        // Signs that are hard to find on a phone keyboard
+        Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            listOf("x", "^", "(", ")", "√(", "sin(", "cos(", "tan(", "ln(", "π", "/").forEach { sign ->
+                MathKey(sign, sign, Modifier.widthIn(min = 48.dp)) {
+                    val cursor = cursors[active]
+                    val at = cursor.selected(typed[active])
+                    change(active, typed[active].replaceRange(at.min, at.max, sign))
+                    cursor.selection = TextRange(at.min + sign.length)
+                }
+            }
+        }
+        if (typed.size < MAX_LINES) OutlineButton(t("graph_add"), Icons.Default.Add, "graph_add", Modifier.fillMaxWidth()) { typed = typed + ""; active = typed.lastIndex }
     }
 }
 
@@ -369,9 +399,7 @@ private fun DrawScope.drawFormula(formula: Formula, window: Window, color: Color
 }
 
 @Composable
-fun UnitsScreen(viewModel: StudyViewModel, onBack: () -> Unit) {
-    val lang by viewModel.currentLanguage.collectAsState()
-    fun t(key: String) = TranslationManager.get(key, lang)
+private fun Units(t: (String) -> String) {
     var kindId by rememberSaveable { mutableStateOf(unitKinds.first().id) }
     var symbol by rememberSaveable { mutableStateOf(unitKinds.first().units.first().symbol) }
     var typed by rememberSaveable { mutableStateOf("1") }
@@ -379,22 +407,19 @@ fun UnitsScreen(viewModel: StudyViewModel, onBack: () -> Unit) {
     val from = kind.units.firstOrNull { it.symbol == symbol } ?: kind.units.first()
     val value = numberFrom(typed.replace('−', '-'))
 
-    Column(Modifier.fillMaxSize().studyPage().testTag("units_screen")) {
-        TopBar(t("tool_units"), onBack, t("btn_back"))
-        Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(vertical = 16.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
-            ChipRow { unitKinds.forEach { ChoiceChip(t("units_${it.id}"), it === kind, "units_${it.id}") { kindId = it.id; symbol = it.units.first().symbol } } }
-            TextInput(typed, { typed = it }, t("units_value"), "units_value", Modifier.padding(horizontal = 16.dp), number = true)
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Text(t("units_from"), style = MaterialTheme.typography.titleSmall, modifier = Modifier.padding(horizontal = 16.dp))
-                ChipRow { kind.units.forEach { ChoiceChip(it.symbol, it === from, "unit_${it.symbol}") { symbol = it.symbol } } }
-            }
-            if (value == null) Text(t("units_hint"), style = MaterialTheme.typography.bodyLarge, color = mutedText, modifier = Modifier.padding(horizontal = 16.dp))
-            else StudyCard(Modifier.padding(horizontal = 16.dp)) {
-                kind.units.filter { it !== from }.forEach { unit ->
-                    Row(Modifier.fillMaxWidth().heightIn(min = 48.dp), verticalAlignment = Alignment.CenterVertically) {
-                        Text(numberText(convert(value, from, unit)), style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold).tabular, modifier = Modifier.weight(1f).testTag("result_${unit.symbol}"))
-                        Text(unit.symbol, style = MaterialTheme.typography.titleMedium, color = mutedText)
-                    }
+    Column(Modifier.testTag("units_screen"), verticalArrangement = Arrangement.spacedBy(16.dp)) {
+        Box(Modifier.toTheEdge()) { ChipRow { unitKinds.forEach { ChoiceChip(t("units_${it.id}"), it === kind, "units_${it.id}") { kindId = it.id; symbol = it.units.first().symbol } } } }
+        TextInput(typed, { typed = it }, t("units_value"), "units_value", number = true)
+        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Text(t("units_from"), style = MaterialTheme.typography.titleSmall)
+            Box(Modifier.toTheEdge()) { ChipRow { kind.units.forEach { ChoiceChip(it.symbol, it === from, "unit_${it.symbol}") { symbol = it.symbol } } } }
+        }
+        if (value == null) Text(t("units_hint"), style = MaterialTheme.typography.bodyLarge, color = mutedText)
+        else StudyCard {
+            kind.units.filter { it !== from }.forEach { unit ->
+                Row(Modifier.fillMaxWidth().heightIn(min = 48.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Box(Modifier.weight(1f)) { LiquidText(numberText(convert(value, from, unit)), MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold).tabular, Modifier.testTag("result_${unit.symbol}")) }
+                    Text(unit.symbol, style = MaterialTheme.typography.titleMedium, color = mutedText)
                 }
             }
         }

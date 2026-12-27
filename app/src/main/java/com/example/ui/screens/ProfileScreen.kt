@@ -1,5 +1,6 @@
 package com.example.ui.screens
 
+import com.example.ui.components.closing
 import androidx.compose.runtime.remember
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import com.example.ui.components.controlLine
@@ -43,7 +44,6 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
@@ -194,7 +194,7 @@ private fun packageName(packageId: String, t: (String) -> String): String = when
 @Composable
 private fun WidgetDialog(t: (String) -> String, onDismiss: () -> Unit) {
     val context = LocalContext.current
-    PopupCard(onDismiss, actions = { QuietButton(t("btn_cancel"), "dialog_cancel", Modifier.fillMaxWidth(), onClick = onDismiss) }) {
+    PopupCard(onDismiss, actions = { QuietButton(t("btn_cancel"), "dialog_cancel", Modifier.fillMaxWidth(), onClick = closing(onDismiss)) }) {
         Text(t("widgets_title"), style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold), modifier = Modifier.semantics { heading() })
         Column {
             listOf(

@@ -72,7 +72,7 @@ class StudyViewModel(application: Application) : AndroidViewModel(application) {
 
     // Student Tools UI State
     val isToolsSidebarOpen = MutableStateFlow(false)
-    val activeToolScreen = MutableStateFlow<String?>(null) // "timer_tasks", "calendar", "grades", "calculator", "graph", "units"
+    val activeToolScreen = MutableStateFlow<String?>(null) // "timer_tasks", "calendar", "grades", "calculator"
 
     // Student Tools Reactive Flows
     val calendarEvents = studentToolsRepo.allCalendarEvents.stateIn(

@@ -1,17 +1,17 @@
 package com.example.ui.components
 
+import androidx.compose.material3.LocalContentColor
+import androidx.compose.runtime.CompositionLocalProvider
 import com.example.ui.Effects
 import com.example.ui.Effect
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.animation.slideOutVertically
 import androidx.compose.animation.slideInVertically
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.runtime.key
 import androidx.compose.ui.platform.LocalView
 import com.example.ui.Confirmation
 import com.example.ui.theme.mutedText
 import com.example.ui.theme.CardShape
-import com.example.ui.theme.ControlShape
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.Animatable
@@ -26,8 +26,6 @@ import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
-import androidx.compose.animation.scaleIn
-import androidx.compose.animation.scaleOut
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.detectTapGestures
@@ -46,7 +44,6 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -262,12 +259,9 @@ fun ConfirmBar(confirmation: Confirmation?, currentLang: String, onShown: () -> 
         confirmation != null, modifier,
         enter = slideInVertically(spring(0.65f, 500f)) { -it } + fadeIn(tween(120)), exit = slideOutVertically(tween(160)) { -it } + fadeOut(tween(160))
     ) {
-        Surface(
-            shape = CircleShape, color = popupColor, contentColor = MaterialTheme.colorScheme.onSurface,
-            modifier = Modifier.padding(top = 64.dp, start = 16.dp, end = 16.dp).softShadow(CircleShape).testTag("confirm_bar")
-        ) {
+        CompositionLocalProvider(LocalContentColor provides MaterialTheme.colorScheme.onSurface) {
             Row(
-                Modifier.glassLight(CircleShape).heightIn(min = 48.dp).padding(start = 8.dp, end = 24.dp).semantics { liveRegion = LiveRegionMode.Polite },
+                Modifier.padding(top = 64.dp, start = 16.dp, end = 16.dp).testTag("confirm_bar").then(poured(MaterialTheme.colorScheme.background.copy(alpha = 0.96f), 28.dp)).heightIn(min = 48.dp).padding(start = 8.dp, end = 24.dp).semantics { liveRegion = LiveRegionMode.Polite },
                 verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)
             ) {
                 // A new key each time, so the tick is drawn again when two things are saved in a row
@@ -296,17 +290,11 @@ fun SuccessMessage(messageKey: String?, currentLang: String, onShown: () -> Unit
     Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
         AnimatedVisibility(
             visible = messageKey != null,
-            enter = fadeIn() + scaleIn(initialScale = 0.85f),
-            exit = fadeOut() + scaleOut(targetScale = 0.95f)
+            enter = fadeIn(tween(80)), exit = fadeOut(tween(200))
         ) {
-            Surface(
-                color = MaterialTheme.colorScheme.background,
-                contentColor = MaterialTheme.colorScheme.onSurface,
-                shape = CardShape,
-                modifier = Modifier.softShadow(CardShape).testTag("success_message")
-            ) {
+            CompositionLocalProvider(LocalContentColor provides MaterialTheme.colorScheme.onSurface) {
                 Column(
-                    Modifier.frosted().glassLight(CardShape).padding(horizontal = 32.dp, vertical = 24.dp).semantics { liveRegion = LiveRegionMode.Polite },
+                    Modifier.testTag("success_message").then(poured(MaterialTheme.colorScheme.background.copy(alpha = 0.97f), 28.dp)).frosted(strength = 0.6f).padding(horizontal = 32.dp, vertical = 24.dp).semantics { liveRegion = LiveRegionMode.Polite },
                     horizontalAlignment = Alignment.CenterHorizontally
                 ) {
                     AnimatedCheck(size = 72.dp)

@@ -1,5 +1,8 @@
 package com.example.ui.screens
 
+import androidx.compose.animation.fadeOut
+import com.example.ui.components.closing
+import com.example.ui.components.poured
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import com.example.ui.components.water
 import com.example.ui.components.WaterButton
@@ -58,7 +61,6 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.tween
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -70,7 +72,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectableGroup
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Bookmark
@@ -141,7 +142,7 @@ fun PracticeExamModeSelectionModal(
                 Text(t("mode_title"), style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold), modifier = Modifier.semantics { heading() })
                 Text(subject.name.withoutCourseCode, style = MaterialTheme.typography.bodyLarge, color = mutedText)
             }
-            IconAction(Icons.Default.Close, t("btn_cancel_back"), modifier = Modifier.offset(x = 12.dp, y = (-12).dp), tint = mutedText, onClick = onDismiss)
+            IconAction(Icons.Default.Close, t("btn_cancel_back"), modifier = Modifier.offset(x = 12.dp, y = (-12).dp), tint = mutedText, onClick = closing(onDismiss))
         }
         if (grades.isNotEmpty() || units.isNotEmpty()) Row(Modifier.tourSpot("mode_choose"), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             if (grades.isNotEmpty()) Picker(t("pick_grade"), (grades + "All").map { if (it == "All") PickerOption(it, t("filter_all_grades"), t("filter_grades_short")) else PickerOption(it, levelName(it, ::t)) }, if (grade in grades) grade else "All", "questions_grade", Modifier.weight(1f), onGrade)
@@ -166,7 +167,7 @@ fun ExamStartPopup(subject: StudySubject, sizes: List<Int>, currentLang: String,
     val size = chosen.takeIf { it in sizes } ?: sizes.firstOrNull { it >= 50 } ?: sizes.lastOrNull() ?: 0
     PopupCard(onDismiss = onDismiss, actions = {
         PrimaryButton(t("exam_start"), null, "exam_start", Modifier.fillMaxWidth(), enabled = size > 0) { onStart(size) }
-        OutlineButton(t("btn_cancel_back"), null, "exam_start_back", Modifier.fillMaxWidth(), onClick = onDismiss)
+        OutlineButton(t("btn_cancel_back"), null, "exam_start_back", Modifier.fillMaxWidth(), onClick = closing(onDismiss))
     }) {
         Column {
             Text(t("exam_start_title"), style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold), modifier = Modifier.semantics { heading() })
@@ -434,7 +435,7 @@ private fun AnswerRow(letter: String, text: String, selected: Boolean, result: B
     val look = when {
         right -> ChoiceLooks.right
         wrong -> ChoiceLooks.wrong
-        selected -> ChoiceLooks.picked
+        selected -> ChoiceLooks.marked
         else -> ChoiceLooks.idle
     }
     ChoiceButton(
@@ -462,15 +463,15 @@ internal fun AnswerVerdict(isShown: Boolean, isRight: Boolean, text: String) {
     var shown by remember { mutableStateOf(isRight to text) }
     if (isShown) shown = isRight to text
     val (wasRight, words) = shown
-    AnimatedVisibility(isShown, enter = expandVertically(spring(0.75f, 500f)) + fadeIn(tween(120)), exit = shrinkVertically(tween(120))) {
+    AnimatedVisibility(isShown, enter = expandVertically(spring(0.75f, 500f)) + fadeIn(tween(60)), exit = shrinkVertically(tween(200)) + fadeOut(tween(200))) {
         val look = if (wasRight) ChoiceLooks.right else ChoiceLooks.wrong
         Row(
-            Modifier.fillMaxWidth().background(look.face).padding(16.dp).semantics { liveRegion = LiveRegionMode.Polite }.testTag("answer_verdict"),
+            // The room around it is for the waves
+            Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp).then(poured(look.face, 24.dp, look.wash)).padding(horizontal = 16.dp, vertical = 12.dp)
+                .semantics { liveRegion = LiveRegionMode.Polite }.testTag("answer_verdict"),
             verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp)
         ) {
-            Box(Modifier.size(32.dp).background(Color.White, CircleShape), contentAlignment = Alignment.Center) {
-                Icon(if (wasRight) Icons.Default.Check else Icons.Default.Close, contentDescription = null, tint = look.face, modifier = Modifier.size(24.dp))
-            }
+            Icon(if (wasRight) Icons.Default.Check else Icons.Default.Close, contentDescription = null, tint = look.ink, modifier = Modifier.size(28.dp))
             Text(words, style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold), color = look.ink)
         }
     }
@@ -487,7 +488,7 @@ fun ScoreResultModal(percent: Int, correct: Int, total: Int, name: String = "", 
     }
 
     PopupCard(onDismiss = onDismiss, actions = {
-        PrimaryButton(t("result_done"), null, "result_continue_button", Modifier.fillMaxWidth(), onClick = onDismiss)
+        PrimaryButton(t("result_done"), null, "result_continue_button", Modifier.fillMaxWidth(), onClick = closing(onDismiss))
         if (onReview != null) OutlineButton(t("exam_review_open"), null, "result_review", Modifier.fillMaxWidth(), onClick = onReview)
     }) {
         // A success moment, so this one is centred

@@ -20,7 +20,6 @@ import com.example.ui.noticeFacts
 import com.example.ui.screens.recommendedPackageFor
 import org.robolectric.Shadows.shadowOf
 import androidx.compose.foundation.layout.Box
-import androidx.compose.runtime.collectAsState
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.junit4.createComposeRule
@@ -45,7 +44,7 @@ import com.example.ui.screens.DashboardScreen
 import com.example.ui.screens.PageZoom
 import com.example.ui.screens.SubjectDetailModal
 import com.example.ui.theme.MyApplicationTheme
-import com.example.ui.tools.ui.StudentToolsSidebar
+import com.example.ui.tools.ui.ToolMenu
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
@@ -98,7 +97,7 @@ class TourAndReaderTest {
         Box {
           DashboardScreen(viewModel)
           ContentPlayView(viewModel)
-          StudentToolsSidebar(viewModel, viewModel.isToolsSidebarOpen.collectAsState().value, viewModel::closeToolsSidebar)
+          ToolMenu(viewModel)
           TourGuide(viewModel)
         }
       }
@@ -112,7 +111,7 @@ class TourAndReaderTest {
       val step = viewModel.tour.value!!.step
       visited += step
       if (step in setOf("notes", "exams", "cards", "book")) assertTrue(step, viewModel.showStudyOptionsModal.value)
-      if (step in setOf("timer", "calendar", "grades", "calculator", "graph", "documents", "scanner", "saved", "profile")) assertTrue(step, viewModel.isToolsSidebarOpen.value)
+      if (step in setOf("timer", "calendar", "grades", "calculator", "documents", "scanner", "saved", "profile")) assertTrue(step, viewModel.isToolsSidebarOpen.value)
       if (step == "theme") { waitFor { viewModel.isDarkTheme.value }; waitFor { !viewModel.isDarkTheme.value } }
       if (step == "language") waitFor { viewModel.currentLanguage.value == "am" } // and on to the next stop before it is back
       rule.onNodeWithTag("tour_next").performClick()
@@ -120,7 +119,7 @@ class TourAndReaderTest {
     rule.waitForIdle()
     assertEquals("en", viewModel.currentLanguage.value)
     assertFalse(app.getSharedPreferences("offline_study_local_cache", 0).run { contains("user_selected_lang") || contains("user_is_dark_theme") })
-    assertEquals(listOf("welcome", "next", "subject", "notes", "exams", "cards", "book", "timer", "calendar", "grades", "calculator", "graph", "documents", "scanner", "saved", "profile", "streak", "theme", "language", "menu"), visited)
+    assertEquals(listOf("welcome", "next", "subject", "notes", "exams", "cards", "book", "timer", "calendar", "grades", "calculator", "documents", "scanner", "saved", "profile", "streak", "theme", "language", "menu"), visited)
     assertFalse(viewModel.showStudyOptionsModal.value || viewModel.isToolsSidebarOpen.value || viewModel.wantsTour.value)
     assertFalse("The tour comes back after a restart", studyViewModel(app).wantsTour.value)
 
@@ -134,9 +133,9 @@ class TourAndReaderTest {
   }
 
   @Test
-  fun theSidebarOpensEveryTool() {
+  fun theMenuOpensEveryTool() {
     val viewModel = viewModel()
-    rule.setContent { MyApplicationTheme { StudentToolsSidebar(viewModel, viewModel.isToolsSidebarOpen.collectAsState().value, viewModel::closeToolsSidebar) } }
+    rule.setContent { MyApplicationTheme { ToolMenu(viewModel) } }
     fun tap(id: String) {
       viewModel.openToolsSidebar()
       rule.waitForIdle()
@@ -144,7 +143,7 @@ class TourAndReaderTest {
       rule.waitForIdle()
       assertFalse(viewModel.isToolsSidebarOpen.value)
     }
-    for ((id, screen) in listOf("timer" to "timer_tasks", "calendar" to "calendar", "grades" to "grades", "calculator" to "calculator", "graph" to "graph", "units" to "units")) {
+    for ((id, screen) in listOf("timer" to "timer_tasks", "calendar" to "calendar", "grades" to "grades", "calculator" to "calculator")) {
       tap(id)
       assertEquals(screen, viewModel.activeToolScreen.value)
     }

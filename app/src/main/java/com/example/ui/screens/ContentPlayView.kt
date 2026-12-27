@@ -1,5 +1,6 @@
 package com.example.ui.screens
 
+import com.example.ui.components.closing
 import androidx.activity.compose.BackHandler
 import com.example.ads.AdManager
 import com.example.ui.components.NoScreenshots
@@ -290,11 +291,11 @@ fun SubjectDetailModal(
     val questionsOnly = setOf(ProductCatalog.familyOf(subject.packageId), ProductCatalog.familyOf(mode)).any { it in setOf("exit_exam", "coc", "uat") }
     val hasTextbook = remember(subject.name) { OfficialTextbookRegistry.booksFor(subject).isNotEmpty() }
 
-    PopupCard(onDismiss = onDismiss, growsFrom = remember { TappedCard.bounds }, overlay = overlay) {
+    PopupCard(onDismiss = onDismiss, overlay = overlay) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
             CourseIcon(subject.name)
             Text(subject.name.withoutCourseCode, style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold), modifier = Modifier.weight(1f))
-            IconAction(Icons.Default.Close, t("btn_close_panel"), modifier = Modifier.testTag("study_options_close"), tint = mutedText, onClick = onDismiss)
+            IconAction(Icons.Default.Close, t("btn_close_panel"), modifier = Modifier.testTag("study_options_close"), tint = mutedText, onClick = closing(onDismiss))
         }
         Column {
         if (!questionsOnly) {

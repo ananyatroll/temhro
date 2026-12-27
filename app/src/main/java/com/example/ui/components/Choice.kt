@@ -5,6 +5,7 @@ import com.example.ui.Effects
 import com.example.ui.Effect
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.ui.graphics.ClipOp
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.geometry.isSpecified
 import androidx.compose.ui.geometry.isFinite
@@ -36,8 +37,11 @@ import androidx.compose.ui.unit.dp
 import com.example.ui.theme.isDarkSurface
 import com.example.ui.theme.mutedText
 
-/** The three colours of a choice: its face, the line around it, and the words. */
-class ChoiceLook(val face: Color, val edge: Color, val ink: Color)
+/** The colours of a choice: its face, the line around it, the words, and the watercolour that is washed over the glass. */
+data class ChoiceLook(val face: Color, val edge: Color, val ink: Color, val wash: Color = Color.Unspecified) {
+    /** Solid or painted: this runs over what was there before. Clear glass appears where the other runs off. */
+    val covers get() = wash != Color.Unspecified || face.alpha == 1f
+}
 
 object ChoiceLooks {
     val idle: ChoiceLook
@@ -49,8 +53,18 @@ object ChoiceLooks {
         @Composable get() = if (isDarkSurface) ChoiceLook(Color(0xFFF1F5F9), Color(0xFFF1F5F9), Color(0xFF0B1120))
             else ChoiceLook(Color(0xFF15233F), Color(0xFF15233F), Color.White)
 
-    val right = ChoiceLook(Color(0xFF047857), Color(0xFF065F46), Color.White)
-    val wrong = ChoiceLook(Color(0xFFDC2626), Color(0xFF991B1B), Color.White)
+    val right: ChoiceLook
+        @Composable get() = painted(Color(0xFF10B981), Color(0xFF065F46), Color(0xFFA7F3D0))
+    val wrong: ChoiceLook
+        @Composable get() = painted(Color(0xFFF43F5E), Color(0xFF9F1239), Color(0xFFFECDD3))
+
+    /** An answer that is chosen while nobody says yet if it is right. */
+    val marked: ChoiceLook
+        @Composable get() = painted(Color(0xFF6366F1), Color(0xFF312E81), Color(0xFFE0E7FF))
+
+    /** Watercolour on glass. The words have the same colour, dark or light enough to read. */
+    @Composable
+    private fun painted(color: Color, dark: Color, light: Color) = ChoiceLook(idle.face, color.copy(alpha = 0.85f), if (isDarkSurface) light else dark, color)
 
     val off: ChoiceLook
         @Composable get() = ChoiceLook(Color.Transparent, lineColor, mutedText)
@@ -73,13 +87,13 @@ fun ChoiceButton(
     // The new colour runs over the old one from the finger, or runs off again
     val finger = remember { arrayOf(Offset.Unspecified) }
     val path = remember { Path() }
-    var settled by remember { mutableStateOf(look.face) }
+    var settled by remember { mutableStateOf(look) }
     val flow = remember { Animatable(1f) }
-    LaunchedEffect(look.face) {
-        if (settled == look.face) return@LaunchedEffect
+    LaunchedEffect(look) {
+        if (settled == look) return@LaunchedEffect
         flow.snapTo(0f)
-        flow.animateTo(1f, tween(360, easing = FastOutSlowInEasing))
-        settled = look.face
+        flow.animateTo(1f, tween(460, easing = FastOutSlowInEasing))
+        settled = look
     }
 
     LaunchedEffect(source) { source.interactions.collect { if (it is PressInteraction.Press) finger[0] = it.pressPosition } }
@@ -96,12 +110,13 @@ fun ChoiceButton(
     Box(
         modifier.focusRing().graphicsLayer { scaleX = pop.value; scaleY = pop.value }
             .water(source, look.face, edge, line = if (selected) 2.dp else 1.dp, ink = ink, light = if (look.face.alpha < 1f) 1f else 0f) { body ->
+                fun face(look: ChoiceLook) { drawPath(body, look.face); if (look.wash != Color.Unspecified) watercolour(body, look.wash) }
                 val before = settled
-                if (before == look.face) { drawPath(body, look.face); return@water }
+                if (before == look) { face(look); return@water }
                 val from = finger[0].takeIf { it.isSpecified && it.isFinite } ?: Offset(size.width / 2, size.height / 2)
-                val runsOn = look.face.alpha == 1f
-                drawPath(body, if (runsOn) before else look.face)
-                clipPath(body) { drawPath(liquidPath(path, from, size, if (runsOn) flow.value else 1f - flow.value), if (runsOn) look.face else before) }
+                val drop = liquidPath(path, from, size, if (look.covers) flow.value else 1f - flow.value)
+                clipPath(drop, ClipOp.Difference) { face(if (look.covers) before else look) }
+                clipPath(drop) { face(if (look.covers) look else before) }
             }
             .selectable(selected, source, null, enabled = enabled, role = role, onClick = onClick).testTag(tag),
         contentAlignment = Alignment.Center, propagateMinConstraints = true

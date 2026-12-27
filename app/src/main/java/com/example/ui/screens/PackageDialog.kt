@@ -1,13 +1,13 @@
 package com.example.ui.screens
 
+import com.example.ui.components.LocalClose
+import com.example.ui.components.PouredMenu
+import com.example.ui.components.closing
 import com.example.ui.components.WaterButton
-import com.example.ui.components.frosted
 import androidx.compose.runtime.saveable.listSaver
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.foundation.ExperimentalFoundationApi
 import com.example.ui.components.ChoiceButton
-import com.example.ui.components.glassLight
-import com.example.ui.components.popupColor
 import com.example.ui.components.OneLineText
 import com.example.ui.components.QuietButton
 import com.example.ui.theme.tabular
@@ -31,7 +31,6 @@ import androidx.compose.material.icons.filled.MenuBook
 import androidx.compose.material.icons.filled.Psychology
 import androidx.compose.material.icons.filled.School
 import androidx.compose.material.icons.filled.WorkspacePremium
-import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -239,7 +238,7 @@ private fun PackageDialog(
                 OneLineText(packageTitle(choice, ::t), MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold), modifier = Modifier.semantics { heading() })
                 if (!locked) Text(offerText(choice, ::t), style = MaterialTheme.typography.bodyMedium, color = mutedText, modifier = Modifier.testTag("package_offer"))
             }
-            IconAction(Icons.Default.Close, t("btn_cancel_back"), modifier = Modifier.offset(x = 12.dp, y = (-12).dp).testTag("package_close"), tint = mutedText, onClick = onDismiss)
+            IconAction(Icons.Default.Close, t("btn_cancel_back"), modifier = Modifier.offset(x = 12.dp, y = (-12).dp).testTag("package_close"), tint = mutedText, onClick = closing(onDismiss))
         }
         if (locked) {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -349,11 +348,12 @@ private fun DepartmentPicker(choice: OrderChoice, t: (String) -> String) {
                 )
                 Icon(Icons.Default.ArrowDropDown, contentDescription = null, tint = mutedText)
             }
-            DropdownMenu(expanded = open, onDismissRequest = { open = false }, modifier = Modifier.frosted(strength = 0.4f), containerColor = popupColor) {
+            if (open) PouredMenu({ open = false }) {
+                val close = LocalClose.current
                 ProductCatalog.departmentNames.values.forEach { name ->
                     DropdownMenuItem(
                         text = { Text(name, color = MaterialTheme.colorScheme.onSurface) },
-                        onClick = { choice.department = name; open = false }
+                        onClick = { close { choice.department = name; open = false } }
                     )
                 }
             }
@@ -398,7 +398,7 @@ fun FreeTrialConfirmationModal(currentLang: String, onDismiss: () -> Unit, onCon
         onDismiss = onDismiss,
         actions = {
             PrimaryButton(t("btn_activate_trial"), null, "trial_confirm_button", Modifier.fillMaxWidth(), isMain = true, onClick = onConfirm)
-            QuietButton(t("btn_cancel_back"), "trial_cancel", Modifier.fillMaxWidth(), onClick = onDismiss)
+            QuietButton(t("btn_cancel_back"), "trial_cancel", Modifier.fillMaxWidth(), onClick = closing(onDismiss))
         }
     ) {
         Text(t("trial_confirm_title"), style = MaterialTheme.typography.titleLarge, modifier = Modifier.semantics { heading() })

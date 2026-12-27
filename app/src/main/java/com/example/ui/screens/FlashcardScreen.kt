@@ -1,5 +1,24 @@
 package com.example.ui.screens
 
+import com.example.ui.components.liquidPath
+import com.example.ui.components.foam
+import com.example.ui.components.watercolour
+import androidx.compose.ui.graphics.drawscope.clipPath
+import androidx.compose.ui.graphics.drawscope.DrawScope
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.ClipOp
+import androidx.compose.ui.geometry.isSpecified
+import androidx.compose.ui.geometry.RoundRect
+import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.runtime.derivedStateOf
+import androidx.compose.foundation.interaction.PressInteraction
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.animateColorAsState
 import com.example.ui.components.WaterButton
 import kotlinx.coroutines.delay
 import com.example.ui.Effects
@@ -30,11 +49,7 @@ import com.example.ui.components.OutlineButton
 import androidx.compose.material.icons.filled.Bookmark
 import androidx.compose.material.icons.filled.BookmarkBorder
 import com.example.ui.theme.accentText
-import com.example.ui.theme.CardShape
 import androidx.activity.compose.BackHandler
-import androidx.compose.animation.core.Spring
-import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.core.spring
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -57,7 +72,6 @@ import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material.icons.filled.Shuffle
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -70,14 +84,12 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.example.data.Flashcard
 import com.example.data.StudySubject
-import com.example.ui.components.cardColor
 import com.example.ui.components.studyPage
 import com.example.ui.StudyViewModel
 import com.example.ui.TranslationManager
@@ -328,39 +340,48 @@ private fun FlashcardDeck(subject: StudySubject, viewModel: StudyViewModel) {
 
 @Composable
 private fun FlippableCard(card: Flashcard, isFlipped: Boolean, color: Color, questionLabel: String, answerLabel: String, tapLabel: String, gradeLabel: String, onFlip: () -> Unit) {
-    val rotation by animateFloatAsState(
-        if (isFlipped) 180f else 0f,
-        spring(dampingRatio = 0.82f, stiffness = Spring.StiffnessMediumLow),
-        label = "flip"
-    )
-    val showsBack = rotation > 90f
+    // The answer floods the question from where the finger was, and drains again
+    val flood = remember { Animatable(if (isFlipped) 1f else 0f) }
+    val finger = remember { arrayOf(Offset.Unspecified) }
     val source = remember { MutableInteractionSource() }
+    LaunchedEffect(source) { source.interactions.collect { if (it is PressInteraction.Press) finger[0] = it.pressPosition } }
+    LaunchedEffect(isFlipped) { flood.animateTo(if (isFlipped) 1f else 0f, tween(620, easing = FastOutSlowInEasing)) }
+    val showsQuestion by remember { derivedStateOf { flood.value < 1f } }
+    val showsAnswer by remember { derivedStateOf { flood.value > 0f } }
+    val edge by animateColorAsState(if (isFlipped) color else lineColor, tween(400), label = "cardEdge")
+    fun DrawScope.drop(): Path = liquidPath(Path(), finger[0].takeIf { it.isSpecified } ?: Offset(size.width / 2, size.height / 2), size, flood.value)
+
     GlassCard(
-        source = source, border = BorderStroke(2.dp, if (showsBack) color else lineColor),
-        modifier = Modifier
-            .fillMaxSize()
-            .graphicsLayer {
-                rotationY = rotation
-                cameraDistance = 14f * density
-            }
-            .clickable(source, indication = null, onClick = onFlip)
-            .testTag("flashcard")
+        source = source, border = BorderStroke(2.dp, edge), jolt = isFlipped,
+        modifier = Modifier.fillMaxSize().clickable(source, indication = null, onClick = onFlip).testTag("flashcard")
     ) {
-        Column(
-            Modifier.graphicsLayer { if (showsBack) rotationY = 180f }.padding(24.dp),
-        ) {
-            Row(Modifier.fillMaxWidth()) {
-                Text(if (showsBack) answerLabel else questionLabel, style = MaterialTheme.typography.titleSmall, color = if (showsBack) accentText else mutedText, modifier = Modifier.weight(1f))
-                if (card.gradeLevel.startsWith("Grade")) Text(gradeLabel, style = MaterialTheme.typography.titleSmall, color = mutedText)
-            }
-            Box(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.CenterStart) {
-                Text(
-                    if (showsBack) card.back else card.questionText,
-                    style = if (showsBack) MaterialTheme.typography.bodyLarge else MaterialTheme.typography.headlineLarge.copy(lineHeight = 30.sp),
-                    modifier = Modifier.verticalScroll(rememberScrollState()).padding(vertical = 16.dp)
-                )
-            }
-            if (!showsBack) Text(tapLabel, style = MaterialTheme.typography.bodyMedium, color = mutedText)
+        Box {
+            if (showsQuestion) Side(questionLabel, mutedText, card, gradeLabel, tapLabel, Modifier.drawWithContent {
+                if (flood.value == 0f) drawContent() else clipPath(drop(), ClipOp.Difference) { this@drawWithContent.drawContent() }
+            }) { Text(card.questionText, style = MaterialTheme.typography.headlineLarge.copy(lineHeight = 30.sp)) }
+            if (showsAnswer) Side(answerLabel, accentText, card, gradeLabel, null, Modifier.drawWithContent {
+                val body = Path().apply { addRoundRect(RoundRect(Rect(Offset.Zero, size), CornerRadius(28.dp.toPx()))) }
+                if (flood.value == 1f) { watercolour(body, color, 0.5f); drawContent() }
+                else {
+                    val drop = drop()
+                    clipPath(drop) { watercolour(body, color, 0.5f); this@drawWithContent.drawContent() }
+                    clipPath(body) { foam(drop, 1f - flood.value) }
+                }
+            }) { Text(card.back, style = MaterialTheme.typography.bodyLarge) }
         }
+    }
+}
+
+@Composable
+private fun Side(label: String, labelColor: Color, card: Flashcard, gradeLabel: String, tapLabel: String?, modifier: Modifier, words: @Composable () -> Unit) {
+    Column(modifier.fillMaxSize().padding(24.dp)) {
+        Row(Modifier.fillMaxWidth()) {
+            Text(label, style = MaterialTheme.typography.titleSmall, color = labelColor, modifier = Modifier.weight(1f))
+            if (card.gradeLevel.startsWith("Grade")) Text(gradeLabel, style = MaterialTheme.typography.titleSmall, color = mutedText)
+        }
+        Box(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.CenterStart) {
+            Box(Modifier.verticalScroll(rememberScrollState()).padding(vertical = 16.dp)) { words() }
+        }
+        if (tapLabel != null) Text(tapLabel, style = MaterialTheme.typography.bodyMedium, color = mutedText)
     }
 }

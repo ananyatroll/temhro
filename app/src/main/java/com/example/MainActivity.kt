@@ -26,7 +26,7 @@ import com.example.ui.components.*
 import com.example.ui.screens.*
 import com.example.ui.theme.EmeraldPrimary
 import com.example.ui.theme.MyApplicationTheme
-import com.example.ui.tools.ui.StudentToolsSidebar
+import com.example.ui.tools.ui.ToolMenu
 
 class MainActivity : ComponentActivity() {
     /** The subject of the reminder that was tapped. */
@@ -229,13 +229,23 @@ class MainActivity : ComponentActivity() {
                                     // Core assessment overlay (Notes reader, study choice panel, Exams mode)
                                     ContentPlayView(viewModel = viewModel)
 
-                                    androidx.activity.compose.BackHandler(enabled = isToolsSidebarOpen) { viewModel.closeToolsSidebar() }
-                                    // Student Tools Slide-Out Sidebar Drawer
-                                    StudentToolsSidebar(
-                                        viewModel = viewModel,
-                                        isOpen = isToolsSidebarOpen,
-                                        onClose = { viewModel.closeToolsSidebar() }
-                                    )
+                                    // The calculator floats on the pages of courses with something to work out
+                                    val course = activeSub
+                                    val studyPage = when {
+                                        showScoreResultModal || isPaymentOrVerification || activationState != null -> null
+                                        showNotes -> "notes"
+                                        showContentPlay -> examMode ?: "practice"
+                                        currentTab == "flashcards" -> "cards"
+                                        else -> null
+                                    }
+                                    val toursSeen by viewModel.pageToursSeen.collectAsState()
+                                    // The tour of the page itself comes first
+                                    if (course != null && studyPage != null && com.example.ui.components.needsCalculator(course.name) && (studyPage == "review" || studyPage in toursSeen)) {
+                                        com.example.ui.components.MathBubble(com.example.ui.TranslationManager.get("tool_calculator", currentLang)) { onClose -> MathPopup(viewModel, onClose) }
+                                        if (studyPage != "exam") com.example.ui.components.PageTour(viewModel, "bubble", listOf("math_bubble"))
+                                    }
+
+                                    ToolMenu(viewModel)
 
                                     // Student tools
                                     if (activeToolScreen != null) {
@@ -246,9 +256,7 @@ class MainActivity : ComponentActivity() {
                                             "timer_tasks" -> StudyTimerScreen(viewModel = viewModel, onBack = handleToolBack)
                                             "calendar" -> AcademicCalendarScreen(viewModel = viewModel, onBack = handleToolBack)
                                             "grades" -> GradePlannerScreen(viewModel = viewModel, onBack = handleToolBack)
-                                            "calculator" -> CalculatorScreen(viewModel, handleToolBack)
-                                            "graph" -> GraphScreen(viewModel, handleToolBack)
-                                            "units" -> UnitsScreen(viewModel, handleToolBack)
+                                            "calculator" -> MathScreen(viewModel, handleToolBack)
                                             else -> StudyTimerScreen(viewModel = viewModel, onBack = handleToolBack)
                                         }
                                     }

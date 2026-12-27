@@ -11,9 +11,7 @@ import androidx.compose.ui.test.performTextReplacement
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.click
 import androidx.test.core.app.ApplicationProvider
-import com.example.ui.screens.CalculatorScreen
-import com.example.ui.screens.GraphScreen
-import com.example.ui.screens.UnitsScreen
+import com.example.ui.screens.MathScreen
 import com.example.ui.theme.MyApplicationTheme
 import com.example.ui.tools.math.convert
 import com.example.ui.tools.math.formulaFrom
@@ -89,7 +87,7 @@ class MathToolsTest {
   @Test
   fun theCalculatorGoesOnWithItsAnswer() {
     val viewModel = viewModel()
-    rule.setContent { MyApplicationTheme { CalculatorScreen(viewModel) {} } }
+    rule.setContent { MyApplicationTheme { MathScreen(viewModel) {} } }
     fun press(vararg keys: String) = keys.forEach { rule.onNodeWithTag("key_$it").performScrollTo().performClick() }
     press("sin", "3", "0", ")", "+", "2", "=")
     rule.onNodeWithTag("calc_result").assertTextEquals("= 2.5")
@@ -109,7 +107,8 @@ class MathToolsTest {
   @Test
   fun aGraphCanBeReadAndAWrongFormulaIsExplained() {
     val viewModel = viewModel()
-    rule.setContent { MyApplicationTheme { GraphScreen(viewModel) {} } }
+    rule.setContent { MyApplicationTheme { MathScreen(viewModel) {} } }
+    rule.onNodeWithTag("math_graph").performClick()
     rule.onNodeWithTag("graph_page").performTouchInput { click(center) }
     rule.waitForIdle()
     rule.onNodeWithTag("graph_values", useUnmergedTree = true).assertExists()
@@ -122,7 +121,8 @@ class MathToolsTest {
   @Test
   fun aNumberIsShownInEveryOtherUnit() {
     val viewModel = viewModel()
-    rule.setContent { MyApplicationTheme { UnitsScreen(viewModel) {} } }
+    rule.setContent { MyApplicationTheme { MathScreen(viewModel) {} } }
+    rule.onNodeWithTag("math_units").performClick()
     rule.onNodeWithTag("units_value").performTextReplacement("2,5")
     rule.onNodeWithTag("result_cm").assertTextEquals("250")
     rule.onNodeWithTag("units_temperature").performScrollTo().performClick()
@@ -130,9 +130,22 @@ class MathToolsTest {
   }
 
   @Test
+  fun everyPartOfTheToolKeepsWhatWasTyped() {
+    val viewModel = viewModel()
+    rule.setContent { MyApplicationTheme { MathScreen(viewModel) {} } }
+    rule.onNodeWithTag("key_7").performScrollTo().performClick()
+    rule.onNodeWithTag("math_units").performScrollTo().performClick()
+    rule.onNodeWithTag("units_value").performTextReplacement("4")
+    rule.onNodeWithTag("math_calc").performClick()
+    rule.onNodeWithTag("calc_typed").assertTextEquals("7")
+    rule.onNodeWithTag("math_units").performClick()
+    rule.onNodeWithTag("result_cm").assertTextEquals("400")
+  }
+
+  @Test
   fun theCalculatorReachesAdvancedKeysAndRemembers() {
     val viewModel = viewModel()
-    rule.setContent { MyApplicationTheme { CalculatorScreen(viewModel) {} } }
+    rule.setContent { MyApplicationTheme { MathScreen(viewModel) {} } }
     fun press(vararg keys: String) = keys.forEach { rule.onNodeWithTag("key_$it").performScrollTo().performClick() }
     // The 2nd layer brings the comma and combinations within reach
     rule.onNodeWithTag("calc_second").performScrollTo().performClick()

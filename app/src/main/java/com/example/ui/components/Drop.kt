@@ -1,5 +1,7 @@
 package com.example.ui.components
 
+import androidx.compose.ui.layout.onPlaced
+import androidx.compose.ui.layout.LayoutCoordinates
 import kotlinx.coroutines.Job
 import kotlin.math.exp
 import com.example.ui.theme.ControlShape
@@ -7,7 +9,6 @@ import androidx.compose.ui.unit.toSize
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.isSpecified
@@ -157,7 +158,7 @@ internal class Water(private val scope: CoroutineScope, private val density: Den
         }
         val at = if (finger.isSpecified) finger else Offset(size.width / 2, size.height / 2)
         dropPath(
-            size, 0f, press.value * 1.5f.dp.toPx() - inset, pull.value, left * left * 1.4f.dp.toPx(), calm.value * 16f,
+            size, 0f, press.value * 1.5f.dp.toPx() - inset, pull.value, left * left * waves.toPx(), calm.value * 16f,
             corner, press.value * 4.dp.toPx(), at, 40.dp.toPx(), (2 * (size.width + size.height) / 3.dp.toPx()).toInt().coerceIn(96, 300)
         )
     }
@@ -171,7 +172,9 @@ internal class Water(private val scope: CoroutineScope, private val density: Den
         scope.launch { pull.animateTo(goal, spring(0.7f, 700f)) }
     }
 
-    fun splash() { scope.launch { calm.snapTo(0f); calm.animateTo(1f, tween(1_000, easing = LinearOutSlowInEasing)) } }
+    private var waves = 1.4f.dp
+
+    fun splash(height: Dp = 1.4f.dp) { waves = height; scope.launch { calm.snapTo(0f); calm.animateTo(1f, tween(1_000, easing = LinearOutSlowInEasing)) } }
 
     fun down(at: Offset, size: Size, pulls: Boolean = true) {
         releasing?.cancel()
@@ -202,12 +205,12 @@ private val LocalInWater = staticCompositionLocalOf { false }
  * The body of a button, of water: it rises under the finger, is drawn after it and wobbles back. It takes the place of a background and a border.
  * It moves only when [source] says that the button is pressed, so a finger that starts to scroll leaves it alone.
  * A [bare] one is seen only while it is touched. [light] is how strongly it shines like glass, [rim] is the light along its edge.
- * [paint] is for a face that is more than one colour.
+ * A change of [jolt] shakes it. [paint] is for a face that is more than one colour.
  */
 @Composable
 fun Modifier.water(
     source: InteractionSource, face: Color, edge: Color = Color.Unspecified, shape: CornerBasedShape = ControlShape, line: Dp = 1.dp, ink: Color = MaterialTheme.colorScheme.onSurface,
-    light: Float = 0f, rim: Float = 0f, bare: Boolean = false, taps: Boolean = false, paint: (DrawScope.(Path) -> Unit)? = null
+    light: Float = 0f, rim: Float = 0f, bare: Boolean = false, taps: Boolean = false, jolt: Any? = null, paint: (DrawScope.(Path) -> Unit)? = null
 ): Modifier {
     if (LocalInWater.current) return this
     val scope = rememberCoroutineScope()
@@ -216,6 +219,9 @@ fun Modifier.water(
     val isDark = isDarkSurface
     val water = remember(density) { Water(scope, density, 6.dp) }
     val place = remember { arrayOf(Size.Zero) }
+    val spot = remember { arrayOfNulls<LayoutCoordinates>(1) }
+    val before = remember { arrayOf(jolt) }
+    LaunchedEffect(jolt) { if (jolt != before[0]) { before[0] = jolt; water.splash(7.dp) } }
     LaunchedEffect(source, water) {
         source.interactions.collect {
             when (it) {
@@ -231,13 +237,14 @@ fun Modifier.water(
         awaitEachGesture {
             val down = awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial)
             water.finger = down.position
+            TappedCard.press(spot[0])
             while (true) {
                 val finger = awaitPointerEvent(PointerEventPass.Initial).changes.firstOrNull { it.id == down.id } ?: break
                 if (!finger.pressed) break
                 if (water.press.targetValue == 1f) water.follow(finger.position, place[0])
             }
         }
-    }.onSizeChanged { place[0] = it.toSize() }.drawBehind {
+    }.onPlaced { spot[0] = it; place[0] = it.size.toSize() }.drawBehind {
         val seen = if (bare) water.press.value.coerceIn(0f, 1f) else 1f
         if (seen == 0f) return@drawBehind
         val corner = shape.topStart.toPx(size, this)
@@ -246,11 +253,7 @@ fun Modifier.water(
         if (light > 0f) drawPath(body, Brush.verticalGradient(listOf(Color.White.copy(alpha = (if (isDark) 0.10f else 0.45f) * light * seen), Color.Transparent), endY = minOf(size.height * 0.5f, 72.dp.toPx())))
         val wet = water.ink.value
         if (wet > 0f) clipPath(body) { drawPath(liquidPath(Path(), water.touched, size, water.spread.value), ink.copy(alpha = 0.14f * wet * seen)) }
-        if (rim > 0f) {
-            val bright = Color.White.copy(alpha = (if (isDark) 0.55f else 1f) * rim * seen)
-            val faint = if (isDark) Color.White.copy(alpha = 0.10f * rim * seen) else Color(0xFF94A3B8).copy(alpha = 0.35f * rim * seen)
-            drawPath(body, Brush.linearGradient(0f to bright, 0.3f to faint, 0.7f to faint, 1f to bright, start = Offset.Zero, end = Offset(size.width, size.height)), style = Stroke(1.5f.dp.toPx()))
-        }
+        if (rim > 0f) glassRim(body, rim * seen, isDark)
         if (edge.isSpecified) drawPath(water.edge(size, corner, line.toPx() / 2), edge.copy(alpha = edge.alpha * seen), style = Stroke(line.toPx()))
     }.graphicsLayer {
         translationX = water.pull.value.x * 0.6f
@@ -285,26 +288,26 @@ private object NoIndication : IndicationNodeFactory {
 
 /**
  * A round button or a pill that floats over a page as a drop of frosted glass. It swells under the finger, is drawn after it and wobbles back.
- * It also trembles when [news] changes, such as the number of the page. With something to slide on it, it must not follow the finger: [pulls].
+ * With something to slide on it, it must not follow the finger: [pulls].
  */
 @Composable
-fun Floating(modifier: Modifier = Modifier, enabled: Boolean = true, color: Color = Color.Unspecified, ink: Color = MaterialTheme.colorScheme.onSurface, news: Any? = null, pulls: Boolean = true, content: @Composable () -> Unit) {
+fun Floating(modifier: Modifier = Modifier, enabled: Boolean = true, color: Color = Color.Unspecified, ink: Color = MaterialTheme.colorScheme.onSurface, pulls: Boolean = true, content: @Composable () -> Unit) {
     val scope = rememberCoroutineScope()
     val density = LocalDensity.current
     val view = LocalView.current
     val water = remember(density) { Water(scope, density) }
-    val first = remember { news }
-    LaunchedEffect(news) { if (news != first) water.splash() }
     val isDark = isDarkSurface
     val shade = if (isDark) Color(0xFF02110C) else Color(0xFF065F46)
     val isGlass = color == Color.Unspecified
+    val place = remember { arrayOfNulls<LayoutCoordinates>(1) }
     Box(
-        modifier.pointerInput(enabled, water, pulls) {
+        modifier.onPlaced { place[0] = it }.pointerInput(enabled, water, pulls) {
             if (!enabled) return@pointerInput
             awaitEachGesture {
                 val down = awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial)
                 val size = Size(size.width.toFloat(), size.height.toFloat())
                 Effects.play(view, Effect.Tap)
+                TappedCard.press(place[0])
                 water.down(down.position, size, pulls)
                 try {
                     while (true) {

@@ -16,9 +16,7 @@ import com.example.ui.theme.accentText
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.unit.Dp
-import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.material.icons.filled.BookmarkBorder
 import androidx.compose.material.icons.filled.Bookmark
@@ -37,7 +35,6 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.core.animateDpAsState
-import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.animateIntAsState
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
@@ -75,7 +72,6 @@ import androidx.compose.material.icons.filled.Clear
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
@@ -85,8 +81,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.PlainTooltip
-import androidx.compose.material3.Slider
-import androidx.compose.material3.SliderDefaults
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -119,7 +113,6 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
@@ -130,7 +123,6 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.ui.theme.ControlShape
 import com.example.ui.theme.EmeraldPrimary
-import com.example.ui.theme.LabelShape
 import com.example.ui.theme.brandFill
 import com.example.ui.theme.dangerText
 import com.example.ui.theme.focusColor
@@ -453,15 +445,9 @@ fun ValueSlider(label: String, valueText: String, value: Float, range: ClosedFlo
     Column(modifier) {
         Row(Modifier.fillMaxWidth()) {
             Text(label, style = MaterialTheme.typography.bodyLarge, color = ink, modifier = Modifier.weight(1f).alignByBaseline())
-            Text(valueText, style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold).tabular, color = ink, modifier = Modifier.alignByBaseline())
+            LiquidText(valueText, MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold).tabular, Modifier.alignByBaseline(), ink)
         }
-        Slider(
-            value = value, onValueChange = onChange, valueRange = range, steps = steps,
-            colors = SliderDefaults.colors(
-                thumbColor = brandFill, activeTrackColor = brandFill, inactiveTrackColor = lineColor, activeTickColor = Color.Transparent, inactiveTickColor = Color.Transparent
-            ),
-            modifier = Modifier.semantics { contentDescription = label; stateDescription = valueText }.testTag(tag)
-        )
+        LiquidSlider(value, onChange, range, label, Modifier.testTag(tag), steps, valueText)
     }
 }
 
@@ -525,13 +511,14 @@ fun Modifier.tapOrHold(holdLabel: String, enabled: Boolean = true, source: Mutab
 /** What can be done with the thing that was held. Removing is always last and in red. */
 @Composable
 fun ContextMenu(isOpen: Boolean, onDismiss: () -> Unit, actions: List<MenuAction>) {
-    DropdownMenu(isOpen, onDismiss, Modifier.frosted(strength = 0.4f), shape = ControlShape, containerColor = popupColor) {
+    if (isOpen) PouredMenu(onDismiss) {
+        val close = LocalClose.current
         actions.sortedBy { it.isDanger }.forEach { action ->
             val ink = if (action.isDanger) dangerText else MaterialTheme.colorScheme.onSurface
             DropdownMenuItem(
                 text = { Text(action.label, style = MaterialTheme.typography.bodyLarge, color = ink) },
                 leadingIcon = { Icon(action.icon, contentDescription = null, tint = ink) },
-                onClick = { onDismiss(); action.onClick() },
+                onClick = { close { onDismiss(); action.onClick() } },
                 modifier = Modifier.testTag(action.tag)
             )
         }
@@ -552,7 +539,7 @@ fun FormDialog(
         onDismiss = onDismiss,
         actions = {
             PrimaryButton(saveLabel, null, "dialog_save", Modifier.fillMaxWidth(), enabled = canSave, onClick = onSave)
-            QuietButton(cancelLabel, "dialog_cancel", Modifier.fillMaxWidth(), onClick = onDismiss)
+            QuietButton(cancelLabel, "dialog_cancel", Modifier.fillMaxWidth(), onClick = closing(onDismiss))
         }
     ) {
         Text(title, style = MaterialTheme.typography.titleLarge, modifier = Modifier.semantics { heading() })
@@ -566,7 +553,7 @@ fun DangerDialog(title: String, text: String, dangerLabel: String, safeLabel: St
     PopupCard(
         onDismiss = onDismiss,
         actions = {
-            PrimaryButton(safeLabel, null, "danger_cancel", Modifier.fillMaxWidth(), onClick = onDismiss)
+            PrimaryButton(safeLabel, null, "danger_cancel", Modifier.fillMaxWidth(), onClick = closing(onDismiss))
             QuietButton(dangerLabel, "danger_confirm", Modifier.fillMaxWidth().padding(top = 8.dp), isDanger = true, onClick = onDanger)
         }
     ) {

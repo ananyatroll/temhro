@@ -263,10 +263,17 @@ class ExamTest {
     rule.waitFor(20_000) { model.activeNotes.value.isNotEmpty() }
     model.showNotesView.value = true
     shows("the settings open") { rule.onNodeWithTag("reader_size").assertExists(); true }
+    // The water moves all through this stop, so the clock must not run on until everything is still
+    rule.mainClock.autoAdvance = false
     next()
-    shows("bigger text") { size().removeSuffix("%").toInt() >= 150 }
-    shows("smaller text") { size() == "80%" }
-    shows("the own size again") { size() == "100%" }
+    fun showsSoon(what: String, isTrue: () -> Boolean) {
+      repeat(400) { if (isTrue()) return; rule.mainClock.advanceTimeBy(50) }
+      throw AssertionError("Not shown: $what, still ${size()}")
+    }
+    showsSoon("bigger text") { size().removeSuffix("%").toInt() >= 150 }
+    showsSoon("smaller text") { size() == "80%" }
+    showsSoon("the own size again") { size() == "100%" }
+    rule.mainClock.autoAdvance = true
     next()
     shows("sepia") { isPaper("sepia") }
     shows("dark") { isPaper("dark") }

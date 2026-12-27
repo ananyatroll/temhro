@@ -20,7 +20,6 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
-import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.drawOutline
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.unit.dp
@@ -57,7 +56,7 @@ fun Modifier.glassLight(shape: Shape, strength: Float = 1f, isDark: Boolean = is
  * One that can be pressed is of water: with [onClick], or with the [source] of a press that its [modifier] listens for.
  */
 @Composable
-fun GlassCard(modifier: Modifier = Modifier, onClick: (() -> Unit)? = null, border: BorderStroke? = null, source: MutableInteractionSource? = null, content: @Composable () -> Unit) {
+fun GlassCard(modifier: Modifier = Modifier, onClick: (() -> Unit)? = null, border: BorderStroke? = null, source: MutableInteractionSource? = null, jolt: Any? = null, content: @Composable () -> Unit) {
     val ink = MaterialTheme.colorScheme.onSurface
     if (onClick == null && source == null) {
         Surface(modifier.floatsIn(), CardShape, Color.Transparent, ink, border = border) {
@@ -70,7 +69,7 @@ fun GlassCard(modifier: Modifier = Modifier, onClick: (() -> Unit)? = null, bord
     val pressed = source ?: remember { MutableInteractionSource() }
     val edge = (border?.brush as? SolidColor)?.value ?: Color.Unspecified
     Box(
-        modifier.floatsIn().water(pressed, cardColor, edge, CardShape, border?.width ?: 1.dp, light = 1f, rim = if (border == null) 1f else 0f)
+        modifier.floatsIn().water(pressed, cardColor, edge, CardShape, border?.width ?: 1.dp, light = 1f, rim = if (border == null) 1f else 0f, jolt = jolt)
             .then(if (onClick != null) Modifier.clickable(pressed, null, role = Role.Button, onClick = onClick) else Modifier),
         propagateMinConstraints = true
     ) { CompositionLocalProvider(LocalOnSurface provides true, LocalContentColor provides ink) { content() } }

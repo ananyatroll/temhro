@@ -27,7 +27,6 @@ import com.example.ui.components.SwapIcon
 import com.example.ui.components.Reveal
 import com.example.ui.components.UnderlineTabs
 import com.example.ui.components.lineColor
-import com.example.ui.components.cardColor
 import com.example.ui.components.UnitNumber
 import com.example.ui.theme.dangerText
 import android.graphics.Canvas
@@ -1423,15 +1422,11 @@ fun InAppPdfTextbookReader(
                 ) {
                     Floating(enabled = currentPage > 1) { IconAction(Icons.AutoMirrored.Filled.KeyboardArrowLeft, t("btn_previous"), Modifier.size(56.dp).testTag("book_previous"), enabled = currentPage > 1) { currentPage -= 1 } }
                     var sliding by remember { mutableStateOf<Int?>(null) }
-                    Floating(Modifier.weight(1f), news = currentPage, pulls = false) {
+                    Floating(Modifier.weight(1f), pulls = false) {
                         Row(Modifier.height(56.dp).padding(start = 16.dp), verticalAlignment = Alignment.CenterVertically) {
-                            Slider(
-                                value = (sliding ?: currentPage).toFloat(),
-                                onValueChange = { sliding = it.toInt().coerceIn(1, totalPages) },
-                                onValueChangeFinished = { sliding?.let { currentPage = it }; sliding = null },
-                                valueRange = 1f..totalPages.coerceAtLeast(2).toFloat(),
-                                modifier = Modifier.weight(1f),
-                                colors = SliderDefaults.colors(thumbColor = barColor, activeTrackColor = barColor, inactiveTrackColor = lineColor)
+                            LiquidSlider(
+                                (sliding ?: currentPage).toFloat(), { sliding = it.toInt().coerceIn(1, totalPages) }, 1f..totalPages.coerceAtLeast(2).toFloat(), t("book_go_to_page"),
+                                Modifier.weight(1f), valueText = "${sliding ?: currentPage}", onDone = { sliding?.let { currentPage = it }; sliding = null }
                             )
                             Box(Modifier.heightIn(min = 48.dp).clickable(role = Role.Button) { showJumpDialog = true }.padding(start = 8.dp, end = 16.dp).testTag("book_jump"), contentAlignment = Alignment.Center) {
                                 Text("${sliding ?: currentPage} / $totalPages", style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.Bold), maxLines = 1)
