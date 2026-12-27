@@ -1,7 +1,6 @@
 package com.example.ui.screens
 
 import com.example.ui.components.closing
-import com.example.ads.AdManager
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.heading
 import com.example.ui.components.LocalThemeWave
@@ -19,7 +18,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -54,12 +52,9 @@ fun ChooseToolScreen(viewModel: StudyViewModel) {
     val name by viewModel.studentName.collectAsState()
     val classLevel by viewModel.studentClassLevel.collectAsState()
     val isDark by viewModel.isDarkTheme.collectAsState()
-    val context = LocalContext.current
     val wave = LocalThemeWave.current
     var choosesLanguage by remember { mutableStateOf(false) }
     fun t(key: String) = TranslationManager.get(key, lang)
-
-    fun withAd(action: () -> Unit) = AdManager.showAdThen(context, action)
 
     val bought = progress.purchasedPackageId.ifEmpty { if (progress.paymentStatus == "approved") progress.activePackageId ?: "euee_natural" else "" }
     fun isBought(id: String) = viewModel.isPackagePurchased(bought, id) || viewModel.ownsPackage(progress, id) || (id == "department" && viewModel.boughtCourses(progress).isNotEmpty())
@@ -69,10 +64,8 @@ fun ChooseToolScreen(viewModel: StudyViewModel) {
             return
         }
         val home = bought.split(",").map { ProductCatalog.homePackageFor(it.trim()) }.firstOrNull { ProductCatalog.familyOf(it) == ProductCatalog.familyOf(id) } ?: id
-        withAd {
-            viewModel.enrollInPackage(if (home == "euee") "euee_natural" else home)
-            viewModel.currentTab.value = "home"
-        }
+        viewModel.enrollInPackage(if (home == "euee") "euee_natural" else home)
+        viewModel.currentTab.value = "home"
     }
 
     // Where the student is now comes first, then what they paid for, then the rest in the order of the years
@@ -111,10 +104,8 @@ fun ChooseToolScreen(viewModel: StudyViewModel) {
 
     asked?.let { id ->
         EnrollmentConfirmationModal(id, viewModel, onDismiss = { viewModel.enrollmentConfirmationPackage.value = null }) { chosen ->
-            withAd {
-                viewModel.enrollInPackage(chosen)
-                viewModel.currentTab.value = "home"
-            }
+            viewModel.enrollInPackage(chosen)
+            viewModel.currentTab.value = "home"
         }
     }
     if (choosesLanguage) LanguageDialog(viewModel) { choosesLanguage = false }

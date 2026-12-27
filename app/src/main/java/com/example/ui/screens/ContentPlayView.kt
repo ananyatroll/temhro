@@ -2,7 +2,6 @@ package com.example.ui.screens
 
 import com.example.ui.components.closing
 import androidx.activity.compose.BackHandler
-import com.example.ads.AdManager
 import com.example.ui.components.NoScreenshots
 import com.example.ui.components.tourSpot
 import com.example.ui.components.PageTour
@@ -23,7 +22,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import com.example.data.*
-import androidx.compose.ui.platform.LocalContext
 import com.example.ui.StudyViewModel
 import com.example.ui.SubjectContent
 import com.example.ui.TranslationManager
@@ -32,7 +30,6 @@ import com.example.ui.theme.*
 
 @Composable
 fun ContentPlayView(viewModel: StudyViewModel) {
-    val context = LocalContext.current
     val activeSub by viewModel.activeSubject.collectAsState()
     val showStudyOptions by viewModel.showStudyOptionsModal.collectAsState()
     val showTextbookReader by viewModel.showTextbookReader.collectAsState()
@@ -212,14 +209,12 @@ fun ContentPlayView(viewModel: StudyViewModel) {
                     }
                 },
                 onClose = {
-                    AdManager.showAdThen(context) { viewModel.resetPlayState() }
+                    viewModel.resetPlayState()
                 },
                 onMarkCompleted = {
                     viewModel.toggleCompleteSubject(subject.id)
-                    AdManager.showAdThen(context) {
-                        viewModel.resetPlayState()
-                        viewModel.successMessage.value = "success_subject_completed"
-                    }
+                    viewModel.resetPlayState()
+                    viewModel.successMessage.value = "success_subject_completed"
                 }
             )
         }
@@ -244,12 +239,12 @@ fun ContentPlayView(viewModel: StudyViewModel) {
                 onSubmit = { viewModel.finishExam() },
                 onExit = {
                     viewModel.stopTimer()
-                    AdManager.showAdThen(context) { viewModel.resetPlayState() }
+                    viewModel.resetPlayState()
                 }
             )
         }
 
-        // 6. Exam Mode Score Calculation Dialog (Strictly NO Interstitials on Results)
+        // 6. Exam Mode Score Calculation Dialog
         if (showResultsModal) {
             val correctCount by viewModel.correctAnswersCount.collectAsState()
             val totalCount by viewModel.questionsCount.collectAsState()
@@ -265,7 +260,7 @@ fun ContentPlayView(viewModel: StudyViewModel) {
                 onReview = if (activeExamMode == "exam") viewModel::reviewExam else null,
                 onDismiss = {
                     viewModel.showScoreResultModal.value = false
-                    AdManager.showAdThen(context) { viewModel.resetPlayState() }
+                    viewModel.resetPlayState()
                 }
             )
         }

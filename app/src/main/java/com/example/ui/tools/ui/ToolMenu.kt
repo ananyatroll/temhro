@@ -2,7 +2,6 @@ package com.example.ui.tools.ui
 
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.heading
-import com.example.ads.AdManager
 import android.content.Intent
 import com.example.DocumentActivity
 import com.example.ScanActivity
@@ -55,7 +54,7 @@ private fun Tools(viewModel: StudyViewModel) {
 
     val close = LocalClose.current
     fun leave(then: () -> Unit) = close { viewModel.closeToolsSidebar(); then() }
-    fun open(tool: String) = leave { AdManager.showAdThen(context) { viewModel.openToolScreen(tool) } }
+    fun open(tool: String) = leave { viewModel.openToolScreen(tool) }
 
     Column(Modifier.width(304.dp).testTag("tool_menu")) {
         Column(Modifier.padding(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 8.dp)) {
@@ -72,8 +71,8 @@ private fun Tools(viewModel: StudyViewModel) {
         ToolRow(Icons.Default.CalendarMonth, t("tab_calendar_plan"), t("menu_calendar"), "calendar") { open("calendar") }
         ToolRow(Icons.Default.Grade, t("tab_target_grades"), t("menu_grades"), "grades") { open("grades") }
         ToolRow(Icons.Default.Calculate, t("tool_calculator"), t("menu_calculator"), "calculator") { open("calculator") }
-        ToolRow(Icons.Default.Description, t("tool_documents"), t("menu_documents"), "documents") { leave { AdManager.showAdThen(context) { context.startActivity(Intent(context, DocumentActivity::class.java)) } } }
-        ToolRow(Icons.Default.DocumentScanner, t("tool_scanner"), t("menu_scanner"), "scanner") { leave { AdManager.showAdThen(context) { context.startActivity(Intent(context, ScanActivity::class.java)) } } }
+        ToolRow(Icons.Default.Description, t("tool_documents"), t("menu_documents"), "documents") { leave { context.startActivity(Intent(context, DocumentActivity::class.java)) } }
+        ToolRow(Icons.Default.DocumentScanner, t("tool_scanner"), t("menu_scanner"), "scanner") { leave { context.startActivity(Intent(context, ScanActivity::class.java)) } }
         ToolRow(Icons.Default.Bookmark, t("tab_saved_materials"), t("menu_saved"), "saved") { leave { viewModel.showSavedMaterialPickerModal.value = true } }
         ToolRow(Icons.Default.Person, t("tool_profile"), t("menu_profile"), "profile") { leave { viewModel.currentTab.value = "profile" } }
         ToolRow(Icons.Default.SwapHoriz, t("tool_package"), t("menu_package"), "package") { leave { viewModel.resetEnrollment() } }

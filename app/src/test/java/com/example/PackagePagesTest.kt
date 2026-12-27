@@ -494,7 +494,7 @@ class PackagePagesTest {
     val viewModel = viewModel("euee_natural")
     var window: android.view.Window? = null
     rule.setContent {
-      window = com.example.ads.AdManager.findActivity(androidx.compose.ui.platform.LocalContext.current)?.window
+      window = com.example.ui.components.findActivity(androidx.compose.ui.platform.LocalContext.current)?.window
       MyApplicationTheme { ContentPlayView(viewModel) }
     }
     fun isSecret(): Boolean { rule.waitForIdle(); return window!!.attributes.flags and android.view.WindowManager.LayoutParams.FLAG_SECURE != 0 }

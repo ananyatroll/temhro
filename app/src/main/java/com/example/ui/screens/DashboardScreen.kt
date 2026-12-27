@@ -7,7 +7,6 @@ import com.example.ui.components.waterButton
 import com.example.ui.components.bareWater
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.platform.LocalConfiguration
-import com.example.ads.AdManager
 import com.example.ui.StreakPage
 import kotlinx.coroutines.flow.first
 import com.example.ui.components.LocalThemeWave
@@ -46,7 +45,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.layout.onGloballyPositioned
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
@@ -100,7 +98,6 @@ fun DashboardScreen(viewModel: StudyViewModel) {
     val lang by viewModel.currentLanguage.collectAsState()
     val department by viewModel.academicDepartment.collectAsState()
     val year by viewModel.academicYear.collectAsState()
-    val context = LocalContext.current
     fun t(key: String) = TranslationManager.get(key, lang)
 
     val packageId = progress.activePackageId ?: "euee"
@@ -154,7 +151,7 @@ fun DashboardScreen(viewModel: StudyViewModel) {
 
     fun open(course: StudySubject, isLocked: Boolean) {
         if (isLocked && !viewModel.checkFreeTrialAccess(course)) return
-        AdManager.showAdThen(context) { viewModel.selectSubject(course) }
+        viewModel.selectSubject(course)
     }
 
     fun isLocked(group: CourseGroup, course: StudySubject) = if (isDepartment) group.isLocked || (group.id != "mine" && viewModel.isSubjectLocked(course)) else viewModel.isSubjectLocked(course)

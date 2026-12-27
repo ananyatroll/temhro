@@ -33,7 +33,6 @@ import com.example.ui.components.PageTour
 import com.example.ui.components.tourSpot
 import com.example.ui.components.tourTries
 import com.example.ui.components.TourPlay
-import com.example.ads.AdManager
 import com.example.data.unitsInOrder
 import com.example.data.unitKey
 import com.example.data.shortUnitName
@@ -85,7 +84,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -130,9 +128,8 @@ private fun FlashcardSubjects(subjects: List<StudySubject>, viewModel: StudyView
     val withCards by viewModel.subjectsWithFlashcards.collectAsState()
     val isLoading by viewModel.isLibraryLoading.collectAsState()
     val packageId = viewModel.userProgress.collectAsState().value.activePackageId ?: "euee"
-    val context = LocalContext.current
     fun t(key: String) = TranslationManager.get(key, lang)
-    fun goHome() = AdManager.showAdThen(context) { viewModel.currentTab.value = "home" }
+    fun goHome() { viewModel.currentTab.value = "home" }
     BackHandler { goHome() }
 
     Column(Modifier.fillMaxSize().studyPage()) {

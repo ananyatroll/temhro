@@ -18,8 +18,6 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
-import com.example.ads.AdManager
-import com.example.ads.BannerAd
 import com.example.ui.NotificationHelper
 import com.example.ui.StudyViewModel
 import com.example.ui.components.*
@@ -47,7 +45,6 @@ class MainActivity : ComponentActivity() {
         readNotice(intent)
     }
 
-    @OptIn(ExperimentalLayoutApi::class)
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
@@ -71,7 +68,6 @@ class MainActivity : ComponentActivity() {
 
             LifecycleResumeEffect(Unit) {
                 viewModel.countToday()
-                AdManager.start(this@MainActivity)
                 com.example.update.Updates.look(this@MainActivity)
                 onPauseOrDispose { }
             }
@@ -143,15 +139,6 @@ class MainActivity : ComponentActivity() {
                 val isCourseSelectorScreen = isUserEnrolledInCourses &&
                         currentTab == "home" &&
                         !isStudyingOrTakingExam
-
-                // Not on the welcome questions and not on top of the keyboard, where it would take the little room that is left
-                val shouldShowBottomBanner = onboardingCompleted &&
-                        !WindowInsets.isImeVisible &&
-                        !isPaymentOrVerification &&
-                        activationState == null &&
-                        !showScoreResultModal &&
-                        examMode != "exam" &&
-                        !isToolsSidebarOpen
 
                 // Behind a popup the page stays as it is. Only a page that covered it makes it come back
                 val isUnderPage = activeToolScreen != null || showPaymentForm || showContentPlay || showScoreResultModal || showSavedMaterialPicker ||
@@ -254,8 +241,7 @@ class MainActivity : ComponentActivity() {
 
                                     // Student tools
                                     if (activeToolScreen != null) {
-                                        val context = androidx.compose.ui.platform.LocalContext.current
-                                        val handleToolBack: () -> Unit = { AdManager.showAdThen(context) { viewModel.closeToolScreen() } }
+                                        val handleToolBack: () -> Unit = { viewModel.closeToolScreen() }
                                         androidx.activity.compose.BackHandler(onBack = handleToolBack)
                                         when (activeToolScreen) {
                                             "timer_tasks" -> StudyTimerScreen(viewModel = viewModel, onBack = handleToolBack)
@@ -282,11 +268,8 @@ class MainActivity : ComponentActivity() {
                                         )
                                     }
 
-                                    // Above the ad, which must never be covered
                                     UndoBar(undoOffer, { key -> com.example.ui.TranslationManager.get(key, currentLang) }, viewModel::undo, viewModel::endUndo, Modifier.align(androidx.compose.ui.Alignment.BottomCenter))
                                 }
-
-                                BannerAd(isVisible = shouldShowBottomBanner, holdsRoom = isToolsSidebarOpen)
                             }
 
                             // The greeting of a new day waits for the home page. Who asks for the page gets it at once

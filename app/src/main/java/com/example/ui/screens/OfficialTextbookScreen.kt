@@ -17,7 +17,6 @@ import com.example.ui.components.tourSpot
 import com.example.ui.components.tourTries
 import com.example.ui.components.TourPlay
 import com.example.ui.components.TourTheme
-import com.example.ads.AdManager
 import com.example.data.ProductCatalog
 import kotlinx.coroutines.withContext
 import com.example.ui.components.LocalThemeWave
@@ -1172,10 +1171,10 @@ fun OfficialTextbookScreen(subject: StudySubject, onClose: () -> Unit, viewModel
     }
 
     fun close() {
-        AdManager.showAdThen(context, onClose)
+        onClose()
     }
     fun read(page: Int) {
-        AdManager.showAdThen(context) { readerPage = page }
+        readerPage = page
     }
     val look = packageLook(subject.packageId)
     val isDownloaded = book in downloaded
@@ -1381,7 +1380,7 @@ fun InAppPdfTextbookReader(
     val textMuted = mutedText
 
     fun leave() {
-        AdManager.showAdThen(context, onClose)
+        onClose()
     }
     BackHandler(onBack = ::leave)
 

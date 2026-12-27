@@ -21,7 +21,7 @@ import com.example.ui.theme.MyApplicationTheme
 class DocumentActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        // The ads of the app use a browser too, and two processes may not share one's files
+        // This page runs in its own process, and two processes may not share the browser's files
         if (Build.VERSION.SDK_INT >= 28) runCatching { WebView.setDataDirectorySuffix("reader") }
         enableEdgeToEdge()
         // Only files another app lends through Android are taken, never a path into this app's own storage
