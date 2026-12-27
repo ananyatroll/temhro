@@ -275,10 +275,21 @@ class MainActivity : ComponentActivity() {
                             // The greeting of a new day waits for the home page. Who asks for the page gets it at once
                             if (isCourseSelectorScreen || viewModel.isStreakAsked.collectAsState().value) StreakScreen(viewModel)
                             TourGuide(viewModel)
+                            // The tour goes first, but it may never come: some packages have nothing to show in it
+                            val wantsTour by viewModel.wantsTour.collectAsState()
+                            var tourHadItsTurn by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf(false) }
+                            LaunchedEffect(wantsTour, isCourseSelectorScreen) {
+                                tourHadItsTurn = false
+                                kotlinx.coroutines.delay(5_000)
+                                tourHadItsTurn = true
+                            }
+                            val streakPage by viewModel.streakPage.collectAsState()
+                            val isStreakShown = streakPage != null && (isCourseSelectorScreen || viewModel.isStreakAsked.collectAsState().value)
                             // Never in the middle of studying, an exam, a payment or a greeting
                             val isFree = onboardingCompleted && !isStudyingOrTakingExam && !isPaymentOrVerification && !isToolsSidebarOpen && activationState == null &&
-                                    viewModel.tour.collectAsState().value == null && !viewModel.wantsTour.collectAsState().value && viewModel.streakPage.collectAsState().value == null
-                            if (com.example.update.Updates.isAsking.collectAsState().value && isFree) com.example.ui.screens.UpdateDialog(currentLang)
+                                    viewModel.tour.collectAsState().value == null && (!wantsTour || tourHadItsTurn) && !isStreakShown
+                            val isTapped by com.example.update.Updates.isTapped.collectAsState()
+                            if (com.example.update.Updates.isAsking.collectAsState().value && (isFree || (isTapped && examMode != "exam"))) com.example.ui.screens.UpdateDialog(currentLang)
                             if (showCelebration) CompletionParticleEffect()
                             ConfirmBar(viewModel.confirmation.collectAsState().value, currentLang, { viewModel.confirmation.value = null }, Modifier.align(androidx.compose.ui.Alignment.TopCenter))
                             SuccessMessage(successMessage, currentLang, onShown = { viewModel.successMessage.value = null })

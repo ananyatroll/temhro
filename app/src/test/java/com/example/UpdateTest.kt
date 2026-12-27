@@ -2,6 +2,7 @@ package com.example
 
 import android.app.Application
 import android.content.Intent
+import android.provider.Settings
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithTag
@@ -29,6 +30,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
+import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -46,7 +48,7 @@ class UpdateTest {
     private val next = BuildConfig.VERSION_CODE + 1
 
     /** A small website. [breaksOnce]: the first download stops in the middle. */
-    private inner class Site(var code: Int = next, var sha: String = sum, var breaksOnce: Boolean = false) : AutoCloseable {
+    private inner class Site(var code: Int = next, var sha: String = sum, var breaksOnce: Boolean = false, var waits: Long = 0) : AutoCloseable {
         private val socket = ServerSocket(0, 10, InetAddress.getByName("127.0.0.1"))
         val url = "http://127.0.0.1:${socket.localPort}"
         val starts = CopyOnWriteArrayList<Int>()
@@ -60,6 +62,7 @@ class UpdateTest {
                             val lines = it.getInputStream().bufferedReader().let { reader -> generateSequence { reader.readLine()?.takeIf(String::isNotEmpty) }.toList() }
                             val out = it.getOutputStream()
                             if ("version.json" in lines.first()) {
+                                Thread.sleep(waits)
                                 val words = """{"code":$code,"name":"9.9","size":${apk.size},"sha256":"$sha"}"""
                                 out.write("HTTP/1.1 200 OK\r\nContent-Length: ${words.length}\r\nConnection: close\r\n\r\n$words".toByteArray())
                             } else {
@@ -80,7 +83,13 @@ class UpdateTest {
         override fun close() = socket.close()
     }
 
-    @After fun end() = Updates.forget()
+    @Before fun allowed() = shadowOf(app.packageManager).setCanRequestPackageInstalls(true)
+
+    @After fun end() {
+        Updates.forget()
+        // It remembers the folders of the first test, and every test has its own
+        androidx.core.content.FileProvider::class.java.getDeclaredField("sCache").apply { isAccessible = true }.let { (it.get(null) as MutableMap<*, *>).clear() }
+    }
 
     private fun words(key: String) = TranslationManager.get(key, "en")
     private fun waitFor(what: () -> Boolean) = rule.waitFor(10_000) { what() }
@@ -94,14 +103,75 @@ class UpdateTest {
         rule.setContent { MyApplicationTheme { UpdateDialog("en") } }
         rule.onNodeWithText("Temhiro 9.9 is here", substring = true).assertIsDisplayed()
         rule.onNodeWithTag("update_now").performClick()
-        waitFor { Updates.update.value?.step == Update.Step.Ready }
-        rule.waitForIdle()
+        waitFor { rule.waitForIdle(); shadowOf(app).peekNextStartedActivity() != null }
+        assertEquals(Update.Step.Ready, Updates.update.value?.step)
         val sent = shadowOf(app).nextStartedActivity
         assertEquals("application/vnd.android.package-archive", sent.type)
         assertEquals("content", sent.data!!.scheme)
         assertTrue(sent.flags and Intent.FLAG_GRANT_READ_URI_PERMISSION != 0)
         assertArrayEquals(apk, app.contentResolver.openInputStream(sent.data!!)!!.use { it.readBytes() })
         rule.onNodeWithTag("update_install").assertIsDisplayed() // for who said no to the phone
+    }
+
+    @Test
+    fun withoutThePermissionItOpensTheRightSwitchAndGoesOnAfterwards(): Unit = Site().use { site ->
+        shadowOf(app.packageManager).setCanRequestPackageInstalls(false)
+        Updates.site = site.url
+        Updates.look(app, isAsked = true)
+        waitFor { Updates.isAsking.value }
+        Updates.download(app)
+        waitFor { Updates.update.value?.step == Update.Step.Ready }
+        Updates.install(app)
+        val page = shadowOf(app).nextStartedActivity
+        assertEquals(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, page.action)
+        assertEquals("package:${app.packageName}", page.dataString)
+
+        // Android closes the app when it gets the permission, so everything starts again, even after a "not now" of today
+        Updates.forget()
+        Updates.site = site.url
+        shadowOf(app.packageManager).setCanRequestPackageInstalls(true)
+        Updates.look(app)
+        waitFor { Updates.isAsking.value }
+        assertTrue(Updates.isTapped.value)
+        rule.setContent { MyApplicationTheme { UpdateDialog("en") } }
+        rule.waitForIdle()
+        assertEquals("application/vnd.android.package-archive", shadowOf(app).nextStartedActivity.type)
+        assertFalse(Updates.goesOn(app))
+    }
+
+    @Test
+    fun aTapIsNeverSwallowedByALookThatIsGoingOn(): Unit = Site().use { site ->
+        Updates.site = site.url
+        Updates.look(app)
+        waitFor { Updates.update.value != null }
+        site.waits = 3_000
+        Updates.look(app, now = System.currentTimeMillis() + 2 * 3_600_000L)
+        Updates.download(app)
+        assertEquals(Update.Step.Loading, Updates.update.value?.step)
+        waitFor { Updates.update.value?.step == Update.Step.Ready }
+    }
+
+    @Test
+    fun aDownloadThatBreaksGoesOnByItself(): Unit = Site(breaksOnce = true).use { site ->
+        Updates.site = site.url
+        Updates.look(app, isAsked = true)
+        waitFor { Updates.isAsking.value }
+        Updates.download(app)
+        waitFor { Updates.update.value?.step == Update.Step.Ready }
+        assertEquals(listOf(0, apk.size / 2), site.starts.toList())
+    }
+
+    @Test
+    fun theBrowserIsThereForAPhoneThatDoesNotInstall(): Unit = Site().use { site ->
+        Updates.site = site.url
+        Updates.look(app)
+        waitFor { Updates.isAsking.value }
+        rule.setContent { MyApplicationTheme { UpdateDialog("en") } }
+        rule.onNodeWithTag("update_site").assertDoesNotExist()
+        Updates.update.value = Updates.update.value!!.copy(step = Update.Step.Failed)
+        rule.onNodeWithTag("update_site").performClick()
+        rule.waitForIdle()
+        assertEquals("https://temhiro-web.vercel.app/temhiro.apk", shadowOf(app).nextStartedActivity.dataString)
     }
 
     @Test

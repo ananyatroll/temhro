@@ -7,17 +7,14 @@ import androidx.compose.material.icons.filled.SystemUpdate
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
+import androidx.lifecycle.compose.LifecycleResumeEffect
 import com.example.ui.TranslationManager
 import com.example.ui.components.FillingTank
 import com.example.ui.components.PopupCard
@@ -38,11 +35,9 @@ fun UpdateDialog(lang: String) {
     fun t(key: String) = TranslationManager.get(key, lang)
     val leave = { Updates.later(context) }
 
-    // Who watched it come in need not tap once more
-    var hasWatched by remember { mutableStateOf(false) }
-    LaunchedEffect(now.step) {
-        if (now.step == Update.Step.Loading) hasWatched = true
-        if (now.step == Update.Step.Ready && hasWatched) { hasWatched = false; Updates.install(context) }
+    LifecycleResumeEffect(now.step) {
+        if (now.step == Update.Step.Ready && Updates.goesOn(context)) Updates.install(context)
+        onPauseOrDispose { }
     }
 
     PopupCard(leave, actions = {
@@ -52,6 +47,7 @@ fun UpdateDialog(lang: String) {
             Update.Step.Ready -> PrimaryButton(t("update_install"), Icons.Default.SystemUpdate, "update_install", Modifier.fillMaxWidth()) { Updates.install(context) }
             Update.Step.Loading -> {}
         }
+        if (now.step == Update.Step.Ready || now.step == Update.Step.Failed) QuietButton(t("update_site"), "update_site", Modifier.fillMaxWidth()) { Updates.openSite(context) }
         QuietButton(t(if (now.step == Update.Step.Loading) "update_hide" else "btn_cancel_back"), "update_later", Modifier.fillMaxWidth(), onClick = closing(leave))
     }) {
         Text(t("update_title"), style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold), modifier = Modifier.semantics { heading() })

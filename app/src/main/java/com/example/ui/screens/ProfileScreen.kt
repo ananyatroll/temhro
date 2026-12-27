@@ -165,7 +165,13 @@ fun ProfileScreen(viewModel: StudyViewModel) {
                         Updates.Look.NoAnswer -> "update_offline"
                         null -> "update_look"
                     })
-                    SettingRow(t("update_row").replace("{version}", BuildConfig.VERSION_NAME), found, Icons.Default.SystemUpdate, "profile_update") { Updates.look(context, isAsked = true) }
+                    var isWaiting by remember { mutableStateOf(false) }
+                    LaunchedEffect(look, isWaiting) {
+                        if (!isWaiting || look == Updates.Look.Looking) return@LaunchedEffect
+                        if (look == Updates.Look.Newest && newer == null) viewModel.confirm("update_newest")
+                        isWaiting = false
+                    }
+                    SettingRow(t("update_row").replace("{version}", BuildConfig.VERSION_NAME), found, Icons.Default.SystemUpdate, "profile_update") { Updates.look(context, isAsked = true); isWaiting = true }
                 }
             }
         }

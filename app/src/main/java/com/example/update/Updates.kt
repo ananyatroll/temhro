@@ -3,7 +3,9 @@ package com.example.update
 import android.content.Context
 import android.content.Intent
 import android.content.SharedPreferences
+import android.net.Uri
 import android.os.Build
+import android.provider.Settings
 import android.util.Log
 import androidx.core.content.FileProvider
 import com.example.BuildConfig
@@ -19,6 +21,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.update
@@ -39,16 +42,21 @@ object Updates {
 
     internal const val SITE = "https://temhiro-web.vercel.app"
     private const val HOUR = 3_600_000L
+    private const val GOES_ON = "update_goes_on"
 
     internal var site = SITE
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
     private var job: Job? = null
     private var looked = 0L
+    private var isWatched = false
 
     val update = MutableStateFlow<Update?>(null)
 
     /** The popup is wanted. It waits until the student is not in the middle of something. */
     val isAsking = MutableStateFlow(false)
+
+    /** The student tapped for it, so the popup comes at once, whatever else is still waiting for its turn. */
+    val isTapped = MutableStateFlow(false)
 
     /** How the last look went, for the row in the profile. */
     val look = MutableStateFlow<Look?>(null)
@@ -67,9 +75,12 @@ object Updates {
     /** [isAsked]: the student tapped the row, so it looks now and says what it found. By itself it looks when the app starts, and then at most once an hour. */
     fun look(context: Context, isAsked: Boolean = false, now: Long = System.currentTimeMillis()) {
         val app = context.applicationContext
-        if (isAsked && update.value != null) {
-            isAsking.value = true
-            return
+        if (isAsked) {
+            isTapped.value = true // a look that is already going on sees this too
+            if (update.value != null) {
+                isAsking.value = true
+                return
+            }
         }
         if (isFromPlay(app) || job?.isActive == true) return
         if (!isAsked && now - looked in 0 until HOUR) return
@@ -79,6 +90,7 @@ object Updates {
             val version = fetchVersion(site)
             if (version == null) {
                 look.value = Look.NoAnswer
+                isTapped.value = false
                 return@launch
             }
             looked = now
@@ -86,30 +98,43 @@ object Updates {
             if (version.code <= BuildConfig.VERSION_CODE) {
                 update.value = null
                 isAsking.value = false
+                isTapped.value = false
                 folder(app).deleteRecursively() // the file of the version that is running now
                 return@launch
             }
             val isHere = isWhole(file(app, version), version)
             update.value = Update(version, if (isHere) Update.Step.Ready else Update.Step.Offered)
             val isPutOff = prefs.getInt("update_later_code", 0) == version.code && now - prefs.getLong("update_later_at", 0L) in 0 until 24 * HOUR
-            if (isAsked || !isPutOff) isAsking.value = true
+            if (isHere && prefs.getInt(GOES_ON, 0) == version.code) isTapped.value = true // Android closed the app when it got the permission
+            if (isTapped.value || !isPutOff) isAsking.value = true
         }
     }
 
     /** Not now. It asks again the next day, or when the row in the profile is tapped. A download goes on. */
     fun later(context: Context, now: Long = System.currentTimeMillis()) {
         isAsking.value = false
+        isTapped.value = false
+        isWatched = false
         val version = update.value?.version ?: return
-        prefs(context).edit().putInt("update_later_code", version.code).putLong("update_later_at", now).apply()
+        prefs(context).edit().remove(GOES_ON).putInt("update_later_code", version.code).putLong("update_later_at", now).apply()
     }
 
     fun download(context: Context) {
         val app = context.applicationContext
         val version = update.value?.version ?: return
-        if (job?.isActive == true) return
+        if (update.value?.step == Update.Step.Loading) return
+        job?.cancel() // a look at the website must not swallow the tap
+        isWatched = true
         update.value = Update(version, Update.Step.Loading)
         job = scope.launch {
-            val isHere = fetchApp(site, version, file(app, version)) { percent -> update.update { it?.copy(percent = percent) } }
+            val dest = file(app, version)
+            var isHere = false
+            // On slow internet the line breaks often. What came is kept, so it goes on from there
+            for (turn in 1..5) {
+                isHere = fetchApp(site, version, dest) { percent -> update.update { it?.copy(percent = percent) } }
+                if (isHere || !partOf(dest).exists()) break
+                if (turn < 5) delay(3_000)
+            }
             update.value = Update(version, if (isHere) Update.Step.Ready else Update.Step.Failed)
             if (isHere) isAsking.value = true // it was asked for, so it comes back when it is ready
         }
@@ -123,6 +148,16 @@ object Updates {
             update.value = Update(version, Update.Step.Offered)
             return
         }
+        if (!mayInstall(context)) {
+            // Straight to the right switch, because the phone's own message about it often leads nowhere. Written at once, because Android may close the app there
+            prefs(context).edit().putInt(GOES_ON, version.code).commit()
+            try {
+                context.startActivity(Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, Uri.parse("package:${context.packageName}")).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+                return
+            } catch (e: Exception) {
+                Log.w("Updates", "This phone has no page for the permission", e)
+            }
+        }
         try {
             val address = FileProvider.getUriForFile(context, "${context.packageName}.scans", file)
             context.startActivity(
@@ -135,12 +170,33 @@ object Updates {
         }
     }
 
+    private fun mayInstall(context: Context) = Build.VERSION.SDK_INT < 26 || context.packageManager.canRequestPackageInstalls()
+
+    /** True once: for who watched the download need not tap again, and for who comes back from the settings of the phone with the permission. */
+    fun goesOn(context: Context): Boolean {
+        if (isWatched) {
+            isWatched = false
+            return true
+        }
+        val prefs = prefs(context)
+        if (prefs.getInt(GOES_ON, 0) != update.value?.version?.code) return false
+        prefs.edit().remove(GOES_ON).apply()
+        return mayInstall(context)
+    }
+
+    /** The way that always works: the browser of the phone downloads the app. */
+    fun openSite(context: Context) {
+        runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("$SITE/temhiro.apk")).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
+    }
+
     internal fun forget() {
         job?.cancel()
         job = null
         looked = 0L
         update.value = null
         isAsking.value = false
+        isTapped.value = false
+        isWatched = false
         look.value = null
         site = SITE
     }
@@ -161,8 +217,7 @@ internal suspend fun fetchVersion(site: String): NewVersion? = withContext(Dispa
     try {
         connection = open("$site/version.json")
         if (connection.responseCode != 200) return@withContext null
-        val words = connection.inputStream.use { input -> ByteArray(4_096).let { it.copyOf(input.read(it).coerceAtLeast(0)) } }
-        val json = JSONObject(String(words))
+        val json = JSONObject(connection.inputStream.use { it.readBytes() }.decodeToString())
         NewVersion(json.getInt("code"), json.getString("name").take(12), json.getLong("size"), json.getString("sha256").lowercase())
             .takeIf { it.size > 0 && Regex("[0-9a-f]{64}").matches(it.sha256) }
     } catch (e: Exception) {
@@ -180,9 +235,11 @@ internal fun isWhole(file: File, version: NewVersion): Boolean {
     return digest.digest().joinToString("") { "%02x".format(it) } == version.sha256
 }
 
+internal fun partOf(file: File) = File(file.parentFile, "${file.name}.part")
+
 /** Goes on where a broken download stopped. Only the exact file the website named is ever kept. */
 internal suspend fun fetchApp(site: String, version: NewVersion, dest: File, onPercent: (Int) -> Unit): Boolean = withContext(Dispatchers.IO) {
-    val part = File(dest.parentFile, "${dest.name}.part")
+    val part = partOf(dest)
     var connection: HttpURLConnection? = null
     try {
         dest.parentFile?.mkdirs()
