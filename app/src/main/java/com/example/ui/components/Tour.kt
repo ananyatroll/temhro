@@ -163,7 +163,7 @@ fun TourGuide(viewModel: StudyViewModel) {
 fun TourOverlay(viewModel: StudyViewModel) {
     val tour = viewModel.tour.collectAsState().value ?: return
     val steps = tourSteps(viewModel).map { it.id }
-    SpotTour(steps, steps.indexOf(tour.step), viewModel.currentLanguage.value, viewModel.studentName.collectAsState().value, viewModel::goToTourStep, viewModel::endTour)
+    SpotTour(steps, steps.indexOf(tour.step), viewModel.currentLanguage.value, viewModel.studentName.collectAsState().value, viewModel::goToTourStep, onEnd = viewModel::endTour)
 }
 
 /** The first visit to a page shows what its buttons do. [onStop] tells the page which stop it is on, and null at the end. */
@@ -190,7 +190,7 @@ fun FirstVisit(lang: String, name: String, stops: List<String>, onStop: (String?
     }
     val stop = chosen ?: return
     LaunchedEffect(stop) { onStop(stop) }
-    SpotTour(stops, stops.indexOf(stop).coerceAtLeast(0), lang, name, { chosen = it }) {
+    SpotTour(stops, stops.indexOf(stop).coerceAtLeast(0), lang, name, { chosen = it }, doneKey = "tour_close") {
         onStop(null)
         onEnd()
     }
@@ -199,7 +199,7 @@ fun FirstVisit(lang: String, name: String, stops: List<String>, onStop: (String?
 /** The page goes dark except for the thing the tour talks about, with a few words beside it. */
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
-private fun SpotTour(steps: List<String>, index: Int, language: String, name: String, onStep: (String) -> Unit, onEnd: () -> Unit) {
+private fun SpotTour(steps: List<String>, index: Int, language: String, name: String, onStep: (String) -> Unit, doneKey: String = "tour_done", onEnd: () -> Unit) {
     val id = steps.getOrNull(index) ?: return
     // The tour shows the page in another language for a moment, and its own words stay readable meanwhile
     val lang = remember { language }
@@ -324,7 +324,7 @@ private fun SpotTour(steps: List<String>, index: Int, language: String, name: St
                         Text(t("tour_skip"), style = MaterialTheme.typography.titleMedium, color = accentText)
                     }
                     Spacer(Modifier.weight(1f))
-                    PrimaryButton(t(when { id == "welcome" -> "tour_start"; isLast -> "tour_done"; else -> "btn_next" }), null, "tour_next") { goTo(index + 1) }
+                    PrimaryButton(t(when { id == "welcome" -> "tour_start"; isLast -> doneKey; else -> "btn_next" }), null, "tour_next") { goTo(index + 1) }
                 }
             }
         }

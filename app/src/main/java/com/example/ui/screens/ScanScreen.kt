@@ -175,7 +175,7 @@ fun ScanScreen(
         ScanStep.Start -> t("tool_scanner")
         ScanStep.Camera -> t(if (work.isCard) "scan_card" else "scan_sheet")
         ScanStep.Corners -> t("scan_corners")
-        ScanStep.Pages -> t(if (work.isCard) "scan_card" else "scan_sheet")
+        ScanStep.Pages -> t("book_page").replace("{n}", "$page")
         ScanStep.Saved -> savedPath?.let { File(it).nameWithoutExtension }.orEmpty()
     }
     val current = work.pages.getOrNull(page - 1)
