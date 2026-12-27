@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Only saved scans can be shared, and only one at a time by the student -->
+<!-- Only saved scans can be shared, one at a time by the student, and the update goes to the installer of the phone -->
 <paths>
     <files-path name="scans" path="scans/" />
+    <cache-path name="updates" path="updates/" />
 </paths>

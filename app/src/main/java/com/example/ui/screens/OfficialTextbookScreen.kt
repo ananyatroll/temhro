@@ -1233,7 +1233,7 @@ fun OfficialTextbookScreen(subject: StudySubject, onClose: () -> Unit, viewModel
                     }
                     val current = download
                     if (current != null) {
-                        DownloadTank(current, ::t, Modifier.fillMaxWidth().padding(top = 16.dp))
+                        FillingTank(current.percent, !current.isPaused, downloadText(current, ::t), Modifier.fillMaxWidth().padding(top = 16.dp))
                         DownloadButtons(current, viewModel, ::t, Modifier.fillMaxWidth().padding(top = 16.dp))
                     }
                     if (isDownloaded || current == null) {
@@ -1298,17 +1298,6 @@ fun OfficialTextbookScreen(subject: StudySubject, onClose: () -> Unit, viewModel
 
 private fun downloadText(download: BookDownload, t: (String) -> String) =
     t(if (download.isPaused) "books_paused" else "books_downloading").replace("{book}", levelName(download.book.grade, t)).replace("{percent}", "${download.percent}")
-
-/** The book runs in like water. A pause makes it still. */
-@Composable
-private fun DownloadTank(download: BookDownload, t: (String) -> String, modifier: Modifier) {
-    WaterTank(download.percent / 100f, !download.isPaused, 24.dp, modifier.height(128.dp), isFilling = true) { ink, _ ->
-        Text(
-            downloadText(download, t), color = ink, textAlign = TextAlign.Center,
-            style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold).tabular, modifier = Modifier.padding(horizontal = 16.dp)
-        )
-    }
-}
 
 /** Pause keeps what is already here. Stop throws it away. */
 @Composable
@@ -1466,7 +1455,7 @@ fun InAppPdfTextbookReader(
                     ) {
                         Text("${levelName(edition.grade, ::t)}, " + t("book_page").replace("{n}", "$currentPage"), style = MaterialTheme.typography.bodyMedium, color = textMuted)
                         if (current != null) {
-                            DownloadTank(current, ::t, Modifier.fillMaxWidth())
+                            FillingTank(current.percent, !current.isPaused, downloadText(current, ::t), Modifier.fillMaxWidth())
                             DownloadButtons(current, viewModel, ::t, Modifier.fillMaxWidth().padding(top = 8.dp))
                         } else {
                             Icon(

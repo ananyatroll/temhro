@@ -1,5 +1,10 @@
 package com.example.ui.components
 
+import com.example.ui.theme.tabular
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.Text
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.animateFloatAsState
@@ -247,6 +252,16 @@ fun LiquidText(text: String, style: TextStyle, modifier: Modifier = Modifier, co
             }
     )
 }
+
+/** Something that is being downloaded runs in like water. A pause makes it still. */
+@Composable
+fun FillingTank(percent: Int, isMoving: Boolean, text: String, modifier: Modifier = Modifier) =
+    WaterTank(percent / 100f, isMoving, 24.dp, modifier.height(128.dp), isFilling = true) { ink, _ ->
+        Text(
+            text, color = ink, textAlign = TextAlign.Center,
+            style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold).tabular, modifier = Modifier.padding(horizontal = 16.dp)
+        )
+    }
 
 /** A tank of water with rolling waves, [level] full. While it [isFilling], drops fall in from above. The words on it change their colour where they are under water. */
 @Composable

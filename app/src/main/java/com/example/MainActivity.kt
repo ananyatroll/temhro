@@ -72,6 +72,7 @@ class MainActivity : ComponentActivity() {
             LifecycleResumeEffect(Unit) {
                 viewModel.countToday()
                 AdManager.start(this@MainActivity)
+                com.example.update.Updates.look(this@MainActivity)
                 onPauseOrDispose { }
             }
             LaunchedEffect(Unit) {
@@ -291,6 +292,10 @@ class MainActivity : ComponentActivity() {
                             // The greeting of a new day waits for the home page. Who asks for the page gets it at once
                             if (isCourseSelectorScreen || viewModel.isStreakAsked.collectAsState().value) StreakScreen(viewModel)
                             TourGuide(viewModel)
+                            // Never in the middle of studying, an exam, a payment or a greeting
+                            val isFree = onboardingCompleted && !isStudyingOrTakingExam && !isPaymentOrVerification && !isToolsSidebarOpen && activationState == null &&
+                                    viewModel.tour.collectAsState().value == null && !viewModel.wantsTour.collectAsState().value && viewModel.streakPage.collectAsState().value == null
+                            if (com.example.update.Updates.isAsking.collectAsState().value && isFree) com.example.ui.screens.UpdateDialog(currentLang)
                             if (showCelebration) CompletionParticleEffect()
                             ConfirmBar(viewModel.confirmation.collectAsState().value, currentLang, { viewModel.confirmation.value = null }, Modifier.align(androidx.compose.ui.Alignment.TopCenter))
                             SuccessMessage(successMessage, currentLang, onShown = { viewModel.successMessage.value = null })

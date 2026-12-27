@@ -54,7 +54,9 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import com.example.BuildConfig
 import com.example.data.ProductCatalog
+import com.example.update.Updates
 import com.example.ui.StudyViewModel
 import com.example.ui.TranslationManager
 import com.example.ui.components.*
@@ -76,6 +78,7 @@ fun ProfileScreen(viewModel: StudyViewModel) {
     var choosesLanguage by remember { mutableStateOf(false) }
     var choosesWidget by remember { mutableStateOf(false) }
     val view = LocalView.current
+    val context = LocalContext.current
     fun t(key: String) = TranslationManager.get(key, lang)
 
     val shownName = name.ifBlank { progress.username }
@@ -153,7 +156,18 @@ fun ProfileScreen(viewModel: StudyViewModel) {
         item { SectionHeading(t("settings_about"), Modifier.padding(top = 16.dp)) }
         item {
             GlassCard(Modifier.fillMaxWidth()) {
-                Box(Modifier.padding(12.dp)) { SettingRow(t("tour_again"), t("tour_again_note"), Icons.Default.Explore, "profile_tour", viewModel::showTourAgain) }
+                Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    SettingRow(t("tour_again"), t("tour_again_note"), Icons.Default.Explore, "profile_tour", viewModel::showTourAgain)
+                    val newer by Updates.update.collectAsState()
+                    val look by Updates.look.collectAsState()
+                    val found = newer?.version?.let { t("update_found").replace("{version}", it.name) } ?: t(when (look) {
+                        Updates.Look.Looking -> "update_looking"
+                        Updates.Look.Newest -> "update_newest"
+                        Updates.Look.NoAnswer -> "update_offline"
+                        null -> "update_look"
+                    })
+                    SettingRow(t("update_row").replace("{version}", BuildConfig.VERSION_NAME), found, Icons.Default.SystemUpdate, "profile_update") { Updates.look(context, isAsked = true) }
+                }
             }
         }
         if (viewModel.isOwner.value) item { AdReport() }
