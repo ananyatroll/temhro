@@ -190,7 +190,7 @@ fun ProfileScreen(viewModel: StudyViewModel) {
 }
 
 private fun packageName(packageId: String, t: (String) -> String): String = when {
-    ProductCatalog.familyOf(packageId) == "euee" -> t("pkg_euee_title") + " (" + t(if (packageId.endsWith("social")) "stream_social" else "stream_natural") + ")"
+    ProductCatalog.familyOf(packageId) == "euee" -> t("pkg_euee_title") + " (" + t(if (packageId.endsWith("social")) "stream_social" else "stream_natural").substringBefore(" (") + ")"
     else -> t(packageTitleKey(packageId))
 }
 

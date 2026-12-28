@@ -69,7 +69,7 @@ fun StudyTimerScreen(viewModel: StudyViewModel, onBack: () -> Unit) {
             onBack = onBack,
             backLabel = t("btn_back"),
             subtitle = personal(t("timer_week"), name)
-                .replace("{done}", String.format(Locale.US, "%.1f", weekMinutes / 60.0)).replace("{total}", "$goalHours"),
+                .replace("{done}", String.format(Locale.US, "%.1f", weekMinutes / 60.0).removeSuffix(".0")).replace("{total}", "$goalHours"),
             progress = weekMinutes / (goalHours * 60f)
         )
         SlidingTabs(

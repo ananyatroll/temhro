@@ -65,6 +65,7 @@ class ActivationTest {
     override suspend fun activatePurchase(request: ActivateRequest) = activate()
     override suspend fun getEntitlement(authHeader: String) = entitlement().also { entitlementCalls++ }
     override suspend fun getPrice(productId: String) = price()
+    override suspend fun requestCourse(request: com.example.ui.api.CourseRequest) = throw UnsupportedOperationException()
   }
 
   @Test

@@ -114,6 +114,7 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalView
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
@@ -149,9 +150,10 @@ fun Modifier.focusRing(shape: Shape = ControlShape): Modifier = composed {
 @Composable
 fun OneLineText(text: String, style: TextStyle, modifier: Modifier = Modifier, color: Color = Color.Unspecified) {
     var size by remember(text, style) { mutableStateOf(style.fontSize) }
+    val smallest = 13.sp / LocalDensity.current.fontScale.coerceAtLeast(1f) // with large letters a whole word is worth more than its size
     Text(
         text, modifier, color, maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis, style = style.copy(fontSize = size),
-        onTextLayout = { if (it.hasVisualOverflow && size > 13.sp) size *= 0.94f }
+        onTextLayout = { if (it.hasVisualOverflow && size > smallest) size *= 0.94f }
     )
 }
 
@@ -430,14 +432,14 @@ fun SlidingTabs(tabs: List<Pair<String, String>>, chosen: Int, modifier: Modifie
                     val source = remember { MutableInteractionSource() }
                     val ink = MaterialTheme.colorScheme.onSurface
                     Box(
-                        Modifier.weight(1f).fillMaxHeight().focusRing(ControlShape).water(source, glassUnder(ink), ink = ink, rim = 0.6f, bare = true).selectable(index == chosen, source, null, role = Role.Tab) { onChoose(index) }.testTag(tag).padding(horizontal = 8.dp),
+                        Modifier.weight(1f).fillMaxHeight().focusRing(ControlShape).water(source, glassUnder(ink), ink = ink, rim = 0.6f, bare = true).selectable(index == chosen, source, null, role = Role.Tab) { onChoose(index) }.testTag(tag).padding(horizontal = 4.dp),
                         contentAlignment = Alignment.Center
                     ) { OneLineText(label, style, color = ink) }
                 }
             }
             // The words once more, in the colour for on the mark, and only as far as the mark reaches
             Row(Modifier.fillMaxSize().clearAndSetSemantics { }.drawWithContent { val mark = mark(); drawPath(mark, fill); clipPath(mark) { this@drawWithContent.drawContent() } }) {
-                tabs.forEach { (label, _) -> Box(Modifier.weight(1f).fillMaxHeight().padding(horizontal = 8.dp), contentAlignment = Alignment.Center) { OneLineText(label, style, color = onBrand) } }
+                tabs.forEach { (label, _) -> Box(Modifier.weight(1f).fillMaxHeight().padding(horizontal = 4.dp), contentAlignment = Alignment.Center) { OneLineText(label, style, color = onBrand) } }
             }
         }
     }

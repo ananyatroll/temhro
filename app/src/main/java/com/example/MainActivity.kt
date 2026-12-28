@@ -79,7 +79,7 @@ class MainActivity : ComponentActivity() {
 
             // Safety fallback so splash screen never hangs permanently
             LaunchedEffect(Unit) {
-                kotlinx.coroutines.delay(3500)
+                kotlinx.coroutines.delay(com.example.ui.SPLASH_AT_MOST)
                 viewModel.isSplashChecking.value = false
             }
 

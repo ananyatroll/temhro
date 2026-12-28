@@ -58,6 +58,9 @@ enum class StreakPage { NewDay, Look }
 /** [rest] are the books that come after this one. */
 data class BookDownload(val book: TextbookEdition, val percent: Int, val isPaused: Boolean = false, val rest: List<TextbookEdition> = emptyList())
 
+/** A slow phone needs its time, but the logo never stays for good. */
+const val SPLASH_AT_MOST = 8_000L
+
 class StudyViewModel(application: Application) : AndroidViewModel(application) {
 
     private val database = AppDatabase.getDatabase(application)
@@ -462,13 +465,12 @@ class StudyViewModel(application: Application) : AndroidViewModel(application) {
     /** The student wants another department, year or semester; the page with the departments is open over the home page. */
     val isChoosingDepartment = MutableStateFlow(false)
 
+    /** Older versions could save a product id here, which no screen recognises. */
+    private fun known(progress: UserProgress) = progress.copy(activePackageId = progress.activePackageId?.let(ProductCatalog::homePackageFor))
+
     // UI state flows
     val userProgress: StateFlow<UserProgress> = repository.userProgress
-        .map { saved ->
-            val progress = saved ?: UserProgress()
-            // Older versions could save a product id here, which no screen recognises.
-            progress.copy(activePackageId = progress.activePackageId?.let(ProductCatalog::homePackageFor))
-        }
+        .map { saved -> known(saved ?: UserProgress()) }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), UserProgress())
 
     val subjects: StateFlow<List<StudySubject>> = combine(
@@ -901,6 +903,32 @@ class StudyViewModel(application: Application) : AndroidViewModel(application) {
         }
     }
 
+    enum class CourseRequestState { Writing, Sending, Sent, Failed, TooMany }
+
+    val courseRequest = MutableStateFlow(CourseRequestState.Writing)
+
+    fun requestCourse(wish: com.example.ui.api.CourseRequest) {
+        if (courseRequest.value == CourseRequestState.Sending) return
+        courseRequest.value = CourseRequestState.Sending
+        viewModelScope.launch(Dispatchers.IO) {
+            val answer = try {
+                val response = TinatApiClient.apiService.requestCourse(wish)
+                when {
+                    response.isSuccessful && response.body()?.success == true -> CourseRequestState.Sent
+                    response.code() == 429 -> CourseRequestState.TooMany
+                    else -> CourseRequestState.Failed
+                }
+            } catch (e: kotlinx.coroutines.CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                android.util.Log.w("StudyViewModel", "Course request not sent: ${e.javaClass.simpleName}")
+                CourseRequestState.Failed
+            }
+            // A form that was closed in the meantime starts empty next time
+            courseRequest.compareAndSet(CourseRequestState.Sending, answer)
+        }
+    }
+
     /** Subjects that have notes or questions. A single course is sold only when it is one of them. */
     val subjectIdsWithLessons: StateFlow<Set<String>> =
         combine(repository.getNoteKeys(), repository.getQuestionKeys()) { notes, questions ->
@@ -969,7 +997,8 @@ class StudyViewModel(application: Application) : AndroidViewModel(application) {
         viewModelScope.launch(Dispatchers.IO) {
             // Purchases are stored on the device, so the splash only waits for the local profile
             try {
-                withTimeoutOrNull(3000L) { repository.userProgress.filterNotNull().first() }
+                // Until the pages have it too, they would take the student for a new one and show the packages for a moment
+                withTimeoutOrNull(SPLASH_AT_MOST) { combine(repository.userProgress.filterNotNull(), userProgress) { saved, shown -> known(saved) == shown }.first { it } }
             } finally {
                 isSplashChecking.value = false
             }

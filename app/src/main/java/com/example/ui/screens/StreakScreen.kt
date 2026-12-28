@@ -143,7 +143,7 @@ private fun Week(days: StudyDays, lang: String, isNew: Boolean, t: (String) -> S
                 Modifier.weight(1f).semantics(mergeDescendants = true) { contentDescription = "$label, ${t(if (isOpened) "streak_day_done" else "streak_day_open")}" },
                 horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(8.dp)
             ) {
-                Text(label, style = MaterialTheme.typography.labelMedium.copy(fontWeight = if (isToday) FontWeight.Bold else FontWeight.Medium), color = if (isToday) flameInk else mutedText, maxLines = 1)
+                OneLineText(label, MaterialTheme.typography.labelMedium.copy(fontWeight = if (isToday) FontWeight.Bold else FontWeight.Medium), color = if (isToday) flameInk else mutedText)
                 Box(
                     Modifier.graphicsLayer { if (isToday) { scaleX = pop.value; scaleY = pop.value } }.size(32.dp).clip(CircleShape)
                         .then(if (isOpened) Modifier.background(flameColors) else Modifier.border(2.dp, lineColor, CircleShape)),

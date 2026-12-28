@@ -54,6 +54,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
@@ -425,11 +426,16 @@ private fun CoursesDialog(choice: OrderChoice, viewModel: StudyViewModel, t: (St
                 }
             }
         }
+        var isAsking by rememberSaveable { mutableStateOf(false) }
+        OutlineButton(t("course_request"), null, "course_request", Modifier.fillMaxWidth()) { isAsking = true }
+        if (isAsking) CourseRequestDialog(viewModel, choice.department, choice.year, choice.semester, search, t) { isAsking = false }
     }
 }
 
 @Composable
 private fun CourseCheck(name: String, price: String, note: String?, isPicked: Boolean, enabled: Boolean, tag: String, onClick: () -> Unit) {
+    val isLarge = LocalDensity.current.fontScale > 1.15f // beside the price a long word would then break in two
+    @Composable fun Price() = Text(price, style = MaterialTheme.typography.bodyLarge.copy(fontWeight = FontWeight.Bold).tabular)
     ChoiceButton(isPicked, tag, onClick, Modifier.fillMaxWidth(), look = if (isPicked) ChoiceLooks.picked else if (enabled) ChoiceLooks.idle else ChoiceLooks.off, enabled = enabled, role = Role.Checkbox) {
         Row(
             Modifier.heightIn(min = 56.dp).padding(horizontal = 16.dp, vertical = 8.dp),
@@ -438,9 +444,10 @@ private fun CourseCheck(name: String, price: String, note: String?, isPicked: Bo
             SwapIcon(if (isPicked) Icons.Default.CheckBox else Icons.Default.CheckBoxOutlineBlank, null, LocalContentColor.current, Modifier.size(24.dp))
             Column(Modifier.weight(1f)) {
                 Text(name, fontWeight = FontWeight.SemiBold)
+                if (isLarge) Price()
                 if (note != null) Text(note, style = MaterialTheme.typography.bodySmall)
             }
-            Text(price, style = MaterialTheme.typography.bodyLarge.copy(fontWeight = FontWeight.Bold).tabular)
+            if (!isLarge) Price()
         }
     }
 }

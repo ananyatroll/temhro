@@ -558,12 +558,65 @@ class PackagePagesTest {
   }
 
   @Test
+  fun aCourseThatIsNotInTheListCanBeRequested() {
+    val asked = mutableListOf<com.example.ui.api.CourseRequest>()
+    var isOnline = false
+    com.example.ui.api.TinatApiClient.testService = object : com.example.ui.api.TinatApiService {
+      override suspend fun activatePurchase(request: com.example.ui.api.ActivateRequest) = error("not asked")
+      override suspend fun getEntitlement(authHeader: String) = error("not asked")
+      override suspend fun getPrice(productId: String) = error("not asked")
+      override suspend fun requestCourse(request: com.example.ui.api.CourseRequest): Response<com.example.ui.api.CourseRequestResponse> {
+        if (!isOnline) throw java.io.IOException("no internet")
+        asked += request
+        return Response.success(com.example.ui.api.CourseRequestResponse(true))
+      }
+    }
+    val viewModel = viewModel("department")
+    rule.setContent { MyApplicationTheme { FreeTrialPaywallDialog("department", viewModel) {} } }
+    tap("order_department")
+    rule.onNodeWithText("Economics").performClick()
+    tap("order_year_4")
+    tap("order_semester_2")
+    rule.onNodeWithTag("order_choose_courses").performClick()
+    rule.waitForIdle()
+    rule.onNodeWithTag("course_search").performTextInput("Tax law")
+    rule.waitForIdle()
+    rule.onNodeWithTag("courses_empty", useUnmergedTree = true).assertExists()
+    tap("course_request")
+    // What was chosen before is filled in; only the university is still missing
+    rule.onNodeWithTag("request_department").assertTextContains("Economics")
+    rule.onNodeWithTag("request_course").assertTextContains("Tax law")
+    rule.onNodeWithTag("request_year_4").assertIsSelected()
+    rule.onNodeWithTag("request_send").assertIsNotEnabled()
+    rule.onNodeWithTag("request_university").performScrollTo().performTextInput("Hawassa University")
+    tap("request_semester_1")
+    rule.onNodeWithTag("request_code").performScrollTo().performTextInput("LAWS 3042")
+    rule.onNodeWithTag("request_send").assertIsEnabled().performClick()
+    rule.waitFor(5_000) { viewModel.courseRequest.value == StudyViewModel.CourseRequestState.Failed }
+    rule.waitForIdle()
+    rule.onNodeWithTag("request_problem").assertExists()
+    rule.onNodeWithTag("request_university").assertTextContains("Hawassa University")
+    isOnline = true
+    rule.onNodeWithTag("request_send").performClick()
+    rule.waitFor(5_000) { viewModel.courseRequest.value == StudyViewModel.CourseRequestState.Sent }
+    rule.waitForIdle()
+    assertEquals(listOf(com.example.ui.api.CourseRequest("Economics", "Hawassa University", "4", "1", "Tax law", "LAWS 3042")), asked)
+    rule.onNodeWithTag("request_sent").assertTextContains("Tax law", substring = true)
+    rule.onNodeWithTag("request_done").performClick()
+    rule.waitForIdle()
+    // The next one starts empty again
+    tap("course_request")
+    rule.onNodeWithTag("request_send").assertIsNotEnabled()
+  }
+
+  @Test
   fun anOrderTheBotDoesNotKnowAsksForNoMoney() {
     var answer = kotlinx.coroutines.CompletableDeferred<Response<PriceResponse>>()
     com.example.ui.api.TinatApiClient.testService = object : com.example.ui.api.TinatApiService {
       override suspend fun activatePurchase(request: com.example.ui.api.ActivateRequest) = error("not asked")
       override suspend fun getEntitlement(authHeader: String) = error("not asked")
       override suspend fun getPrice(productId: String) = answer.await()
+      override suspend fun requestCourse(request: com.example.ui.api.CourseRequest) = error("not asked")
     }
     val viewModel = bais()
     viewModel.placeOrder(ProductCatalog.coursesProduct("bais", listOf("bais_y2_s1_mgmt", "bais_y2_s1_is"))!!)

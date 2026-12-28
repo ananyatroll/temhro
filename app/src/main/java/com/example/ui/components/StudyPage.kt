@@ -1,5 +1,11 @@
 package com.example.ui.components
 
+import androidx.compose.foundation.ScrollState
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.compositionLocalOf
+import androidx.compose.runtime.snapshotFlow
+import kotlinx.coroutines.flow.filterNotNull
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import androidx.compose.ui.layout.positionInParent
 import androidx.compose.ui.layout.onPlaced
@@ -119,7 +125,7 @@ fun TopBar(
     fun Title(modifier: Modifier) {
         Column(modifier, verticalArrangement = Arrangement.spacedBy(4.dp)) {
             Text(
-                title.orEmpty(), style = MaterialTheme.typography.headlineLarge, maxLines = 1, overflow = TextOverflow.Ellipsis,
+                title.orEmpty(), style = MaterialTheme.typography.headlineLarge, maxLines = 2, overflow = TextOverflow.Ellipsis,
                 modifier = Modifier.semantics { heading() }
             )
             if (subtitle != null) Text(subtitle, style = MaterialTheme.typography.bodyMedium, color = note, maxLines = 2, overflow = TextOverflow.Ellipsis)
@@ -194,15 +200,15 @@ class Crumb(val label: String, val onClick: () -> Unit)
 /** The way back through the levels, like "EUEE prep > Biology". It fills the empty space beside the back arrow. */
 @Composable
 private fun Breadcrumbs(crumbs: List<Crumb>, color: Color, modifier: Modifier) {
-    // When not everything fits, the end is what tells where the student is
-    Row(modifier.bounces(false).horizontalScroll(rememberScrollState(Int.MAX_VALUE)), verticalAlignment = Alignment.CenterVertically) {
+    // When not everything fits, the end is what tells where the student is, so the levels before it are shortened
+    Row(modifier, verticalAlignment = Alignment.CenterVertically) {
         crumbs.forEachIndexed { index, crumb ->
             if (index > 0) Icon(Icons.Default.ChevronRight, contentDescription = null, tint = color, modifier = Modifier.size(16.dp))
             val source = remember { MutableInteractionSource() }
             Box(
-                Modifier.focusRing(LabelShape).clip(LabelShape).clickable(source, null, role = Role.Button, onClick = crumb.onClick).heightIn(min = 48.dp).padding(horizontal = 8.dp).testTag("crumb_$index"),
+                (if (index < crumbs.lastIndex) Modifier.weight(1f, fill = false) else Modifier).focusRing(LabelShape).clip(LabelShape).clickable(source, null, role = Role.Button, onClick = crumb.onClick).heightIn(min = 48.dp).padding(horizontal = 8.dp).testTag("crumb_$index"),
                 contentAlignment = Alignment.Center
-            ) { Text(crumb.label, style = MaterialTheme.typography.bodyMedium, color = color, maxLines = 1, modifier = Modifier.dripUnderline(source, color)) }
+            ) { Text(crumb.label, style = MaterialTheme.typography.bodyMedium, color = color, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.dripUnderline(source, color)) }
         }
     }
 }
@@ -212,16 +218,19 @@ fun StudyCard(modifier: Modifier = Modifier, borderColor: Color? = null, content
     GlassCard(modifier.fillMaxWidth(), border = borderColor?.let { BorderStroke(1.dp, it) }) { Column(Modifier.padding(16.dp), content = content) }
 }
 
+private val LocalChipScroll = compositionLocalOf<ScrollState?> { null }
+
 /** A row of choices that scrolls sideways when it does not fit. */
 @Composable
 fun ChipRow(modifier: Modifier = Modifier, content: @Composable RowScope.() -> Unit) {
-    TakingTurns {
+    val scroll = rememberScrollState()
+    CompositionLocalProvider(LocalChipScroll provides scroll) { TakingTurns {
         Row(
-            modifier.fillMaxWidth().bounces(false).horizontalScroll(rememberScrollState()).padding(horizontal = if (LocalOnSurface.current) 0.dp else 16.dp).selectableGroup(), // a card has its own edge
+            modifier.fillMaxWidth().bounces(false).horizontalScroll(scroll).padding(horizontal = if (LocalOnSurface.current) 0.dp else 16.dp).selectableGroup(), // a card has its own edge
             horizontalArrangement = Arrangement.spacedBy(8.dp),
             content = content
         )
-    }
+    } }
 }
 
 /** The line runs through the words from left to right. */
@@ -237,14 +246,19 @@ fun Modifier.struck(isStruck: Boolean): Modifier {
 }
 
 /** A choice that is [takenReason] is struck through and says why. */
-@OptIn(ExperimentalFoundationApi::class)
 @Composable
 fun ChoiceChip(label: String, selected: Boolean, tag: String = "", takenReason: String? = null, onClick: () -> Unit) {
-    // The chosen one may start outside the screen
-    val place = remember { BringIntoViewRequester() }
-    LaunchedEffect(selected) { if (selected) place.bringIntoView() }
+    // The chosen one may start outside the screen. Only its own row moves: a request to be seen would also scroll the page down to it.
+    val scroll = LocalChipScroll.current
+    val place = remember { mutableStateOf<ClosedFloatingPointRange<Float>?>(null) }
+    LaunchedEffect(selected) {
+        if (!selected || scroll == null) return@LaunchedEffect
+        val at = snapshotFlow { place.value }.filterNotNull().first()
+        if (at.start < scroll.value) scroll.animateScrollTo(at.start.toInt())
+        else if (at.endInclusive > scroll.value + scroll.viewportSize) scroll.animateScrollTo((at.endInclusive - scroll.viewportSize).toInt())
+    }
     ChoiceButton(
-        selected, tag, onClick, Modifier.bringIntoViewRequester(place), enabled = takenReason == null, role = Role.Tab,
+        selected, tag, onClick, Modifier.onPlaced { val start = it.positionInParent().x; place.value = start..start + it.size.width }, enabled = takenReason == null, role = Role.Tab,
         look = when { takenReason != null -> ChoiceLooks.off; selected -> ChoiceLooks.picked; else -> ChoiceLooks.idle }
     ) {
         Box(Modifier.heightIn(min = 48.dp).padding(horizontal = 16.dp), contentAlignment = Alignment.Center) {

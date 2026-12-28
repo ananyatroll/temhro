@@ -241,7 +241,7 @@ private fun MathKey(key: String, name: String, modifier: Modifier = Modifier, is
             contentAlignment = Alignment.Center
         ) {
             if (key == "⌫") Icon(Icons.AutoMirrored.Filled.Backspace, contentDescription = null, modifier = Modifier.size(24.dp))
-            else Text(key, style = MaterialTheme.typography.titleMedium.copy(fontWeight = if (isNumber || isMain) FontWeight.Bold else FontWeight.Medium), maxLines = 1)
+            else OneLineText(key, MaterialTheme.typography.titleMedium.copy(fontWeight = if (isNumber || isMain) FontWeight.Bold else FontWeight.Medium))
         }
     }
 }

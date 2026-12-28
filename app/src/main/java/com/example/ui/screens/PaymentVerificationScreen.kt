@@ -190,7 +190,7 @@ private fun IncludedCourses(courses: List<String>, t: (String) -> String) {
             verticalAlignment = Alignment.CenterVertically
         ) {
             Text(
-                t("pay_included").replace("{n}", "${courses.size}"), style = MaterialTheme.typography.bodyLarge.copy(fontWeight = FontWeight.SemiBold),
+                t(if (courses.size == 1) "pay_included_one" else "pay_included").replace("{n}", "${courses.size}"), style = MaterialTheme.typography.bodyLarge.copy(fontWeight = FontWeight.SemiBold),
                 color = accentText, modifier = Modifier.weight(1f)
             )
             SwapIcon(if (isOpen) Icons.Default.ExpandLess else Icons.Default.ExpandMore, t(if (isOpen) "fold_open" else "fold_closed"), accentText)

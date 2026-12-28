@@ -67,6 +67,20 @@ data class PriceResponse(
     @Json(name = "amount") val amount: Int? = null
 )
 
+/** A course a student misses. It goes to the chat of the people who make the lessons. */
+@JsonClass(generateAdapter = true)
+data class CourseRequest(
+    @Json(name = "department") val department: String,
+    @Json(name = "university") val university: String,
+    @Json(name = "year") val year: String,
+    @Json(name = "semester") val semester: String,
+    @Json(name = "courseName") val courseName: String,
+    @Json(name = "courseCode") val courseCode: String
+)
+
+@JsonClass(generateAdapter = true)
+data class CourseRequestResponse(@Json(name = "success") val success: Boolean)
+
 interface TinatApiService {
     @POST("api/v1/android/activate")
     suspend fun activatePurchase(
@@ -82,6 +96,11 @@ interface TinatApiService {
     suspend fun getPrice(
         @Query("productId") productId: String
     ): Response<PriceResponse>
+
+    @POST("api/v1/android/course-request")
+    suspend fun requestCourse(
+        @Body request: CourseRequest
+    ): Response<CourseRequestResponse>
 }
 
 /**

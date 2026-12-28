@@ -202,7 +202,7 @@ fun DashboardScreen(viewModel: StudyViewModel) {
     }
 
     LazyVerticalGrid(
-        columns = GridCells.Adaptive(minSize = 136.dp * LocalDensity.current.fontScale.coerceIn(1f, 1.6f)),
+        columns = GridCells.Adaptive(minSize = cardWidth.dp * LocalDensity.current.fontScale.coerceIn(1f, 1.6f)),
         modifier = Modifier.fillMaxSize().bounces().testTag("home_page"),
         contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 24.dp),
         horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -425,6 +425,8 @@ private fun UpNextCard(course: StudySubject, howFar: Float, t: (String) -> Strin
     }
 }
 
+private const val cardWidth = 136
+
 @Composable
 private fun SubjectHexCard(course: StudySubject, howFar: Float, isLocked: Boolean, viewModel: StudyViewModel, t: (String) -> String, modifier: Modifier, onOpen: () -> Unit) {
     var holds by remember { mutableStateOf(false) }
@@ -433,10 +435,12 @@ private fun SubjectHexCard(course: StudySubject, howFar: Float, isLocked: Boolea
     val place = remember { arrayOfNulls<Rect>(1) }
     val code = course.name.substringAfter(" – ", "")
     fun tap() { TappedCard.bounds = place[0]; onOpen() }
+    val scale = LocalDensity.current.fontScale.coerceIn(1f, 1.6f)
+    val isAlone = LocalConfiguration.current.screenWidthDp - 40 < 2 * cardWidth * scale // one card in a row, beside nothing it would have to match
     GlassCard(
         source = source, border = if (isDone) BorderStroke(1.5.dp, EmeraldPrimary) else null,
         // Large text needs a taller card, and all cards in a row need the same height
-        modifier = modifier.fillMaxWidth().height(144.dp * LocalDensity.current.fontScale.coerceIn(1f, 1.6f)).onGloballyPositioned { place[0] = it.boundsOnScreen() }.focusRing(CardShape)
+        modifier = modifier.fillMaxWidth().height((if (isAlone) 96.dp else 144.dp) * scale).onGloballyPositioned { place[0] = it.boundsOnScreen() }.focusRing(CardShape)
             .tapOrHold(t("more_actions"), source = source, onHold = { if (isLocked) tap() else holds = true }, onTap = ::tap).testTag("subject_card_${course.icon}")
     ) {
         Box {
