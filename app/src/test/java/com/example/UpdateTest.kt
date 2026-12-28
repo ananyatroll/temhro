@@ -4,7 +4,13 @@ import android.app.Application
 import android.content.Intent
 import android.provider.Settings
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertWidthIsAtLeast
+import androidx.compose.ui.unit.dp
+import com.example.ui.StudyViewModel
+import com.example.ui.components.TappedCard
+import com.example.ui.screens.DashboardScreen
 import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -238,6 +244,44 @@ class UpdateTest {
     }
 
     @Test
+    @Config(qualifiers = "w320dp-h640dp-xhdpi")
+    fun afterNotNowAButtonAtTheTopOpensTheUpdateAgain(): Unit = Site().use { site ->
+        Updates.site = site.url
+        val viewModel = StudyViewModel(app)
+        viewModel.activateFreeTrialConfirmed("euee_natural", app)
+        rule.setContent { MyApplicationTheme { DashboardScreen(viewModel); if (Updates.isAsking.collectAsState().value) UpdateDialog("en") } }
+        rule.onNodeWithTag("update_button").assertDoesNotExist()
+        Updates.look(app)
+        waitFor { Updates.isAsking.value }
+        rule.waitForIdle()
+        fun button() = rule.onNodeWithTag("update_button").fetchSemanticsNode().boundsInRoot
+        rule.onNodeWithTag("update_later").performClick()
+        waitFor { !Updates.isAsking.value }
+        rule.waitForIdle()
+        assertTrue("the popup runs into the button", TappedCard.bounds!!.contains(button().center))
+        // Everything at the top keeps the size of a finger, also on the smallest phone
+        for (tag in listOf("tools_sidebar_toggle", "update_button", "theme_toggle", "language_button")) rule.onNodeWithTag(tag).assertIsDisplayed().assertWidthIsAtLeast(if (tag == "tools_sidebar_toggle") 40.dp else 48.dp)
+        rule.onNodeWithTag("update_button").performClick()
+        rule.waitForIdle()
+        rule.onNodeWithTag("update_now").assertIsDisplayed()
+        // The same for who goes on studying while it downloads
+        TappedCard.bounds = null
+        Updates.update.value = Updates.update.value!!.copy(step = Update.Step.Loading, percent = 40)
+        rule.waitForIdle()
+        rule.onNodeWithTag("update_later").performClick()
+        waitFor { !Updates.isAsking.value }
+        rule.waitForIdle()
+        assertTrue(TappedCard.bounds!!.contains(button().center))
+        assertEquals(Update.Step.Loading, Updates.update.value?.step)
+        // The newest version is on the phone
+        site.code = BuildConfig.VERSION_CODE
+        Updates.look(app)
+        waitFor { Updates.update.value == null }
+        rule.waitForIdle()
+        rule.onNodeWithTag("update_button").assertDoesNotExist()
+    }
+
+    @Test
     fun whoClosesTheCheckingPopupIsStillOfferedTheUpdate(): Unit = Site(waits = 1_500).use { site ->
         Updates.site = site.url
         rule.setContent { MyApplicationTheme { if (Updates.isChecking.collectAsState().value) CheckingDialog("en") else if (Updates.isAsking.collectAsState().value) UpdateDialog("en") } }
@@ -248,9 +292,8 @@ class UpdateTest {
         rule.mainClock.advanceTimeBy(1_000)
         assertFalse(Updates.isChecking.value)
         assertFalse(Updates.isAsking.value)
-        waitFor { Updates.isAsking.value }
-        rule.mainClock.advanceTimeBy(1_000)
-        rule.onNodeWithTag("update_now").assertExists()
+        // The answer comes from another thread, so the page may hear of it a moment later
+        waitFor { rule.mainClock.advanceTimeBy(200); rule.onAllNodesWithTag("update_now").fetchSemanticsNodes().isNotEmpty() }
     }
 
     @Test

@@ -1,5 +1,25 @@
 package com.example.ui.screens
 
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
+import com.example.ui.components.catchesWater
+import com.example.ui.components.boundsOnScreen
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.material.icons.filled.ArrowDownward
+import com.example.update.Update
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.material.icons.filled.SystemUpdate
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.background
+import androidx.compose.animation.core.spring
+import androidx.compose.animation.scaleOut
+import androidx.compose.animation.scaleIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.shrinkHorizontally
+import androidx.compose.animation.expandHorizontally
+import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -249,7 +269,11 @@ private fun HomeHeader(viewModel: StudyViewModel, name: String, packageId: Strin
         }
     }
     // On a small phone, or with big letters, everything keeps its full size and only the gaps and the words go
-    val isNarrow = LocalConfiguration.current.screenWidthDp / LocalDensity.current.fontScale < 400f
+    val width = LocalConfiguration.current.screenWidthDp / LocalDensity.current.fontScale
+    val isNarrow = width < 400f
+    val isTiny = width < 340f
+    // Not the update itself: while it downloads it changes with every percent, and the whole header would be made again each time
+    val hasUpdate by remember { Updates.update.map { it != null }.distinctUntilChanged() }.collectAsState(Updates.update.value != null)
     Column(Modifier.padding(bottom = 8.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(if (isNarrow) 0.dp else 4.dp)) {
             Row(
@@ -257,7 +281,7 @@ private fun HomeHeader(viewModel: StudyViewModel, name: String, packageId: Strin
                 verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)
             ) {
                 Icon(Icons.Default.Menu, contentDescription = t("tools_title"), tint = MaterialTheme.colorScheme.onSurface)
-                Image(painterResource(R.drawable.img_app_icon), contentDescription = null, modifier = Modifier.hopsOnOpen().size(32.dp).clip(LabelShape))
+                if (!hasUpdate || !isNarrow) Image(painterResource(R.drawable.img_app_icon), contentDescription = null, modifier = Modifier.hopsOnOpen().size(32.dp).clip(LabelShape))
             }
             Spacer(Modifier.weight(1f))
             if (streak > 0) {
@@ -266,7 +290,9 @@ private fun HomeHeader(viewModel: StudyViewModel, name: String, packageId: Strin
                     CountingText(streak, MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.Bold), color = if (isDark) GoldLight else Color(0xFF9A3412))
                 }
             }
-            TrialPill(viewModel, isNarrow, t)
+            // On the smallest phones there is no room for both; the time left is in the tools menu as well
+            if (!hasUpdate || !isTiny) TrialPill(viewModel, isNarrow, t)
+            UpdatePill(t)
             HeaderPill("theme_toggle", { wave(viewModel::toggleDarkTheme) }, Modifier.tourSpot("theme")) {
                 SwapIcon(if (isDark) Icons.Default.DarkMode else Icons.Default.WbSunny, contentDescription = t("profile_dark"), tint = accentText, modifier = Modifier.size(26.dp))
             }
@@ -307,6 +333,45 @@ fun HeaderPill(tag: String, onClick: () -> Unit, modifier: Modifier = Modifier, 
         modifier.bareWater(onClick = onClick).testTag(tag).height(48.dp).widthIn(min = 48.dp).padding(horizontal = 8.dp),
         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp, Alignment.CenterHorizontally), content = content
     )
+}
+
+/** Where the update button is on the screen, so the popup of the update, which opens by itself, can run into it. Nothing when the page does not show it. */
+internal object UpdateButtonPlace {
+    var bounds by mutableStateOf<Rect?>(null)
+        private set
+    private var owner: Any? = null
+
+    fun set(by: Any, place: Rect) { owner = by; bounds = place.takeIf { it.width > 0f && it.height > 0f } }
+    fun leave(by: Any) { if (owner === by) { owner = null; bounds = null } }
+}
+
+/** There as long as there is an update: one tap opens its popup again, for who put it off. While it downloads, it shows how far it is. */
+@Composable
+fun RowScope.UpdatePill(t: (String) -> String) {
+    val context = LocalContext.current
+    val update by Updates.update.collectAsState()
+    AnimatedVisibility(
+        update != null, enter = fadeIn() + expandHorizontally() + scaleIn(spring(0.5f, 400f), 0.3f), exit = fadeOut() + shrinkHorizontally() + scaleOut(targetScale = 0.3f)
+    ) {
+        val key = remember { Any() }
+        DisposableEffect(key) { onDispose { UpdateButtonPlace.leave(key) } }
+        HeaderPill("update_button", { Updates.look(context, isAsked = true) }, Modifier.onGloballyPositioned { UpdateButtonPlace.set(key, it.boundsOnScreen()) }) {
+            val now = update
+            // The arrow keeps it apart from the ring of the free trial beside it
+            val caught = Modifier.catchesWater(Updates.isAsking.collectAsState().value)
+            val percent by animateFloatAsState((now?.percent ?: 0) / 100f, spring(1f, 60f), label = "updatePercent")
+            if (now?.step == Update.Step.Loading) Box(caught, contentAlignment = Alignment.Center) {
+                CircularProgressIndicator(
+                    progress = { percent }, color = EmeraldPrimary, trackColor = lineColor, strokeWidth = 3.dp, strokeCap = StrokeCap.Round,
+                    modifier = Modifier.size(28.dp).semantics { contentDescription = t("update_loading").replace("{percent}", "${now.percent}") }
+                )
+                Icon(Icons.Default.ArrowDownward, contentDescription = null, tint = accentText, modifier = Modifier.size(16.dp))
+            } else Box(caught) {
+                Icon(Icons.Default.SystemUpdate, contentDescription = t("update_title"), tint = accentText, modifier = Modifier.size(26.dp))
+                Box(Modifier.align(Alignment.TopEnd).offset(x = 3.dp, y = (-2).dp).size(10.dp).background(Color(0xFFEA7A0C), CircleShape))
+            }
+        }
+    }
 }
 
 /** How much of the free trial is left. Tapping it tells the exact time and offers the full package. */

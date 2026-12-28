@@ -158,6 +158,18 @@ fun Modifier.hopsOnOpen(): Modifier {
     return graphicsLayer { translationY = -height.value * 8.dp.toPx() }
 }
 
+/** A popup ran into this button: it swells from the water and wobbles out. Only drawn, so nothing beside it moves. */
+@Composable
+fun Modifier.catchesWater(isOut: Boolean): Modifier {
+    val swell = remember { Animatable(0f) }
+    var wasOut by remember { mutableStateOf(isOut) }
+    LaunchedEffect(isOut) {
+        if (wasOut && !isOut) swell.animateTo(0f, spring(0.32f, 420f), initialVelocity = 9f)
+        wasOut = isOut
+    }
+    return graphicsLayer { scaleX = 1f + swell.value; scaleY = 1f + swell.value * 0.6f }
+}
+
 /** Something was removed. For five seconds it can still come back to its place. */
 @Composable
 fun UndoBar(offer: UndoOffer?, t: (String) -> String, onUndo: () -> Unit, onExpire: (UndoOffer) -> Unit, modifier: Modifier = Modifier) {

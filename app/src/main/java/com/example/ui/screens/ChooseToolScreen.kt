@@ -79,6 +79,7 @@ fun ChooseToolScreen(viewModel: StudyViewModel) {
                     PageTitle(t("choose_tool"))
                     Text(t("choose_tool_desc"), style = MaterialTheme.typography.bodyLarge, color = mutedText)
                 }
+                UpdatePill(::t)
                 HeaderPill("theme_toggle", { wave(viewModel::toggleDarkTheme) }) {
                     SwapIcon(if (isDark) Icons.Default.DarkMode else Icons.Default.WbSunny, contentDescription = t("profile_dark"), tint = accentText, modifier = Modifier.size(26.dp))
                 }

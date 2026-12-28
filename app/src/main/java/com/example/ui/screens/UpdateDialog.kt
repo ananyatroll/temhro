@@ -42,6 +42,7 @@ import com.example.ui.components.IconAction
 import com.example.ui.components.PopupCard
 import com.example.ui.components.PrimaryButton
 import com.example.ui.components.QuietButton
+import com.example.ui.components.TappedCard
 import com.example.ui.components.closing
 import com.example.ui.components.lineColor
 import com.example.ui.theme.EmeraldPrimary
@@ -68,7 +69,9 @@ fun UpdateDialog(lang: String) {
         onPauseOrDispose { }
     }
 
-    PopupCard(leave, actions = {
+    // Into the button at the top, where the update waits from now on. On a page without it, back to what was tapped
+    val tapped = remember { TappedCard.recent() }
+    PopupCard(leave, growsFrom = UpdateButtonPlace.bounds ?: tapped, actions = {
         when (now.step) {
             Update.Step.Offered -> PrimaryButton(t("update_now"), Icons.Default.Download, "update_now", Modifier.fillMaxWidth()) { Updates.download(context) }
             Update.Step.Failed -> PrimaryButton(t("btn_try_again"), Icons.Default.Download, "update_now", Modifier.fillMaxWidth()) { Updates.download(context) }
