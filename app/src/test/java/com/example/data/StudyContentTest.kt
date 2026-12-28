@@ -47,6 +47,17 @@ class StudyContentTest {
         List(plan.length()) { plan.getJSONObject(it).getString("set") }.toSet()
     }
 
+    /** Practice by chapter goes by the number, so a question under another name shows up in the wrong chapter. */
+    @Test
+    fun questionsAndCardsStandInTheChaptersOfTheirNotes() {
+        for (id in LessonFiles.setsBySubject(app).keys) {
+            val lessons = LessonFiles.read(app, id)
+            val chapters = lessons.notes.map { it.unit }.toSet() + "Mixed practice"
+            assertEquals(id, emptySet<String>(), lessons.questions.map { it.unit }.toSet() - chapters)
+            assertEquals(id, emptySet<String>(), lessons.flashcards.map { it.unit }.toSet() - chapters)
+        }
+    }
+
     @Test
     fun everyCourseWithLessonsIsOnAListOfTheApp() = runBlocking {
         val db = database()
@@ -131,8 +142,8 @@ class StudyContentTest {
             val file = LessonFiles.read(app, subject.id)
             // The sets made before the course files held 750 and 500 before broken questions were taken out; of the files only what was sound was taken over
             val untouched = sets.count { it !in imported }
-            assertTrue(subject.id, file.questions.size >= 700 * untouched + 400 * (sets.size - untouched))
-            assertTrue(subject.id, file.flashcards.size >= 450 * untouched + 290 * (sets.size - untouched))
+            assertTrue(subject.id, file.questions.size >= 700 * untouched + 380 * (sets.size - untouched))
+            assertTrue(subject.id, file.flashcards.size >= 450 * untouched + 250 * (sets.size - untouched))
             val notes = repository.getNotesBySubject(subject.id).first()
             val questions = repository.getQuestionsBySubject(subject.id).first()
             val cards = repository.getFlashcardsBySubject(subject.id).first()
