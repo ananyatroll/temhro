@@ -1,0 +1,577 @@
+[
+ [
+  "_psychology_c7_s4",
+  "(?s)(?:## )*Connecting Stereotypes, Prejudice, and Discrimination\\n.*?(?=Why do Prejudice)",
+  "## Connecting Stereotypes, Prejudice, and Discrimination\n\n| Item | Function | Connection | Example |\n| --- | --- | --- | --- |\n| Stereotype | Cognitive; thoughts about people | Overgeneralized beliefs about people may lead to prejudice. | \"Black Americans are arrogant and obnoxious.\" |\n| Prejudice | Affective; feelings about people, both positive and negative | Feelings may influence treatment of others, leading to discrimination. | \"I hate Black Americans; they make me angry.\" |\n| Discrimination | Behavior; positive or negative treatment of others | Holding stereotypes and harboring prejudice may lead to excluding, avoiding, and biased treatment of group members. | \"I would never hire nor become friends with a person if I knew he or she were a Black American.\" |\n\n"
+ ],
+ [
+  "_economics_c2_s15",
+  "%\\ ∆Q\\ =\\ 8/88\\ =\\ \\-10%",
+  "% ∆Q = -8/88 = -9.1%"
+ ],
+ [
+  "_economics_c2_s15",
+  "PED\\ =\\ \\-10/40\\ =\\ \\-0\\.25",
+  "PED = -9.1/40 = -0.23"
+ ],
+ [
+  "_economics_c2_s15",
+  "%\\ ∆Q\\ =\\ 80\\-88/84\\ =\\ \\-0\\.09524",
+  "% ∆Q = (80-88)/84 = -0.09524"
+ ],
+ [
+  "_economics_c2_s15",
+  "PED\\ =\\ 0\\.333/\\-0\\.9524\\ =\\ \\-0\\.285",
+  "PED = -0.09524/0.3333 = -0.286"
+ ],
+ [
+  "_economics_c2_s15",
+  "Price\\ falls\\ from\\ 4\\ to\\ 3\\ =\\ 1/4\\ =\\ \\-25%",
+  "Price falls from 4 to 3 = -1/4 = -25%"
+ ],
+ [
+  "_economics_c2_s15",
+  "%\\ P\\ =\\ 1/3\\.5\\ =\\ 28\\.57",
+  "% P = -1/3.5 = -28.57%"
+ ],
+ [
+  "_fitness_c5_s8",
+  "\\(1 min\\n\\)\\n",
+  "(1 min)\n"
+ ],
+ [
+  "_chemistry_c1_s5",
+  "(?<=Example: To decant)\\s+a liquid from a\\s+precipitate or water\\s+from rice",
+  " a liquid from a precipitate or water from rice"
+ ],
+ [
+  "_chemistry_c1_s5",
+  "the distillation\\nof alcohol",
+  "the distillation of alcohol"
+ ],
+ [
+  "_chemistry_c1_s5",
+  "More dense components\\nsink to the bottom and\\nless dense components\\nfloat",
+  "More dense components sink to the bottom and less dense components float"
+ ],
+ [
+  "_chemistry_c1_s5",
+  "in which the particles\\nare",
+  "in which the particles are"
+ ],
+ [
+  "_fitness_c1_s2",
+  "Cont,\\\n",
+  ""
+ ],
+ [
+  "_fitness_c1_s2",
+  "(?s)Aerobic Exercise: Anaerobic\n.*$",
+  "**Aerobic exercise:** exercise that requires oxygen to produce the necessary energy (ATP) to carry out the activity.\n**Anaerobic exercise:** exercise that does not require oxygen to produce the necessary energy (ATP) to carry out the activity.\n\nBenefits of aerobic exercise:\n• Higher maximal oxygen uptake\n• Increase in the oxygen-carrying capacity of the blood\n• Decrease in resting heart rate and an increase in cardiac muscle strength\n• Lower heart rate at given workloads\n• Increase in number and size of the mitochondria\n• Increase in number of functional capillaries\n• Faster recovery time\n• Lower blood pressure and blood lipids\n• An increase in fat-burning enzymes"
+ ],
+ [
+  "_critical_thinking_c7_s2",
+  "\\\nsort\\ of\\\nThe\\ difference\\ between\\ the\\ two",
+  "\nThe difference between the two sort of"
+ ],
+ [
+  "_critical_thinking_c7_s2",
+  "The\\ difference\\ between\\ the\\ two\\ sort\\ of\\ comes",
+  "The difference between the two sorts of argument comes"
+ ],
+ [
+  "_critical_thinking_c7_s2",
+  "believes\\ that\\ the\\ truth\\ of\\ the\\ definitely\\ establishes\\ premises\\ the\\ truth\\ of\\ the\\ conclusion\\ due\\ to\\ definition,\\ logical\\ entailment\\ or\\ deductive\\.\\\nmathematical\\ necessity,\\ then\\ the\\ argument\\ is\\\n",
+  "believes that the truth of the premises definitely establishes the truth of the conclusion due to definition, logical entailment or mathematical necessity, then the argument is deductive.\n"
+ ],
+ [
+  "_critical_thinking_c7_s2",
+  "As\\ a\\ result\\\n,So,",
+  "As a result, So,"
+ ],
+ [
+  "_biology_c6_s1",
+  "Φ ?",
+  "• "
+ ],
+ [
+  "_biology_c6_s1",
+  "(?m)^• • ",
+  "• "
+ ],
+ [
+  "_biology_c6_s1",
+  "pathogenic\\\n\\(disease",
+  "pathogenic (disease"
+ ],
+ [
+  "_biology_c6_s1",
+  "an\\ a\\ virulent\\ causes",
+  "an avirulent one causes"
+ ],
+ [
+  "_biology_c6_s1",
+  "Primary\\ pathogen\\ is\\ microbe",
+  "1. Primary pathogen is a microbe"
+ ],
+ [
+  "_biology_c6_s1",
+  "\\(i\\.e\\.\\\nImmunocompromized\\)",
+  "(i.e. immunocompromised)"
+ ],
+ [
+  "_biology_c6_s1",
+  "•\\ Patterns\\ of\\ infection\\-\\-\\-\\-\\-\\-In\\ a\\ host,\\ 2\\ basic\\ patterns\\ of\\ infection\\ a\\)Localized",
+  "• Patterns of infection: in a host, there are 2 basic patterns of infection.\na) Localized"
+ ],
+ [
+  "_biology_c6_s1",
+  "\\ b\\)Systemic\\ \\(disseminated\\)\\ infection:\\-an",
+  " \nb) Systemic (disseminated) infection:- an"
+ ],
+ [
+  "_biology_c6_s1",
+  "in\\ which\\ replicating\\ Phatogenes\\ can",
+  "in which replicating pathogens can"
+ ],
+ [
+  "_biology_c6_s1",
+  "in\\ which\\ the\\ pathogen\\ persists\\ in\\ the\\ time\\.\\\nan\\ occult\\ \\(hidden\\)\\ form\\ most\\ of\\\n",
+  "in which the pathogen persists in an occult (hidden) form most of the time.\n"
+ ],
+ [
+  "_biology_c6_s1",
+  "Transmission\\ of\\ Phatogens",
+  "Transmission of Pathogens"
+ ],
+ [
+  "_biology_c6_s1",
+  "are:\\-\\\nBacteria\\\nviruses\\\nFungi\\\nprotozoa\\\nworms\\\n",
+  "are bacteria, viruses, fungi, protozoa and worms.\n"
+ ],
+ [
+  "_biology_c6_s3",
+  "against\\ bact\\.,\\ bact\\.\\ toxin,\\ and\\ virus\\ in\\ body's",
+  "against bacteria, bacterial toxins and viruses in the body's"
+ ],
+ [
+  "_biology_c6_s3",
+  "effective\\ against\\ bact\\.\\\nand\\ viruses",
+  "effective against bacteria and viruses"
+ ],
+ [
+  "_biology_c6_s3",
+  "reactions\\ mediated\\ b\\\nFigure\\ 12\\-2\\\ny\\ immunological",
+  "reactions are mediated by immunological"
+ ],
+ [
+  "_biology_c6_s3",
+  "•\\ Organ\\ specific\\ are\\ target\\ only\\ one\\ organ",
+  "• Organ-specific diseases target only one organ"
+ ],
+ [
+  "_biology_c6_s3",
+  "•\\ Systemic\\ is\\ therefore\\ affects\\ multiple\\ organs\\&\\ have\\ a\\ tendency\\ to\\ become\\ chronic\\ b/c\\ the\\ autoantigens\\ can\\ never\\ be\\ cleared\\ E\\.g\\.\\\nsystemic\\ lupus\\ erythematous\\ \\(SLE\\),\\ affect",
+  "• Systemic diseases affect multiple organs and have a tendency to become chronic because the autoantigens can never be cleared. E.g. systemic lupus erythematosus (SLE) affects"
+ ],
+ [
+  "_biology_c6_s3",
+  "\\\n•\\ Tumor\\ is\\\n",
+  "\n"
+ ],
+ [
+  "_biology_c6_s3",
+  "\\\nEND\\ of\\ UNIT\\ 6",
+  ""
+ ],
+ [
+  "_biology_c3_s4",
+  "which\\ is\\ 2\\ meters\\ in\\ Various\\ types\\ of\\ animal\\ cells\\ \\(shape\\)\\ length\\.",
+  "which is 2 meters in length."
+ ],
+ [
+  "_biology_c3_s4",
+  "•\\ Some\\ are\\ macroscopic\\ Example,\\\n•\\ egg",
+  "• Some are macroscopic, for example the egg"
+ ],
+ [
+  "_biology_c3_s4",
+  "birds/reptiles\\ and\\ a\\ neuron\\ cell\\ of\\ giraffe",
+  "birds or reptiles and a nerve cell of a giraffe"
+ ],
+ [
+  "_biology_c3_s7",
+  "This\\ govern\\ the",
+  "This governs the"
+ ],
+ [
+  "_biology_c3_s7",
+  "3\\.\\ molecular\\ weight\\ of\\ the\\ substance\\\nDiffusion\\ of\\ molecules\\ \\(lighter\\ one\\ diffuses\\ rapidly\\)",
+  "3. molecular weight of the substance (the lighter one diffuses rapidly)"
+ ],
+ [
+  "_biology_c3_s7",
+  "\\\nConcentration\\ gradient\\ \\(A\\)\\ and\\ diffusion\\ \\(B\\)",
+  ""
+ ],
+ [
+  "_biology_c3_s7",
+  "\\\n\\\nHow\\ molecules\\ cross\\ cell\\ membrane\\\n",
+  "\n"
+ ],
+ [
+  "_biology_c3_s7",
+  "(?s)used to run the pump also Active transport.*?intestine and kidney cell\\)\\.\n",
+  "used to run the pump also indirectly serves as the energy source for the cotransport of glucose and amino acids across the membrane (intestine and kidney cell).\n\nActive transport\n• is energy consuming transport of molecules or ions (ATP is the energy source)\n"
+ ],
+ [
+  "_biology_c3_s7",
+  "Exocytocis\\ and\\ Endocytisis",
+  "Exocytosis and Endocytosis"
+ ],
+ [
+  "_biology_c3_s7",
+  "in\\ to\\ cells\\ \\(endocytosis\\)or\\ out\\ of\\ cells\\\n\\(exocytosis\\)",
+  "into cells (endocytosis) or out of cells (exocytosis)"
+ ],
+ [
+  "_biology_c3_s7",
+  "Is\\ involved\\ to\\ secret\\ enzymes",
+  "Is involved in secreting enzymes"
+ ],
+ [
+  "_entrepreneurship_c1_s13",
+  "key\\ elements\\ of\\ this\\ definition;",
+  "Key elements of this definition:"
+ ],
+ [
+  "_entrepreneurship_c2_s2",
+  "Evaluating\\ the\\ opportunity\\\nassess\\ whether",
+  "Evaluating the opportunity: assess whether"
+ ],
+ [
+  "_inclusiveness_c1_s8",
+  "brain,\\ and\\\n;\\\nskin\\)",
+  "brain, and skin);"
+ ],
+ [
+  "_psychology_c6_s5",
+  "\\\nin\\ her\\ environment\\ changes\\.",
+  ""
+ ],
+ [
+  "_biology_c2_s1",
+  "(?s)• As glucose in\\s+plants!.*?via photosynthesis\n",
+  "• As glucose in plants!\n• Glucose is the most abundant carbohydrate. It is produced by plants (and other photosynthetic microorganisms) via photosynthesis.\n"
+ ],
+ [
+  "_biology_c2_s1",
+  "Monosaccharaides",
+  "Monosaccharides"
+ ],
+ [
+  "_biology_c2_s1",
+  "1\\ gdm\\-3",
+  "1 g dm⁻³"
+ ],
+ [
+  "_biology_c2_s1",
+  "CnH2nOn\\ or\\ \\(CH2O\\)n",
+  "CₙH₂ₙOₙ or (CH₂O)ₙ"
+ ],
+ [
+  "_biology_c2_s4",
+  "•\\ and\\\nribonucleic",
+  "and ribonucleic"
+ ],
+ [
+  "_biology_c3_s0",
+  "(?m)^c\n",
+  ""
+ ],
+ [
+  "_biology_c6_s2",
+  "\\\n\\.\\ Protozoans",
+  "\n4. Protozoans"
+ ],
+ [
+  "_biology_c6_s2",
+  "Φ",
+  "• "
+ ],
+ [
+  "_biology_c6_s2",
+  "cellulose/\\\nchitin\\-based",
+  "chitin-based"
+ ],
+ [
+  "_biology_c6_s2",
+  "\\\n•\\ They\\ are\\ and\\ have\\ differentiated\\ tissues\\\n•\\ have",
+  "\n• They have differentiated tissues\n• They have"
+ ],
+ [
+  "_biology_c6_s2",
+  "in\\ some\\ additional\\ outer\\ lipid\\ Layer\\ called\\ envelope",
+  "some have an additional outer lipid layer called the envelope"
+ ],
+ [
+  "_biology_c7_s3",
+  "(?m)\\A\\. What are",
+  "1. What are"
+ ],
+ [
+  "_biology_c5_s2",
+  "the\\ same\\\nDNA",
+  "the same DNA"
+ ],
+ [
+  "_biology_c5_s2",
+  "(?s)• While DNA is the molecule that stores.*?is called Chromatin\\.",
+  "• DNA is the molecule that stores genetic information, whereas histone is the core of a chromosome around which the DNA is wrapped.\n• Chromatin is the loosely organized form of the chromosome, spread throughout the nucleus in loops when the cell is not dividing."
+ ],
+ [
+  "_biology_c4_s5",
+  "at\\ the\\ active\\ site\\.\\\nby\\ changing",
+  "at the active site by changing"
+ ],
+ [
+  "_biology_c4_s9",
+  "oxygenic\\ •\\ photosynthesis",
+  "oxygenic photosynthesis"
+ ],
+ [
+  "_biology_c4_s9",
+  "•\\ C4\\ plants\\ one\\ adaptive",
+  "• C4 plants: one adaptive"
+ ],
+ [
+  "_biology_c4_s9",
+  "photosynthesis\\ While",
+  "photosynthesis while"
+ ],
+ [
+  "_biology_c4_s9",
+  "produce\\\nATP",
+  "produce ATP"
+ ],
+ [
+  "soc_maths_c1_s1",
+  "proposition\\ formed\\ is\\ a\\ logical\\ conjunction\\.\\ \"and\"\\ is\\ denoted\\ by\\ \"∨\"",
+  "proposition formed is a logical disjunction. \"or\" is denoted by \"∨\""
+ ],
+ [
+  "soc_maths_c1_s1",
+  "p\\ and\\ q\\ are\\ called\\\nthe\\ components\\ of\\ the\\ conjunction\\.\\ p∨q",
+  "p and q are called the components of the disjunction. p∨q"
+ ],
+ [
+  "soc_maths_c1_s1",
+  "Athlet\\ Haile\\ Gebresilasie",
+  "Athlete Haile Gebresilassie"
+ ],
+ [
+  "soc_maths_c1_s1",
+  "\\\nDisjunction\\\n\\(b\\)\\ disjunction",
+  "\n(b) Disjunction"
+ ],
+ [
+  "soc_maths_c1_s1",
+  "\\\nImplication\\\n\\(c\\)\\ Implication",
+  "\n(c) Implication"
+ ],
+ [
+  "soc_maths_c1_s1",
+  "\\\np\\ q\\ p∧q\\\nT\\ T\\ T\\\nT\\ F\\ F\\\nF\\ T\\ F\\\nF\\ F\\ F",
+  "\n\n| p | q | p∧q |\n| --- | --- | --- |\n| T | T | T |\n| T | F | F |\n| F | T | F |\n| F | F | F |\n"
+ ],
+ [
+  "soc_maths_c1_s1",
+  "\\\np\\ q\\ p∨q\\\nT\\ T\\ T\\\nT\\ F\\ T\\\nF\\ T\\ T\\\nF\\ F\\ F",
+  "\n\n| p | q | p∨q |\n| --- | --- | --- |\n| T | T | T |\n| T | F | T |\n| F | T | T |\n| F | F | F |\n"
+ ],
+ [
+  "soc_maths_c1_s1",
+  "\\\np\\ q\\ p\\ =⇒\\ q\\\nT\\ T\\ T\\\nT\\ F\\ F\\\nF\\ T\\ T\\\nF\\ F\\ T",
+  "\n\n| p | q | p =⇒ q |\n| --- | --- | --- |\n| T | T | T |\n| T | F | F |\n| F | T | T |\n| F | F | T |\n"
+ ],
+ [
+  "soc_maths_c1_s2",
+  "\\\np\\ q\\ p\\ ⇔\\ q\\\nT\\ T\\ T\\\nT\\ F\\ F\\\nF\\ T\\ F\\\nF\\ F\\ T",
+  "\n\n| p | q | p ⇔ q |\n| --- | --- | --- |\n| T | T | T |\n| T | F | F |\n| F | T | F |\n| F | F | T |\n"
+ ],
+ [
+  "soc_maths_c1_s2",
+  "\\\nBi\\-implication\\\n\\(d\\)\\ Bi\\-implication",
+  "\n(d) Bi-implication"
+ ],
+ [
+  "soc_maths_c1_s2",
+  "p\\ ⇔\\ is\\ false",
+  "p ⇔ q is false"
+ ],
+ [
+  "soc_maths_c1_s2",
+  "there\\ are\\ 2n\\ possible",
+  "there are 2ⁿ possible"
+ ],
+ [
+  "soc_maths_c1_s2",
+  "(?m)^(?:Tautologyandcontradiction|Compound\\(or complex\\)propositions)\\n",
+  ""
+ ],
+ [
+  "soc_maths_c1_s3",
+  "(?m)^(?:Tautologyandcontradiction|Compound\\(or complex\\)propositions)\\n",
+  ""
+ ],
+ [
+  "soc_maths_c1_s3",
+  "x2−1\\\nLet\\ P\\(x\\)\\ :\\ =\\ 0\\\nQ\\(x\\)\\ :\\ x\\ ≥\\ 1\\.\\ Show\\ that\\ P\\(x\\)\\ and\\ Q\\(x\\)\\ are\\ equivalent\\ in\\ U\\ =\\ \\{−1,−1,0,,1\\}\\.",
+  "Let P(x) : x² − 1 = 0 and Q(x) : |x| ≥ 1. Show that P(x) and Q(x) are equivalent in U = {−1, 0, 1}."
+ ],
+ [
+  "soc_maths_c1_s3",
+  "∀x\\(P\\(x\\),",
+  "∀x(P(x))"
+ ],
+ [
+  "soc_maths_c1_s3",
+  "∃x\\(P\\(x\\),",
+  "∃x(P(x))"
+ ],
+ [
+  "soc_maths_c1_s3",
+  "read\\ as\\ \"for\\ there\\ exists\"\\\nx\\ ∈U",
+  "read as \"there exists x ∈ U\""
+ ],
+ [
+  "soc_maths_c1_s3",
+  "x\\ ∈U\\ with\\ property\\ P\\(x\\)\\.\\\n2\\ Ex",
+  "x ∈ U with property P(x)\".\n2 Ex"
+ ],
+ [
+  "soc_maths_c1_s3",
+  "x2\\+1\\ >\\ 0",
+  "x² + 1 > 0"
+ ],
+ [
+  "soc_maths_c1_s3",
+  "x2\\+5x\\ \\+6",
+  "x² + 5x + 6"
+ ],
+ [
+  "soc_maths_c1_s3",
+  "\\(c\\)\\ he\\ square",
+  "(c) The square"
+ ],
+ [
+  "soc_maths_c1_s3",
+  "x2\\)\\ x2\\)\\\n¬\\(∃x\\)\\(x\\ <\\ ≡\\ \\(∀x\\)\\(x\\ ≥",
+  "¬(∃x)(x < x²) ≡ (∀x)(x ≥ x²)"
+ ],
+ [
+  "soc_maths_c1_s4",
+  "p\\ ,p\\ ,···\\ ,p\\ ,\\ called\\ hypotheses\\ or\\ premises,\\ yield\\\n1\\ 2\\ n\\\n",
+  "p₁, p₂, ···, pₙ, called hypotheses or premises, yield "
+ ],
+ [
+  "soc_maths_c1_s4",
+  "(?s)denoted by: p ,p ,··· ,p ⊢ q or\\n.*?\\nq\\n",
+  "denoted by: p₁, p₂, ···, pₙ ⊢ q\n"
+ ],
+ [
+  "soc_maths_c1_s4",
+  "p\\ 1\\ ,p\\ 2\\ ,···\\ ,p\\ n\\ ⊢\\ q",
+  "p₁, p₂, ···, pₙ ⊢ q"
+ ],
+ [
+  "soc_maths_c1_s4",
+  "the\\ premises\\ p\\ ,p\\ ,···\\ ,p\\ are\\ true;\\ otherwise\\ it\\ is\\\n1\\ 2\\ n\\\n",
+  "the premises p₁, p₂, ···, pₙ are true; otherwise it is "
+ ],
+ [
+  "soc_maths_c1_s4",
+  "(?s)Rules of inferences\\n.*?(?=The concept of a set)",
+  "## Rules of Inference\n1. Modus Ponens: p, p =⇒ q ⊢ q\n2. Modus Tollens: ¬q, p =⇒ q ⊢ ¬p\n3. Principle of Syllogism: p =⇒ q, q =⇒ r ⊢ p =⇒ r\n4. Principle of Adjunction: (a) p, q ⊢ p∧q (b) p ⊢ p∨q\n5. Principle of Detachment: p∧q ⊢ p, q\n6. Modus Tollendo Ponens: ¬p, p∨q ⊢ q\n7. Modus Ponendo Tollens: ¬(p∧q), p ⊢ ¬q\n8. Constructive Dilemma: (p =⇒ q)∧(r =⇒ s), p∨r ⊢ q∨s\n9. Principle of Equivalence: p ⇔ q, p ⊢ q\n10. Principle of Conditionalization: p ⊢ q =⇒ p\n\n"
+ ],
+ [
+  "soc_maths_c1_s4",
+  "followed\\ \\(or\\ preceded\\)\\ by\\ three\\ dotes",
+  "followed (or preceded) by three dots."
+ ],
+ [
+  "soc_maths_c1_s4",
+  "∈/",
+  "∉"
+ ],
+ [
+  "soc_maths_c1_s5",
+  "∈/",
+  "∉"
+ ],
+ [
+  "soc_maths_c1_s5",
+  "(?m)^\\| Let A = .*\\n.*\\n\\| Thus.*$",
+  "Let A = {1,2,3,4,5}, B = {2,4}, D = {x ∈ N | 1 ≤ x ≤ 5}.\nThus, B ⊆ A, A ⊆ D."
+ ],
+ [
+  "soc_maths_c1_s5",
+  "\\{x\\ ∈\\ N\\ 1\\ ≤\\ x\\ ≤\\ 5\\}",
+  "{x ∈ N | 1 ≤ x ≤ 5}"
+ ],
+ [
+  "soc_maths_c1_s5",
+  "x2\\+1\\ =\\ 0",
+  "x² + 1 = 0"
+ ],
+ [
+  "soc_maths_c1_s5",
+  "every\\ elements\\ of\\ B",
+  "every element of B"
+ ],
+ [
+  "soc_maths_c1_s5",
+  "elements\\ are\\ all\\ A\\.",
+  "elements are all subsets of A."
+ ],
+ [
+  "soc_maths_c1_s5",
+  "subsets\\ of\\ A\\ is\\ 2n",
+  "subsets of A is 2ⁿ"
+ ],
+ [
+  "soc_maths_c1_s5",
+  "\\{x\\ \\(x\\ ∈\\ A\\)∨\\(x\\ ∈\\ B\\)\\}",
+  "{x | (x ∈ A)∨(x ∈ B)}"
+ ],
+ [
+  "soc_maths_c1_s5",
+  "(?m)is the set\\n\\| of all elements.*\\n.*\\n\\|.*$",
+  "is the set of all elements that are in A and B. That is,\nA∩B = {x | (x ∈ A)∧(x ∈ B)}"
+ ],
+ [
+  "soc_maths_c1_s5",
+  "(?s)\\(A′\\)′\\n\\(a\\) = A\\n",
+  "(a) (A′)′ = A\n"
+ ],
+ [
+  "soc_maths_c1_s5",
+  "\\(A∪B\\)′\\ A′∩B′,\\ \\(A∩B\\)′\\ A′∪B′\\\n\\(d\\)\\ =\\ =\\\n\\(DeMorgan's\\ law\\)",
+  "(d) (A∪B)′ = A′∩B′, (A∩B)′ = A′∪B′ (De Morgan's law)"
+ ],
+ [
+  "soc_maths_c1_s5",
+  "B′\\ A′\\\n\\(e\\)\\ A\\ ⊆\\ B\\ =⇒\\ ⊆",
+  "(e) A ⊆ B =⇒ B′ ⊆ A′"
+ ],
+ [
+  "soc_maths_c1_s6",
+  "(?s)\\n+Function\\s+(?:Function\\s+)?Out ?lines.*$",
+  ""
+ ],
+ [
+  "soc_maths_c1_s6",
+  "is\\ distributive\\\nover",
+  "is distributive over"
+ ]
+]

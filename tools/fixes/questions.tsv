@@ -4789,3 +4789,38 @@ uat_verbal_q_676	A	part to whole
 uat_verbal_q_723	question	In everyday English, what does 'piece of cake' mean?
 uat_verbal_q_744	question	In everyday English, what does 'off the record' mean?
 uat_verbal_q_747	question	In everyday English, what does 'out of the blue' mean?
+exit_accounting_q_236	D	12.50%
+exit_accounting_q_236	C	20.00%
+exit_accounting_q_236	why	Detection risk = 5% / (100% x 40%) = 12.5%, using the audit risk model.
+exit_accounting_q_410	B	16.67%
+exit_accounting_q_410	D	20.00%
+exit_accounting_q_410	why	Detection risk = 5% / (60% x 50%) = 16.67%, using the audit risk model.
+dept_economics_q_592	D	62.5 units per worker
+dept_economics_q_592	B	50 units per worker
+dept_economics_q_592	why	500/8 = 62.5 units per worker.
+RemedialGeography_q134	C	364
+RemedialGeography_q134	why	200000/550 = 363.6, about 364.
+Grade11Physics_q484	B	0.012 m
+Grade11Physics_q484	A	0.0012 m
+Grade11Physics_q484	C	0.024 m
+Grade11Physics_q484	why	Delta L = 1.2 x 10⁻⁵ x 10 x 100 = 0.012 m.
+Grade11Physics_q490	D	0.004 m
+Grade11Physics_q490	A	0.4 m
+Grade11Physics_q490	why	Delta L = 2 x 10⁻⁵ x 5 x 40 = 0.004 m.
+Grade11Physics_q496	C	0.0017 m
+Grade11Physics_q496	A	0.17 m
+Grade11Physics_q496	B	0.017 m
+Grade11Physics_q496	D	1.7 m
+Grade11Physics_q496	why	Delta L = 1.7 x 10⁻⁵ x 1 x 100 = 0.0017 m.
+Grade11Physics_q502	D	0.006 m
+Grade11Physics_q502	A	0.0006 m
+Grade11Physics_q502	B	0.6 m
+Grade11Physics_q502	why	Delta L = 1 x 10⁻⁵ x 20 x 30 = 0.006 m.
+Grade11Physics_q508	C	0.008 m
+Grade11Physics_q508	B	0.0008 m
+Grade11Physics_q508	D	0.016 m
+Grade11Physics_q508	why	Delta L = 2.5 x 10⁻⁵ x 4 x 80 = 0.008 m.
+dept_mechanical_q_582	why	A = pi D²/4 = pi x 0.07²/4 = 0.00385 m².
+dept_mechanical_q_432	why	A = pi D²/4 = pi x 0.06²/4 = 0.00283 m².
+dept_mechanical_q_132	why	A = pi D²/4 = pi x 0.04²/4 = 0.00126 m².
+dept_mechanical_q_732	why	A = pi D²/4 = pi x 0.08²/4 = 0.00503 m².
