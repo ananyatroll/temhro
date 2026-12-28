@@ -12,4 +12,6 @@
     <string name="widget_streak_text">ተኸታተልቲ መዓልታትኩምን ሎሚ ውሑስ ምዃኑን።</string>
     <string name="widget_tasks">ዕማማት</string>
     <string name="widget_tasks_text">ዕማማትኩም ምልክት ግበሩ፣ ክሳብ ፈተና ዝተረፉ መዓልታት ርኣዩ።</string>
+    <string name="widget_map">ካርታ መጽናዕቲ</string>
+    <string name="widget_map_text">ንነፍሲ ወከፍ መዓልቲ ሓደ ሳንዱቕ። ብዙሕ እንተጽኒዕኩም ቀጠልያ ይድምቕ።</string>
 </resources>

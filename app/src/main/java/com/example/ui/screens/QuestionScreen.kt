@@ -1,5 +1,12 @@
 package com.example.ui.screens
 
+import com.example.ui.components.ResultRing
+import com.example.ui.components.RingFact
+import com.example.ui.components.SectionHeading
+import com.example.ui.components.waterButton
+import com.example.ui.components.wrongColor
+import androidx.compose.material.icons.filled.Remove
+import androidx.compose.material.icons.filled.PlayArrow
 import com.example.ui.components.bounces
 import androidx.compose.animation.fadeOut
 import com.example.ui.components.TakingTurns
@@ -135,6 +142,9 @@ fun PracticeExamModeSelectionModal(
     onDismiss: () -> Unit,
     onPracticeSelect: () -> Unit,
     onExamSelect: () -> Unit,
+    course: String? = null,
+    stoppedAt: Int? = null,
+    onContinue: () -> Unit = {},
     overlay: @Composable () -> Unit = {}
 ) {
     fun t(key: String) = TranslationManager.get(key, currentLang)
@@ -142,7 +152,7 @@ fun PracticeExamModeSelectionModal(
         Row {
             Column(Modifier.weight(1f)) {
                 Text(t("mode_title"), style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold), modifier = Modifier.semantics { heading() })
-                Text(subject.name.withoutCourseCode, style = MaterialTheme.typography.bodyLarge, color = mutedText)
+                Text(course ?: subject.name.withoutCourseCode, style = MaterialTheme.typography.bodyLarge, color = mutedText)
             }
             IconAction(Icons.Default.Close, t("btn_cancel_back"), modifier = Modifier.offset(x = 12.dp, y = (-12).dp), tint = mutedText, onClick = closing(onDismiss))
         }
@@ -151,6 +161,7 @@ fun PracticeExamModeSelectionModal(
             if (units.isNotEmpty()) Picker(t("pick_unit"), listOf(PickerOption("All", t("filter_all_units"), t("filter_units_short"))) + units.map { PickerOption(it, it, shortUnitName(it)) }, unit, "questions_unit", Modifier.weight(1f), onUnit)
         }
         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            if (stoppedAt != null) ModeCard(t("mode_continue"), t("resume_questions_at").replace("{n}", "$stoppedAt"), Icons.Default.PlayArrow, "practice_continue", Modifier, onContinue)
             ModeCard(t("mode_practice"), t("mode_practice_desc"), Icons.Default.MenuBook, "practice_mode_select_button", Modifier.tourSpot("mode_practice"), onPracticeSelect)
             ModeCard(t("mode_exam"), t("mode_exam_desc"), Icons.Default.Timer, "exam_mode_select_button", Modifier.tourSpot("mode_exam"), onExamSelect)
         }
@@ -190,6 +201,7 @@ fun ExamStartPopup(subject: StudySubject, sizes: List<Int>, currentLang: String,
                 t("exam_rule_time").replace("{n}", "$size").replace("{minutes}", "${examSeconds(size) / 60}"),
                 style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold), modifier = Modifier.testTag("exam_rule_time")
             )
+            if (subject.packageId == "exit_exam") Text(t("exit_exam_note").replace("{n}", "$size"), style = MaterialTheme.typography.bodyLarge, color = mutedText)
             for (rule in listOf("exam_rule_clock", "exam_rule_change", "exam_rule_blank")) Text(t(rule), style = MaterialTheme.typography.bodyLarge, color = mutedText)
         }
     }
@@ -479,34 +491,29 @@ internal fun AnswerVerdict(isShown: Boolean, isRight: Boolean, text: String) {
     }
 }
 
+/** [answers] has true for a right answer, false for a wrong one and null for a question that was left open. A tap on one opens it. */
 @Composable
-fun ScoreResultModal(percent: Int, correct: Int, total: Int, name: String = "", currentLang: String = "en", isTimeUp: Boolean = false, onReview: (() -> Unit)? = null, onDismiss: () -> Unit) {
+fun ScoreResultModal(
+    percent: Int, correct: Int, total: Int, name: String = "", currentLang: String = "en", isTimeUp: Boolean = false, open: Int = 0, answers: List<Boolean?> = emptyList(),
+    onReview: ((Int) -> Unit)? = null, onDismiss: () -> Unit
+) {
     fun t(key: String) = TranslationManager.get(key, currentLang)
-    val shownPercent = remember { Animatable(0f) }
     val view = LocalView.current
     LaunchedEffect(Unit) {
-        shownPercent.animateTo(percent.toFloat(), tween(1100, easing = FastOutSlowInEasing))
+        delay(1100)
         Effects.play(view, if (percent >= 80) Effect.Unlock else if (percent >= 50) Effect.Done else Effect.Tap)
     }
 
     PopupCard(onDismiss = onDismiss, actions = {
         PrimaryButton(t("result_done"), null, "result_continue_button", Modifier.fillMaxWidth(), onClick = closing(onDismiss))
-        if (onReview != null) OutlineButton(t("exam_review_open"), null, "result_review", Modifier.fillMaxWidth(), onClick = onReview)
+        if (onReview != null && total > 0) OutlineButton(t("exam_review_open"), null, "result_review", Modifier.fillMaxWidth()) { onReview(0) }
     }) {
         // A success moment, so this one is centred
         Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(16.dp)) {
             if (isTimeUp) Text(t("exam_time_up"), style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold), textAlign = TextAlign.Center)
-            Box(Modifier.size(128.dp), contentAlignment = Alignment.Center) {
+            Box(contentAlignment = Alignment.Center) {
                 if (percent >= 60) CompletionParticleEffect(Modifier.matchParentSize())
-                CircularProgressIndicator(
-                    progress = { shownPercent.value / 100f },
-                    modifier = Modifier.fillMaxSize(),
-                    color = if (percent >= 50) EmeraldPrimary else Color(0xFFF59E0B),
-                    trackColor = lineColor,
-                    strokeWidth = 10.dp,
-                    strokeCap = StrokeCap.Round
-                )
-                Text("${shownPercent.value.toInt()}%", style = MaterialTheme.typography.displayLarge)
+                ResultRing(correct, total - correct - open, open, "$percent%", 148.dp, line = 14.dp, isNew = true)
             }
             Text(
                 personal(t(if (percent >= 75) "score_great" else if (percent >= 50) "score_good" else "score_again"), name),
@@ -516,6 +523,34 @@ fun ScoreResultModal(percent: Int, correct: Int, total: Int, name: String = "", 
                 t("score_line").replace("{done}", "$correct").replace("{total}", "$total").replace("{points}", "${correct * 10}"),
                 style = MaterialTheme.typography.bodyLarge, color = mutedText, textAlign = TextAlign.Center
             )
+            Row(Modifier.fillMaxWidth().testTag("result_facts")) {
+                RingFact(EmeraldPrimary, "$correct", t("result_right"), Modifier.weight(1f))
+                RingFact(wrongColor, "${total - correct - open}", t("result_wrong"), Modifier.weight(1f))
+                if (open > 0) RingFact(lineColor, "$open", t("result_open"), Modifier.weight(1f))
+            }
+        }
+        if (answers.isNotEmpty() && onReview != null) AnswerGrid(answers, t("result_sheet"), ::t, onReview)
+    }
+}
+
+/** The answer sheet: every question as a number with a tick or a cross. */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun AnswerGrid(answers: List<Boolean?>, title: String, t: (String) -> String, onOpen: (Int) -> Unit) {
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        SectionHeading(title)
+        FlowRow(Modifier.testTag("answer_sheet"), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            answers.forEachIndexed { index, isRight ->
+                val color = when (isRight) { true -> accentText; false -> dangerText; null -> mutedText }
+                val state = t(when (isRight) { true -> "result_right"; false -> "result_wrong"; null -> "result_open" })
+                Column(
+                    Modifier.size(48.dp).waterButton(edge = color, shape = LabelShape) { onOpen(index) }.semantics { stateDescription = state }.testTag("sheet_${index + 1}"),
+                    horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center
+                ) {
+                    Text("${index + 1}", style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold), maxLines = 1)
+                    Icon(when (isRight) { true -> Icons.Default.Check; false -> Icons.Default.Close; null -> Icons.Default.Remove }, contentDescription = null, tint = color, modifier = Modifier.size(16.dp))
+                }
+            }
         }
     }
 }

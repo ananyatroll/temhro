@@ -25,6 +25,7 @@ import com.example.ui.widgets.StreakWidget
 import androidx.compose.material.icons.filled.Today
 import androidx.compose.material.icons.filled.TaskAlt
 import com.example.ui.widgets.TimerWidget
+import com.example.ui.widgets.MapWidget
 import com.example.ui.widgets.StudyWidgets
 import com.example.ui.Effects
 import com.example.ui.Effect
@@ -131,6 +132,7 @@ fun ProfileScreen(viewModel: StudyViewModel) {
                 }
             }
         }
+        item { StudyMapCard(viewModel.studyMap.collectAsState().value, ::t, Modifier.testTag("profile_map")) { viewModel.openToolScreen("history") } }
         item { SectionHeading(t("settings_app"), Modifier.padding(top = 16.dp)) }
         item {
             GlassCard(Modifier.fillMaxWidth()) {
@@ -203,7 +205,8 @@ private fun WidgetDialog(t: (String) -> String, onDismiss: () -> Unit) {
         Column {
             listOf(
                 Triple("widget_today", Icons.Default.Today, TodayWidget::class.java), Triple("widget_tasks", Icons.Default.TaskAlt, TasksWidget::class.java),
-                Triple("widget_streak", Icons.Default.LocalFireDepartment, StreakWidget::class.java), Triple("widget_timer", Icons.Default.Timer, TimerWidget::class.java)
+                Triple("widget_streak", Icons.Default.LocalFireDepartment, StreakWidget::class.java), Triple("widget_timer", Icons.Default.Timer, TimerWidget::class.java),
+                Triple("widget_map", Icons.Default.GridOn, MapWidget::class.java)
             ).forEach { (key, icon, widget) ->
                 ListRow(t(key), t("${key}_note"), key, { if (StudyWidgets.offer(context, widget)) onDismiss() }, side = 0.dp, start = { RowIcon(icon) })
             }

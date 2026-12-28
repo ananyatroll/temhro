@@ -1,5 +1,6 @@
 package com.example.ui.tools.ui
 
+import com.example.ui.screens.ScoreTool
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.heading
 import android.content.Intent
@@ -69,12 +70,12 @@ private fun Tools(viewModel: StudyViewModel) {
         val timerName = if (timer.isRunning) clockText(timer.leftAt(now)) else t("tab_timer_tasks")
         ToolRow(Icons.Default.Timer, timerName, t("menu_timer"), "timer") { open("timer_tasks") }
         ToolRow(Icons.Default.CalendarMonth, t("tab_calendar_plan"), t("menu_calendar"), "calendar") { open("calendar") }
-        ToolRow(Icons.Default.Grade, t("tab_target_grades"), t("menu_grades"), "grades") { open("grades") }
+        // Each package has the scoreboard that fits it, and some have none
+        ScoreTool.of(progress.activePackageId)?.let { tool -> ToolRow(Icons.Default.Grade, t(tool.titleKey), t(tool.noteKey), "grades") { open("grades") } }
         ToolRow(Icons.Default.Calculate, t("tool_calculator"), t("menu_calculator"), "calculator") { open("calculator") }
         ToolRow(Icons.Default.Description, t("tool_documents"), t("menu_documents"), "documents") { leave { context.startActivity(Intent(context, DocumentActivity::class.java)) } }
         ToolRow(Icons.Default.DocumentScanner, t("tool_scanner"), t("menu_scanner"), "scanner") { leave { context.startActivity(Intent(context, ScanActivity::class.java)) } }
         ToolRow(Icons.Default.Bookmark, t("tab_saved_materials"), t("menu_saved"), "saved") { leave { viewModel.showSavedMaterialPickerModal.value = true } }
-        if (progress.activePackageId == "department") ToolRow(Icons.Default.School, t("tool_semester"), t("menu_semester"), "semester") { leave { viewModel.currentTab.value = "home"; viewModel.isChangingSemester.value = true } }
         ToolRow(Icons.Default.Person, t("tool_profile"), t("menu_profile"), "profile") { leave { viewModel.currentTab.value = "profile" } }
         ToolRow(Icons.Default.SwapHoriz, t("tool_package"), t("menu_package"), "package") { leave { viewModel.resetEnrollment() } }
         MadeBy(lang, Modifier.padding(horizontal = 16.dp, vertical = 8.dp))

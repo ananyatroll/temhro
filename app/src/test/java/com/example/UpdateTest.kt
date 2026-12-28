@@ -226,7 +226,7 @@ class UpdateTest {
     }
 
     @Test
-    fun theCheckingPopupSaysWhatItFoundAndLeavesByItself(): Unit = Site(waits = 300).use { site ->
+    fun theCheckingPopupSaysWhatItFoundAndLeavesByItself(): Unit = Site(waits = 2_000).use { site ->
         Updates.site = site.url
         rule.mainClock.autoAdvance = false
         rule.setContent { MyApplicationTheme { if (Updates.isChecking.collectAsState().value) CheckingDialog("en") } }

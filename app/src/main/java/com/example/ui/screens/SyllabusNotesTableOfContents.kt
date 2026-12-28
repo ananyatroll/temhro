@@ -1,5 +1,6 @@
 package com.example.ui.screens
 
+import com.example.data.StudyPlace
 import com.example.ui.components.WaterList
 import androidx.compose.ui.graphics.Color
 import androidx.compose.material3.LocalContentColor
@@ -85,7 +86,7 @@ fun SyllabusNotesTableOfContents(viewModel: StudyViewModel, onDismiss: () -> Uni
     val notes by viewModel.activeNotes.collectAsState()
     val content by viewModel.subjectContent.collectAsState()
     val readIds by viewModel.readNotesSet.collectAsState()
-    val lastNoteId by viewModel.lastStudiedNoteId.collectAsState()
+    val lastNoteId = viewModel.studyPlaces.collectAsState().value[StudyPlace.keyOf(subject.id, "notes")]?.itemId ?: viewModel.lastStudiedNoteId.collectAsState().value
     fun t(key: String) = TranslationManager.get(key, lang)
 
     // The reader counts notes across all grades, so the shared filter stays open and grades are chosen here

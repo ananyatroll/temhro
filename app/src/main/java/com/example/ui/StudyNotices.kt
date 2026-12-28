@@ -3,9 +3,14 @@ package com.example.ui
 import android.content.Context
 import com.example.data.EducationDao
 import com.example.data.StudentCalendarEvent
+import com.example.data.StudyLog
+import com.example.data.Trend
 import com.example.data.sortNotesByUnit
+import com.example.data.trendOf
 import com.example.ui.components.personal
 import kotlinx.coroutines.flow.first
+import java.time.Instant
+import java.time.ZoneId
 
 /** Where the student stopped. [next] is the first note they have not read; null when they read them all. */
 class LastLesson(val subjectId: String, val subject: String, val topic: String, val next: String?)
@@ -19,8 +24,13 @@ class NoticeFacts(
     /** The subject id, its name and the percent of the last weak result of this week. */
     val weakScore: Triple<String, String, Int>? = null,
     /** The next exam in the student's own calendar, and how many days are left. */
-    val exam: Pair<String, Int>? = null
+    val exam: Pair<String, Int>? = null,
+    /** The result of yesterday beside the ones before it. */
+    val change: ScoreChange? = null
 )
+
+/** [subjectId] is null for a model exam, which is about all subjects. */
+class ScoreChange(val subject: String, val subjectId: String?, val trend: Trend, val percent: Int)
 
 /** [subjectId] is the subject that a tap on the reminder opens. */
 data class Notice(val title: String, val text: String, val subjectId: String? = null)
@@ -52,6 +62,11 @@ fun dailyNotice(time: NoticeTime, day: Long, facts: NoticeFacts, t: (String) -> 
             return if (lesson.next != null) Notice(say("notice_next_title"), say("notice_next"), lesson.subjectId) else Notice(say("notice_all_read_title"), say("notice_all_read"), lesson.subjectId)
         }
         NoticeTime.Afternoon -> {
+            // Told once, on the day after, also to who has studied: it is about their own work
+            facts.change?.let { change ->
+                val key = if (change.trend == Trend.Up) "notice_up" else "notice_down"
+                return Notice(t("${key}_title").replace("{subject}", change.subject.ifEmpty { t("scores_exam") }).replace("{n}", "${change.percent}"), personal(t(key), facts.name), change.subjectId)
+            }
             if (hasStudied) return null
             facts.weakScore?.let { (id, subject, percent) ->
                 return Notice(t("notice_score_title").replace("{subject}", subject).replace("{n}", "$percent"), t("notice_score"), id)
@@ -82,8 +97,19 @@ suspend fun noticeFacts(context: Context, today: Long, events: List<StudentCalen
         lesson = lastLesson(saved.getString("last_studied_subject_id", null), saved.getString("last_studied_note_id", null), saved.getStringSet("read_notes_ids", null).orEmpty(), dao),
         weakScore = if (percent < 60 && today - saved.getLong("last_score_day", 0L) <= 7)
             Triple(saved.getString("last_score_subject_id", "").orEmpty(), saved.getString("last_score_subject", "").orEmpty(), percent) else null,
-        exam = exam?.let { it.title.ifBlank { it.subject } to (it.dateEpochDay - today).toInt() }
+        exam = exam?.let { it.title.ifBlank { it.subject } to (it.dateEpochDay - today).toInt() },
+        change = scoreChange(StudyLog(context), today - 1)
     )
+}
+
+/** What happened on [day], when it was clearly better or worse than before. A model exam on paper says more than one subject. */
+fun scoreChange(log: StudyLog, day: Long): ScoreChange? {
+    fun change(subject: String, id: String?, percents: List<Int>) = trendOf(percents)?.takeIf { it != Trend.Steady }?.let { ScoreChange(subject, id, it, percents.last()) }
+    val models = log.modelExams().filter { it.family != "uat" }
+    models.lastOrNull()?.takeIf { it.day == day }?.let { newest -> change("", null, models.filter { it.family == newest.family }.map { it.average.toInt() })?.let { return it } }
+    val exams = log.results().filter { it.kind == "exam" }
+    val newest = exams.lastOrNull { Instant.ofEpochMilli(it.at).atZone(ZoneId.systemDefault()).toLocalDate().toEpochDay() == day } ?: return null
+    return change(newest.subject, newest.subjectId, exams.filter { it.subjectId == newest.subjectId && it.at <= newest.at }.map { it.percent })
 }
 
 private suspend fun lastLesson(subjectId: String?, noteId: String?, read: Set<String>, dao: EducationDao): LastLesson? {

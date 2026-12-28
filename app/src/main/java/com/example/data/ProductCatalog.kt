@@ -42,16 +42,16 @@ object ProductCatalog {
 
     const val PRICE_SEMESTER_ETB = 300
     const val PRICE_FULL_YEAR_ETB = 500
-    const val PRICE_COURSE_ETB = 100
+    const val PRICE_COURSE_ETB = 150
 
     /** The most courses in one order. */
     const val MAX_COURSES = 7
 
     /**
      * How many percent an order gets cheaper, by the number of courses in it, e.g. 3 to 10. A number that is missing takes the one before it.
-     * Empty until the prices are decided. The bot asks for the money, so its COURSE_DISCOUNT_PERCENT must say the same.
+     * The bot asks for the money, so its COURSE_DISCOUNT_PERCENT must say the same.
      */
-    val COURSE_DISCOUNT_PERCENT: Map<Int, Int> = emptyMap()
+    val COURSE_DISCOUNT_PERCENT: Map<Int, Int> = mapOf(2 to 5, 3 to 10, 4 to 15, 5 to 20, 6 to 25, 7 to 30)
 
     /** What [count] courses cost together, in whole birr. */
     fun coursesPrice(count: Int, each: Int = PRICE_COURSE_ETB, discounts: Map<Int, Int> = COURSE_DISCOUNT_PERCENT): Int {

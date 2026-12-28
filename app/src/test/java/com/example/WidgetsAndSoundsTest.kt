@@ -223,7 +223,7 @@ class WidgetsAndSoundsTest {
     @Test
     fun `the phone offers every widget`() {
         val offered = app.packageManager.queryBroadcastReceivers(Intent(AppWidgetManager.ACTION_APPWIDGET_UPDATE).setPackage(app.packageName), 0).map { it.activityInfo.name }
-        listOf(TimerWidget::class.java, TodayWidget::class.java, StreakWidget::class.java, TasksWidget::class.java).forEach { assertTrue(it.name in offered) }
+        listOf(TimerWidget::class.java, TodayWidget::class.java, StreakWidget::class.java, TasksWidget::class.java, com.example.ui.widgets.MapWidget::class.java).forEach { assertTrue(it.name in offered) }
         StudyWidgets.refresh(app) // none on the home screen: nothing happens
         assertEquals(0, AppWidgetManager.getInstance(app).getAppWidgetIds(ComponentName(app, TimerWidget::class.java)).size)
     }

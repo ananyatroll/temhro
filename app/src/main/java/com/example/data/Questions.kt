@@ -19,6 +19,27 @@ fun newFirst(questions: List<ExamQuestion>, seen: Set<String>, random: Random = 
 /** How long an exam can be. A chapter with fewer questions gives one exam with all of them. */
 fun examSizes(available: Int): List<Int> = listOf(20, 50, 100).filter { it <= available }.ifEmpty { listOf(available).filter { it > 0 } }
 
+/** The one exam of a department has as many questions as the real one. */
+const val EXIT_EXAM_QUESTIONS = 100
+
+/**
+ * One exam from all [units]: every course has the same number of questions in it. The questions are sorted by unit, so a unit gets as many as it has courses.
+ * A unit with too few gives what it has, and the others make up for it.
+ */
+fun examOfAllCourses(questions: List<ExamQuestion>, units: List<ExitUnit>, size: Int, seen: Set<String>, random: Random = Random.Default): List<ExamQuestion> {
+    val courses = units.associate { unitKey(it.name) to it.courses.size }
+    val left = questions.groupBy { unitKey(it.unit) }.mapValuesTo(LinkedHashMap()) { (_, own) -> ArrayDeque(newFirst(own, seen, random)) }
+    val taken = HashMap<String, Int>()
+    val exam = ArrayList<ExamQuestion>(size)
+    while (exam.size < size) {
+        // Always the unit that is furthest behind its share
+        val next = left.entries.filter { it.value.isNotEmpty() }.minByOrNull { (unit, _) -> ((taken[unit] ?: 0) + 1.0) / (courses[unit] ?: 1) } ?: break
+        exam += next.value.removeFirst()
+        taken[next.key] = (taken[next.key] ?: 0) + 1
+    }
+    return exam.shuffled(random)
+}
+
 /** A minute and a half for each question, on one clock. */
 fun examSeconds(questions: Int): Int = questions * 90
 

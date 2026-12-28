@@ -12,4 +12,6 @@
     <string name="widget_streak_text">Guyyoota keessan walitti aananii, har\'a eegamuu isaanii.</string>
     <string name="widget_tasks">Hojiiwwan</string>
     <string name="widget_tasks_text">Hojiiwwan keessan mallatteessaa, guyyoota qormaataaf hafan ilaalaa.</string>
+    <string name="widget_map">Kaartaa qo\'annoo</string>
+    <string name="widget_map_text">Guyyaa hundaaf saanduqa tokko. Hamma baay\'ee qo\'attan magariisni jabaata.</string>
 </resources>

@@ -15,4 +15,6 @@
     <string name="widget_tasks">Tasks</string>
     <string name="widget_tasks_text">Tick off your tasks and see the days to your exam.</string>
     <string name="widget_longer" translatable="false">+5</string>
+    <string name="widget_map">Study map</string>
+    <string name="widget_map_text">A square for every day. The greener it is, the more you studied.</string>
 </resources>

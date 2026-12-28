@@ -1,5 +1,9 @@
 package com.example.ui.screens
 
+import com.example.data.EXIT_EXAM_QUESTIONS
+import com.example.ui.components.Floating
+import androidx.compose.foundation.clickable
+import androidx.compose.ui.semantics.Role
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
 import com.example.ui.components.catchesWater
@@ -79,7 +83,6 @@ import androidx.compose.ui.unit.sp
 import com.example.R
 import com.example.data.ExitCourses
 import com.example.data.ProductCatalog
-import com.example.data.shortUnitName
 import com.example.data.StudySubject
 import com.example.data.departmentCurriculum
 import com.example.ui.StudyViewModel
@@ -132,8 +135,8 @@ fun DashboardScreen(viewModel: StudyViewModel) {
     val done = remember(progress.completedSubjects) { progress.completedSubjects.split(",").filter { it.isNotEmpty() }.toSet() }
     fun howFar(course: StudySubject) = if (course.id in done) 1f else progressById[course.id] ?: 0f
 
-    // The lessons of a department as a whole, and its exit exam, are not a card among the courses: the bar at the top opens them
-    val together = if (isDepartment || family == "exit_exam") subjects.firstOrNull { it.packageId == packageId } else null
+    // The lessons of a department as a whole are one more card before its courses, for who can open them
+    val together = if (isDepartment) subjects.firstOrNull { it.packageId == packageId }?.takeUnless(viewModel::isSubjectLocked) else null
 
     val groups: List<CourseGroup> = when {
         isDepartment -> {
@@ -191,12 +194,9 @@ fun DashboardScreen(viewModel: StudyViewModel) {
 
     fun isLocked(group: CourseGroup, course: StudySubject) = if (isDepartment) group.isLocked || (group.id != "mine" && viewModel.isSubjectLocked(course)) else viewModel.isSubjectLocked(course)
 
-    // One clear thing to do next: the course the student is in the middle of, or the first one that is open
-    val openCourses = groups.sortedByDescending { it.isNow }.flatMap { group -> group.courses.filter { !isLocked(group, it) } }.filter { howFar(it) < 0.999f }
-    val upNext = together?.takeUnless(viewModel::isSubjectLocked) ?: openCourses.filter { howFar(it) > 0f }.maxByOrNull(::howFar) ?: openCourses.firstOrNull()
-
-    // The tour needs a card that is on the page, so it is one of the first group
-    val tourSubject = upNext ?: groups.firstOrNull { it.isNow }?.courses?.firstOrNull()
+    // The tour needs a card that is on the page and can be opened
+    val tourGroup = groups.firstOrNull { group -> group.courses.any { !isLocked(group, it) } }
+    val tourSubject = together ?: tourGroup?.courses?.firstOrNull { !isLocked(tourGroup, it) } ?: groups.firstOrNull { it.isNow }?.courses?.firstOrNull()
     val wantsTour by viewModel.wantsTour.collectAsState()
     LaunchedEffect(wantsTour, tourSubject != null) {
         if (!wantsTour || tourSubject == null) return@LaunchedEffect
@@ -205,7 +205,7 @@ fun DashboardScreen(viewModel: StudyViewModel) {
         viewModel.successMessage.first { it == null }
         viewModel.activationState.first { it == null }
         Updates.isChecking.first { !it }
-        viewModel.startTour(tourSubject, hasUpNext = upNext != null)
+        viewModel.startTour(tourSubject)
     }
 
     val today = viewModel.studyDays.collectAsState().value.today
@@ -214,10 +214,11 @@ fun DashboardScreen(viewModel: StudyViewModel) {
         if (viewModel.checkAndClaimDailyLoginBonus()) viewModel.streakPage.value = StreakPage.NewDay
     }
 
+    Box(Modifier.fillMaxSize()) {
     LazyVerticalGrid(
         columns = GridCells.Adaptive(minSize = cardWidth.dp * LocalDensity.current.fontScale.coerceIn(1f, 1.6f)),
         modifier = Modifier.fillMaxSize().bounces().testTag("home_page"),
-        contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 24.dp),
+        contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 8.dp, bottom = if (isDepartment) 96.dp else 24.dp), // the last card can be moved out from under the plus button
         horizontalArrangement = Arrangement.spacedBy(8.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp)
     ) {
@@ -230,8 +231,6 @@ fun DashboardScreen(viewModel: StudyViewModel) {
         } else if (groups.isEmpty()) {
             items(8) { SubjectCardSkeleton() }
         } else {
-            if (upNext != null) wide("up_next") { UpNextCard(upNext, if (upNext == together) t("exit_all_courses") else upNext.name.withoutCourseCode, howFar(upNext), ::t) { open(upNext, false) } }
-            // The exit exam has no card of its own: the bar above opens all of it, and the courses below open their part
             if (family != "exit_exam") groups.forEachIndexed { index, group ->
                 if (group.year != null && group.year != groups.getOrNull(index - 1)?.year) {
                     wide("year_${group.id}") { PageTitle(group.year, Modifier.padding(top = 24.dp)) }
@@ -243,28 +242,38 @@ fun DashboardScreen(viewModel: StudyViewModel) {
                         "group_${group.id}", lockedLabel = if (group.isLocked) t("course_locked") else null
                     ) }
                 }
+                if (index == 0 && together != null) item(key = "together") {
+                    SubjectHexCard(together, howFar(together), false, viewModel, ::t, Modifier.animateItem().tourSpot("subject"), title = t("exit_all_courses"), tag = "together_open") { open(together, false) }
+                }
                 items(group.courses, key = { "${group.id}_${it.id}" }) { course ->
                     val locked = isLocked(group, course)
-                    SubjectHexCard(course, howFar(course), locked, viewModel, ::t, Modifier.animateItem().then(if (course.id == tourSubject?.id || (tourSubject == together && course == groups.first().courses.first())) Modifier.tourSpot("subject") else Modifier)) { open(course, locked) }
+                    SubjectHexCard(course, howFar(course), locked, viewModel, ::t, Modifier.animateItem().then(if (course.id == tourSubject?.id) Modifier.tourSpot("subject") else Modifier)) { open(course, locked) }
                 }
                 if (group.id == "sem1" && ProductCatalog.COC_ON_SALE) wide("next_sem1") { NextStepCard("freshman_sem1", viewModel) }
             }
             if (family == "exit_exam") groups.first().courses.first().let { exam ->
                 val units = ExitCourses.of(exam.id)
+                val locked = viewModel.isSubjectLocked(exam)
+                wide("exit_exam_card") {
+                    SubjectHexCard(exam, howFar(exam), locked, viewModel, ::t, Modifier.tourSpot("subject"), title = t("exit_exam_card"), note = t("exit_exam_note").replace("{n}", "$EXIT_EXAM_QUESTIONS"), tag = "together_open") {
+                        if (viewModel.checkFreeTrialAccess(exam)) {
+                            viewModel.activeSubject.value = exam
+                            viewModel.initiateModeSelection()
+                        }
+                    }
+                }
                 if (units.isNotEmpty()) wide("exit_courses") {
                     Column(Modifier.padding(top = 16.dp, bottom = 4.dp).testTag("exit_courses")) {
                         SectionHeading(t("exit_courses"))
                         Text(t("exit_courses_note"), style = MaterialTheme.typography.bodyMedium, color = mutedText)
                     }
                 }
-                val locked = viewModel.isSubjectLocked(exam)
                 units.forEach { unit ->
                     items(unit.courses, key = { "exit_course_$it" }) { course ->
-                        val isFirst = course == units.first().courses.first()
-                        ExitCourseCard(course, shortUnitName(unit.name), locked, t("course_locked"), if (isFirst) Modifier.tourSpot("subject") else Modifier) {
+                        ExitCourseCard(course, locked, t("course_locked"), Modifier) {
                             if (viewModel.checkFreeTrialAccess(exam)) {
                                 viewModel.activeSubject.value = exam
-                                viewModel.initiateModeSelection(unit.name)
+                                viewModel.initiateModeSelection(unit.name, course)
                             }
                         }
                     }
@@ -273,6 +282,25 @@ fun DashboardScreen(viewModel: StudyViewModel) {
             wide("next_step") { NextStepCard(if (packageId.startsWith("freshman")) "freshman_sem2" else family, viewModel) }
             wide("road") { RoadCard(family, viewModel) }
         }
+    }
+    if (isDepartment) PlusButton(viewModel, ::t, Modifier.align(Alignment.BottomEnd).padding(16.dp))
+    }
+}
+
+/** What only a student of a department needs now and then: another semester, or more courses. */
+@Composable
+private fun PlusButton(viewModel: StudyViewModel, t: (String) -> String, modifier: Modifier) {
+    var isOpen by remember { mutableStateOf(false) }
+    Box(modifier.tourSpot("add")) {
+        Floating(color = brandFill, ink = onBrand) {
+            Box(Modifier.size(60.dp).clip(CircleShape).clickable(role = Role.Button) { isOpen = true }.testTag("home_plus"), contentAlignment = Alignment.Center) {
+                Icon(Icons.Default.Add, contentDescription = t("plus_label"), modifier = Modifier.size(30.dp))
+            }
+        }
+        ContextMenu(isOpen, { isOpen = false }, listOf(
+            MenuAction(Icons.Default.EditCalendar, t("plus_semester"), "plus_semester") { viewModel.isChangingSemester.value = true },
+            MenuAction(Icons.Default.LibraryAdd, t("plus_courses"), "plus_courses") { viewModel.addCourses() }
+        ))
     }
 }
 
@@ -441,31 +469,14 @@ private fun TrialPill(viewModel: StudyViewModel, isNarrow: Boolean, t: (String) 
     }
 }
 
-/** The one solid emerald thing on the page, so the eye lands on it first. It is one low bar, to leave the room to the courses. */
-@Composable
-private fun UpNextCard(course: StudySubject, title: String, howFar: Float, t: (String) -> String, onOpen: () -> Unit) {
-    CompositionLocalProvider(LocalContentColor provides onBrand) {
-        Row(Modifier.tourSpot("next").fillMaxWidth().softShadow(CardShape).testTag("up_next_open").waterButton(face = brandFill, edge = Color.Unspecified, shape = CardShape, light = 0.2f, rim = 0.5f, ink = onBrand, onClick = onOpen).heightIn(min = 56.dp).padding(horizontal = 12.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            CourseIcon(course.name, size = 36.dp)
-            Column(Modifier.weight(1f)) {
-                Text(t(if (howFar > 0f) "home_continue" else "home_start"), style = MaterialTheme.typography.bodySmall)
-                Text(title, style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold), maxLines = 1, overflow = TextOverflow.Ellipsis)
-                if (howFar > 0f) LiquidBar(howFar, onBrand, onBrand.copy(alpha = 0.3f), Modifier.fillMaxWidth().padding(top = 4.dp).height(4.dp))
-            }
-            Icon(Icons.Default.PlayArrow, contentDescription = null, modifier = Modifier.size(24.dp))
-        }
-    }
-}
-
 private const val cardWidth = 136
 
 @Composable
-private fun SubjectHexCard(course: StudySubject, howFar: Float, isLocked: Boolean, viewModel: StudyViewModel, t: (String) -> String, modifier: Modifier, onOpen: () -> Unit) {
+private fun SubjectHexCard(course: StudySubject, howFar: Float, isLocked: Boolean, viewModel: StudyViewModel, t: (String) -> String, modifier: Modifier, title: String = course.name.withoutCourseCode, note: String = course.name.substringAfter(" – ", ""), tag: String = "subject_card_${course.icon}", onOpen: () -> Unit) {
     var holds by remember { mutableStateOf(false) }
     val isDone = howFar >= 0.999f
     val source = remember { MutableInteractionSource() }
     val place = remember { arrayOfNulls<Rect>(1) }
-    val code = course.name.substringAfter(" – ", "")
     fun tap() { TappedCard.bounds = place[0]; onOpen() }
     val scale = LocalDensity.current.fontScale.coerceIn(1f, 1.6f)
     val isAlone = LocalConfiguration.current.screenWidthDp - 40 < 2 * cardWidth * scale // one card in a row, beside nothing it would have to match
@@ -473,7 +484,7 @@ private fun SubjectHexCard(course: StudySubject, howFar: Float, isLocked: Boolea
         source = source, border = if (isDone) BorderStroke(1.5.dp, EmeraldPrimary) else null,
         // Large text needs a taller card, and all cards in a row need the same height
         modifier = modifier.fillMaxWidth().height((if (isAlone) 96.dp else 144.dp) * scale).onGloballyPositioned { place[0] = it.boundsOnScreen() }.focusRing(CardShape)
-            .tapOrHold(t("more_actions"), source = source, onHold = { if (isLocked) tap() else holds = true }, onTap = ::tap).testTag("subject_card_${course.icon}")
+            .tapOrHold(t("more_actions"), source = source, onHold = { if (isLocked) tap() else holds = true }, onTap = ::tap).testTag(tag)
     ) {
         Box {
             ProgressRing(howFar, isLocked, t, Modifier.align(Alignment.TopEnd).padding(8.dp))
@@ -481,11 +492,11 @@ private fun SubjectHexCard(course: StudySubject, howFar: Float, isLocked: Boolea
                 CourseIcon(course.name, size = 40.dp, isLocked = isLocked, isDone = isDone)
                 Spacer(Modifier.weight(1f))
                 Text(
-                    course.name.withoutCourseCode, style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold, lineHeight = 20.sp),
+                    title, style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold, lineHeight = 20.sp),
                     color = when { isLocked -> mutedText; isDarkSurface -> Color.White; else -> IndigoSecondary },
-                    maxLines = if (code.isEmpty()) 3 else 2, overflow = TextOverflow.Ellipsis
+                    maxLines = if (note.isEmpty()) 3 else 2, overflow = TextOverflow.Ellipsis
                 )
-                if (code.isNotEmpty()) Text(code, style = MaterialTheme.typography.labelMedium, color = mutedText)
+                if (note.isNotEmpty()) Text(note, style = MaterialTheme.typography.labelMedium, color = mutedText)
             }
             if (holds) {
                 val examsOnly = ProductCatalog.familyOf(course.packageId) in setOf("exit_exam", "coc", "uat")
@@ -500,9 +511,9 @@ private fun SubjectHexCard(course: StudySubject, howFar: Float, isLocked: Boolea
     }
 }
 
-/** A course of the exit exam. It opens the questions of its unit. */
+/** A course of the exit exam. It opens the questions about it. */
 @Composable
-private fun ExitCourseCard(course: String, unit: String, isLocked: Boolean, lockedLabel: String, modifier: Modifier, onOpen: () -> Unit) {
+private fun ExitCourseCard(course: String, isLocked: Boolean, lockedLabel: String, modifier: Modifier, onOpen: () -> Unit) {
     val place = remember { arrayOfNulls<Rect>(1) }
     val scale = LocalDensity.current.fontScale.coerceIn(1f, 1.6f)
     GlassCard(
@@ -519,7 +530,6 @@ private fun ExitCourseCard(course: String, unit: String, isLocked: Boolean, lock
                 course, style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold, lineHeight = 18.sp),
                 color = when { isLocked -> mutedText; isDarkSurface -> Color.White; else -> IndigoSecondary }, maxLines = 3, overflow = TextOverflow.Ellipsis
             )
-            Text(unit, style = MaterialTheme.typography.labelMedium, color = mutedText)
         }
     }
 }

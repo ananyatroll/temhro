@@ -119,7 +119,7 @@ class TourAndReaderTest {
     rule.waitForIdle()
     assertEquals("en", viewModel.currentLanguage.value)
     assertFalse(app.getSharedPreferences("offline_study_local_cache", 0).run { contains("user_selected_lang") || contains("user_is_dark_theme") })
-    assertEquals(listOf("welcome", "next", "subject", "notes", "exams", "cards", "book", "timer", "calendar", "grades", "calculator", "documents", "scanner", "saved", "profile", "streak", "theme", "language", "menu"), visited)
+    assertEquals(listOf("welcome", "subject", "notes", "exams", "cards", "book", "timer", "calendar", "grades", "calculator", "documents", "scanner", "saved", "profile", "streak", "theme", "language", "menu"), visited)
     assertFalse(viewModel.showStudyOptionsModal.value || viewModel.isToolsSidebarOpen.value || viewModel.wantsTour.value)
     assertFalse("The tour comes back after a restart", studyViewModel(app).wantsTour.value)
 

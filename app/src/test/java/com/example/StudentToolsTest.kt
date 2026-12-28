@@ -66,11 +66,11 @@ class StudentToolsTest {
     dao.getAllGradeCourses().first().forEach { dao.deleteGradeCourse(it.id) }
   }
 
-  private fun viewModel(): StudyViewModel {
+  private fun viewModel(packageId: String = "euee_natural"): StudyViewModel {
     val repository = StudyRepository(AppDatabase.getDatabase(app).educationDao(), app)
     runBlocking {
       repository.seedDatabaseIfEmpty()
-      repository.updateProgress(UserProgress(username = "Abebe", activePackageId = "euee_natural"))
+      repository.updateProgress(UserProgress(username = "Abebe", activePackageId = packageId))
     }
     return studyViewModel(app).apply { studentName.value = "Abebe" }
   }
@@ -157,24 +157,25 @@ class StudentToolsTest {
 
   @Test
   fun gradesPageShowsWhatIsNeeded() {
-    val viewModel = viewModel()
+    val viewModel = viewModel("freshman_natural")
     rule.setContent { MyApplicationTheme { GradePlannerScreen(viewModel) {} } }
+    waitFor("package") { viewModel.userProgress.value.activePackageId == "freshman_natural" }
     rule.onNodeWithTag("empty_action").performClick()
     rule.onNodeWithTag("dialog_save").assertIsNotEnabled()
     rule.onNodeWithTag("course_name").performTextInput("Biology")
+    rule.onNodeWithTag("credits_4").performScrollTo().performClick()
     rule.onNodeWithTag("dialog_save").performClick()
     waitFor("page data") { viewModel.gradeCourses.value.size == 1 }
+    rule.waitForIdle()
+    rule.onNode(hasScrollToNodeAction()).performScrollToNode(hasTestTag("grades_advice"))
     rule.onNodeWithTag("grades_advice").assertTextEquals("Abebe, you need 85% on the remaining 100%")
 
     rule.onNode(hasScrollToNodeAction()).performScrollToNode(hasTestTag("score_add"))
     rule.onNodeWithTag("score_add").performClick()
-    rule.onNodeWithTag("score_name").performTextInput("Quiz")
-    rule.onNodeWithTag("score_mine").performTextInput("30")
-    rule.onNodeWithTag("score_out_of").performTextInput("20")
-    rule.onNodeWithTag("score_weight").performScrollTo().performTextInput("20")
     rule.onNodeWithTag("dialog_save").assertIsNotEnabled()
-    rule.onNodeWithTag("score_out_of").performScrollTo().performTextReplacement("40")
-    rule.waitForIdle()
+    rule.onNodeWithTag("score_kind_quiz").performScrollTo().performClick()
+    // Nothing is typed: a quiz that counts 20 has 20 marks, and 15 of them is where the wheel stands
+    rule.onNodeWithTag("score_sum").performScrollTo().assertTextEquals("This gives you 15 of 20")
     rule.onNodeWithTag("dialog_save").performClick()
     waitFor("page data") { viewModel.gradeAssessments.value.size == 1 }
     assertEquals(20.0, viewModel.gradeAssessments.value.single().weightPercent, 0.0)

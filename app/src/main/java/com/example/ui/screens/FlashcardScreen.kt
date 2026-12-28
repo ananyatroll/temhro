@@ -1,5 +1,6 @@
 package com.example.ui.screens
 
+import com.example.ui.components.StudyClock
 import com.example.ui.components.bounces
 import com.example.ui.components.WaterList
 import com.example.ui.components.liquidPath
@@ -259,7 +260,10 @@ private fun FlashcardDeck(subject: StudySubject, viewModel: StudyViewModel) {
             return@Column
         }
 
+        LaunchedEffect(position, show, order) { if (show == "all") viewModel.cardShown(subject, position, position == deck.lastIndex) }
+        StudyClock(viewModel, "cards", subject)
         fun rate(knows: Boolean) {
+            viewModel.cardRated(subject, knows)
             Effects.play(view, if (knows) Effect.Right else Effect.Tap)
             if (knows && card.id !in masteredIds) viewModel.markFlashcardMastered(card.id)
             if (!knows && card.id !in hardIds) viewModel.markFlashcardDifficult(card.id)

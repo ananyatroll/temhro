@@ -248,6 +248,7 @@ class MainActivity : ComponentActivity() {
                                             "calendar" -> AcademicCalendarScreen(viewModel = viewModel, onBack = handleToolBack)
                                             "grades" -> GradePlannerScreen(viewModel = viewModel, onBack = handleToolBack)
                                             "calculator" -> MathScreen(viewModel, handleToolBack)
+                                            "history" -> com.example.ui.screens.HistoryScreen(viewModel, handleToolBack)
                                             else -> StudyTimerScreen(viewModel = viewModel, onBack = handleToolBack)
                                         }
                                     }

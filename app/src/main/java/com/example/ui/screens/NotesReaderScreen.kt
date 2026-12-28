@@ -1,5 +1,8 @@
 package com.example.ui.screens
 
+import com.example.ui.components.StudyClock
+import androidx.compose.runtime.snapshotFlow
+import kotlinx.coroutines.flow.first
 import com.example.ui.components.bounces
 import com.example.ui.components.WaterButton
 import androidx.compose.ui.input.pointer.PointerEventType
@@ -160,6 +163,7 @@ fun NotesReader(
             viewModel.recordNoteStudied(note)
         }
     }
+    if (note != null) StudyClock(viewModel, "notes", subject)
 
     Column(Modifier.fillMaxSize().pageEnters().background(paper.background).then(if (paper.id == "sepia") Modifier else Modifier.behindGlass(paper.isDark, 0.5f, isCalm = true)).keepsTaps()) {
         TopBar(
@@ -183,10 +187,18 @@ fun NotesReader(
         } else StepSlider(index to note, { it.first }, Modifier.weight(1f).testTag("note_page").pointerInput(Unit) {
             // A touch on the note means the student reads again. The touch still scrolls the note.
             awaitPointerEventScope { while (true) if (awaitPointerEvent(PointerEventPass.Initial).type == PointerEventType.Press) showSettings = false }
-        }) { (_, note) -> // every note starts at the top
+        }) { (_, note) ->
             val density = LocalDensity.current
+            // Every note starts at the top, only the one where the student stopped opens there
+            val scroll = rememberScrollState()
+            LaunchedEffect(note.id) {
+                val share = viewModel.placeInNote(note)
+                val length = snapshotFlow { scroll.maxValue }.first { it != Int.MAX_VALUE && it > 0 }
+                if (share > 0f && scroll.value == 0) scroll.scrollTo((share * length).toInt())
+                snapshotFlow { scroll.isScrollInProgress }.collect { isMoving -> if (!isMoving) viewModel.noteScrolled(note, scroll.value.toFloat() / scroll.maxValue.coerceAtLeast(1)) }
+            }
             CompositionLocalProvider(LocalDensity provides Density(density.density, density.fontScale * textScale)) {
-                Column(Modifier.fillMaxSize().bounces().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 16.dp)) {
+                Column(Modifier.fillMaxSize().bounces().verticalScroll(scroll).padding(horizontal = 16.dp, vertical = 16.dp)) {
                     if (note.unitLabel.isNotEmpty()) Text(note.unitLabel, style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold), color = paper.muted)
                     Text(
                         note.title,

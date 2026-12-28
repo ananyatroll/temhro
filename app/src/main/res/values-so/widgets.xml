@@ -12,4 +12,6 @@
     <string name="widget_streak_text">Maalmahaaga isku xigta iyo inay maanta badbaado yihiin.</string>
     <string name="widget_tasks">Hawlaha</string>
     <string name="widget_tasks_text">Calaamadee hawlahaaga oo arag maalmaha ka hadhay imtixaanka.</string>
+    <string name="widget_map">Khariidadda barashada</string>
+    <string name="widget_map_text">Sanduuq maalin kasta. Markaad wax badan barato cagaarku wuu sii xoogaystaa.</string>
 </resources>

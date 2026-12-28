@@ -1,5 +1,7 @@
 package com.example.ui.screens
 
+import androidx.compose.runtime.LaunchedEffect
+import com.example.ui.theme.accentText
 import com.example.ui.components.TakingTurns
 import com.example.ui.components.LocalClose
 import com.example.ui.components.PouredMenu
@@ -376,6 +378,8 @@ private fun CoursesDialog(choice: OrderChoice, viewModel: StudyViewModel, t: (St
     val progress by viewModel.userProgress.collectAsState()
     val withLessons by viewModel.subjectIdsWithLessons.collectAsState()
     var search by rememberSaveable { mutableStateOf("") }
+    // The list comes a moment after the page. What has no lessons yet is not sold, also when the student came from that course
+    LaunchedEffect(withLessons) { if (withLessons.isNotEmpty()) choice.picked = choice.picked.filter { it in withLessons } }
     // An older purchase of the whole department has every course already
     val hasAll = progress.paymentStatus == "approved" && viewModel.isPackagePurchased(progress.purchasedPackageId, "department")
     val owned = viewModel.boughtCourses(progress).map { it.id }
@@ -409,6 +413,11 @@ private fun CoursesDialog(choice: OrderChoice, viewModel: StudyViewModel, t: (St
         }
         SearchBar(search, { search = it }, t("search_courses"), t("search_courses_example"), t("btn_clear_search"), "course_search")
         Text(t(if (isFull) "courses_full" else "courses_note").replace("{max}", "${ProductCatalog.MAX_COURSES}"), style = MaterialTheme.typography.bodyMedium, color = mutedText, modifier = Modifier.testTag("courses_note"))
+        val discounts = ProductCatalog.COURSE_DISCOUNT_PERCENT
+        Text(
+            t("courses_cheaper").replace("{few}", "${discounts.keys.min()}").replace("{less}", "${discounts.values.min()}").replace("{many}", "${discounts.keys.max()}").replace("{most}", "${discounts.values.max()}"),
+            style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.SemiBold), color = accentText
+        )
         if (shown.isEmpty()) Text(t(if (search.isBlank()) "course_none_semester" else "course_not_found"), style = MaterialTheme.typography.bodyLarge, color = mutedText, modifier = Modifier.testTag("courses_empty"))
         // What was ticked stays in sight, also when it is from another semester
         val elsewhere = if (search.isBlank()) choice.allCourses.filter { it.course in choice.picked && it !in shown } else emptyList()
@@ -418,13 +427,14 @@ private fun CoursesDialog(choice: OrderChoice, viewModel: StudyViewModel, t: (St
                     val id = course.course!!
                     val isPicked = id in choice.picked
                     val isOwned = hasAll || id in owned
+                    val isReady = withLessons.isEmpty() || id in withLessons
                     CourseCheck(
                         course.shortLabel, "${course.amount} ETB",
                         note = listOfNotNull(
                             if (search.isNotBlank() || course in elsewhere) place(course) else null,
-                            if (isOwned) t("package_yours") else if (id !in withLessons) t("course_soon") else null
+                            if (isOwned) t("package_yours") else if (!isReady) t("course_soon") else null
                         ).joinToString(". ").ifEmpty { null },
-                        isPicked, enabled = !isOwned && (isPicked || !isFull), tag = "pick_$id"
+                        isPicked, enabled = !isOwned && (isPicked || (isReady && !isFull)), tag = "pick_$id"
                     ) { choice.picked = if (isPicked) choice.picked - id else choice.picked + id }
                 }
             }

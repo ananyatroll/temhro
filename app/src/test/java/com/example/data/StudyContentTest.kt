@@ -83,7 +83,7 @@ class StudyContentTest {
         for ((key, name) in ProductCatalog.departmentNames) {
             val ready = departmentCurriculum(name).flatMap { it.second }.flatMap { it.second }.filter { it.id in LessonFiles.setsBySubject(app) }
             assertTrue("$key ${ready.size}", ready.size >= 9)
-            for (course in ready) assertEquals(100, ProductCatalog.courseProduct(key, course.id)?.amount)
+            for (course in ready) assertEquals(150, ProductCatalog.courseProduct(key, course.id)?.amount)
         }
         db.close()
     }

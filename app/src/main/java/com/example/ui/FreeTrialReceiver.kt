@@ -7,6 +7,8 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.CoroutineScope
 import java.time.LocalDate
 import com.example.data.AppDatabase
+import com.example.data.StudentToolsRepository
+import com.example.ui.tools.TimerStore
 import com.example.R
 import android.app.NotificationManager
 import android.app.PendingIntent
@@ -35,8 +37,8 @@ class FreeTrialReceiver : BroadcastReceiver() {
                 return
             }
 
-            com.example.ui.widgets.StudyWidgets.refresh(context) // the timer is over, or a new part of the day begins
             val id = intent.getIntExtra("id", 5000)
+            if (!endTimer(context)) com.example.ui.widgets.StudyWidgets.refresh(context) // a new part of the day begins
             // The words are made now, in the language the student uses today
             val hours = intent.getIntExtra("trial_hours", 0)
             if (hours > 0) {
@@ -65,6 +67,18 @@ class FreeTrialReceiver : BroadcastReceiver() {
         } catch (t: Throwable) {
             android.util.Log.e("FreeTrialReceiver", "Error in onReceive: ${t.message}", t)
         }
+    }
+
+    /** The app may be closed: the time counts now, and the timer goes back to its start in the app and on the widget. */
+    private fun endTimer(context: Context): Boolean {
+        val timer = TimerStore.read(TimerStore.prefs(context))
+        if (!timer.isDone(System.currentTimeMillis())) return false
+        inBackground {
+            StudentToolsRepository(AppDatabase.getDatabase(context).studentToolsDao()).logStudySession(timer.subject, timer.minutes, timer.endsAt!!)
+            TimerStore.reset(context)
+            com.example.ui.widgets.StudyWidgets.refresh(context)
+        }
+        return true
     }
 
     private fun inBackground(work: suspend () -> Unit) {

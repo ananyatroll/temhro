@@ -129,12 +129,16 @@ class PackagePagesTest {
     tap("order_department")
     rule.onNodeWithText("Economics").performClick()
     rule.onNodeWithTag("order_semester_1").assertDoesNotExist()
-    tap("order_year_4")
+    tap("order_year_2")
     rule.onNodeWithTag("order_choose_courses").assertIsNotEnabled()
     tap("order_semester_2")
     rule.onNodeWithTag("order_choose_courses").performClick()
     rule.waitForIdle()
-    val courses = ProductCatalog.courseProducts("economics", 4).filter { it.field == "sem2" }
+    rule.waitFor(10_000) { viewModel.subjectIdsWithLessons.value.isNotEmpty() }
+    rule.waitForIdle()
+    val (courses, empty) = ProductCatalog.courseProducts("economics", 2).filter { it.field == "sem2" }.partition { it.course in viewModel.subjectIdsWithLessons.value }
+    // Without lessons it is not sold
+    for (course in empty) rule.onNodeWithTag("pick_${course.course}").assertIsNotEnabled()
     rule.onNodeWithTag("courses_pay").assertIsNotEnabled()
     courses.take(2).forEach { tap("pick_${it.course}") }
     rule.onNodeWithTag("courses_count", useUnmergedTree = true).assertTextEquals("2 of 7 chosen")
@@ -287,7 +291,7 @@ class PackagePagesTest {
     rule.setContent { MyApplicationTheme { DashboardScreen(viewModel) } }
     rule.waitFor(20_000) { !viewModel.isLibraryLoading.value }
     rule.waitForIdle()
-    rule.onNodeWithTag("up_next_open").assertDoesNotExist()
+    rule.onNodeWithTag("together_open").assertDoesNotExist()
   }
 
   @Test
@@ -537,12 +541,12 @@ class PackagePagesTest {
     val viewModel = bais()
     rule.setContent { MyApplicationTheme { FreeTrialPaywallDialog("university_bais_course_bais_y2_s1_mgmt", viewModel) {} } }
     rule.onNodeWithTag("pick_bais_y2_s1_mgmt").assertIsSelected()
-    rule.onNodeWithTag("package_price", useUnmergedTree = true).assertTextEquals("100 ETB")
+    rule.onNodeWithTag("package_price", useUnmergedTree = true).assertTextEquals("150 ETB")
     rule.onNodeWithTag("courses_pay").performClick()
     rule.waitForIdle()
     val order = viewModel.purchaseRequest.value!!
     assertEquals("university_bais_course_bais_y2_s1_mgmt", order.productId)
-    assertEquals(100, order.amount)
+    assertEquals(150, order.amount)
   }
 
   @Test
@@ -613,24 +617,23 @@ class PackagePagesTest {
   @Test
   fun theNextSemesterIsChosenAndTheDepartmentStays() {
     val viewModel = bais()
-    rule.setContent { MyApplicationTheme { DashboardScreen(viewModel); com.example.ui.tools.ui.ToolMenu(viewModel) } }
+    rule.setContent { MyApplicationTheme { DashboardScreen(viewModel) } }
     rule.waitFor(10_000) { viewModel.userProgress.value.activePackageId == "department" }
-    fun openFromMenu() {
-      viewModel.openToolsSidebar()
+    fun choose(what: String) {
+      rule.onNodeWithTag("home_plus").performClick()
       rule.waitForIdle()
-      rule.onNodeWithTag("tool_semester").performScrollTo().performClick()
-      rule.waitFor(10_000) { rule.onAllNodesWithTag("semester_save").fetchSemanticsNodes().isNotEmpty() }
+      rule.onNodeWithTag(what).performClick()
+      rule.waitForIdle()
     }
-    openFromMenu()
+    choose("plus_semester")
+    rule.waitFor(10_000) { rule.onAllNodesWithTag("semester_save").fetchSemanticsNodes().isNotEmpty() }
     rule.onNodeWithTag("order_semester_2").performClick()
     rule.onNodeWithTag("semester_save").performClick()
     rule.waitForIdle()
     rule.onNodeWithTag("semester_save").assertDoesNotExist()
     assertEquals(listOf("Year 2", 2), listOf(viewModel.academicYear.value, viewModel.academicSemester.value))
     assertTrue(viewModel.academicDepartment.value.endsWith("(BAIS)"))
-    openFromMenu()
-    rule.onNodeWithTag("semester_courses").performClick()
-    rule.waitForIdle()
+    choose("plus_courses")
     assertTrue(viewModel.showFreeTrialPaywall.value)
     assertEquals("department", viewModel.paywallPackageIdForUpgrade.value)
   }
@@ -653,6 +656,8 @@ class PackagePagesTest {
     page.value = "home"
     rule.waitFor(10_000) { rule.onAllNodesWithTag("exit_courses").fetchSemanticsNodes().isNotEmpty() }
     rule.onNodeWithText("Change department").assertDoesNotExist()
+    // Its courses are not called units
+    assertEquals(0, rule.onAllNodes(hasText("Unit", substring = true)).fetchSemanticsNodes().size)
     rule.onNodeWithTag("subject_card_economics").assertDoesNotExist()
     for (id in listOf("exit_exam", "department")) {
       page.value = id
@@ -779,7 +784,7 @@ class PackagePagesTest {
     assertEquals(listOf("bais_y2_s1_mgmt"), bais.filter { !viewModel.isSubjectLocked(it) }.map { it.id })
     assertEquals("department", viewModel.userProgress.value.activePackageId)
     rule.onNodeWithTag("group_mine").assertExists()
-    rule.onNodeWithTag("up_next_open").performClick()
+    rule.onNodeWithTag("together_open").performClick()
     rule.waitForIdle()
     assertEquals("dept_bais", viewModel.activeSubject.value?.id)
     viewModel.showStudyOptionsModal.value = false

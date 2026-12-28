@@ -1,5 +1,11 @@
 package com.example.ui.widgets
 
+import android.graphics.Bitmap
+import android.graphics.Canvas
+import androidx.compose.ui.graphics.toArgb
+import com.example.data.StudyDay
+import com.example.data.StudyLog
+import com.example.ui.components.mapColors
 import android.app.AlarmManager
 import android.app.PendingIntent
 import android.appwidget.AppWidgetManager
@@ -76,6 +82,9 @@ class TodayWidget : DataWidget()
 /** The streak alone, small: is it safe today, or does it end tonight? */
 class StreakWidget : DataWidget()
 
+/** One square for every day: the more was studied, the greener it is. */
+class MapWidget : DataWidget()
+
 /** The student's own tasks. A tap on the circle ticks one off without opening the app. */
 class TasksWidget : DataWidget() {
     override fun onReceive(context: Context, intent: Intent) {
@@ -125,7 +134,7 @@ object StudyWidgets {
     const val TICK = "com.example.widget.TICK"
     const val LEVEL = "com.example.widget.LEVEL"
 
-    private val dayWidgets = listOf(TodayWidget::class.java, StreakWidget::class.java, TasksWidget::class.java)
+    private val dayWidgets = listOf(TodayWidget::class.java, StreakWidget::class.java, TasksWidget::class.java, MapWidget::class.java)
 
     private fun ids(context: Context, widget: Class<*>): IntArray =
         AppWidgetManager.getInstance(context)?.getAppWidgetIds(ComponentName(context, widget)) ?: IntArray(0) // some phones have no widgets
@@ -143,6 +152,10 @@ object StudyWidgets {
         if (runCatching { ids(context, TimerWidget::class.java).isNotEmpty() }.getOrDefault(false)) later { drawTimer(context) }
     }
 
+    fun refreshMap(context: Context) {
+        if (runCatching { ids(context, MapWidget::class.java).isNotEmpty() }.getOrDefault(false)) later { drawDay(context) }
+    }
+
     // Two pictures made at the same time could end with the older one on top
     private val drawing = Mutex()
 
@@ -153,7 +166,7 @@ object StudyWidgets {
         // The water sinks while the time runs. This never wakes the phone: it is done when somebody can look
         val timer = TimerStore.read(TimerStore.prefs(context))
         if (timer.isRunning && ids(context, TimerWidget::class.java).isNotEmpty()) context.getSystemService(AlarmManager::class.java)
-            ?.set(AlarmManager.ELAPSED_REALTIME, SystemClock.elapsedRealtime() + (timer.minutes * 60_000L / 20).coerceAtLeast(60_000L), tell(context, 7013, LEVEL))
+            ?.set(AlarmManager.ELAPSED_REALTIME, SystemClock.elapsedRealtime() + minOf((timer.minutes * 60_000L / 20).coerceAtLeast(60_000L), timer.leftAt(System.currentTimeMillis()) + 500L), tell(context, 7013, LEVEL))
     }
 
     suspend fun drawDay(context: Context) = drawing.withLock {
@@ -161,6 +174,10 @@ object StudyWidgets {
         draw(context, TodayWidget::class.java) { todayViews(context, day, it) }
         draw(context, StreakWidget::class.java) { streakViews(context, day, it) }
         draw(context, TasksWidget::class.java) { taskViews(context, day, it) }
+        if (ids(context, MapWidget::class.java).isNotEmpty()) {
+            val days = StudyLog.withTimer(StudyLog(context).days(), AppDatabase.getDatabase(context).studentToolsDao().getAllStudySessions().first())
+            draw(context, MapWidget::class.java) { mapViews(context, days, it) }
+        }
     }
 
     private fun draw(context: Context, widget: Class<*>, views: (Pair<Int, Int>) -> RemoteViews) =
@@ -227,11 +244,11 @@ object StudyWidgets {
             setViewVisibility(R.id.widget_longer, if (timer.isStarted) View.GONE else View.VISIBLE)
             setContentDescription(R.id.widget_longer, t("minutes_n").replace("{n}", "+5"))
             setOnClickPendingIntent(R.id.widget_longer, tell(context, 7007, LONGER))
-            // The phone counts by itself, so nothing has to wake up for each second
+            // The phone counts by itself, so nothing has to wake up for each second. It leaves out the part of a second that the app rounds up
             setViewVisibility(R.id.widget_clock, if (timer.isRunning) View.VISIBLE else View.GONE)
             setViewVisibility(R.id.widget_clock_still, if (timer.isRunning) View.GONE else View.VISIBLE)
             setChronometerCountDown(R.id.widget_clock, true)
-            setChronometer(R.id.widget_clock, SystemClock.elapsedRealtime() + timer.leftAt(now), null, timer.isRunning)
+            setChronometer(R.id.widget_clock, SystemClock.elapsedRealtime() + timer.leftAt(System.currentTimeMillis()) + 999L, null, timer.isRunning)
             setTextViewText(R.id.widget_clock_still, clockText(timer.leftAt(now)))
             setTextViewText(R.id.widget_button, t(if (timer.isRunning) "timer_pause_btn" else if (timer.isStarted) "timer_resume" else "timer_start"))
             setOnClickPendingIntent(R.id.widget_button, if (timer.isRunning) tell(context, 7002, PAUSE) else tell(context, 7001, START))
@@ -241,6 +258,44 @@ object StudyWidgets {
             setOnClickPendingIntent(R.id.widget_reset, tell(context, 7003, RESET))
             setOnClickPendingIntent(android.R.id.background, open(context, 7004, "tool", "timer"))
         }
+    }
+
+    fun mapViews(context: Context, days: Map<Long, StudyDay>, size: Pair<Int, Int> = 0 to 0): RemoteViews {
+        val t = NotificationHelper.textsFor(context)
+        val today = StudyDays.today()
+        val studied = days.count { (day, what) -> day > today - 365 && what.level > 0 }
+        return RemoteViews(context.packageName, R.layout.widget_map).apply {
+            val isDark = dress(context, size, listOf(R.id.widget_title), listOf(R.id.widget_state), water = 0f)
+            val hasTitle = size.second !in 1..119
+            setViewVisibility(R.id.widget_title, if (hasTitle) View.VISIBLE else View.GONE)
+            setTextViewText(R.id.widget_title, t("map_title"))
+            setViewVisibility(R.id.widget_state, if (hasTitle && size.first !in 1..199) View.VISIBLE else View.GONE)
+            setTextViewText(R.id.widget_state, t("map_days").replace("{n}", "$studied"))
+            setImageViewBitmap(R.id.widget_map, mapPicture(context, days, today, isDark, (if (size.first > 0) size.first else 250) - 28, (if (size.second > 0) size.second else 130) - if (hasTitle) 52 else 28))
+            setContentDescription(R.id.widget_map, t("map_days").replace("{n}", "$studied"))
+            setOnClickPendingIntent(android.R.id.background, open(context, 7014, "tool", "history"))
+        }
+    }
+
+    /** As many weeks as fit, the newest at the right. */
+    private fun mapPicture(context: Context, days: Map<Long, StudyDay>, today: Long, isDark: Boolean, widthDp: Int, heightDp: Int): Bitmap {
+        val density = context.resources.displayMetrics.density
+        val gap = 3f
+        val square = ((heightDp - gap * 6) / 7f).coerceIn(8f, 26f)
+        val weeks = ((widthDp + gap) / (square + gap)).toInt().coerceIn(4, 53)
+        val picture = Bitmap.createBitmap(((weeks * (square + gap) - gap) * density).toInt(), ((7 * (square + gap) - gap) * density).toInt(), Bitmap.Config.ARGB_8888)
+        val canvas = Canvas(picture)
+        canvas.scale(density, density)
+        val colors = mapColors(isDark).map { it.toArgb() }
+        val paint = Paint(Paint.ANTI_ALIAS_FLAG)
+        val first = LocalDate.ofEpochDay(today).with(TemporalAdjusters.previousOrSame(DayOfWeek.MONDAY)).toEpochDay() - (weeks - 1) * 7
+        for (day in first..today) {
+            val x = ((day - first) / 7) * (square + gap)
+            val y = ((day - first) % 7) * (square + gap)
+            paint.color = colors[days[day]?.level ?: 0]
+            canvas.drawRoundRect(x, y, x + square, y + square, square * 0.28f, square * 0.28f, paint)
+        }
+        return picture
     }
 
     private fun isDark(context: Context) = TimerStore.prefs(context).getBoolean("user_is_dark_theme", false)

@@ -1,5 +1,6 @@
 package com.example.ui.screens
 
+import com.example.ui.components.StudyClock
 import com.example.ui.components.closing
 import androidx.activity.compose.BackHandler
 import com.example.ui.components.NoScreenshots
@@ -150,14 +151,17 @@ fun ContentPlayView(viewModel: StudyViewModel) {
                 grades = viewModel.questionGrades.collectAsState().value,
                 grade = viewModel.studyGrade.collectAsState().value,
                 onGrade = viewModel::chooseStudyGrade,
-                units = viewModel.questionUnits.collectAsState().value,
+                units = if (subject.packageId == "exit_exam") emptyList() else viewModel.questionUnits.collectAsState().value, // its courses are chosen on the home page
                 unit = viewModel.questionUnit.collectAsState().value,
                 onUnit = { viewModel.questionUnit.value = it },
                 onDismiss = { viewModel.showModeSelectionModal.value = false },
                 onPracticeSelect = { viewModel.startSubjectMode("practice") },
                 onExamSelect = { viewModel.showModeSelectionModal.value = false; viewModel.showExamStart.value = true },
+                course = viewModel.exitCourse.collectAsState().value,
+                stoppedAt = viewModel.studyPlaces.collectAsState().value[StudyPlace.keyOf(subject.id, "questions")]?.number,
+                onContinue = viewModel::resumePractice,
                 overlay = {
-                    val hasChoices = viewModel.questionGrades.collectAsState().value.isNotEmpty() || viewModel.questionUnits.collectAsState().value.isNotEmpty()
+                    val hasChoices = viewModel.questionGrades.collectAsState().value.isNotEmpty() || (subject.packageId != "exit_exam" && viewModel.questionUnits.collectAsState().value.isNotEmpty())
                     if (viewModel.subjectContent.collectAsState().value != null) PageTour(viewModel, "mode", listOfNotNull("mode_choose".takeIf { hasChoices }, "mode_practice", "mode_exam"))
                 }
             )
@@ -221,6 +225,7 @@ fun ContentPlayView(viewModel: StudyViewModel) {
 
         // 5. Active Quiz Interactive Arena (Practice or Exam mode)
         if (showQuestionsPlay && !isLoading) {
+            if (activeExamMode != "review") StudyClock(viewModel, "questions", subject)
             val currentQuestion = questions.getOrNull(currentQuestionIdx)
             QuestionsArena(
                 subject = subject,
@@ -257,7 +262,9 @@ fun ContentPlayView(viewModel: StudyViewModel) {
                 name = viewModel.studentName.collectAsState().value,
                 currentLang = currentLang,
                 isTimeUp = viewModel.examTimeIsUp.collectAsState().value,
-                onReview = if (activeExamMode == "exam") viewModel::reviewExam else null,
+                open = viewModel.openQuestionsCount.collectAsState().value,
+                answers = questions.map { question -> userAnswers[question.id]?.let { it.equals(question.correctOption, ignoreCase = true) } },
+                onReview = viewModel::reviewExam,
                 onDismiss = {
                     viewModel.showScoreResultModal.value = false
                     viewModel.resetPlayState()

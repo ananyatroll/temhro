@@ -1,5 +1,6 @@
 package com.example.ui.components
 
+import com.example.ui.screens.ScoreTool
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.coroutineScope
 import androidx.compose.ui.graphics.graphicsLayer
@@ -116,20 +117,21 @@ fun Modifier.tourSpot(id: String): Modifier {
 private fun tourSteps(viewModel: StudyViewModel): List<TourStep> {
     val tour = viewModel.tour.collectAsState().value ?: return emptyList()
     val content by viewModel.subjectContent.collectAsState()
+    val packageId = viewModel.userProgress.collectAsState().value.activePackageId
     val hasStreak = viewModel.studyDays.collectAsState().value.streak > 0
-    return remember(tour.subject.id, tour.hasUpNext, content, hasStreak) {
+    return remember(tour.subject.id, content, hasStreak, packageId) {
         val questionsOnly = ProductCatalog.familyOf(tour.subject.packageId) in setOf("exit_exam", "coc", "uat")
         val hasBook = !questionsOnly && OfficialTextbookRegistry.booksFor(tour.subject).isNotEmpty()
         listOfNotNull(
             TourStep("welcome", TourPlace.Home),
-            TourStep("next", TourPlace.Home).takeIf { tour.hasUpNext },
             TourStep("subject", TourPlace.Home),
             TourStep("notes", TourPlace.Course).takeIf { !questionsOnly && content?.notes != 0 },
             TourStep("exams", TourPlace.Course).takeIf { content?.questions != 0 },
             TourStep("cards", TourPlace.Course).takeIf { !questionsOnly && content?.flashcards != 0 },
             TourStep("book", TourPlace.Course).takeIf { hasBook },
-            TourStep("timer", TourPlace.Menu), TourStep("calendar", TourPlace.Menu), TourStep("grades", TourPlace.Menu),
+            TourStep("timer", TourPlace.Menu), TourStep("calendar", TourPlace.Menu), TourStep("grades", TourPlace.Menu).takeIf { ScoreTool.of(packageId) != null },
             TourStep("calculator", TourPlace.Menu), TourStep("documents", TourPlace.Menu), TourStep("scanner", TourPlace.Menu), TourStep("saved", TourPlace.Menu), TourStep("profile", TourPlace.Menu),
+            TourStep("add", TourPlace.Home).takeIf { packageId == "department" },
             TourStep("streak", TourPlace.Home).takeIf { hasStreak }, TourStep("theme", TourPlace.Home), TourStep("language", TourPlace.Home), TourStep("menu", TourPlace.Home)
         )
     }

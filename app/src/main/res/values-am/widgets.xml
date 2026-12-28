@@ -12,4 +12,6 @@
     <string name="widget_streak_text">ተከታታይ ቀናትዎ እና ዛሬ መጠበቃቸው።</string>
     <string name="widget_tasks">ተግባራት</string>
     <string name="widget_tasks_text">ተግባራትዎን ምልክት ያድርጉ፣ እስከ ፈተናዎ የቀሩትን ቀናት ይመልከቱ።</string>
+    <string name="widget_map">የጥናት ካርታ</string>
+    <string name="widget_map_text">ለእያንዳንዱ ቀን አንድ ሳጥን። ብዙ ባጠኑ ቁጥር አረንጓዴው ይደምቃል።</string>
 </resources>
