@@ -79,13 +79,8 @@ class ExampleRobolectricTest {
     assertFalse(viewModel.isSubjectLocked(uatOpen2))
     assertTrue(viewModel.isSubjectLocked(uatLocked))
 
-    // Department: Data Structures & Financial Accounting open, others locked
-    val deptOpen1 = StudySubject("dept_data_structures", "Data Structures", "data", "department")
-    val deptOpen2 = StudySubject("dept_fin_acc_1", "Financial Accounting I", "accounting", "department")
-    val deptLocked = StudySubject("dept_database_systems", "Database Systems", "database", "department")
-    assertFalse(viewModel.isSubjectLocked(deptOpen1))
-    assertFalse(viewModel.isSubjectLocked(deptOpen2))
-    assertTrue(viewModel.isSubjectLocked(deptLocked))
+    // Department courses are paid one by one, so none is open
+    for (id in listOf("dept_core_1", "bais_y2_s1_mgmt", "dept_economics")) assertTrue(id, viewModel.isSubjectLocked(StudySubject(id, id, "data", "department")))
 
     // Exit Exam: CS & Mgmt open, others locked
     val exitOpen1 = StudySubject("exit_cs", "Computer Science", "cs", "exit_exam")

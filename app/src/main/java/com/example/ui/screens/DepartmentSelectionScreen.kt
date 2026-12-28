@@ -8,10 +8,16 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.SearchOff
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import com.example.data.ProductCatalog
 import com.example.ui.StudyViewModel
 import com.example.ui.TranslationManager
 import com.example.ui.components.*
@@ -40,7 +46,11 @@ fun DepartmentSelectionScreen(viewModel: StudyViewModel) {
     val lang by viewModel.currentLanguage.collectAsState()
     val progress by viewModel.userProgress.collectAsState()
     fun t(key: String) = TranslationManager.get(key, lang)
-    fun goBack() = viewModel.resetEnrollment()
+    val isChanging by viewModel.isChoosingDepartment.collectAsState()
+    fun goBack() = if (isChanging) viewModel.isChoosingDepartment.value = false else viewModel.resetEnrollment()
+    // The exit exam is for the whole department, so only its courses need a year and a semester
+    val asksSemester = progress.activePackageId != "exit_exam"
+    var chosen by rememberSaveable { mutableStateOf("") }
     BackHandler { goBack() }
 
     val shown = faculties.map { (faculty, departments) -> faculty to departments.filter { matchesSearch(it, search) } }.filter { it.second.isNotEmpty() }
@@ -54,11 +64,26 @@ fun DepartmentSelectionScreen(viewModel: StudyViewModel) {
                 item(key = faculty) { SectionHeading(t(faculty), Modifier.animateItem().padding(start = 16.dp, end = 16.dp, top = 24.dp, bottom = 4.dp)) }
                 items(departments, key = { it }) { department ->
                     ListRow(
-                        department, null, "department_$department", { viewModel.saveDepartmentSetup(department, year.ifBlank { "Year 2" }) }, Modifier.animateItem(),
+                        department, null, "department_$department", { if (asksSemester) chosen = department else viewModel.saveDepartmentSetup(department, year) }, Modifier.animateItem(),
                         start = { CourseIcon(department, size = 48.dp) }
                     )
                 }
             }
         }
+    }
+    if (chosen.isNotEmpty()) SemesterDialog(chosen, viewModel, ::t) { chosen = "" }
+}
+
+@Composable
+private fun SemesterDialog(department: String, viewModel: StudyViewModel, t: (String) -> String, onDismiss: () -> Unit) {
+    val saved = viewModel.academicYear.value
+    var year by rememberSaveable { mutableIntStateOf(if (saved.any(Char::isDigit)) ProductCatalog.yearNumberFor(saved).coerceIn(2, 5) else 0) }
+    var semester by rememberSaveable { mutableIntStateOf(if (year == 0) 0 else viewModel.academicSemester.value) }
+    PopupCard(onDismiss, actions = {
+        PrimaryButton(t("btn_continue"), null, "semester_save", Modifier.fillMaxWidth(), enabled = year > 0 && semester > 0, isMain = true) { viewModel.saveDepartmentSetup(department, "Year $year", semester) }
+        QuietButton(t("btn_back"), "semester_back", Modifier.fillMaxWidth(), onClick = closing(onDismiss))
+    }) {
+        Text(department, style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold), modifier = Modifier.semantics { heading() })
+        YearAndSemester(year, semester, t) { newYear, newSemester -> year = newYear; semester = newSemester }
     }
 }

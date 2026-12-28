@@ -68,8 +68,8 @@ class MainActivity : ComponentActivity() {
 
             LifecycleResumeEffect(Unit) {
                 viewModel.countToday()
-                com.example.update.Updates.look(this@MainActivity)
-                onPauseOrDispose { }
+                com.example.update.Updates.opened(this@MainActivity)
+                onPauseOrDispose { com.example.update.Updates.left() }
             }
             LaunchedEffect(Unit) {
                 noticeSubject.filterNotNull().collect { noticeSubject.value = null; viewModel.openSubject(it) }
@@ -99,6 +99,7 @@ class MainActivity : ComponentActivity() {
                 val isSplashChecking by viewModel.isSplashChecking.collectAsState()
 
                 val academicDepartment by viewModel.academicDepartment.collectAsState()
+                val isChoosingDepartment by viewModel.isChoosingDepartment.collectAsState()
 
                 // Student Tools & Assessment States
                 val isToolsSidebarOpen by viewModel.isToolsSidebarOpen.collectAsState()
@@ -134,7 +135,7 @@ class MainActivity : ComponentActivity() {
                 // Student tools button is strictly locked to the courses selector view only
                 val isUserEnrolledInCourses = onboardingCompleted &&
                         progress.activePackageId != null &&
-                        !(progress.activePackageId == "department" && academicDepartment.isBlank())
+                        !(progress.activePackageId == "department" && academicDepartment.isBlank()) && !isChoosingDepartment
 
                 val isCourseSelectorScreen = isUserEnrolledInCourses &&
                         currentTab == "home" &&
@@ -203,7 +204,7 @@ class MainActivity : ComponentActivity() {
                                         // Step 2: Choose Your Tool Page
                                         ChooseToolScreen(viewModel = viewModel)
                                     } else {
-                                        if ((progress.activePackageId == "department" || progress.activePackageId == "exit_exam") && academicDepartment.isBlank()) {
+                                        if ((progress.activePackageId == "department" || progress.activePackageId == "exit_exam") && (academicDepartment.isBlank() || isChoosingDepartment)) {
                                             // Dedicated Department Selection Screen
                                             DepartmentSelectionScreen(viewModel = viewModel)
                                         } else {
@@ -273,7 +274,8 @@ class MainActivity : ComponentActivity() {
                             }
 
                             // The greeting of a new day waits for the home page. Who asks for the page gets it at once
-                            if (isCourseSelectorScreen || viewModel.isStreakAsked.collectAsState().value) StreakScreen(viewModel)
+                            val isChecking by com.example.update.Updates.isChecking.collectAsState()
+                            if ((isCourseSelectorScreen && !isChecking) || viewModel.isStreakAsked.collectAsState().value) StreakScreen(viewModel)
                             TourGuide(viewModel)
                             // The tour goes first, but it may never come: some packages have nothing to show in it
                             val wantsTour by viewModel.wantsTour.collectAsState()
@@ -284,12 +286,16 @@ class MainActivity : ComponentActivity() {
                                 tourHadItsTurn = true
                             }
                             val streakPage by viewModel.streakPage.collectAsState()
-                            val isStreakShown = streakPage != null && (isCourseSelectorScreen || viewModel.isStreakAsked.collectAsState().value)
+                            val isStreakShown = streakPage != null && ((isCourseSelectorScreen && !isChecking) || viewModel.isStreakAsked.collectAsState().value)
                             // Never in the middle of studying, an exam, a payment or a greeting
                             val isFree = onboardingCompleted && !isStudyingOrTakingExam && !isPaymentOrVerification && !isToolsSidebarOpen && activationState == null &&
                                     viewModel.tour.collectAsState().value == null && (!wantsTour || tourHadItsTurn) && !isStreakShown
                             val isTapped by com.example.update.Updates.isTapped.collectAsState()
-                            if (com.example.update.Updates.isAsking.collectAsState().value && (isFree || (isTapped && examMode != "exam"))) com.example.ui.screens.UpdateDialog(currentLang)
+                            if (isChecking) {
+                                if (examMode == "exam" || isPaymentOrVerification) LaunchedEffect(Unit) { com.example.update.Updates.isChecking.value = false }
+                                else com.example.ui.screens.CheckingDialog(currentLang)
+                            }
+                            if (!isChecking && com.example.update.Updates.isAsking.collectAsState().value && (isFree || (isTapped && examMode != "exam"))) com.example.ui.screens.UpdateDialog(currentLang)
                             if (showCelebration) CompletionParticleEffect()
                             ConfirmBar(viewModel.confirmation.collectAsState().value, currentLang, { viewModel.confirmation.value = null }, Modifier.align(androidx.compose.ui.Alignment.TopCenter))
                             SuccessMessage(successMessage, currentLang, onShown = { viewModel.successMessage.value = null })

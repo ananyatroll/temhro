@@ -143,6 +143,9 @@ object TinatApiClient {
         }
     }
 
+    /** Only the clear answer of our own server counts; a page of the host or no internet does not. */
+    fun isUnknownProduct(statusCode: Int, errorBodyString: String?): Boolean = statusCode == 400 && parseErrorCode(errorBodyString) == "INVALID_PRODUCT_ID"
+
     /** The host in front of the server sends its own error pages, which carry none of our codes. */
     fun isAnswerFromOurServer(errorBodyString: String?): Boolean =
         parseErrorCode(errorBodyString) in setOf("UNAUTHORIZED", "TOKEN_EXPIRED", "TOKEN_REVOKED", "ENTITLEMENT_NOT_FOUND")

@@ -24,6 +24,8 @@ data class Product(
     val field: String? = null,
     /** The one course this product opens, e.g. "bais_y2_s1_mgmt"; null for everything bigger. */
     val course: String? = null,
+    /** The courses of an order of several at once; empty for everything else. */
+    val courses: List<String> = emptyList(),
     /** Price in ETB. Null = price not configured; UI must not show a buy button. */
     val amount: Int? = null,
     val currency: String = "ETB",
@@ -41,6 +43,21 @@ object ProductCatalog {
     const val PRICE_SEMESTER_ETB = 300
     const val PRICE_FULL_YEAR_ETB = 500
     const val PRICE_COURSE_ETB = 100
+
+    /** The most courses in one order. */
+    const val MAX_COURSES = 7
+
+    /**
+     * How many percent an order gets cheaper, by the number of courses in it, e.g. 3 to 10. A number that is missing takes the one before it.
+     * Empty until the prices are decided. The bot asks for the money, so its COURSE_DISCOUNT_PERCENT must say the same.
+     */
+    val COURSE_DISCOUNT_PERCENT: Map<Int, Int> = emptyMap()
+
+    /** What [count] courses cost together, in whole birr. */
+    fun coursesPrice(count: Int, each: Int = PRICE_COURSE_ETB, discounts: Map<Int, Int> = COURSE_DISCOUNT_PERCENT): Int {
+        val percent = discounts.filterKeys { it <= count }.maxByOrNull { it.key }?.value ?: 0
+        return count * each * (100 - percent) / 100
+    }
     const val FULL_YEAR_SAVINGS_ETB = (2 * PRICE_SEMESTER_ETB) - PRICE_FULL_YEAR_ETB // 100
 
     // ---------------------------------------------------------------------
@@ -140,6 +157,42 @@ object ProductCatalog {
 
     fun courseOf(productId: String): StudySubject? = coursesByProduct[productId]?.second
 
+    // Several courses in one order: university_<department>_set_<three signs for each course>.
+    // The signs come from the course id, so the order still fits in a Telegram link and a new course changes no old order. The bot makes the same ones.
+    private const val SET_MARK = "_set_"
+
+    internal fun courseSign(courseId: String): String {
+        val number = java.util.zip.CRC32().apply { update(courseId.toByteArray()) }.value % (36 * 36 * 36)
+        return number.toString(36).padStart(3, '0')
+    }
+
+    /** One order for these courses of one department. Null for none, for too many, and for a course the department does not have. */
+    fun coursesProduct(departmentKey: String, courseIds: Collection<String>): Product? {
+        val courses = courseIds.distinct().map { courseProduct(departmentKey, it) ?: return null }.sortedBy { courseSign(it.course!!) }
+        if (courses.size !in 1..MAX_COURSES) return null
+        val first = courses.minWith(compareBy({ it.academicYear }, { it.field }))
+        if (courses.size == 1) return first
+        return Product(
+            "university_$departmentKey$SET_MARK" + courses.joinToString("") { courseSign(it.course!!) }, "university", department = departmentKey, academicYear = first.academicYear,
+            plan = "courses", field = first.field, courses = courses.map { it.course!! }, amount = coursesPrice(courses.size), shortLabel = departmentNames.getValue(departmentKey),
+            grants = courses.map { it.id }
+        )
+    }
+
+    private fun courseSet(productId: String): Product? {
+        if (SET_MARK !in productId || !productId.startsWith("university_")) return null
+        val key = productId.removePrefix("university_").substringBefore(SET_MARK)
+        val signs = productId.substringAfter(SET_MARK).chunked(3)
+        val bySign = coursesByProduct.values.map { it.first }.filter { it.department == key }.associateBy { courseSign(it.course!!) }
+        return coursesProduct(key, signs.map { bySign[it]?.course ?: return null })?.takeIf { it.id == productId }
+    }
+
+    /** The courses that owning [productId] opens one by one; empty for a semester or another package. */
+    fun coursesOf(productId: String): List<StudySubject> = courseOf(productId)?.let(::listOf) ?: courseSet(productId)?.grants.orEmpty().mapNotNull(::courseOf)
+
+    /** The department whose shared lessons come with a bought course. */
+    fun departmentOfCourses(productId: String): String? = (coursesByProduct[productId]?.first ?: courseSet(productId))?.department?.let(departmentNames::get)
+
     // ---------------------------------------------------------------------
     // COC products — price is 300 ETB across all 15 fields
     // ---------------------------------------------------------------------
@@ -166,12 +219,19 @@ object ProductCatalog {
         Product("exit_exam", "exit_exam", plan = "full_package", amount = 300, shortLabel = "Exit Exam Prep")
     )
 
+    /** Works like EUEE prep, one package for each stream. No price and no lessons yet, so it cannot be bought. */
+    private val remedialProducts = listOf(
+        Product("remedial_natural", "remedial", stream = "natural_science", plan = "full_package", shortLabel = "Remedial"),
+        Product("remedial_social", "remedial", stream = "social_science", plan = "full_package", shortLabel = "Remedial")
+    )
+
     /** The kind of package an app package id or a product id belongs to. */
     fun familyOf(id: String): String = when {
         id.startsWith("freshman") -> "freshman"
         id.startsWith("university") || id.startsWith("department") -> "university"
         id.startsWith("exit") -> "exit_exam"
         id.startsWith("coc") -> "coc"
+        id.startsWith("remedial") -> "remedial"
         "uat" in id -> "uat"
         else -> "euee"
     }
@@ -191,25 +251,25 @@ object ProductCatalog {
     }
 
     private val all: List<Product> =
-        examProducts + freshmanNaturalProducts + freshmanSocialProducts + allUniversityProducts + coursesByProduct.values.map { it.first } + cocProducts + uatProducts
+        examProducts + remedialProducts + freshmanNaturalProducts + freshmanSocialProducts + allUniversityProducts + coursesByProduct.values.map { it.first } + cocProducts + uatProducts
 
     private val byId: Map<String, Product> = all.associateBy { it.id }
 
-    fun get(id: String): Product? = byId[id]
+    fun get(id: String): Product? = byId[id] ?: courseSet(id)
 
-    fun isKnown(productId: String): Boolean = byId.containsKey(productId)
+    fun isKnown(productId: String): Boolean = get(productId) != null
 
     /**
      * Resolve a (possibly bundle) product id into the concrete entitlement ids it grants.
      * Unknown ids resolve to themselves so the backend can introduce new atomic products.
      */
     fun expandEntitlements(productId: String): List<String> =
-        byId[productId]?.entitlementIds() ?: listOf(productId)
+        get(productId)?.entitlementIds() ?: listOf(productId)
 
     /** True if [grantedId] (what the user owns) satisfies [requiredId] (what content needs). */
     fun grants(grantedId: String, requiredId: String): Boolean {
         if (grantedId == requiredId) return true
-        return byId[grantedId]?.entitlementIds()?.contains(requiredId) == true
+        return get(grantedId)?.entitlementIds()?.contains(requiredId) == true
     }
 
     /**
@@ -241,7 +301,8 @@ object ProductCatalog {
         productId.startsWith("uat_aastu_astu") -> setOf("uat_aastu_astu")
         productId.startsWith("uat") -> setOf("aau_uat", "uat_aastu_astu")
         productId.startsWith("exit") -> setOf("exit_exam")
-        COURSE_MARK in productId -> emptySet() // opens that one course, not the department
+        COURSE_MARK in productId || SET_MARK in productId -> emptySet() // opens those courses, not the department
+        productId.startsWith("remedial") -> setOf("remedial_natural", "remedial_social")
         productId.startsWith("university") || productId.startsWith("department") -> setOf("department")
         productId == "freshman" -> setOf("freshman_natural", "freshman_social")
         else -> setOf(productId)
@@ -251,7 +312,8 @@ object ProductCatalog {
     fun homePackageFor(productId: String): String = when {
         productId == "euee" -> productId // the student's saved stream decides
         productId == "euee_social" -> productId
-        COURSE_MARK in productId -> "department"
+        COURSE_MARK in productId || SET_MARK in productId -> "department"
+        productId == "remedial" || productId == "remedial_social" -> productId
         productId.startsWith("freshman_natural") -> "freshman_natural"
         productId.startsWith("freshman_social") -> "freshman_social"
         else -> packagesUnlockedBy(productId).let { if (it == ALL_UAT) "uat_all" else it.first() }

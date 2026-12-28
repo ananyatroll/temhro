@@ -453,6 +453,15 @@ class StudyViewModel(application: Application) : AndroidViewModel(application) {
         }
     }
 
+    val academicYear = MutableStateFlow(sharedPrefs.getString("academic_year", "") ?: "")
+    val academicDepartment = MutableStateFlow(sharedPrefs.getString("academic_department", "") ?: "")
+
+    /** 1 or 2; 0 for who has not been asked yet. */
+    val academicSemester = MutableStateFlow(sharedPrefs.getInt("academic_semester", 0))
+
+    /** The student wants another department, year or semester; the page with the departments is open over the home page. */
+    val isChoosingDepartment = MutableStateFlow(false)
+
     // UI state flows
     val userProgress: StateFlow<UserProgress> = repository.userProgress
         .map { saved ->
@@ -464,8 +473,11 @@ class StudyViewModel(application: Application) : AndroidViewModel(application) {
 
     val subjects: StateFlow<List<StudySubject>> = combine(
         repository.subjects,
-        userProgress
-    ) { list, progress ->
+        userProgress,
+        academicDepartment
+    ) { list, progress, department ->
+        // Nobody studies or takes the exam of another department
+        fun ofDepartment(packageId: String, name: String) = list.filter { it.packageId == packageId }.let { all -> all.filter { it.name == name }.ifEmpty { all } }
         val pkg = progress.activePackageId ?: "euee_natural"
         val filtered = when {
             pkg == "euee_social" -> list.filter { it.packageId == "euee_social" }
@@ -484,8 +496,8 @@ class StudyViewModel(application: Application) : AndroidViewModel(application) {
             pkg == "uat_aastu_astu" -> list.filter { it.packageId == "uat_aastu_astu" }
             pkg == "uat_all" || pkg == "uat_bundle" -> list.filter { it.packageId == "aau_uat" || it.packageId == "uat_aastu_astu" }
             pkg.startsWith("uat") -> list.filter { it.packageId == "aau_uat" || it.packageId == "uat_aastu_astu" }
-            pkg == "department" || pkg.startsWith("dept") -> list.filter { it.packageId == "department" }
-            pkg == "exit_exam" || pkg.startsWith("exit") -> list.filter { it.packageId == "exit_exam" }
+            pkg == "department" || pkg.startsWith("dept") -> ofDepartment("department", department)
+            pkg == "exit_exam" || pkg.startsWith("exit") -> ofDepartment("exit_exam", exitExamOf(department))
             pkg == "grade12" || pkg == "grade11" || pkg == "grade10" || pkg == "grade9" -> {
                 val preferredStream = sharedPrefs.getString("user_euee_stream", "natural") ?: "natural"
                 if (preferredStream == "social") {
@@ -817,8 +829,11 @@ class StudyViewModel(application: Application) : AndroidViewModel(application) {
         viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList()
     )
 
-    /** Makes the order for exactly this product and opens its payment page. */
-    fun placeOrder(product: Product) {
+    /** The bot does not know this order, so nobody could check the money for it. */
+    val isOrderRefused = MutableStateFlow(false)
+
+    /** Makes the order for exactly this product and opens its payment page. [department]: whose exit exam it is for. */
+    fun placeOrder(product: Product, department: String? = null) {
         val amount = product.amount ?: return
         when (product.plan) {
             "sem1", "sem2" -> setSemesterFilter(product.plan)
@@ -830,7 +845,7 @@ class StudyViewModel(application: Application) : AndroidViewModel(application) {
             category = product.category,
             stream = product.stream,
             academicYear = product.academicYear,
-            department = product.department,
+            department = product.department ?: department?.ifEmpty { null },
             plan = product.plan,
             amount = amount,
             currency = product.currency,
@@ -838,6 +853,7 @@ class StudyViewModel(application: Application) : AndroidViewModel(application) {
         )
         // Set right away, so the page can never show the price of an earlier order
         purchaseRequest.value = order
+        isOrderRefused.value = false
         activationErrorMessage.value = null
         showFreeTrialPaywall.value = false
         enrollmentConfirmationPackage.value = null
@@ -857,6 +873,10 @@ class StudyViewModel(application: Application) : AndroidViewModel(application) {
             repository.savePurchaseRequest(order)
             try {
                 val response = TinatApiClient.apiService.getPrice(order.productId)
+                if (TinatApiClient.isUnknownProduct(response.code(), response.errorBody()?.string())) {
+                    if (purchaseRequest.value == order) isOrderRefused.value = true
+                    return@launch
+                }
                 val serverPrice = response.body()?.takeIf { response.isSuccessful && it.success }?.amount ?: return@launch
                 if (serverPrice != order.amount && purchaseRequest.compareAndSet(order, order.copy(amount = serverPrice))) {
                     repository.savePurchaseRequest(order.copy(amount = serverPrice))
@@ -875,8 +895,8 @@ class StudyViewModel(application: Application) : AndroidViewModel(application) {
             notes.mapTo(HashSet(repository.subjectsWithLessonFiles)) { it.subjectId }.apply { questions.mapTo(this) { it.subjectId } }
         }.flowOn(Dispatchers.Default).stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptySet())
 
-    /** The subjects [product] opens, leaving out those that have no notes or questions yet. */
-    fun subjectsWithLessons(product: Product): kotlinx.coroutines.flow.Flow<List<String>> =
+    /** The subjects [product] opens, leaving out those that have no notes or questions yet. [department]: whose exit exam it is for. */
+    fun subjectsWithLessons(product: Product, department: String? = null): kotlinx.coroutines.flow.Flow<List<String>> =
         combine(repository.subjects, subjectIdsWithLessons) { subjects, filled ->
             // EUEE opens both streams, but the student ordered one of them
             val packages = if (product.category == "euee") setOf(product.id)
@@ -884,8 +904,9 @@ class StudyViewModel(application: Application) : AndroidViewModel(application) {
             subjects.filter { subject ->
                 val opened = when (product.category) {
                     "freshman" -> ProductCatalog.requiredProductForSubject(subject.id, subject.packageId) in product.entitlementIds()
-                    // The lessons are for the department as a whole, not for a single course
-                    "university" -> product.course == null && subject.id.startsWith("dept_") && subject.name == ProductCatalog.departmentNames[product.department]
+                    // The lessons are for the department as a whole, and come with every course
+                    "university" -> subject.id.startsWith("dept_") && subject.name == ProductCatalog.departmentNames[product.department]
+                    "exit_exam" -> subject.packageId in packages && (department == null || subject.name == exitExamOf(department))
                     else -> subject.packageId in packages
                 }
                 opened && subject.id in filled
@@ -1103,7 +1124,12 @@ class StudyViewModel(application: Application) : AndroidViewModel(application) {
 
     /** The department courses the student bought one by one. */
     fun boughtCourses(progress: UserProgress): List<StudySubject> =
-        if (progress.paymentStatus != "approved") emptyList() else progress.purchasedPackageId.split(",").mapNotNull { ProductCatalog.courseOf(it.trim()) }
+        if (progress.paymentStatus != "approved") emptyList() else progress.purchasedPackageId.split(",").flatMap { ProductCatalog.coursesOf(it.trim()) }.distinctBy { it.id }
+
+    /** The shared lessons of a department come with any of its courses, because most courses have no lessons of their own yet. */
+    private fun comesWithACourse(progress: UserProgress, subject: StudySubject): Boolean =
+        subject.packageId == "department" && progress.paymentStatus == "approved" &&
+            progress.purchasedPackageId.split(",").any { ProductCatalog.departmentOfCourses(it.trim()) == subject.name }
 
     /** True when anything of this kind was bought: one semester, one stream or one course is enough to open its page. */
     fun ownsPackage(progress: UserProgress, packageId: String): Boolean =
@@ -1141,7 +1167,7 @@ class StudyViewModel(application: Application) : AndroidViewModel(application) {
             ""
         }
 
-        if (boughtCourses(progress).any { it.id == subject.id }) return false
+        if (boughtCourses(progress).any { it.id == subject.id } || comesWithACourse(progress, subject)) return false
 
         val isPurchased = isPackagePurchased(effectivePurchased, subject.packageId)
 
@@ -1182,10 +1208,8 @@ class StudyViewModel(application: Application) : AndroidViewModel(application) {
             "uat_all", "uat_bundle" -> {
                 !(id == "uat_verbal" || id == "uat_tech_maths")
             }
-            "department" -> {
-                // Exactly 1 course unlocked for free trial in University Department
-                !(id == "dept_data_structures" || id == "dept_fin_acc_1" || id == "dept_micro_1" || id == "dept_circuit_1" || id == "dept_engineering_mechanics" || id == "dept_constitutional_law" || id == "dept_core_1")
-            }
+            // Department courses are paid one by one, so none of them is in the free trial
+            "department" -> true
             "exit_exam" -> {
                 !(id == "exit_cs" || id == "exit_management")
             }
@@ -1651,8 +1675,10 @@ class StudyViewModel(application: Application) : AndroidViewModel(application) {
         repository.approvePayment(packageId = normalizedPkg)
         repository.grantEntitlement(productId = normalizedPkg)
         ProductCatalog.get(normalizedPkg)?.takeIf { it.category == "university" }?.let {
-            saveDepartmentSetup(ProductCatalog.departmentNames[it.department].orEmpty(), "Year ${it.academicYear}")
+            val semester = when (it.field ?: it.plan) { "sem1" -> 1; "sem2" -> 2; else -> null }
+            saveDepartmentSetup(ProductCatalog.departmentNames[it.department].orEmpty(), "Year ${it.academicYear}", semester)
         }
+        if (ProductCatalog.familyOf(normalizedPkg) == "exit_exam") purchaseRequest.value?.takeIf { it.category == "exit_exam" }?.department?.let { saveDepartmentSetup(it, academicYear.value) }
 
         isOnboardingCompleted.value = true
         showPaymentVerificationScreen.value = false
@@ -1670,15 +1696,16 @@ class StudyViewModel(application: Application) : AndroidViewModel(application) {
     val studentGoal = MutableStateFlow(sharedPrefs.getString("student_goal", "") ?: "")
     val isOnboardingCompleted = MutableStateFlow(sharedPrefs.getBoolean("is_student_onboarded", false))
 
-    val academicYear = MutableStateFlow(sharedPrefs.getString("academic_year", "") ?: "")
-    val academicDepartment = MutableStateFlow(sharedPrefs.getString("academic_department", "") ?: "")
-
-    fun saveDepartmentSetup(dept: String, year: String) {
+    /** [semester] is 1 or 2; null leaves it as it is. */
+    fun saveDepartmentSetup(dept: String, year: String, semester: Int? = null) {
         academicDepartment.value = dept
         academicYear.value = year
+        if (semester != null) academicSemester.value = semester
+        isChoosingDepartment.value = false
         sharedPrefs.edit()
             .putString("academic_department", dept)
             .putString("academic_year", year)
+            .putInt("academic_semester", academicSemester.value)
             .apply()
     }
 
@@ -1750,3 +1777,6 @@ class StudyViewModel(application: Application) : AndroidViewModel(application) {
         }
     }
 }
+
+/** "Economics Exit Exam" for "Economics", and for a name with its short form behind it. */
+fun exitExamOf(department: String): String = department.substringBefore(" (") + " Exit Exam"

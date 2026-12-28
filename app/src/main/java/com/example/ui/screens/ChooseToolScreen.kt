@@ -39,10 +39,10 @@ fun recommendedPackageFor(classLevel: String): String? = when {
     else -> null
 }
 
-private val packageTexts = mapOf("euee" to "offer_euee", "aau_uat" to "pkg_uat_desc", "freshman" to "offer_freshman", "department" to "offer_university", "exit_exam" to "offer_exit_exam")
+private val packageTexts = mapOf("euee" to "offer_euee", "aau_uat" to "pkg_uat_desc", "freshman" to "offer_freshman", "department" to "offer_university", "exit_exam" to "offer_exit_exam", "remedial" to "offer_remedial")
 
 // In the order students need them
-private val packages = listOf("euee" to "euee", "aau_uat" to "uat", "freshman" to "freshman", "department" to "dept", "exit_exam" to "exit")
+private val packages = listOf("euee" to "euee", "aau_uat" to "uat", "remedial" to "remedial", "freshman" to "freshman", "department" to "dept", "exit_exam" to "exit")
 
 @Composable
 fun ChooseToolScreen(viewModel: StudyViewModel) {
@@ -94,7 +94,7 @@ fun ChooseToolScreen(viewModel: StudyViewModel) {
         items(packages.sortedBy { (id, _) -> when { id == first -> 0; isBought(id) -> 1; else -> 2 } }, key = { it.first }) { (id, key) ->
             PackageCard(
                 title = t("pkg_${key}_title"), text = t(packageTexts.getValue(id)), icon = packageLook(id).icon,
-                badge = when { isBought(id) -> t("package_yours"); id == now -> personal(t("package_for_you"), name); else -> null },
+                badge = when { isBought(id) -> t("package_yours"); id == now -> personal(t("package_for_you"), name); id == "remedial" -> t("status_coming_soon"); else -> null },
                 action = if (id == first) t(if (isBought(id)) "btn_open" else "package_start") else null,
                 tag = "enroll_button_$id"
             ) { open(id) }

@@ -7,8 +7,11 @@ import com.example.ui.components.closing
 import com.example.ui.components.WaterButton
 import androidx.compose.runtime.saveable.listSaver
 import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.foundation.ExperimentalFoundationApi
 import com.example.ui.components.ChoiceButton
+import com.example.ui.components.ChoiceLooks
+import com.example.ui.components.Reveal
+import com.example.ui.components.SearchBar
+import com.example.ui.components.SwapIcon
 import com.example.ui.components.OneLineText
 import com.example.ui.components.QuietButton
 import com.example.ui.theme.tabular
@@ -26,6 +29,9 @@ import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.AccountBalance
 import androidx.compose.material.icons.filled.ArrowDropDown
+import androidx.compose.material.icons.filled.AutoStories
+import androidx.compose.material.icons.filled.CheckBox
+import androidx.compose.material.icons.filled.CheckBoxOutlineBlank
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.MedicalServices
 import androidx.compose.material.icons.filled.MenuBook
@@ -34,12 +40,10 @@ import androidx.compose.material.icons.filled.School
 import androidx.compose.material.icons.filled.WorkspacePremium
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.foundation.relocation.BringIntoViewRequester
-import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -51,6 +55,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
@@ -79,6 +84,7 @@ fun packageLook(packageId: String): PackageLook = PackageLook(
         "university" -> Icons.Default.MenuBook
         "exit_exam" -> Icons.Default.WorkspacePremium
         "coc" -> Icons.Default.MedicalServices
+        "remedial" -> Icons.Default.AutoStories
         else -> Icons.Default.School
     }
 )
@@ -94,13 +100,16 @@ fun orderTitle(product: Product, t: (String) -> String): String = when (product.
     "euee" -> t("pkg_euee_title")
     "university" -> if (product.course != null) product.shortLabel else ProductCatalog.departmentNames[product.department] ?: t("pkg_dept_title")
     "exit_exam" -> t("pkg_exit_title")
+    "remedial" -> t("pkg_remedial_title")
     else -> uatLabel(product, t)
 }
 
 /** The rest of the choice, e.g. "Year 3, Semester 1". Empty when there was nothing to choose. */
 fun orderDetails(product: Product, t: (String) -> String): String = listOfNotNull(
     if (product.course != null) ProductCatalog.departmentNames[product.department]?.departmentShortName else null,
-    product.academicYear?.takeIf { product.category == "university" }?.let { t("year_n").replace("{n}", "$it") },
+    if (product.courses.isNotEmpty()) t("courses_n").replace("{n}", "${product.courses.size}") else null,
+    // Courses that are bought together can be from different years
+    product.academicYear?.takeIf { product.category == "university" && product.courses.isEmpty() }?.let { t("year_n").replace("{n}", "$it") },
     if (product.category == "euee") t(if (product.stream == "social_science") "stream_social" else "stream_natural") else null,
     planLabel(if (product.course != null) product.field.orEmpty() else product.plan, t)
 ).joinToString(", ")
@@ -108,8 +117,8 @@ fun orderDetails(product: Product, t: (String) -> String): String = listOfNotNul
 /** "BAIS" for "Business Administration and Information Systems (BAIS)". */
 private val String.departmentShortName: String get() = substringAfter("(").substringBefore(")")
 
-/** The words of an order: a single course has its own, everything else those of its package. */
-fun wordsOf(product: Product): String = if (product.course != null) "course" else ProductCatalog.familyOf(product.id)
+/** The words of an order: courses have their own, everything else those of its package. */
+fun wordsOf(product: Product): String = if (product.course != null) "course" else if (product.courses.isNotEmpty()) "courses" else ProductCatalog.familyOf(product.id)
 
 private fun planLabel(plan: String, t: (String) -> String): String? = when (plan) {
     "sem1" -> t("plan_sem1")
@@ -118,15 +127,18 @@ private fun planLabel(plan: String, t: (String) -> String): String? = when (plan
     else -> null
 }
 
-private class OrderChoice(private val packageId: String, savedDepartment: String, savedYear: String) {
+private class OrderChoice(private val packageId: String, savedDepartment: String, savedYear: String, savedSemester: Int) {
     val family = ProductCatalog.familyOf(packageId)
-    val asksStream = packageId == "euee" || packageId == "freshman"
+    val asksStream = packageId in setOf("euee", "freshman", "remedial")
     var stream by mutableStateOf(if (packageId.endsWith("social")) "social" else "natural")
     var plan by mutableStateOf("full_year")
 
     /** Set when the student came from a locked course of a department. */
     val wanted: Product? = ProductCatalog.get(packageId)?.takeIf { it.course != null }
-    var course by mutableStateOf(wanted?.course)
+    var picked by mutableStateOf(listOfNotNull(wanted?.course))
+
+    /** The courses to choose from are open, over the questions before them. */
+    var showsCourses by mutableStateOf(wanted != null)
     var track by mutableStateOf(
         when {
             family == "coc" -> ProductCatalog.cocProducts.firstOrNull { it.id == packageId }?.id ?: "coc_medicine"
@@ -135,34 +147,46 @@ private class OrderChoice(private val packageId: String, savedDepartment: String
         }
     )
     var department by mutableStateOf(ProductCatalog.departmentNames[wanted?.department] ?: savedDepartment.takeIf { it in ProductCatalog.departmentNames.values }.orEmpty())
-    var year by mutableStateOf(wanted?.academicYear ?: ProductCatalog.yearNumberFor(savedYear).coerceIn(2, 5))
+    /** 0 until the student chose. */
+    var year by mutableStateOf(wanted?.academicYear ?: if (savedYear.any(Char::isDigit)) ProductCatalog.yearNumberFor(savedYear).coerceIn(2, 5) else 0)
+    var semester by mutableStateOf(when (wanted?.field) { "sem1" -> 1; "sem2" -> 2; else -> if (year == 0) 0 else savedSemester })
 
     /** Everything chosen, to keep it when the phone is turned. */
     var answers: List<String>
-        get() = listOf(stream, plan, course.orEmpty(), track, department, "$year")
+        get() = listOf(stream, plan, picked.joinToString(","), track, department, "$year", "$semester", "$showsCourses")
         set(saved) {
             stream = saved[0]
             plan = saved[1]
-            course = saved[2].ifEmpty { null }
+            picked = saved[2].split(",").filter { it.isNotEmpty() }
             track = saved[3]
             department = saved[4]
             year = saved[5].toInt()
+            semester = saved[6].toInt()
+            showsCourses = saved[7].toBoolean()
         }
 
-    val courses: List<Product> get() = if (department.isEmpty()) emptyList() else ProductCatalog.courseProducts(ProductCatalog.departmentKeyFor(department), year)
-    val product: Product? get() = if (plan == "course") courses.firstOrNull { it.course == course } else product(plan)
+    private val departmentKey get() = ProductCatalog.departmentKeyFor(department)
+    val allCourses: List<Product> get() = if (department.isEmpty()) emptyList() else (2..5).flatMap { ProductCatalog.courseProducts(departmentKey, it) }
+    val courses: List<Product> get() = allCourses.filter { it.academicYear == year && it.field == "sem$semester" }
 
-    fun product(plan: String): Product? = when (family) {
+    /** Everything that has to be known before the package can be opened. */
+    val isAnswered: Boolean get() = when (family) {
+        "university" -> department.isNotEmpty() && year > 0 && semester > 0
+        "exit_exam" -> department.isNotEmpty()
+        else -> true
+    }
+
+    val product: Product? get() = when (family) {
         "freshman" -> ProductCatalog.get("freshman_${stream}_science_y1_$plan")
         "euee" -> ProductCatalog.get("euee_$stream")
         "uat", "coc" -> ProductCatalog.get(track)
-        // Without a department there is no product, so the buy button waits for one
-        "university" -> ProductCatalog.get("university_${ProductCatalog.departmentKeyFor(department)}_y${year}_$plan")
+        "remedial" -> ProductCatalog.get("remedial_$stream")
+        "university" -> ProductCatalog.coursesProduct(departmentKey, picked)
         else -> ProductCatalog.get(packageId)
     }
 
     val trialPackageId: String get() = when (family) {
-        "freshman", "euee" -> "${family}_$stream"
+        "freshman", "euee", "remedial" -> "${family}_$stream"
         "uat", "coc" -> track
         else -> packageId
     }
@@ -201,21 +225,32 @@ private fun PackageDialog(
     val lang by viewModel.currentLanguage.collectAsState()
     val name by viewModel.studentName.collectAsState()
     fun t(key: String) = TranslationManager.get(key, lang)
-    fun start() = OrderChoice(packageId, viewModel.academicDepartment.value, viewModel.academicYear.value)
+    fun start() = OrderChoice(packageId, viewModel.academicDepartment.value, viewModel.academicYear.value, viewModel.academicSemester.value)
     val choice = rememberSaveable(packageId, saver = listSaver({ it.answers }, { saved -> start().also { it.answers = saved } })) { start() }
     val look = packageLook(packageId)
     val product = choice.product
-    val withLessons by viewModel.subjectIdsWithLessons.collectAsState()
-    // A course that is not ready cannot be sold, so then the dialog starts with the semesters
-    LaunchedEffect(choice, withLessons) { if (choice.wanted?.course in withLessons) choice.plan = "course" }
-    val isReady = product?.course == null || product.course in withLessons
+    val isUniversity = choice.family == "university"
+
+    if (isUniversity && choice.showsCourses) {
+        CoursesDialog(choice, viewModel, ::t, onBack = { if (choice.wanted != null) onDismiss() else choice.showsCourses = false }) { order ->
+            onDismiss()
+            viewModel.placeOrder(order)
+        }
+        return
+    }
 
     PopupCard(
         onDismiss = onDismiss,
         actions = {
-            if (product == null || !isReady) {
-                Text(t(if (choice.department.isEmpty()) "choose_department_first" else if (product == null) "choose_course_first" else "course_not_ready"), modifier = Modifier.testTag("package_hint"), style = MaterialTheme.typography.bodyMedium, color = mutedText)
-            } else {
+            // Without a price the package is only announced
+            if (product != null && product.amount == null) {
+                Text(t("remedial_soon"), modifier = Modifier.testTag("package_hint"), style = MaterialTheme.typography.bodyMedium, color = mutedText)
+                QuietButton(t("btn_back"), "package_soon_close", Modifier.fillMaxWidth(), onClick = closing(onDismiss))
+                return@PopupCard
+            }
+            if (!choice.isAnswered) {
+                Text(t(if (isUniversity) "choose_semester_first" else "choose_department_first"), modifier = Modifier.testTag("package_hint"), style = MaterialTheme.typography.bodyMedium, color = mutedText)
+            } else if (!isUniversity && product != null) {
                 Row {
                     Text(t("pay_total"), style = MaterialTheme.typography.bodyLarge, color = mutedText, modifier = Modifier.weight(1f).alignByBaseline())
                     Text(
@@ -224,10 +259,19 @@ private fun PackageDialog(
                     )
                 }
             }
-            PrimaryButton(t(if (choice.plan == "course") "buy_course" else "buy_${choice.family}"), null, buyTag, Modifier.fillMaxWidth(), enabled = product != null && isReady, isMain = true) { if (product != null) { onDismiss(); viewModel.placeOrder(product) } }
+            if (isUniversity) {
+                PrimaryButton(t("choose_courses"), null, "order_choose_courses", Modifier.fillMaxWidth(), enabled = choice.isAnswered, isMain = true) {
+                    // The own department goes along with the student into the next semester
+                    if (choice.department == viewModel.academicDepartment.value) viewModel.saveDepartmentSetup(choice.department, "Year ${choice.year}", choice.semester)
+                    choice.showsCourses = true
+                }
+            } else {
+                PrimaryButton(t("buy_${choice.family}"), null, buyTag, Modifier.fillMaxWidth(), enabled = product != null && choice.isAnswered, isMain = true) { if (product != null) { onDismiss(); viewModel.placeOrder(product, choice.department) } }
+            }
             if (onTrial != null) {
-                OutlineButton(t("btn_activate_trial"), null, "modal_confirm_button", Modifier.fillMaxWidth()) {
-                    if (choice.family == "university" || choice.family == "exit_exam") viewModel.saveDepartmentSetup(choice.department, "Year ${choice.year}")
+                OutlineButton(t("btn_activate_trial"), null, "modal_confirm_button", Modifier.fillMaxWidth(), enabled = choice.isAnswered) {
+                    if (isUniversity) viewModel.saveDepartmentSetup(choice.department, "Year ${choice.year}", choice.semester)
+                    if (choice.family == "exit_exam") viewModel.saveDepartmentSetup(choice.department, viewModel.academicYear.value)
                     onTrial(choice.trialPackageId)
                 }
             }
@@ -247,13 +291,13 @@ private fun PackageDialog(
                 Text(offerText(choice, ::t), style = MaterialTheme.typography.bodyMedium, color = mutedText, modifier = Modifier.testTag("package_offer"))
             }
         }
-        OrderOptions(choice, withLessons, ::t)
+        OrderOptions(choice, ::t)
     }
 }
 
 /** The three UAT packages hold different lessons, so each has its own text. */
 private fun offerText(choice: OrderChoice, t: (String) -> String): String =
-    t(if (choice.plan == "course") "offer_course" else if (choice.family == "uat") "offer_${choice.track}" else "offer_${choice.family}")
+    t(if (choice.family == "uat") "offer_${choice.track}" else "offer_${choice.family}")
 
 private fun packageTitle(choice: OrderChoice, t: (String) -> String): String = when (choice.family) {
     "freshman" -> t("pkg_freshman_title")
@@ -261,11 +305,12 @@ private fun packageTitle(choice: OrderChoice, t: (String) -> String): String = w
     "university" -> t("pkg_dept_title")
     "exit_exam" -> t("pkg_exit_title")
     "coc" -> "COC"
+    "remedial" -> t("pkg_remedial_title")
     else -> t("pkg_euee_title")
 }
 
 @Composable
-private fun OrderOptions(choice: OrderChoice, withLessons: Set<String>, t: (String) -> String) {
+private fun OrderOptions(choice: OrderChoice, t: (String) -> String) {
     if (choice.asksStream) {
         Choices(t("modal_choose_stream")) {
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -284,20 +329,8 @@ private fun OrderOptions(choice: OrderChoice, withLessons: Set<String>, t: (Stri
     if (choice.family == "university" || choice.family == "exit_exam") {
         DepartmentPicker(choice, t)
     }
-    if (choice.family == "university") {
-        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            SmallTitle(t("choose_year"))
-            TakingTurns { Row(Modifier.fillMaxWidth().selectableGroup(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                (2..5).forEach { year ->
-                    val selected = choice.year == year
-                    ChoiceButton(selected, "order_year_$year", { choice.year = year }, Modifier.weight(1f)) {
-                        Box(Modifier.heightIn(min = 48.dp), contentAlignment = Alignment.Center) { Text("$year", fontWeight = FontWeight.Bold) }
-                    }
-                }
-            } }
-        }
-    }
-    if (choice.family == "university" || choice.family == "freshman") {
+    if (choice.family == "university") YearAndSemester(choice.year, choice.semester, t) { year, semester -> choice.year = year; choice.semester = semester }
+    if (choice.family == "freshman") {
         Choices(t("choose_plan")) {
             ChoiceRow(t("plan_sem1"), "${ProductCatalog.PRICE_SEMESTER_ETB} ETB", choice.plan == "sem1", "order_sem1") { choice.plan = "sem1" }
             ChoiceRow(t("plan_sem2"), "${ProductCatalog.PRICE_SEMESTER_ETB} ETB", choice.plan == "sem2", "order_sem2") { choice.plan = "sem2" }
@@ -305,32 +338,109 @@ private fun OrderOptions(choice: OrderChoice, withLessons: Set<String>, t: (Stri
                 t("plan_full_year"), "${ProductCatalog.PRICE_FULL_YEAR_ETB} ETB", choice.plan == "full_year", "order_full_year", Modifier,
                 note = t("plan_saving").replace("{amount}", "${ProductCatalog.FULL_YEAR_SAVINGS_ETB} ETB")
             ) { choice.plan = "full_year" }
-            if (choice.family == "university") {
-                ChoiceRow(t("plan_course"), "${ProductCatalog.PRICE_COURSE_ETB} ETB", choice.plan == "course", "order_course", note = t("plan_course_note")) { choice.plan = "course" }
+        }
+    }
+}
+
+/** First the year. The semesters of that year come out under it and are asked again for every other year. */
+@Composable
+fun YearAndSemester(year: Int, semester: Int, t: (String) -> String, onChange: (year: Int, semester: Int) -> Unit) {
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        SmallTitle(t("choose_year"))
+        TakingTurns { Row(Modifier.fillMaxWidth().selectableGroup(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            (2..5).forEach { number ->
+                ChoiceButton(year == number, "order_year_$number", { if (year != number) onChange(number, 0) }, Modifier.weight(1f)) {
+                    Box(Modifier.heightIn(min = 48.dp), contentAlignment = Alignment.Center) { Text("$number", fontWeight = FontWeight.Bold) }
+                }
+            }
+        } }
+        Reveal(year > 0) {
+            Column(Modifier.padding(top = 8.dp)) {
+                Choices(t("choose_semester").replace("{year}", t("year_n").replace("{n}", "$year"))) {
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        (1..2).forEach { number -> ChoiceRow(t("plan_sem$number"), null, semester == number, "order_semester_$number", Modifier.weight(1f)) { onChange(year, number) } }
+                    }
+                }
             }
         }
     }
-    if (choice.plan == "course") CoursePicker(choice, withLessons, t)
 }
 
-/** The courses of the chosen year. All can be picked; the ones without lessons say so and cannot be bought yet. */
-@OptIn(ExperimentalFoundationApi::class)
+/** The last step before the payment page: up to seven courses, paid one by one. Searching looks through every semester of the department. */
 @Composable
-private fun CoursePicker(choice: OrderChoice, withLessons: Set<String>, t: (String) -> String) {
-    if (choice.department.isEmpty()) return
-    val scroll = remember { BringIntoViewRequester() }
-    LaunchedEffect(choice.year, choice.department) { scroll.bringIntoView() }
-    Column(Modifier.bringIntoViewRequester(scroll), verticalArrangement = Arrangement.spacedBy(16.dp)) {
-        if (choice.courses.isEmpty()) Text(t("course_none_year"), style = MaterialTheme.typography.bodyMedium, color = mutedText)
-        choice.courses.groupBy { it.field }.forEach { (semester, courses) ->
-            Choices(t("plan_$semester")) {
-                courses.forEach { course ->
-                    ChoiceRow(
-                        course.shortLabel, null, choice.course == course.course, "order_${course.course}",
-                        note = if (course.course in withLessons) null else t("course_soon")
-                    ) { choice.course = course.course }
+private fun CoursesDialog(choice: OrderChoice, viewModel: StudyViewModel, t: (String) -> String, onBack: () -> Unit, onBuy: (Product) -> Unit) {
+    val progress by viewModel.userProgress.collectAsState()
+    val withLessons by viewModel.subjectIdsWithLessons.collectAsState()
+    var search by rememberSaveable { mutableStateOf("") }
+    // An older purchase of the whole department has every course already
+    val hasAll = progress.paymentStatus == "approved" && viewModel.isPackagePurchased(progress.purchasedPackageId, "department")
+    val owned = viewModel.boughtCourses(progress).map { it.id }
+    val shown = if (search.isBlank()) choice.courses else choice.allCourses.filter { matchesSearch(it.shortLabel, search) }
+    val product = choice.product
+    val count = choice.picked.size
+    val isFull = count >= ProductCatalog.MAX_COURSES
+    fun place(course: Product) = t("year_n").replace("{n}", "${course.academicYear}") + ", " + t("plan_${course.field}")
+
+    PopupCard(
+        onDismiss = onBack,
+        actions = {
+            Row {
+                Text(t("courses_picked").replace("{n}", "$count").replace("{max}", "${ProductCatalog.MAX_COURSES}"), style = MaterialTheme.typography.bodyLarge, color = mutedText, modifier = Modifier.weight(1f).alignByBaseline().testTag("courses_count"))
+                if (product != null) Text("${product.amount} ${product.currency}", style = MaterialTheme.typography.displayLarge.tabular, modifier = Modifier.alignByBaseline().testTag("package_price"))
+            }
+            val saved = count * ProductCatalog.PRICE_COURSE_ETB - (product?.amount ?: 0)
+            if (product != null && saved > 0) Text(t("plan_saving").replace("{amount}", "$saved ETB"), style = MaterialTheme.typography.bodyMedium, color = mutedText, modifier = Modifier.testTag("courses_saving"))
+            PrimaryButton(t("courses_pay"), null, "courses_pay", Modifier.fillMaxWidth(), enabled = product != null, isMain = true) { if (product != null) onBuy(product) }
+        }
+    ) {
+        Row(verticalAlignment = Alignment.Top, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                Text(t("choose_courses"), style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold), modifier = Modifier.semantics { heading() })
+                Text(
+                    "${choice.department.substringBefore(" (")}, " + t("year_n").replace("{n}", "${choice.year}") + ", " + t("plan_sem${choice.semester}"),
+                    style = MaterialTheme.typography.bodyMedium, color = mutedText
+                )
+            }
+            IconAction(Icons.Default.Close, t("btn_cancel_back"), modifier = Modifier.offset(x = 12.dp, y = (-12).dp).testTag("courses_close"), tint = mutedText, onClick = closing(onBack))
+        }
+        SearchBar(search, { search = it }, t("search_courses"), t("search_courses_example"), t("btn_clear_search"), "course_search")
+        Text(t(if (isFull) "courses_full" else "courses_note").replace("{max}", "${ProductCatalog.MAX_COURSES}"), style = MaterialTheme.typography.bodyMedium, color = mutedText, modifier = Modifier.testTag("courses_note"))
+        if (shown.isEmpty()) Text(t(if (search.isBlank()) "course_none_semester" else "course_not_found"), style = MaterialTheme.typography.bodyLarge, color = mutedText, modifier = Modifier.testTag("courses_empty"))
+        // What was ticked stays in sight, also when it is from another semester
+        val elsewhere = if (search.isBlank()) choice.allCourses.filter { it.course in choice.picked && it !in shown } else emptyList()
+        TakingTurns {
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                (elsewhere + shown).forEach { course ->
+                    val id = course.course!!
+                    val isPicked = id in choice.picked
+                    val isOwned = hasAll || id in owned
+                    CourseCheck(
+                        course.shortLabel, "${course.amount} ETB",
+                        note = listOfNotNull(
+                            if (search.isNotBlank() || course in elsewhere) place(course) else null,
+                            if (isOwned) t("package_yours") else if (id !in withLessons) t("course_soon") else null
+                        ).joinToString(". ").ifEmpty { null },
+                        isPicked, enabled = !isOwned && (isPicked || !isFull), tag = "pick_$id"
+                    ) { choice.picked = if (isPicked) choice.picked - id else choice.picked + id }
                 }
             }
+        }
+    }
+}
+
+@Composable
+private fun CourseCheck(name: String, price: String, note: String?, isPicked: Boolean, enabled: Boolean, tag: String, onClick: () -> Unit) {
+    ChoiceButton(isPicked, tag, onClick, Modifier.fillMaxWidth(), look = if (isPicked) ChoiceLooks.picked else if (enabled) ChoiceLooks.idle else ChoiceLooks.off, enabled = enabled, role = Role.Checkbox) {
+        Row(
+            Modifier.heightIn(min = 56.dp).padding(horizontal = 16.dp, vertical = 8.dp),
+            verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)
+        ) {
+            SwapIcon(if (isPicked) Icons.Default.CheckBox else Icons.Default.CheckBoxOutlineBlank, null, LocalContentColor.current, Modifier.size(24.dp))
+            Column(Modifier.weight(1f)) {
+                Text(name, fontWeight = FontWeight.SemiBold)
+                if (note != null) Text(note, style = MaterialTheme.typography.bodySmall)
+            }
+            Text(price, style = MaterialTheme.typography.bodyLarge.copy(fontWeight = FontWeight.Bold).tabular)
         }
     }
 }

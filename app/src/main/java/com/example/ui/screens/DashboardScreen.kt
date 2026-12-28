@@ -12,6 +12,7 @@ import kotlinx.coroutines.flow.first
 import com.example.ui.components.LocalThemeWave
 import com.example.ui.components.tourSpot
 import com.example.ui.components.TourPlay
+import com.example.update.Updates
 import com.example.ui.components.TourTheme
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.Box
@@ -78,7 +79,7 @@ private val freshmanSemester2 = listOf(
     "freshman_soc_english_2", "freshman_soc_psychology", "freshman_soc_maths", "freshman_soc_critical_thinking"
 )
 
-private class CourseGroup(
+private data class CourseGroup(
     val id: String,
     val title: String,
     val courses: List<StudySubject>,
@@ -98,6 +99,7 @@ fun DashboardScreen(viewModel: StudyViewModel) {
     val lang by viewModel.currentLanguage.collectAsState()
     val department by viewModel.academicDepartment.collectAsState()
     val year by viewModel.academicYear.collectAsState()
+    val semester by viewModel.academicSemester.collectAsState()
     fun t(key: String) = TranslationManager.get(key, lang)
 
     val packageId = progress.activePackageId ?: "euee"
@@ -115,6 +117,8 @@ fun DashboardScreen(viewModel: StudyViewModel) {
             val mineIds = mine.map { it.id }
             // These lessons cover the department as a whole; they are not split into the courses below
             val whole = subjects.filter { it.packageId == "department" && it.name == ProductCatalog.departmentNames[ProductCatalog.departmentKeyFor(department)] }
+            // The semester the student is in comes first and is the only one that is open. Who was never asked for it sees both of the year
+            fun isNow(group: CourseGroup, number: Int) = number == ownYear && (semester == 0 || group.semester == semester)
             listOf(
                 CourseGroup("whole", t("home_department"), whole, isLocked = whole.any(viewModel::isSubjectLocked)),
                 CourseGroup("mine", t("home_my_courses"), mine)
@@ -122,13 +126,13 @@ fun DashboardScreen(viewModel: StudyViewModel) {
             remember(department) { departmentCurriculum(department) }.flatMap { (yearName, semesters) ->
                 val number = yearName.filter(Char::isDigit).toInt()
                 semesters.mapIndexed { index, (_, courses) ->
-                    CourseGroup(
+                    number to CourseGroup(
                         id = "y${number}_s${index + 1}", title = t(if (index == 0) "plan_sem1" else "plan_sem2"), courses = courses.filter { it.id !in mineIds }, semester = index + 1,
-                        startsOpen = number == ownYear && mine.isEmpty(), isLocked = !hasAll && (number > ownYear || mine.isNotEmpty()),
+                        startsOpen = false, isLocked = !hasAll,
                         year = t("year_n").replace("{n}", "$number")
                     )
                 }
-            }
+            }.map { (number, group) -> if (isNow(group, number)) group.copy(startsOpen = true) else group }.sortedByDescending { it.startsOpen }
         }
         packageId.startsWith("freshman") -> {
             // What a free student can open comes first
@@ -141,10 +145,8 @@ fun DashboardScreen(viewModel: StudyViewModel) {
             )
         }
         family == "exit_exam" -> {
-            val ownExam = department.substringBefore(" (") + " Exit Exam"
-            val (own, others) = subjects.sortedBy { viewModel.isSubjectLocked(it) }.partition { it.name == ownExam }
-            if (own.isEmpty()) listOf(CourseGroup("all", t("home_subjects"), others))
-            else listOf(CourseGroup("own", t("home_department"), own), CourseGroup("others", t("home_other_departments"), others, startsOpen = false))
+            // The list holds the exam of the own department only
+            listOf(CourseGroup("own", t("home_department"), subjects.filter { it.packageId == "exit_exam" }))
         }
         else -> listOf(CourseGroup("all", t("home_subjects"), subjects.sortedBy { viewModel.isSubjectLocked(it) }))
     }.filter { it.courses.isNotEmpty() }
@@ -169,6 +171,7 @@ fun DashboardScreen(viewModel: StudyViewModel) {
         viewModel.streakPage.first { it == null }
         viewModel.successMessage.first { it == null }
         viewModel.activationState.first { it == null }
+        Updates.isChecking.first { !it }
         viewModel.startTour(tourSubject, hasUpNext = upNext != null)
     }
 
@@ -193,6 +196,15 @@ fun DashboardScreen(viewModel: StudyViewModel) {
             items(8) { SubjectCardSkeleton() }
         } else {
             if (upNext != null) wide("up_next") { UpNextCard(upNext, howFar(upNext), ::t) { open(upNext, false) } }
+            if (isDepartment || family == "exit_exam") wide("department_buttons") {
+                Row(Modifier.padding(top = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    if (isDepartment) PrimaryButton(t("choose_courses"), null, "home_choose_courses", Modifier.weight(1f)) {
+                        viewModel.paywallPackageIdForUpgrade.value = "department"
+                        viewModel.showFreeTrialPaywall.value = true
+                    }
+                    OutlineButton(t(if (isDepartment) "change_semester" else "change_department"), null, "home_change_department", Modifier.weight(1f)) { viewModel.isChoosingDepartment.value = true }
+                }
+            }
             groups.forEachIndexed { index, group ->
                 if (group.year != null && group.year != groups.getOrNull(index - 1)?.year) {
                     wide("year_${group.id}") { PageTitle(group.year, Modifier.padding(top = 24.dp)) }

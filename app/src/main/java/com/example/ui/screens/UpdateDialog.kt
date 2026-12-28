@@ -1,30 +1,53 @@
 package com.example.ui.screens
 
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.CheckCircle
+import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.CloudOff
 import androidx.compose.material.icons.filled.Download
 import androidx.compose.material.icons.filled.SystemUpdate
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import com.example.ui.TranslationManager
 import com.example.ui.components.FillingTank
+import com.example.ui.components.IconAction
 import com.example.ui.components.PopupCard
 import com.example.ui.components.PrimaryButton
 import com.example.ui.components.QuietButton
 import com.example.ui.components.closing
+import com.example.ui.components.lineColor
+import com.example.ui.theme.EmeraldPrimary
+import com.example.ui.theme.accentText
 import com.example.ui.theme.dangerText
 import com.example.ui.theme.mutedText
 import com.example.update.Update
 import com.example.update.Updates
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.withTimeoutOrNull
 
 /** A newer app is on the website: the student decides, sees it come in, and hands it to the installer of the phone. */
 @Composable
@@ -60,6 +83,38 @@ fun UpdateDialog(lang: String) {
             Update.Step.Ready -> Text(t("update_ready"), style = MaterialTheme.typography.bodyMedium, color = mutedText)
             Update.Step.Failed -> Text(t("update_failed"), style = MaterialTheme.typography.bodyMedium, color = dangerText)
             Update.Step.Offered -> {}
+        }
+    }
+}
+
+/** The first seconds after the app was opened. It closes by itself; when there is an update, its own popup comes next, also for who closed this one. */
+@Composable
+fun CheckingDialog(lang: String) {
+    val look by Updates.look.collectAsState()
+    val update by Updates.update.collectAsState()
+    val leave = { Updates.isChecking.value = false }
+    LaunchedEffect(Unit) {
+        delay(2_600)
+        withTimeoutOrNull(600) { Updates.look.first { it != Updates.Look.Looking } }
+        delay(800)
+        leave()
+    }
+    fun t(key: String) = TranslationManager.get(key, lang)
+    val found = update
+    val words = when {
+        look == Updates.Look.Looking || look == null -> t("update_checking")
+        found != null -> t("update_title")
+        look == Updates.Look.Newest -> t("update_newest")
+        else -> t("update_no_answer")
+    }
+    PopupCard(leave) {
+        Row(Modifier.testTag("update_checking"), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+            Box(Modifier.size(32.dp), contentAlignment = Alignment.Center) {
+                if (look == Updates.Look.Looking || look == null) CircularProgressIndicator(Modifier.size(28.dp), color = EmeraldPrimary, trackColor = lineColor, strokeWidth = 3.dp, strokeCap = StrokeCap.Round)
+                else Icon(if (found != null) Icons.Default.SystemUpdate else if (look == Updates.Look.Newest) Icons.Default.CheckCircle else Icons.Default.CloudOff, null, tint = if (look == Updates.Look.NoAnswer) mutedText else accentText, modifier = Modifier.size(28.dp))
+            }
+            Text(words, style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f).semantics { liveRegion = LiveRegionMode.Polite })
+            IconAction(Icons.Default.Close, t("btn_cancel_back"), Modifier.testTag("update_checking_close"), tint = mutedText, onClick = closing(leave))
         }
     }
 }

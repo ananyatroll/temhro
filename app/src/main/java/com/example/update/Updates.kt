@@ -41,13 +41,14 @@ object Updates {
     enum class Look { Looking, Newest, NoAnswer }
 
     internal const val SITE = "https://temhiro-web.vercel.app"
-    private const val HOUR = 3_600_000L
+    private const val AWAY = 10 * 60_000L
     private const val GOES_ON = "update_goes_on"
 
     internal var site = SITE
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
     private var job: Job? = null
-    private var looked = 0L
+    private var isOpened = false
+    private var leftAt = 0L
     private var isWatched = false
 
     val update = MutableStateFlow<Update?>(null)
@@ -58,7 +59,10 @@ object Updates {
     /** The student tapped for it, so the popup comes at once, whatever else is still waiting for its turn. */
     val isTapped = MutableStateFlow(false)
 
-    /** How the last look went, for the row in the profile. */
+    /** The small popup of the first seconds is open: the app looks for an update. */
+    val isChecking = MutableStateFlow(false)
+
+    /** How the last look went, for the popup of the start and the row in the profile. */
     val look = MutableStateFlow<Look?>(null)
 
     private fun prefs(context: Context): SharedPreferences = TimerStore.prefs(context)
@@ -72,8 +76,28 @@ object Updates {
         source == "com.android.vending"
     }.getOrDefault(false)
 
-    /** [isAsked]: the student tapped the row, so it looks now and says what it found. By itself it looks when the app starts, and then at most once an hour. */
-    fun look(context: Context, isAsked: Boolean = false, now: Long = System.currentTimeMillis()) {
+    /**
+     * The student opened the app: it says that it looks for an update, and offers one every time.
+     * Coming back from the bank app, Telegram or the camera is not opening it, so a short time away does not count.
+     */
+    fun opened(context: Context, now: Long = System.currentTimeMillis()) {
+        if (isOpened && now - leftAt in 0 until AWAY) return
+        isOpened = true
+        if (isFromPlay(context)) return
+        val step = update.value?.step
+        if (step == Update.Step.Loading) return
+        // Android closed the app when it got the permission; then the installer comes at once
+        val goesOn = prefs(context).getInt(GOES_ON, 0) != 0
+        look(context)
+        if (!goesOn) isChecking.value = true
+    }
+
+    fun left(now: Long = System.currentTimeMillis()) {
+        leftAt = now
+    }
+
+    /** [isAsked]: the student tapped the row, so the popup comes at once. */
+    fun look(context: Context, isAsked: Boolean = false) {
         val app = context.applicationContext
         if (isAsked) {
             isTapped.value = true // a look that is already going on sees this too
@@ -83,7 +107,6 @@ object Updates {
             }
         }
         if (isFromPlay(app) || job?.isActive == true) return
-        if (!isAsked && now - looked in 0 until HOUR) return
         val prefs = prefs(app)
         look.value = Look.Looking
         job = scope.launch {
@@ -93,37 +116,34 @@ object Updates {
                 isTapped.value = false
                 return@launch
             }
-            looked = now
-            look.value = Look.Newest
             if (version.code <= BuildConfig.VERSION_CODE) {
                 update.value = null
                 isAsking.value = false
                 isTapped.value = false
                 folder(app).deleteRecursively() // the file of the version that is running now
+                look.value = Look.Newest
                 return@launch
             }
             val isHere = isWhole(file(app, version), version)
             update.value = Update(version, if (isHere) Update.Step.Ready else Update.Step.Offered)
-            val isPutOff = prefs.getInt("update_later_code", 0) == version.code && now - prefs.getLong("update_later_at", 0L) in 0 until 24 * HOUR
             if (isHere && prefs.getInt(GOES_ON, 0) == version.code) isTapped.value = true // Android closed the app when it got the permission
-            if (isTapped.value || !isPutOff) isAsking.value = true
+            isAsking.value = true
+            look.value = Look.Newest
         }
     }
 
-    /** Not now. It asks again the next day, or when the row in the profile is tapped. A download goes on. */
-    fun later(context: Context, now: Long = System.currentTimeMillis()) {
+    /** Not now. It asks again when the app is opened the next time, or when the row in the profile is tapped. A download goes on. */
+    fun later(context: Context) {
         isAsking.value = false
         isTapped.value = false
         isWatched = false
-        val version = update.value?.version ?: return
-        prefs(context).edit().remove(GOES_ON).putInt("update_later_code", version.code).putLong("update_later_at", now).apply()
+        prefs(context).edit().remove(GOES_ON).apply()
     }
 
     fun download(context: Context) {
         val app = context.applicationContext
         val version = update.value?.version ?: return
         if (update.value?.step == Update.Step.Loading) return
-        prefs(app).edit().remove("update_later_code").apply() // wanted after all, so it must not hide after a restart
         job?.cancel() // a look at the website must not swallow the tap
         isWatched = true
         update.value = Update(version, Update.Step.Loading)
@@ -193,7 +213,9 @@ object Updates {
     internal fun forget() {
         job?.cancel()
         job = null
-        looked = 0L
+        isOpened = false
+        leftAt = 0L
+        isChecking.value = false
         update.value = null
         isAsking.value = false
         isTapped.value = false

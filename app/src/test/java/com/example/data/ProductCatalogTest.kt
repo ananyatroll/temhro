@@ -86,6 +86,33 @@ class ProductCatalogTest {
     }
 
     @Test
+    fun testSeveralCoursesAreOneOrder() {
+        for (key in ProductCatalog.departmentNames.keys) {
+            val courses = (2..5).flatMap { ProductCatalog.courseProducts(key, it) }.map { it.course!! }
+            assertEquals("two courses of $key have the same sign", courses.size, courses.map(ProductCatalog::courseSign).toSet().size)
+            val chosen = courses.takeLast(ProductCatalog.MAX_COURSES)
+            val order = ProductCatalog.coursesProduct(key, chosen)!!
+            assertEquals(order.id, ProductCatalog.coursesProduct(key, chosen.reversed())!!.id)
+            assertEquals(order, ProductCatalog.get(order.id))
+            assertEquals(chosen.toSet(), ProductCatalog.coursesOf(order.id).map { it.id }.toSet())
+            assertTrue(order.id, "${order.id.replaceFirst("university_", "u_")}-en".matches(Regex("[A-Za-z0-9_-]{1,64}")))
+            assertEquals("department", ProductCatalog.homePackageFor(order.id))
+            assertEquals(emptySet<String>(), ProductCatalog.packagesUnlockedBy(order.id))
+            assertNull(ProductCatalog.coursesProduct(key, courses.take(8)))
+        }
+        // The same words as in the test of the bot
+        assertEquals("university_bais_set_6lpfmu", ProductCatalog.coursesProduct("bais", listOf("bais_y2_s1_mgmt", "bais_y2_s1_is"))!!.id)
+        assertEquals("university_bais_course_bais_y2_s1_mgmt", ProductCatalog.coursesProduct("bais", listOf("bais_y2_s1_mgmt"))!!.id)
+        for (wrong in listOf("university_bais_set_", "university_bais_set_zz", "university_bais_set_zzzzzz", "university_nothing_set_abc")) assertNull(wrong, ProductCatalog.get(wrong))
+    }
+
+    @Test
+    fun testMoreCoursesGetCheaperOnceThereIsADiscount() {
+        val discounts = mapOf(3 to 10, 5 to 20)
+        assertEquals(listOf(400, 800, 1080, 1440, 1600, 1920, 2240), (1..7).map { ProductCatalog.coursesPrice(it, 400, discounts) })
+    }
+
+    @Test
     fun testOrderOfUseEndsWithTheExitExam() {
         // COC joins after freshman semester 1 when it goes on sale
         assertEquals("aau_uat", ProductCatalog.packageAfter("euee"))

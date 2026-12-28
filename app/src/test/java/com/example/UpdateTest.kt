@@ -10,6 +10,9 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.test.core.app.ApplicationProvider
 import com.example.ui.TranslationManager
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import com.example.ui.screens.CheckingDialog
 import com.example.ui.screens.UpdateDialog
 import com.example.ui.theme.MyApplicationTheme
 import com.example.update.NewVersion
@@ -149,7 +152,7 @@ class UpdateTest {
         Updates.look(app)
         waitFor { Updates.update.value != null }
         site.waits = 3_000
-        Updates.look(app, now = System.currentTimeMillis() + 2 * 3_600_000L)
+        Updates.look(app)
         Updates.download(app)
         assertEquals(Update.Step.Loading, Updates.update.value?.step)
         waitFor { Updates.update.value?.step == Update.Step.Ready }
@@ -189,20 +192,65 @@ class UpdateTest {
     }
 
     @Test
-    fun notNowIsKeptForADayButNotWhenTheStudentAsks(): Unit = Site().use { site ->
+    fun everyTimeTheAppIsOpenedItOffersTheUpdateAgain(): Unit = Site().use { site ->
         val now = System.currentTimeMillis()
         Updates.site = site.url
-        Updates.look(app, now = now)
+        Updates.opened(app, now)
+        assertTrue(Updates.isChecking.value)
         waitFor { Updates.isAsking.value }
-        Updates.later(app, now)
+        Updates.isChecking.value = false
+        Updates.later(app)
         assertFalse(Updates.isAsking.value)
-        fun again(hours: Int) { Updates.forget(); Updates.site = site.url; Updates.look(app, now = now + hours * 3_600_000L); waitFor { Updates.update.value != null }; Thread.sleep(100) }
-        again(5)
+
+        // A minute in the bank app is not a new start
+        Updates.left(now)
+        Updates.opened(app, now + 60_000L)
+        assertFalse(Updates.isChecking.value || Updates.isAsking.value)
+        Updates.left(now)
+        Updates.opened(app, now + 11 * 60_000L)
+        assertTrue(Updates.isChecking.value)
+        waitFor { Updates.isAsking.value }
+
+        Updates.later(app)
+        Updates.forget() // the app was closed
+        Updates.site = site.url
+        Updates.opened(app, now + 12 * 60_000L)
+        assertTrue(Updates.isChecking.value)
+        waitFor { Updates.isAsking.value }
+    }
+
+    @Test
+    fun theCheckingPopupSaysWhatItFoundAndLeavesByItself(): Unit = Site(waits = 300).use { site ->
+        Updates.site = site.url
+        rule.mainClock.autoAdvance = false
+        rule.setContent { MyApplicationTheme { if (Updates.isChecking.collectAsState().value) CheckingDialog("en") } }
+        Updates.opened(app)
+        rule.mainClock.advanceTimeBy(500)
+        rule.onNodeWithText("Checking for update").assertExists()
+        rule.waitFor(10_000) { Updates.isAsking.value && Updates.look.value == Updates.Look.Newest }
+        rule.mainClock.advanceTimeBy(300)
+        rule.onNodeWithText(words("update_title")).assertExists()
+        rule.mainClock.advanceTimeBy(1_500)
+        assertTrue(Updates.isChecking.value)
+        rule.mainClock.advanceTimeBy(2_500)
+        assertFalse(Updates.isChecking.value)
+        assertTrue("the popup of the update comes next", Updates.isAsking.value)
+    }
+
+    @Test
+    fun whoClosesTheCheckingPopupIsStillOfferedTheUpdate(): Unit = Site(waits = 1_500).use { site ->
+        Updates.site = site.url
+        rule.setContent { MyApplicationTheme { if (Updates.isChecking.collectAsState().value) CheckingDialog("en") else if (Updates.isAsking.collectAsState().value) UpdateDialog("en") } }
+        rule.mainClock.autoAdvance = false
+        Updates.opened(app)
+        rule.mainClock.advanceTimeBy(700)
+        rule.onNodeWithTag("update_checking_close").performClick()
+        rule.mainClock.advanceTimeBy(1_000)
+        assertFalse(Updates.isChecking.value)
         assertFalse(Updates.isAsking.value)
-        Updates.look(app, isAsked = true)
-        assertTrue(Updates.isAsking.value)
-        again(25)
-        assertTrue(Updates.isAsking.value)
+        waitFor { Updates.isAsking.value }
+        rule.mainClock.advanceTimeBy(1_000)
+        rule.onNodeWithTag("update_now").assertExists()
     }
 
     @Test

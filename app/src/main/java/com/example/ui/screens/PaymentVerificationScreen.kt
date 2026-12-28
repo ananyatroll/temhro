@@ -87,12 +87,15 @@ fun SleekPaymentVerificationScreen(viewModel: StudyViewModel, onClose: () -> Uni
     val isActivating = viewModel.activationState.collectAsState().value != null
     val order = viewModel.purchaseRequest.collectAsState().value ?: return
     val product = ProductCatalog.get(order.productId) ?: return
-    val included by remember(product.id) { viewModel.subjectsWithLessons(product) }.collectAsState(emptyList())
+    val isRefused by viewModel.isOrderRefused.collectAsState()
+    val withLessons by remember(product.id) { viewModel.subjectsWithLessons(product, order.department) }.collectAsState(emptyList())
+    val included = if (product.courses.isEmpty()) withLessons else ProductCatalog.coursesOf(product.id).map { it.name }
     fun t(key: String) = TranslationManager.get(key, lang)
 
     val uriHandler = LocalUriHandler.current
     val family = ProductCatalog.familyOf(product.id)
-    val packageName = listOf(orderTitle(product, ::t), orderDetails(product, ::t)).filter { it.isNotEmpty() }.joinToString(", ")
+    val details = orderDetails(product, ::t).ifEmpty { order.department.orEmpty() }
+    val packageName = listOf(orderTitle(product, ::t), details).filter { it.isNotEmpty() }.joinToString(", ")
     val price = "${order.amount} ${order.currency}"
     var phone by rememberSaveable { mutableStateOf("") }
     var code by rememberSaveable { mutableStateOf("") }
@@ -117,7 +120,7 @@ fun SleekPaymentVerificationScreen(viewModel: StudyViewModel, onClose: () -> Uni
             title = orderTitle(product, ::t),
             onBack = onClose,
             backLabel = t("btn_cancel_back"),
-            subtitle = orderDetails(product, ::t).ifEmpty { null },
+            subtitle = details.ifEmpty { null },
             backTag = "payment_close",
             surface = Color.Transparent, ink = MaterialTheme.colorScheme.onSurface
         )
@@ -127,6 +130,13 @@ fun SleekPaymentVerificationScreen(viewModel: StudyViewModel, onClose: () -> Uni
                 Text(t("pay_total"), style = MaterialTheme.typography.bodyMedium, color = mutedText)
                 Text(price, style = MaterialTheme.typography.displayLarge.tabular, color = MaterialTheme.colorScheme.onSurface, modifier = Modifier.testTag("payment_total"))
                 if (included.isNotEmpty()) IncludedCourses(included, ::t)
+            }
+
+            if (isRefused) {
+                PaymentCard(t("order_refused_title"), t("order_refused")) {
+                    OutlineButton(t("btn_back"), null, "order_refused_back", Modifier.fillMaxWidth(), onClick = onClose)
+                }
+                return@Column
             }
 
             PaymentCard("1. " + t("pay_step_pay").replace("{amount}", price), t("pay_step_pay_hint")) {

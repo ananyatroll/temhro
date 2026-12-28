@@ -6,6 +6,7 @@ import android.content.ClipData
 import android.content.ClipboardManager
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
+import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.assertTextContains
 import androidx.compose.ui.test.assertTextEquals
 import androidx.compose.ui.test.hasScrollToNodeAction
@@ -18,6 +19,7 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performScrollToNode
+import androidx.compose.ui.test.performTextClearance
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.swipe
@@ -31,6 +33,9 @@ import com.example.data.SubjectNote
 import com.example.data.UserProgress
 import com.example.data.sortNotesByUnit
 import com.example.ui.StudyViewModel
+import com.example.ui.api.PriceResponse
+import okhttp3.ResponseBody.Companion.toResponseBody
+import retrofit2.Response
 import com.example.ui.TranslationManager
 import com.example.ui.components.personal
 import com.example.ui.screens.ContentPlayView
@@ -67,12 +72,14 @@ class PackagePagesTest {
     return studyViewModel(app).apply { studentName.value = "Abebe" }
   }
 
+  @org.junit.After fun useRealServerAgain() { com.example.ui.api.TinatApiClient.testService = null }
+
   private fun tap(tag: String) {
     rule.onNodeWithTag(tag).performScrollTo().performClick()
     rule.waitForIdle()
   }
 
-  private val families = listOf("euee", "freshman", "uat", "university", "exit_exam", "coc")
+  private val families = listOf("euee", "freshman", "uat", "university", "exit_exam", "coc", "remedial")
 
   @Test
   fun everyPackageHasItsOwnWordsInEveryLanguage() {
@@ -109,15 +116,26 @@ class PackagePagesTest {
   fun departmentOrdersNameTheDepartment() {
     val viewModel = viewModel("department")
     rule.setContent { MyApplicationTheme { FreeTrialPaywallDialog("department", viewModel) {} } }
-    rule.onNodeWithTag("paywall_ultimate_premium_upgrade").assertIsNotEnabled()
+    rule.onNodeWithTag("order_choose_courses").assertIsNotEnabled()
     tap("order_department")
     rule.onNodeWithText("Economics").performClick()
+    rule.onNodeWithTag("order_semester_1").assertDoesNotExist()
     tap("order_year_4")
-    rule.onNodeWithTag("paywall_ultimate_premium_upgrade").assertIsEnabled()
-    rule.onNodeWithTag("paywall_ultimate_premium_upgrade").performClick()
+    rule.onNodeWithTag("order_choose_courses").assertIsNotEnabled()
+    tap("order_semester_2")
+    rule.onNodeWithTag("order_choose_courses").performClick()
     rule.waitForIdle()
-    assertEquals("university_economics_y4_full_year", viewModel.purchaseRequest.value?.productId)
-    assertEquals(500, viewModel.purchaseRequest.value?.amount)
+    val courses = ProductCatalog.courseProducts("economics", 4).filter { it.field == "sem2" }
+    rule.onNodeWithTag("courses_pay").assertIsNotEnabled()
+    courses.take(2).forEach { tap("pick_${it.course}") }
+    rule.onNodeWithTag("courses_count", useUnmergedTree = true).assertTextEquals("2 of 7 chosen")
+    rule.onNodeWithTag("package_price", useUnmergedTree = true).assertTextEquals("${ProductCatalog.coursesPrice(2)} ETB")
+    rule.onNodeWithTag("courses_pay").performClick()
+    rule.waitForIdle()
+    val order = viewModel.purchaseRequest.value!!
+    assertEquals(ProductCatalog.coursesProduct("economics", courses.take(2).map { it.course!! })!!.id, order.productId)
+    assertEquals(ProductCatalog.coursesPrice(2), order.amount)
+    assertEquals("economics", order.department)
   }
 
   @Test
@@ -180,6 +198,16 @@ class PackagePagesTest {
     rule.waitForIdle()
     rule.onNodeWithText("Semester", substring = true, ignoreCase = true).assertDoesNotExist()
     rule.onAllNodesWithText("Computer Science Exit Exam").onFirst().assertExists()
+    rule.waitFor(10_000) { viewModel.subjects.value.size == 1 }
+    assertEquals(listOf("exit_cs"), viewModel.subjects.value.map { it.id })
+    rule.onNodeWithTag("group_others").assertDoesNotExist()
+    // Another department takes the place of this one
+    viewModel.saveDepartmentSetup("Accounting and Finance", "Year 4")
+    rule.waitFor(10_000) { viewModel.subjects.value.map { it.id } == listOf("exit_accounting") }
+    rule.waitForIdle()
+    rule.onNodeWithText("Computer Science Exit Exam").assertDoesNotExist()
+    val sold = runBlocking { viewModel.subjectsWithLessons(ProductCatalog.get("exit_exam")!!, "Accounting and Finance").first { it.isNotEmpty() } }
+    assertEquals(listOf("Accounting and Finance Exit Exam"), sold)
     rule.onNode(hasScrollToNodeAction()).performScrollToNode(hasTestTag("next_step"))
     rule.onNodeWithText("this is the last step", substring = true).assertExists()
     rule.onNodeWithTag("next_step_open").assertDoesNotExist()
@@ -264,7 +292,7 @@ class PackagePagesTest {
     rule.waitFor(10_000) { !viewModel.isSubjectLocked(lessons) }
     val sold = runBlocking { viewModel.subjectsWithLessons(ProductCatalog.get("university_economics_y2_full_year")!!).first { it.isNotEmpty() } }
     assertEquals(listOf("Economics"), sold)
-    assertEquals(emptyList<String>(), runBlocking { viewModel.subjectsWithLessons(ProductCatalog.courseProducts("economics", 2).first()).first() })
+    assertEquals(sold, runBlocking { viewModel.subjectsWithLessons(ProductCatalog.courseProducts("economics", 2).first()).first { it.isNotEmpty() } })
   }
 
   @Test
@@ -437,26 +465,114 @@ class PackagePagesTest {
   private fun showDialog(viewModel: StudyViewModel, packageId: String) =
     rule.setContent { MyApplicationTheme { com.example.ui.screens.EnrollmentConfirmationModal(packageId, viewModel, {}, {}) } }
 
-  @Test
-  fun oneCourseCanBeChosenButIsSoldOnlyWithLessons() {
-    val viewModel = viewModel("department").apply { saveDepartmentSetup("Business Administration and Information Systems (BAIS)", "Year 2") }
-    showDialog(viewModel, "department")
-    tap("order_course")
-    rule.onNodeWithTag("package_hint", useUnmergedTree = true).assertTextContains("Choose a course", substring = true)
-    tap("order_bais_y2_s1_mgmt")
-    rule.onNodeWithTag("package_hint", useUnmergedTree = true).assertTextContains("no lessons yet", substring = true)
-    rule.onNodeWithTag("modal_upgrade_premium_button").assertIsNotEnabled()
+  private fun bais() = viewModel("department").apply { saveDepartmentSetup("Business Administration and Information Systems (BAIS)", "Year 2", 1) }
 
-    // As soon as the course has a note it can be bought by itself
-    runBlocking { AppDatabase.getDatabase(app).educationDao().insertNotes(listOf(SubjectNote("n1", "bais_y2_s1_mgmt", "Unit 1", "What is management?", "Text", "Year 2"))) }
-    rule.waitFor(10_000) { "bais_y2_s1_mgmt" in viewModel.subjectIdsWithLessons.value }
-    rule.waitForIdle()
+  @Test
+  fun aLockedCourseOpensTheListWithThatCourseTicked() {
+    val viewModel = bais()
+    rule.setContent { MyApplicationTheme { FreeTrialPaywallDialog("university_bais_course_bais_y2_s1_mgmt", viewModel) {} } }
+    rule.onNodeWithTag("pick_bais_y2_s1_mgmt").assertIsSelected()
     rule.onNodeWithTag("package_price", useUnmergedTree = true).assertTextEquals("100 ETB")
-    rule.onNodeWithTag("modal_upgrade_premium_button").performClick()
+    rule.onNodeWithTag("courses_pay").performClick()
     rule.waitForIdle()
     val order = viewModel.purchaseRequest.value!!
     assertEquals("university_bais_course_bais_y2_s1_mgmt", order.productId)
     assertEquals(100, order.amount)
+  }
+
+  @Test
+  fun sevenCoursesAreTheMostAndSearchFindsOtherSemesters() {
+    val viewModel = bais()
+    showDialog(viewModel, "department")
+    rule.onNodeWithTag("order_choose_courses").performClick()
+    rule.waitForIdle()
+    val now = ProductCatalog.courseProducts("bais", 2)
+    // Only the semester of the student is listed
+    rule.onNodeWithTag("pick_bais_y2_s2_hrm").assertDoesNotExist()
+    now.filter { it.field == "sem1" }.forEach { tap("pick_${it.course}") }
+    assertEquals(6, now.count { it.field == "sem1" })
+    rule.onNodeWithTag("course_search").performTextInput("marketing")
+    rule.waitForIdle()
+    tap("pick_bais_y2_s2_mkt")
+    rule.onNodeWithTag("courses_count", useUnmergedTree = true).assertTextEquals("7 of 7 chosen")
+    rule.onNodeWithTag("courses_note", useUnmergedTree = true).assertTextContains("the most for one order", substring = true)
+    rule.onNodeWithTag("course_search").performTextClearance()
+    rule.onNodeWithTag("course_search").performTextInput("human res")
+    rule.waitForIdle()
+    rule.onNodeWithTag("pick_bais_y2_s2_hrm").assertIsNotEnabled()
+    rule.onNodeWithTag("course_search").performTextClearance()
+    rule.waitForIdle()
+    // Ticked in another semester, and still in sight
+    tap("pick_bais_y2_s2_mkt")
+    rule.onNodeWithTag("courses_count", useUnmergedTree = true).assertTextEquals("6 of 7 chosen")
+    rule.onNodeWithTag("course_search").performTextInput("zzzz")
+    rule.waitForIdle()
+    rule.onNodeWithTag("courses_empty", useUnmergedTree = true).assertExists()
+  }
+
+  @Test
+  fun severalCoursesOpenTogetherAndNothingElse() {
+    val viewModel = bais()
+    val wanted = listOf("bais_y2_s1_mgmt", "bais_y2_s1_is", "bais_y3_s2_db2")
+    val id = ProductCatalog.coursesProduct("bais", wanted)!!.id
+    runBlocking {
+      val repository = StudyRepository(AppDatabase.getDatabase(app).educationDao(), app)
+      repository.approvePayment(id)
+      repository.grantEntitlement(id)
+    }
+    rule.setContent { MyApplicationTheme { DashboardScreen(viewModel) } }
+    rule.waitFor(10_000) { viewModel.userProgress.value.purchasedPackageId == id }
+    rule.waitForIdle()
+    val all = ProductCatalog.departmentNames.values.flatMap { com.example.data.departmentCurriculum(it) }.flatMap { it.second }.flatMap { it.second }
+    assertEquals(wanted.toSet(), all.filter { !viewModel.isSubjectLocked(it) }.map { it.id }.toSet())
+    assertEquals(listOf("dept_bais"), allSubjects().filter { it.packageId == "department" && !viewModel.isSubjectLocked(it) }.map { it.id })
+    assertTrue(viewModel.ownsPackage(viewModel.userProgress.value, "department"))
+  }
+
+  @Test
+  fun theHomePageStartsWithTheSemesterOfTheStudent() {
+    val viewModel = bais()
+    rule.setContent { MyApplicationTheme { DashboardScreen(viewModel) } }
+    rule.waitFor(20_000) { !viewModel.isLibraryLoading.value }
+    rule.waitForIdle()
+    fun isOpen(group: String) = rule.onNodeWithTag("group_$group").fetchSemanticsNode().config[androidx.compose.ui.semantics.SemanticsProperties.StateDescription] == TranslationManager.get("fold_open", "en")
+    rule.onNode(hasScrollToNodeAction()).performScrollToNode(hasTestTag("group_y2_s1"))
+    assertTrue(isOpen("y2_s1"))
+    rule.onNode(hasScrollToNodeAction()).performScrollToNode(hasTestTag("group_y2_s2"))
+    assertEquals(false, isOpen("y2_s2"))
+    rule.onNode(hasScrollToNodeAction()).performScrollToNode(hasTestTag("home_choose_courses"))
+    rule.onNodeWithTag("home_choose_courses").performClick()
+    assertTrue(viewModel.showFreeTrialPaywall.value)
+  }
+
+  @Test
+  fun anOrderTheBotDoesNotKnowAsksForNoMoney() {
+    val answer = kotlinx.coroutines.CompletableDeferred<Response<PriceResponse>>()
+    com.example.ui.api.TinatApiClient.testService = object : com.example.ui.api.TinatApiService {
+      override suspend fun activatePurchase(request: com.example.ui.api.ActivateRequest) = error("not asked")
+      override suspend fun getEntitlement(authHeader: String) = error("not asked")
+      override suspend fun getPrice(productId: String) = answer.await()
+    }
+    val viewModel = bais()
+    viewModel.placeOrder(ProductCatalog.coursesProduct("bais", listOf("bais_y2_s1_mgmt", "bais_y2_s1_is"))!!)
+    rule.setContent { MyApplicationTheme { SleekPaymentVerificationScreen(viewModel) {} } }
+    rule.onNodeWithTag("copy_cbe_account_button").assertExists()
+    answer.complete(Response.error(400, """{"success":false,"error":"INVALID_PRODUCT_ID"}""".toResponseBody()))
+    rule.waitFor(5_000) { viewModel.isOrderRefused.value }
+    rule.waitForIdle()
+    rule.onNodeWithTag("copy_cbe_account_button").assertDoesNotExist()
+    rule.onNodeWithTag("activation_code_field").assertDoesNotExist()
+    rule.onNodeWithText("Please do not send money", substring = true).assertExists()
+  }
+
+  @Test
+  fun remedialIsAnnouncedButCannotBeBoughtOrTried() {
+    val viewModel = viewModel("euee_natural")
+    showDialog(viewModel, "remedial")
+    tap("order_social")
+    rule.onNodeWithTag("package_hint", useUnmergedTree = true).assertTextContains("not in the app yet", substring = true)
+    rule.onNodeWithTag("modal_upgrade_premium_button").assertDoesNotExist()
+    rule.onNodeWithTag("modal_confirm_button").assertDoesNotExist()
   }
 
   @Test
@@ -471,6 +587,9 @@ class PackagePagesTest {
     assertEquals(listOf("bais_y2_s1_mgmt"), bais.filter { !viewModel.isSubjectLocked(it) }.map { it.id })
     assertEquals("department", viewModel.userProgress.value.activePackageId)
     rule.onNodeWithTag("group_mine").assertExists()
+    // The shared lessons of the own department come along, those of the others do not
+    val shared = allSubjects().filter { it.packageId == "department" && !viewModel.isSubjectLocked(it) }
+    assertEquals(listOf("dept_bais"), shared.map { it.id })
 
     // The whole semester still opens the department as before
     runBlocking { StudyRepository(AppDatabase.getDatabase(app).educationDao(), app).approvePayment("university_bais_y2_sem1") }
