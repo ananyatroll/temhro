@@ -116,7 +116,7 @@ fun orderDetails(product: Product, t: (String) -> String): String = listOfNotNul
 ).joinToString(", ")
 
 /** "BAIS" for "Business Administration and Information Systems (BAIS)". */
-private val String.departmentShortName: String get() = substringAfter("(").substringBefore(")")
+val String.departmentShortName: String get() = substringAfter("(").substringBefore(")")
 
 /** The words of an order: courses have their own, everything else those of its package. */
 fun wordsOf(product: Product): String = if (product.course != null) "course" else if (product.courses.isNotEmpty()) "courses" else ProductCatalog.familyOf(product.id)
@@ -130,6 +130,8 @@ private fun planLabel(plan: String, t: (String) -> String): String? = when (plan
 
 private class OrderChoice(private val packageId: String, savedDepartment: String, savedYear: String, savedSemester: Int) {
     val family = ProductCatalog.familyOf(packageId)
+    /** Only the first time: a student stays in their department. */
+    val canPickDepartment = !ProductCatalog.isDepartment(savedDepartment)
     val asksStream = packageId in setOf("euee", "freshman", "remedial")
     var stream by mutableStateOf(if (packageId.endsWith("social")) "social" else "natural")
     var plan by mutableStateOf("full_year")
@@ -329,6 +331,7 @@ private fun OrderOptions(choice: OrderChoice, t: (String) -> String) {
     }
     if (choice.family == "university" || choice.family == "exit_exam") {
         DepartmentPicker(choice, t)
+        if (choice.canPickDepartment) Text(t("department_final"), style = MaterialTheme.typography.bodyMedium, color = mutedText)
     }
     if (choice.family == "university") YearAndSemester(choice.year, choice.semester, t) { year, semester -> choice.year = year; choice.semester = semester }
     if (choice.family == "freshman") {
@@ -456,8 +459,9 @@ private fun CourseCheck(name: String, price: String, note: String?, isPicked: Bo
 private fun DepartmentPicker(choice: OrderChoice, t: (String) -> String) {
     var open by remember { mutableStateOf(false) }
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        SmallTitle(t("choose_department"))
-        Box {
+        SmallTitle(t(if (choice.canPickDepartment) "choose_department" else "home_department"))
+        if (!choice.canPickDepartment) Text(choice.department, style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurface, modifier = Modifier.testTag("order_own_department"))
+        else Box {
             WaterButton({ open = true }, Modifier.fillMaxWidth().testTag("order_department"), height = 52.dp) {
                 Text(
                     choice.department.ifEmpty { t("choose_department") },

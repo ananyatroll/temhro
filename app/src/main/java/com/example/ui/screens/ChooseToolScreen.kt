@@ -32,6 +32,7 @@ import com.example.ui.theme.*
 fun recommendedPackageFor(classLevel: String): String? = when {
     classLevel.contains("UAT") -> "aau_uat"
     classLevel.contains("COC") -> "coc"
+    classLevel.contains("Remedial") -> "remedial"
     classLevel.contains("Freshman") -> "freshman"
     classLevel.contains("Department") -> "department"
     classLevel.contains("Exit") -> "exit_exam"

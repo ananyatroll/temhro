@@ -121,6 +121,8 @@ class ProductCatalogTest {
         assertEquals("freshman", ProductCatalog.packageAfter("coc"))
         assertEquals("department", ProductCatalog.packageAfter("freshman_sem2"))
         assertEquals("exit_exam", ProductCatalog.packageAfter("university"))
+        assertEquals("freshman", ProductCatalog.packageAfter("remedial"))
+        assertEquals("pkg_remedial_title", com.example.ui.screens.packageTitleKey("remedial_natural"))
         assertNull(ProductCatalog.packageAfter("exit_exam"))
     }
 
@@ -131,7 +133,7 @@ class ProductCatalogTest {
             "freshman_social_science_y1_full_year" to "freshman_social",
             "uat" to "uat_all", "uat_all" to "uat_all", "aau_uat" to "aau_uat",
             "exit-exam" to "exit_exam", "university_economics_y3_sem2" to "department",
-            "euee-prep" to "euee_natural", "euee_social" to "euee_social", "coc_law" to "coc_law"
+            "euee-prep" to "euee_natural", "euee_social" to "euee_social", "coc_law" to "coc_law", "remedial" to "remedial_natural", "remedial_social" to "remedial_social", "freshman" to "freshman_natural"
         )
         expected.forEach { (id, home) -> assertEquals(id, home, ProductCatalog.homePackageFor(id)) }
         // Applying it to an id that is already a home package must change nothing.

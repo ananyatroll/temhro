@@ -49,7 +49,7 @@ class WelcomeTest {
     rule.onNodeWithTag("onboarding_name_field").performTextInput("Abebe")
     next()
     next.assertIsNotEnabled()
-    tap("onboarding_class_2")
+    tap("onboarding_class_3")
     next()
 
     // Going back keeps the answers
@@ -89,14 +89,14 @@ class WelcomeTest {
     rule.onNodeWithTag("onboarding_name_field").performTextInput("Abebe")
     next()
     val all = mutableListOf<String>()
-    for (n in 0..5) {
+    for (n in 0..6) {
       tap("onboarding_class_$n")
       next()
       for (g in 0..3) all += rule.onNodeWithTag("onboarding_goal_$g").fetchSemanticsNode().config[androidx.compose.ui.semantics.SemanticsProperties.Text].joinToString { it.text }
       tap("onboarding_back")
     }
-    assertEquals("A goal is offered to two classes", 24, all.toSet().size)
-    assertTrue(all.take(4).all { "EUEE" in it })
+    assertEquals("A goal is offered to two classes", 28, all.toSet().size)
+    assertTrue(all.take(4).all { "ESSLCE" in it })
   }
 
   @Test

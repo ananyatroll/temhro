@@ -21,6 +21,7 @@ import com.example.data.ProductCatalog
 import com.example.ui.StudyViewModel
 import com.example.ui.TranslationManager
 import com.example.ui.components.*
+import com.example.ui.theme.mutedText
 
 private val faculties = listOf(
     "faculty_business" to listOf(
@@ -46,12 +47,10 @@ fun DepartmentSelectionScreen(viewModel: StudyViewModel) {
     val lang by viewModel.currentLanguage.collectAsState()
     val progress by viewModel.userProgress.collectAsState()
     fun t(key: String) = TranslationManager.get(key, lang)
-    val isChanging by viewModel.isChoosingDepartment.collectAsState()
-    fun goBack() = if (isChanging) viewModel.isChoosingDepartment.value = false else viewModel.resetEnrollment()
+    fun goBack() = viewModel.resetEnrollment()
     // The exit exam is for the whole department, so only its courses need a year and a semester
     val asksSemester = progress.activePackageId != "exit_exam"
-    // Who only goes on to the next semester does not look for the department again
-    var chosen by rememberSaveable { mutableStateOf(if (isChanging && asksSemester) viewModel.academicDepartment.value else "") }
+    var chosen by rememberSaveable { mutableStateOf("") }
     BackHandler { goBack() }
 
     val shown = faculties.map { (faculty, departments) -> faculty to departments.filter { matchesSearch(it, search) } }.filter { it.second.isNotEmpty() }
@@ -65,26 +64,36 @@ fun DepartmentSelectionScreen(viewModel: StudyViewModel) {
                 item(key = faculty) { SectionHeading(t(faculty), Modifier.animateItem().padding(start = 16.dp, end = 16.dp, top = 24.dp, bottom = 4.dp)) }
                 items(departments, key = { it }) { department ->
                     ListRow(
-                        department, null, "department_$department", { if (asksSemester) chosen = department else viewModel.saveDepartmentSetup(department, year) }, Modifier.animateItem(),
+                        department, null, "department_$department", { chosen = department }, Modifier.animateItem(),
                         start = { CourseIcon(department, size = 48.dp) }
                     )
                 }
             }
         }
     }
-    if (chosen.isNotEmpty()) SemesterDialog(chosen, viewModel, ::t) { chosen = "" }
+    if (chosen.isNotEmpty()) {
+        if (asksSemester) SemesterDialog(chosen, viewModel, ::t, isFirst = true) { chosen = "" }
+        else PopupCard({ chosen = "" }, actions = {
+            PrimaryButton(t("btn_continue"), null, "department_save", Modifier.fillMaxWidth(), isMain = true) { viewModel.saveDepartmentSetup(chosen, year) }
+            QuietButton(t("btn_back"), "department_back", Modifier.fillMaxWidth(), onClick = closing { chosen = "" })
+        }) {
+            Text(chosen, style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold), modifier = Modifier.semantics { heading() })
+            Text(t("department_final"), style = MaterialTheme.typography.bodyLarge, color = mutedText)
+        }
+    }
 }
 
 @Composable
-private fun SemesterDialog(department: String, viewModel: StudyViewModel, t: (String) -> String, onDismiss: () -> Unit) {
+fun SemesterDialog(department: String, viewModel: StudyViewModel, t: (String) -> String, isFirst: Boolean = false, onDismiss: () -> Unit) {
     val saved = viewModel.academicYear.value
     var year by rememberSaveable { mutableIntStateOf(if (saved.any(Char::isDigit)) ProductCatalog.yearNumberFor(saved).coerceIn(2, 5) else 0) }
     var semester by rememberSaveable { mutableIntStateOf(if (year == 0) 0 else viewModel.academicSemester.value) }
     PopupCard(onDismiss, actions = {
-        PrimaryButton(t("btn_continue"), null, "semester_save", Modifier.fillMaxWidth(), enabled = year > 0 && semester > 0, isMain = true) { viewModel.saveDepartmentSetup(department, "Year $year", semester) }
+        PrimaryButton(t("btn_continue"), null, "semester_save", Modifier.fillMaxWidth(), enabled = year > 0 && semester > 0, isMain = true) { viewModel.saveDepartmentSetup(department, "Year $year", semester); onDismiss() }
         QuietButton(t("btn_back"), "semester_back", Modifier.fillMaxWidth(), onClick = closing(onDismiss))
     }) {
         Text(department, style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold), modifier = Modifier.semantics { heading() })
+        if (isFirst) Text(t("department_final"), style = MaterialTheme.typography.bodyMedium, color = mutedText)
         YearAndSemester(year, semester, t) { newYear, newSemester -> year = newYear; semester = newSemester }
     }
 }

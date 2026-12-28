@@ -197,7 +197,7 @@ fun UnderlineTabs(tabs: List<Pair<String, String>>, chosen: Int, modifier: Modif
 
 class Crumb(val label: String, val onClick: () -> Unit)
 
-/** The way back through the levels, like "EUEE prep > Biology". It fills the empty space beside the back arrow. */
+/** The way back through the levels, like "ESSLCE prep > Biology". It fills the empty space beside the back arrow. */
 @Composable
 private fun Breadcrumbs(crumbs: List<Crumb>, color: Color, modifier: Modifier) {
     // When not everything fits, the end is what tells where the student is, so the levels before it are shortened
@@ -340,28 +340,17 @@ fun PageTitle(text: String, modifier: Modifier = Modifier) {
     )
 }
 
-/** A year or a semester: its name on a ribbon, a line, and an arrow that folds away what is under it. */
+/** The name of a semester or another group of courses, and how many of them are done. Not a button. */
 @Composable
-fun FoldingTitle(
-    title: String,
-    note: String,
-    isOpen: Boolean,
-    stateLabel: String,
-    tag: String,
-    lockedLabel: String? = null,
-    onToggle: () -> Unit
-) {
-    val turn by animateFloatAsState(if (isOpen) 180f else 0f, tween(200), label = "fold")
+fun SectionTitle(title: String, note: String, tag: String, lockedLabel: String? = null) {
     Row(
-        Modifier.fillMaxWidth().waterButton(onClick = onToggle).heightIn(min = 48.dp).testTag(tag)
-            .semantics { heading(); stateDescription = stateLabel }.padding(horizontal = 16.dp, vertical = 8.dp),
+        Modifier.fillMaxWidth().testTag(tag).semantics { heading() }.padding(vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(8.dp)
     ) {
-        Text(title, style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold), color = MaterialTheme.colorScheme.onSurface, modifier = Modifier.weight(1f))
+        Text(title, style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold), color = MaterialTheme.colorScheme.onSurface, modifier = Modifier.weight(1f))
         if (lockedLabel != null) Icon(Icons.Default.Lock, contentDescription = lockedLabel, tint = mutedText, modifier = Modifier.size(16.dp))
         Text(note, style = MaterialTheme.typography.bodyMedium, color = mutedText, textAlign = TextAlign.End, modifier = Modifier.widthIn(max = 140.dp))
-        Icon(Icons.Default.ExpandMore, contentDescription = null, tint = mutedText, modifier = Modifier.rotate(turn))
     }
 }
 

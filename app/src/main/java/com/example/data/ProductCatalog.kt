@@ -214,8 +214,8 @@ object ProductCatalog {
     )
 
     private val examProducts = listOf(
-        Product("euee_natural", "euee", stream = "natural_science", plan = "full_package", amount = 300, shortLabel = "EUEE Prep"),
-        Product("euee_social", "euee", stream = "social_science", plan = "full_package", amount = 300, shortLabel = "EUEE Prep"),
+        Product("euee_natural", "euee", stream = "natural_science", plan = "full_package", amount = 300, shortLabel = "ESSLCE Prep"),
+        Product("euee_social", "euee", stream = "social_science", plan = "full_package", amount = 300, shortLabel = "ESSLCE Prep"),
         Product("exit_exam", "exit_exam", plan = "full_package", amount = 300, shortLabel = "Exit Exam Prep")
     )
 
@@ -241,6 +241,8 @@ object ProductCatalog {
 
     /** The package that comes after [step] (a family, or a freshman semester); null after the last one. */
     fun packageAfter(step: String): String? {
+        // Remedial students take it in place of the EUEE steps, and go on to their first year
+        if (step == "remedial") return "freshman"
         val next = steps.drop(steps.indexOf(step) + 1).firstOrNull { it != "coc" || COC_ON_SALE } ?: return null
         return when {
             step !in steps -> null
@@ -313,13 +315,18 @@ object ProductCatalog {
         productId == "euee" -> productId // the student's saved stream decides
         productId == "euee_social" -> productId
         COURSE_MARK in productId || SET_MARK in productId -> "department"
-        productId == "remedial" || productId == "remedial_social" -> productId
+        productId == "remedial_social" -> productId
         productId.startsWith("freshman_natural") -> "freshman_natural"
         productId.startsWith("freshman_social") -> "freshman_social"
         else -> packagesUnlockedBy(productId).let { if (it == ALL_UAT) "uat_all" else it.first() }
     }
 
     private val ALL_UAT = setOf("aau_uat", "uat_aastu_astu")
+
+    /** A department that was saved in other words, such as "BAIS", under the name it has in the lists. */
+    fun fullDepartmentName(saved: String): String = departmentNames[departmentKeyFor(saved)] ?: saved
+
+    fun isDepartment(saved: String): Boolean = departmentKeyFor(saved) in departmentNames
 
     // Maps the existing academicDepartment display strings to stable keys.
     fun departmentKeyFor(displayName: String): String {
@@ -328,16 +335,16 @@ object ProductCatalog {
         return when {
             lower.contains("account") -> "accounting_finance"
             lower.contains("econ") -> "economics"
+            lower.contains("electr") -> "electrical_engineering"
             lower.contains("software") -> "software_engineering"
             lower.contains("computer") -> "computer_science"
             lower.contains("info") && lower.contains("science") -> "information_sciences"
-            lower.contains("electr") -> "electrical_engineering"
             lower.contains("mechanic") -> "mechanical_engineering"
             lower.contains("psych") -> "psychology"
             lower.contains("psir") || lower.contains("political") -> "psir"
             lower.contains("law") -> "ethiopian_law"
             lower.contains("lscm") || lower.contains("logistics") -> "lscm"
-            lower.contains("bais") -> "bais"
+            lower.contains("bais") || lower.contains("business administration") -> "bais"
             lower.contains("padm") || lower.contains("public") -> "padm"
             lower.contains("marketing") -> "marketing_management"
             lower.contains("manage") -> "management"

@@ -457,13 +457,10 @@ class StudyViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     val academicYear = MutableStateFlow(sharedPrefs.getString("academic_year", "") ?: "")
-    val academicDepartment = MutableStateFlow(sharedPrefs.getString("academic_department", "") ?: "")
+    val academicDepartment = MutableStateFlow(ProductCatalog.fullDepartmentName(sharedPrefs.getString("academic_department", "") ?: ""))
 
     /** 1 or 2; 0 for who has not been asked yet. */
     val academicSemester = MutableStateFlow(sharedPrefs.getInt("academic_semester", 0))
-
-    /** The student wants another department, year or semester; the page with the departments is open over the home page. */
-    val isChoosingDepartment = MutableStateFlow(false)
 
     /** Older versions could save a product id here, which no screen recognises. */
     private fun known(progress: UserProgress) = progress.copy(activePackageId = progress.activePackageId?.let(ProductCatalog::homePackageFor))
@@ -479,7 +476,7 @@ class StudyViewModel(application: Application) : AndroidViewModel(application) {
         academicDepartment
     ) { list, progress, department ->
         // Nobody studies or takes the exam of another department
-        fun ofDepartment(packageId: String, name: String) = list.filter { it.packageId == packageId }.let { all -> all.filter { it.name == name }.ifEmpty { all } }
+        fun ofDepartment(packageId: String, name: String) = list.filter { it.packageId == packageId }.filter { it.name == name }
         val pkg = progress.activePackageId ?: "euee_natural"
         val filtered = when {
             pkg == "euee_social" -> list.filter { it.packageId == "euee_social" }
@@ -510,20 +507,8 @@ class StudyViewModel(application: Application) : AndroidViewModel(application) {
             }
             else -> list.filter { it.packageId == pkg }
         }
-        if (filtered.isNotEmpty()) {
-            filtered
-        } else {
-            // Intelligent fallback: Respect active package stream
-            if (pkg == "euee_social") {
-                list.filter { it.packageId == "euee_social" }
-            } else {
-                list.filter { it.packageId == "euee_natural" }.ifEmpty {
-                    list.filter { it.packageId == "freshman_natural" }.ifEmpty {
-                        list.filter { it.packageId == "freshman_social" }.ifEmpty { list }
-                    }
-                }
-            }
-        }
+        // Never the courses of another package: the home page says so when there are none
+        filtered
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
 
     // Navigation and screen management flows
@@ -1186,6 +1171,11 @@ class StudyViewModel(application: Application) : AndroidViewModel(application) {
         progress.paymentStatus == "approved" && progress.purchasedPackageId.ifEmpty { progress.activePackageId ?: "euee_natural" }.split(",").map { it.trim() }
             .any { it.isNotEmpty() && ProductCatalog.familyOf(it) == ProductCatalog.familyOf(packageId) }
 
+    /** The home page of what the student bought of this kind; null when they did not buy any. */
+    fun ownHomeOf(packageId: String): String? =
+        userProgress.value.purchasedPackageId.split(",").filter { it.isNotBlank() }.map { ProductCatalog.homePackageFor(it.trim()) }
+            .firstOrNull { ProductCatalog.familyOf(it) == ProductCatalog.familyOf(packageId) }
+
     fun isPackagePurchased(purchasedPkgString: String, targetPackageId: String): Boolean {
         val target = if (targetPackageId == "euee") "euee_natural" else targetPackageId
         return purchasedPkgString.split(",").map { it.trim() }.filter { it.isNotEmpty() }
@@ -1434,7 +1424,8 @@ class StudyViewModel(application: Application) : AndroidViewModel(application) {
         .flowOn(Dispatchers.Default)
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
 
-    fun initiateModeSelection() {
+    /** [unit]: the unit that is chosen when the page opens. */
+    fun initiateModeSelection(unit: String = "All") {
         val sub = activeSubject.value ?: subjects.value.firstOrNull()
         if (sub == null) return
         if (isSubjectLocked(sub)) {
@@ -1444,7 +1435,7 @@ class StudyViewModel(application: Application) : AndroidViewModel(application) {
             return
         }
         activeSubject.value = sub
-        questionUnit.value = "All"
+        questionUnit.value = unit
         showStudyOptionsModal.value = false
         showModeSelectionModal.value = true
     }
@@ -1754,11 +1745,11 @@ class StudyViewModel(application: Application) : AndroidViewModel(application) {
     val isOnboardingCompleted = MutableStateFlow(sharedPrefs.getBoolean("is_student_onboarded", false))
 
     /** [semester] is 1 or 2; null leaves it as it is. */
-    fun saveDepartmentSetup(dept: String, year: String, semester: Int? = null) {
+    fun saveDepartmentSetup(department: String, year: String, semester: Int? = null) {
+        val dept = ProductCatalog.fullDepartmentName(department)
         academicDepartment.value = dept
         academicYear.value = year
         if (semester != null) academicSemester.value = semester
-        isChoosingDepartment.value = false
         sharedPrefs.edit()
             .putString("academic_department", dept)
             .putString("academic_year", year)

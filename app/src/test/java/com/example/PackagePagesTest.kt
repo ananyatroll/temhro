@@ -4,14 +4,20 @@ import androidx.compose.ui.geometry.Offset
 import android.app.Application
 import android.content.ClipData
 import android.content.ClipboardManager
+import androidx.compose.ui.test.assert
+import androidx.compose.ui.test.assertHasClickAction
+import androidx.compose.ui.test.assertHasNoClickAction
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.assertTextContains
 import androidx.compose.ui.test.assertTextEquals
+import androidx.compose.ui.test.hasClickAction
+import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.hasScrollToNodeAction
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onNodeWithTag
@@ -38,6 +44,7 @@ import com.example.ui.api.PriceResponse
 import okhttp3.ResponseBody.Companion.toResponseBody
 import retrofit2.Response
 import com.example.ui.TranslationManager
+import com.example.ui.exitExamOf
 import com.example.ui.components.personal
 import com.example.ui.screens.ContentPlayView
 import com.example.ui.screens.DashboardScreen
@@ -48,6 +55,7 @@ import com.example.ui.theme.MyApplicationTheme
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
@@ -198,7 +206,7 @@ class PackagePagesTest {
     rule.waitFor(10_000) { viewModel.subjects.value.any { it.id == "exit_cs" } }
     rule.waitForIdle()
     rule.onNodeWithText("Semester", substring = true, ignoreCase = true).assertDoesNotExist()
-    rule.onAllNodesWithText("Computer Science Exit Exam").onFirst().assertExists()
+    rule.onNode(hasScrollToNodeAction()).performScrollToNode(hasTestTag("exit_course_Compiler Design"))
     rule.waitFor(10_000) { viewModel.subjects.value.size == 1 }
     assertEquals(listOf("exit_cs"), viewModel.subjects.value.map { it.id })
     rule.onNodeWithTag("group_others").assertDoesNotExist()
@@ -206,7 +214,8 @@ class PackagePagesTest {
     viewModel.saveDepartmentSetup("Accounting and Finance", "Year 4")
     rule.waitFor(10_000) { viewModel.subjects.value.map { it.id } == listOf("exit_accounting") }
     rule.waitForIdle()
-    rule.onNodeWithText("Computer Science Exit Exam").assertDoesNotExist()
+    rule.onNode(hasScrollToNodeAction()).performScrollToNode(hasTestTag("exit_course_Auditing I"))
+    rule.onNodeWithTag("exit_course_Compiler Design").assertDoesNotExist()
     val sold = runBlocking { viewModel.subjectsWithLessons(ProductCatalog.get("exit_exam")!!, "Accounting and Finance").first { it.isNotEmpty() } }
     assertEquals(listOf("Accounting and Finance Exit Exam"), sold)
     rule.onNode(hasScrollToNodeAction()).performScrollToNode(hasTestTag("next_step"))
@@ -286,7 +295,7 @@ class PackagePagesTest {
     val viewModel = viewModel("department").apply { saveDepartmentSetup("Economics", "Year 2") }
     rule.setContent { MyApplicationTheme { DashboardScreen(viewModel) } }
     rule.waitFor(10_000) { viewModel.subjects.value.any { it.id == "dept_economics" } }
-    rule.onNodeWithTag("group_whole").assertExists()
+    rule.onNodeWithTag("group_whole").assertDoesNotExist()
     val lessons = viewModel.subjects.value.first { it.id == "dept_economics" }
     assertTrue(viewModel.isSubjectLocked(lessons))
     runBlocking { StudyRepository(AppDatabase.getDatabase(app).educationDao(), app).approvePayment("university_economics_y2_full_year") }
@@ -361,6 +370,7 @@ class PackagePagesTest {
   fun theOwnersCodeOpensEverythingOnTheProfilePageAndStaysAfterARestart() {
     org.junit.Assume.assumeNotNull(ownerCode)
     val viewModel = viewModel("department")
+    viewModel.saveDepartmentSetup("Economics", "Year 2")
     rule.waitFor(10_000) { viewModel.subjects.value.any(viewModel::isSubjectLocked) }
     viewModel.profileUsernameEditInput.value = ownerCode!!
     viewModel.submitUsername()
@@ -403,6 +413,60 @@ class PackagePagesTest {
       assertTrue(questions.any { it.grade == "Grade 9" })
       assertEquals("Grade 9", model.studyGrade.value)
     }
+  }
+
+  @Test
+  fun theExitExamShowsTheCoursesOfTheOwnDepartmentOnly() {
+    val exams = com.example.data.ExitCourses.exams
+    assertEquals(17, exams.getValue("exit_bais").sumOf { it.courses.size })
+    assertEquals(ProductCatalog.departmentNames.size, exams.size)
+    exams.forEach { (id, units) -> assertEquals(id, units.flatMap { it.courses }.toSet().size, units.sumOf { it.courses.size }) }
+    val viewModel = viewModel("exit_exam")
+    // A short name that an older version saved finds its exam too, and an unknown one never opens those of the others
+    for (saved in ProductCatalog.departmentNames.values + "BAIS") {
+      viewModel.saveDepartmentSetup(saved, "Year 4")
+      rule.waitFor(10_000) { viewModel.subjects.value.singleOrNull()?.name == exitExamOf(ProductCatalog.fullDepartmentName(saved)) }
+      val exam = viewModel.subjects.value.single().id
+      val inQuestions = runBlocking { StudyRepository(AppDatabase.getDatabase(ApplicationProvider.getApplicationContext()).educationDao(), ApplicationProvider.getApplicationContext()).getQuestionsBySubject(exam).first { it.isNotEmpty() } }.map { it.unit }.toSet()
+      assertEquals(exam, inQuestions, exams.getValue(exam).map { it.name }.toSet())
+    }
+    viewModel.saveDepartmentSetup("Medicine", "Year 4")
+    rule.waitFor(10_000) { viewModel.subjects.value.isEmpty() }
+    assertFalse(ProductCatalog.isDepartment("Medicine"))
+    assertFalse(ProductCatalog.isDepartment(""))
+
+    viewModel.saveDepartmentSetup("Computer Science", "Year 4")
+    assertEquals("Business Administration and Information Systems (BAIS)", ProductCatalog.fullDepartmentName("Business Administration and Information Systems"))
+    assertEquals("Electrical Engineering", ProductCatalog.fullDepartmentName("Electrical and Computer Engineering"))
+    rule.setContent { MyApplicationTheme { DashboardScreen(viewModel) } }
+    rule.waitFor(10_000) { viewModel.subjects.value.singleOrNull()?.id == "exit_cs" }
+    for (course in exams.getValue("exit_cs").flatMap { it.courses }) rule.onNode(hasScrollToNodeAction()).performScrollToNode(hasTestTag("exit_course_$course"))
+    rule.onNodeWithTag("exit_course_Strategic Management").assertDoesNotExist()
+    rule.onNodeWithTag("exit_course_Introduction to Artificial Intelligence").performClick()
+    assertEquals("Unit 6: Intelligent Systems", viewModel.questionUnit.value)
+    assertTrue(viewModel.showModeSelectionModal.value)
+  }
+
+  @Test
+  fun aPackageWithoutCoursesNeverShowsThoseOfAnother() {
+    val viewModel = viewModel("coc_law")
+    rule.setContent { MyApplicationTheme { DashboardScreen(viewModel) } }
+    rule.waitFor(20_000) { !viewModel.isLibraryLoading.value }
+    rule.waitFor(20_000) { rule.onAllNodesWithTag("empty_action").fetchSemanticsNodes().isNotEmpty() }
+    assertTrue(viewModel.subjects.value.isEmpty())
+  }
+
+  @Test
+  fun theRoadmapLeadsToEveryPackage() {
+    val viewModel = viewModel("euee_natural")
+    rule.setContent { MyApplicationTheme { DashboardScreen(viewModel) } }
+    rule.waitFor(10_000) { viewModel.subjects.value.isNotEmpty() }
+    rule.onNode(hasScrollToNodeAction()).performScrollToNode(hasTestTag("road"))
+    for (id in listOf("aau_uat", "remedial", "freshman", "department", "exit_exam")) rule.onNodeWithTag("road_$id").assertHasClickAction()
+    rule.onNodeWithTag("road_euee").assertHasNoClickAction()
+    rule.onNodeWithTag("road_remedial").performScrollTo().performClick()
+    rule.waitForIdle()
+    rule.onNodeWithTag("modal_upgrade_premium_button").assertExists()
   }
 
   @Test
@@ -536,26 +600,58 @@ class PackagePagesTest {
     rule.setContent { MyApplicationTheme { DashboardScreen(viewModel) } }
     rule.waitFor(20_000) { !viewModel.isLibraryLoading.value }
     rule.waitForIdle()
-    fun isOpen(group: String) = rule.onNodeWithTag("group_$group").fetchSemanticsNode().config[androidx.compose.ui.semantics.SemanticsProperties.StateDescription] == TranslationManager.get("fold_open", "en")
-    rule.onNode(hasScrollToNodeAction()).performScrollToNode(hasTestTag("group_y2_s1"))
-    assertTrue(isOpen("y2_s1"))
-    rule.onNode(hasScrollToNodeAction()).performScrollToNode(hasTestTag("group_y2_s2"))
-    assertEquals(false, isOpen("y2_s2"))
+    val first = com.example.data.departmentCurriculum("BAIS").first().second
+    for ((n, semester) in first.withIndex()) {
+      rule.onNode(hasScrollToNodeAction()).performScrollToNode(hasTestTag("group_y2_s${n + 1}"))
+      // A semester is a title and not a button, and its courses are always there
+      rule.onNodeWithTag("group_y2_s${n + 1}").assert(hasClickAction().not())
+      rule.onNode(hasScrollToNodeAction()).performScrollToNode(hasText(semester.second.last().name))
+    }
     rule.onNode(hasScrollToNodeAction()).performScrollToNode(hasTestTag("home_choose_courses"))
     rule.onNodeWithTag("home_choose_courses").performClick()
     assertTrue(viewModel.showFreeTrialPaywall.value)
   }
 
   @Test
-  fun theNextSemesterIsChosenWithoutLookingForTheDepartmentAgain() {
+  fun theNextSemesterIsChosenAndTheDepartmentStays() {
     val viewModel = bais()
+    rule.setContent { MyApplicationTheme { DashboardScreen(viewModel) } }
     rule.waitFor(10_000) { viewModel.userProgress.value.activePackageId == "department" }
-    viewModel.isChoosingDepartment.value = true
-    rule.setContent { MyApplicationTheme { com.example.ui.screens.DepartmentSelectionScreen(viewModel) } }
+    rule.waitFor(10_000) { rule.onAllNodesWithTag("home_change_semester").fetchSemanticsNodes().isNotEmpty() }
+    rule.onNodeWithTag("home_change_semester").performClick()
     rule.onNodeWithTag("order_semester_2").performClick()
     rule.onNodeWithTag("semester_save").performClick()
     rule.waitForIdle()
-    assertEquals(listOf("Year 2", 2, false), listOf(viewModel.academicYear.value, viewModel.academicSemester.value, viewModel.isChoosingDepartment.value))
+    rule.onNodeWithTag("semester_save").assertDoesNotExist()
+    assertEquals(listOf("Year 2", 2), listOf(viewModel.academicYear.value, viewModel.academicSemester.value))
+    assertTrue(viewModel.academicDepartment.value.endsWith("(BAIS)"))
+  }
+
+  @Test
+  fun aChosenDepartmentCannotBeChanged() {
+    val viewModel = viewModel("exit_exam")
+    val page = androidx.compose.runtime.mutableStateOf("choose")
+    rule.setContent { MyApplicationTheme { when (page.value) {
+      "choose" -> com.example.ui.screens.DepartmentSelectionScreen(viewModel)
+      "home" -> DashboardScreen(viewModel)
+      else -> FreeTrialPaywallDialog(page.value, viewModel) {}
+    } } }
+    rule.onNodeWithTag("department_Economics").performClick()
+    rule.waitForIdle()
+    assertEquals("it asks first", "", viewModel.academicDepartment.value)
+    rule.onNodeWithTag("department_save").performClick()
+    rule.waitForIdle()
+    assertEquals("Economics", viewModel.academicDepartment.value)
+    page.value = "home"
+    rule.waitFor(10_000) { rule.onAllNodesWithTag("exit_courses").fetchSemanticsNodes().isNotEmpty() }
+    rule.onNodeWithText("Change department").assertDoesNotExist()
+    rule.onNodeWithTag("subject_card_economics").assertDoesNotExist()
+    for (id in listOf("exit_exam", "department")) {
+      page.value = id
+      rule.waitForIdle()
+      rule.onNodeWithTag("order_department").assertDoesNotExist()
+      rule.onNodeWithTag("order_own_department").assertTextEquals("Economics")
+    }
   }
 
   @Test
@@ -675,6 +771,10 @@ class PackagePagesTest {
     assertEquals(listOf("bais_y2_s1_mgmt"), bais.filter { !viewModel.isSubjectLocked(it) }.map { it.id })
     assertEquals("department", viewModel.userProgress.value.activePackageId)
     rule.onNodeWithTag("group_mine").assertExists()
+    rule.onNodeWithTag("up_next_open").performClick()
+    rule.waitForIdle()
+    assertEquals("dept_bais", viewModel.activeSubject.value?.id)
+    viewModel.showStudyOptionsModal.value = false
     // A course without lessons yet is not among the cards; one with lessons is, as soon as it is bought
     rule.waitFor(10_000) { viewModel.subjectsAndCourses.value.map { it.id } == listOf("dept_bais") }
     runBlocking { StudyRepository(AppDatabase.getDatabase(app).educationDao(), app).approvePayment("university_bais_course_bais_y2_s1_stats") }

@@ -73,7 +73,7 @@ internal fun chaptersOf(notes: List<SubjectNote>): List<NoteChapter> = notes
     .map { (key, inChapter) -> NoteChapter(key.first, key.second, inChapter.first().unit.replace(chapterPattern, ""), inChapter) }
 
 internal fun levelName(level: String, t: (String) -> String) =
-    if (level.startsWith("Grade ")) t("grade_n").replace("{n}", level.removePrefix("Grade ")) else level
+    if (level.startsWith("Grade ")) t("grade_n").replace("{n}", level.removePrefix("Grade ")) else if (level == "EUEE") "ESSLCE" else level
 
 /** The contents page of a subject's notes. */
 @Composable

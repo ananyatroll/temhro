@@ -679,20 +679,6 @@ fun departmentCurriculum(department: String): List<Pair<String, List<Pair<Pair<S
             )
         )
 
-        // General Fallback
-        else -> listOf(
-            "Year 2" to listOf(
-                ("Semester 1" to "Sem 1") to listOf(s("dept_core_1", "$dept Core Fundamentals I", "computer"), s("dept_methods_1", "Research Methods I", "analytics")),
-                ("Semester 2" to "Sem 2") to listOf(s("dept_theory_1", "$dept Core Fundamentals II", "management"), s("dept_ethics_1", "Professional Ethics", "civics"))
-            ),
-            "Year 3" to listOf(
-                ("Semester 1" to "Sem 1") to listOf(s("dept_core_2", "Advanced $dept Studies I", "computer"), s("dept_methods_2", "Statistical Modeling", "analytics")),
-                ("Semester 2" to "Sem 2") to listOf(s("dept_project_prep", "Departmental Studio", "management"), s("dept_applied_policy", "Policy Framework", "civics"))
-            ),
-            "Year 4" to listOf(
-                ("Semester 1" to "Sem 1") to listOf(s("dept_seminar_adv", "Senior Academic Seminar", "management"), s("dept_internship_app", "Professional Practicum", "business")),
-                ("Semester 2" to "Sem 2") to listOf(s("dept_strategic_mgmt", "Strategic Systems Management", "management"), s("dept_grad_thesis", "Graduation Research Project", "computer"))
-            )
-        )
+        else -> emptyList()
     }
 }

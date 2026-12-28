@@ -45,6 +45,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.Send
 import androidx.compose.material.icons.filled.AccountBalance
+import androidx.compose.material.icons.filled.AutoStories
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.DarkMode
 import androidx.compose.material.icons.filled.MenuBook
@@ -111,6 +112,7 @@ private class ClassOption(val value: String, val labelKey: String, val icon: Ima
 private val classOptions = listOf(
     ClassOption("Grade 12 (EUEE Prep)", "class_grade12", Icons.Default.School, "goal_ask_euee", "matric_target", listOf("goal_matric_500", "goal_euee_half", "goal_euee_university", "goal_euee_department")),
     ClassOption("UAT Exam Prep", "class_uat", Icons.Default.Psychology, "goal_ask_uat", "goal_uat_example", listOf("goal_uat_score", "goal_uat_aau", "goal_uat_tech", "goal_uat_department")),
+    ClassOption("Remedial Program", "class_remedial", Icons.Default.AutoStories, "goal_ask_remedial", "goal_remedial_example", listOf("goal_remedial_pass", "goal_remedial_70", "goal_remedial_maths", "goal_remedial_department")),
     ClassOption("University Freshman", "class_freshman", Icons.Default.AccountBalance, "goal_ask_freshman", "goal_freshman_example", listOf("goal_freshman_4", "goal_freshman_35", "goal_freshman_department", "goal_freshman_pass")),
     ClassOption("COC Exam Prep", "class_coc", Icons.Default.MedicalServices, "goal_ask_coc", "goal_coc_example", listOf("goal_coc_score", "goal_coc_medicine", "goal_coc_law_eng", "goal_coc_first")),
     ClassOption("Department student", "class_department", Icons.Default.MenuBook, "goal_ask_department", "goal_department_example", listOf("goal_distinction", "goal_department_35", "goal_department_courses", "goal_department_project")),

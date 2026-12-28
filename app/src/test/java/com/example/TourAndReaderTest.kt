@@ -171,6 +171,7 @@ class TourAndReaderTest {
     rule.waitForIdle()
     assertTrue(top("package_coc") < top("enroll_button_freshman"))
     rule.onNodeWithTag("package_coc").assertHasNoClickAction()
+    assertEquals("remedial", recommendedPackageFor("Remedial Program"))
     assertEquals("aau_uat", recommendedPackageFor("UAT Exam Prep"))
     assertEquals("exit_exam", recommendedPackageFor("National Exit Exam Prep"))
   }

@@ -99,7 +99,6 @@ class MainActivity : ComponentActivity() {
                 val isSplashChecking by viewModel.isSplashChecking.collectAsState()
 
                 val academicDepartment by viewModel.academicDepartment.collectAsState()
-                val isChoosingDepartment by viewModel.isChoosingDepartment.collectAsState()
 
                 // Student Tools & Assessment States
                 val isToolsSidebarOpen by viewModel.isToolsSidebarOpen.collectAsState()
@@ -135,7 +134,7 @@ class MainActivity : ComponentActivity() {
                 // Student tools button is strictly locked to the courses selector view only
                 val isUserEnrolledInCourses = onboardingCompleted &&
                         progress.activePackageId != null &&
-                        !(progress.activePackageId == "department" && academicDepartment.isBlank()) && !isChoosingDepartment
+                        !(progress.activePackageId in setOf("department", "exit_exam") && !com.example.data.ProductCatalog.isDepartment(academicDepartment))
 
                 val isCourseSelectorScreen = isUserEnrolledInCourses &&
                         currentTab == "home" &&
@@ -204,7 +203,7 @@ class MainActivity : ComponentActivity() {
                                         // Step 2: Choose Your Tool Page
                                         ChooseToolScreen(viewModel = viewModel)
                                     } else {
-                                        if ((progress.activePackageId == "department" || progress.activePackageId == "exit_exam") && (academicDepartment.isBlank() || isChoosingDepartment)) {
+                                        if ((progress.activePackageId == "department" || progress.activePackageId == "exit_exam") && !com.example.data.ProductCatalog.isDepartment(academicDepartment)) {
                                             // Dedicated Department Selection Screen
                                             DepartmentSelectionScreen(viewModel = viewModel)
                                         } else {
