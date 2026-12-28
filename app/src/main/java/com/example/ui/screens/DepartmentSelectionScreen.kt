@@ -50,7 +50,8 @@ fun DepartmentSelectionScreen(viewModel: StudyViewModel) {
     fun goBack() = if (isChanging) viewModel.isChoosingDepartment.value = false else viewModel.resetEnrollment()
     // The exit exam is for the whole department, so only its courses need a year and a semester
     val asksSemester = progress.activePackageId != "exit_exam"
-    var chosen by rememberSaveable { mutableStateOf("") }
+    // Who only goes on to the next semester does not look for the department again
+    var chosen by rememberSaveable { mutableStateOf(if (isChanging && asksSemester) viewModel.academicDepartment.value else "") }
     BackHandler { goBack() }
 
     val shown = faculties.map { (faculty, departments) -> faculty to departments.filter { matchesSearch(it, search) } }.filter { it.second.isNotEmpty() }

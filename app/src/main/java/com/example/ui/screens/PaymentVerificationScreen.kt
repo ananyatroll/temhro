@@ -3,6 +3,7 @@ package com.example.ui.screens
 import com.example.ui.components.bounces
 import com.example.ui.components.waterButton
 import com.example.ui.components.hopping
+import com.example.ui.components.ListSkeleton
 import com.example.ui.components.LocalOnSurface
 import com.example.ui.components.glass
 import androidx.compose.runtime.CompositionLocalProvider
@@ -87,7 +88,7 @@ fun SleekPaymentVerificationScreen(viewModel: StudyViewModel, onClose: () -> Uni
     val isActivating = viewModel.activationState.collectAsState().value != null
     val order = viewModel.purchaseRequest.collectAsState().value ?: return
     val product = ProductCatalog.get(order.productId) ?: return
-    val isRefused by viewModel.isOrderRefused.collectAsState()
+    val check by viewModel.orderCheck.collectAsState()
     val withLessons by remember(product.id) { viewModel.subjectsWithLessons(product, order.department) }.collectAsState(emptyList())
     val included = if (product.courses.isEmpty()) withLessons else ProductCatalog.coursesOf(product.id).map { it.name }
     fun t(key: String) = TranslationManager.get(key, lang)
@@ -132,12 +133,17 @@ fun SleekPaymentVerificationScreen(viewModel: StudyViewModel, onClose: () -> Uni
                 if (included.isNotEmpty()) IncludedCourses(included, ::t)
             }
 
-            if (isRefused) {
-                PaymentCard(t("order_refused_title"), t("order_refused")) {
+            when (check) {
+                StudyViewModel.OrderCheck.Fine -> {}
+                StudyViewModel.OrderCheck.Asking -> PaymentCard(t("order_asking"), t("order_asking_hint")) { ListSkeleton(rows = 2) }
+                StudyViewModel.OrderCheck.NoAnswer -> PaymentCard(t("order_no_answer"), t("order_asking_hint")) {
+                    PrimaryButton(t("btn_try_again"), null, "order_check_again", Modifier.fillMaxWidth(), onClick = viewModel::checkOrderAgain)
+                }
+                StudyViewModel.OrderCheck.Refused -> PaymentCard(t("order_refused_title"), t("order_refused")) {
                     OutlineButton(t("btn_back"), null, "order_refused_back", Modifier.fillMaxWidth(), onClick = onClose)
                 }
-                return@Column
             }
+            if (check != StudyViewModel.OrderCheck.Fine) return@Column
 
             PaymentCard("1. " + t("pay_step_pay").replace("{amount}", price), t("pay_step_pay_hint")) {
                 AccountRow(t("cbe_bank"), CBE_ACCOUNT, "copy_cbe_account_button", ::t) { viewModel.confirm("pay_copied") }

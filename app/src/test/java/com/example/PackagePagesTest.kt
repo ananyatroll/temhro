@@ -546,8 +546,20 @@ class PackagePagesTest {
   }
 
   @Test
+  fun theNextSemesterIsChosenWithoutLookingForTheDepartmentAgain() {
+    val viewModel = bais()
+    rule.waitFor(10_000) { viewModel.userProgress.value.activePackageId == "department" }
+    viewModel.isChoosingDepartment.value = true
+    rule.setContent { MyApplicationTheme { com.example.ui.screens.DepartmentSelectionScreen(viewModel) } }
+    rule.onNodeWithTag("order_semester_2").performClick()
+    rule.onNodeWithTag("semester_save").performClick()
+    rule.waitForIdle()
+    assertEquals(listOf("Year 2", 2, false), listOf(viewModel.academicYear.value, viewModel.academicSemester.value, viewModel.isChoosingDepartment.value))
+  }
+
+  @Test
   fun anOrderTheBotDoesNotKnowAsksForNoMoney() {
-    val answer = kotlinx.coroutines.CompletableDeferred<Response<PriceResponse>>()
+    var answer = kotlinx.coroutines.CompletableDeferred<Response<PriceResponse>>()
     com.example.ui.api.TinatApiClient.testService = object : com.example.ui.api.TinatApiService {
       override suspend fun activatePurchase(request: com.example.ui.api.ActivateRequest) = error("not asked")
       override suspend fun getEntitlement(authHeader: String) = error("not asked")
@@ -556,13 +568,28 @@ class PackagePagesTest {
     val viewModel = bais()
     viewModel.placeOrder(ProductCatalog.coursesProduct("bais", listOf("bais_y2_s1_mgmt", "bais_y2_s1_is"))!!)
     rule.setContent { MyApplicationTheme { SleekPaymentVerificationScreen(viewModel) {} } }
-    rule.onNodeWithTag("copy_cbe_account_button").assertExists()
+    // Nobody is told where to pay before the bot answered
+    rule.onNodeWithText("Checking your order").assertExists()
+    rule.onNodeWithTag("copy_cbe_account_button").assertDoesNotExist()
+    answer.completeExceptionally(java.io.IOException("no internet"))
+    rule.waitFor(5_000) { viewModel.orderCheck.value == StudyViewModel.OrderCheck.NoAnswer }
+    rule.waitForIdle()
+    rule.onNodeWithTag("copy_cbe_account_button").assertDoesNotExist()
+    answer = kotlinx.coroutines.CompletableDeferred()
+    rule.onNodeWithTag("order_check_again").performClick()
     answer.complete(Response.error(400, """{"success":false,"error":"INVALID_PRODUCT_ID"}""".toResponseBody()))
-    rule.waitFor(5_000) { viewModel.isOrderRefused.value }
+    rule.waitFor(5_000) { viewModel.orderCheck.value == StudyViewModel.OrderCheck.Refused }
     rule.waitForIdle()
     rule.onNodeWithTag("copy_cbe_account_button").assertDoesNotExist()
     rule.onNodeWithTag("activation_code_field").assertDoesNotExist()
     rule.onNodeWithText("Please do not send money", substring = true).assertExists()
+    // Known to the bot: its price and the accounts
+    answer = kotlinx.coroutines.CompletableDeferred(Response.success(PriceResponse(true, 180)))
+    viewModel.checkOrderAgain()
+    rule.waitFor(5_000) { viewModel.orderCheck.value == StudyViewModel.OrderCheck.Fine }
+    rule.waitForIdle()
+    rule.onNodeWithTag("payment_total").assertTextEquals("180 ETB")
+    rule.onNodeWithTag("copy_cbe_account_button").assertExists()
   }
 
   @Test

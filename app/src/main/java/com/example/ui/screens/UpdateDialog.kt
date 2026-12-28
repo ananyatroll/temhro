@@ -19,6 +19,10 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.StrokeCap
@@ -93,12 +97,25 @@ fun CheckingDialog(lang: String) {
     val look by Updates.look.collectAsState()
     val update by Updates.update.collectAsState()
     val leave = { Updates.isChecking.value = false }
+    // On a slow phone the first seconds go into drawing the home page. The popup waits for that, or its time would be over before anyone saw it
+    var isCalm by remember { mutableStateOf(false) }
     LaunchedEffect(Unit) {
+        withTimeoutOrNull(15_000) {
+            var last = withFrameNanos { it }
+            var smooth = 0
+            while (smooth < 5) {
+                val now = withFrameNanos { it }
+                smooth = if (now - last < 200_000_000L) smooth + 1 else 0
+                last = now
+            }
+        }
+        isCalm = true
         delay(2_600)
         withTimeoutOrNull(600) { Updates.look.first { it != Updates.Look.Looking } }
         delay(800)
         leave()
     }
+    if (!isCalm) return
     fun t(key: String) = TranslationManager.get(key, lang)
     val found = update
     val words = when {

@@ -829,8 +829,16 @@ class StudyViewModel(application: Application) : AndroidViewModel(application) {
         viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList()
     )
 
-    /** The bot does not know this order, so nobody could check the money for it. */
-    val isOrderRefused = MutableStateFlow(false)
+    enum class OrderCheck { Fine, Asking, NoAnswer, Refused }
+
+    /** Only the bot can take the money for an order. An order of several courses shows where to pay after the bot said that it knows it. */
+    val orderCheck = MutableStateFlow(OrderCheck.Fine)
+
+    fun checkOrderAgain() {
+        val order = purchaseRequest.value ?: return
+        orderCheck.value = OrderCheck.Asking
+        askServerForPrice(order)
+    }
 
     /** Makes the order for exactly this product and opens its payment page. [department]: whose exit exam it is for. */
     fun placeOrder(product: Product, department: String? = null) {
@@ -853,7 +861,7 @@ class StudyViewModel(application: Application) : AndroidViewModel(application) {
         )
         // Set right away, so the page can never show the price of an earlier order
         purchaseRequest.value = order
-        isOrderRefused.value = false
+        orderCheck.value = if (product.courses.isEmpty()) OrderCheck.Fine else OrderCheck.Asking
         activationErrorMessage.value = null
         showFreeTrialPaywall.value = false
         enrollmentConfirmationPackage.value = null
@@ -871,20 +879,24 @@ class StudyViewModel(application: Application) : AndroidViewModel(application) {
     private fun askServerForPrice(order: PurchaseRequest) {
         viewModelScope.launch(Dispatchers.IO) {
             repository.savePurchaseRequest(order)
+            // An order that was made in the meantime has its own answer
+            fun answer(check: OrderCheck) { if (purchaseRequest.value?.productId == order.productId) orderCheck.compareAndSet(OrderCheck.Asking, check) }
             try {
                 val response = TinatApiClient.apiService.getPrice(order.productId)
                 if (TinatApiClient.isUnknownProduct(response.code(), response.errorBody()?.string())) {
-                    if (purchaseRequest.value == order) isOrderRefused.value = true
+                    if (purchaseRequest.value?.productId == order.productId) orderCheck.value = OrderCheck.Refused
                     return@launch
                 }
-                val serverPrice = response.body()?.takeIf { response.isSuccessful && it.success }?.amount ?: return@launch
+                val serverPrice = response.body()?.takeIf { response.isSuccessful && it.success }?.amount ?: return@launch answer(OrderCheck.NoAnswer)
                 if (serverPrice != order.amount && purchaseRequest.compareAndSet(order, order.copy(amount = serverPrice))) {
                     repository.savePurchaseRequest(order.copy(amount = serverPrice))
                 }
+                answer(OrderCheck.Fine)
             } catch (e: kotlinx.coroutines.CancellationException) {
                 throw e
             } catch (e: Exception) {
                 android.util.Log.w("StudyViewModel", "Price not checked: ${e.message}")
+                answer(OrderCheck.NoAnswer)
             }
         }
     }
