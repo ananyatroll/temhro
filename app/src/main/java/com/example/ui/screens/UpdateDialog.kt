@@ -21,6 +21,7 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
@@ -91,29 +92,30 @@ fun UpdateDialog(lang: String) {
     }
 }
 
+/** Waits until the phone keeps up with drawing, but not forever. */
+private suspend fun smoothFrames() {
+    withTimeoutOrNull(15_000) {
+        var last = withFrameNanos { it }
+        var smooth = 0
+        while (smooth < 5) {
+            val now = withFrameNanos { it }
+            smooth = if (now - last < 200_000_000L) smooth + 1 else 0
+            last = now
+        }
+    }
+}
+
 /** The first seconds after the app was opened. It closes by itself; when there is an update, its own popup comes next, also for who closed this one. */
 @Composable
 fun CheckingDialog(lang: String) {
     val look by Updates.look.collectAsState()
     val update by Updates.update.collectAsState()
     val leave = { Updates.isChecking.value = false }
-    // On a slow phone the first seconds go into drawing the home page. The popup waits for that, or its time would be over before anyone saw it
+    // On a slow phone the first seconds go into drawing the home page
     var isCalm by remember { mutableStateOf(false) }
     LaunchedEffect(Unit) {
-        withTimeoutOrNull(15_000) {
-            var last = withFrameNanos { it }
-            var smooth = 0
-            while (smooth < 5) {
-                val now = withFrameNanos { it }
-                smooth = if (now - last < 200_000_000L) smooth + 1 else 0
-                last = now
-            }
-        }
+        smoothFrames()
         isCalm = true
-        delay(2_600)
-        withTimeoutOrNull(600) { Updates.look.first { it != Updates.Look.Looking } }
-        delay(800)
-        leave()
     }
     if (!isCalm) return
     fun t(key: String) = TranslationManager.get(key, lang)
@@ -125,6 +127,15 @@ fun CheckingDialog(lang: String) {
         else -> t("update_no_answer")
     }
     PopupCard(leave) {
+        val close by rememberUpdatedState(closing(leave))
+        // Its time starts when it can be seen, not when it begins to open
+        LaunchedEffect(Unit) {
+            smoothFrames()
+            delay(2_600)
+            withTimeoutOrNull(600) { Updates.look.first { it != Updates.Look.Looking } }
+            delay(800)
+            close()
+        }
         Row(Modifier.testTag("update_checking"), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
             Box(Modifier.size(32.dp), contentAlignment = Alignment.Center) {
                 if (look == Updates.Look.Looking || look == null) CircularProgressIndicator(Modifier.size(28.dp), color = EmeraldPrimary, trackColor = lineColor, strokeWidth = 3.dp, strokeCap = StrokeCap.Round)
