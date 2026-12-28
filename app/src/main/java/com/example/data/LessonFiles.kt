@@ -31,7 +31,9 @@ object LessonFiles {
             // The social stream has its own copy of the lessons both streams learn, such as maths and English
             val packageOfBoth = listOf("Grade" to "euee_", "Remedial" to "remedial_").firstOrNull { set.startsWith(it.first) }?.second
             val isCopy = packageOfBoth != null && subjectId.startsWith("${packageOfBoth}soc_") && setsBySubject(context).any { (id, sets) -> id.startsWith("${packageOfBoth}nat_") && set in sets }
-            val prefix = if (isCopy) "soc_" else ""
+            // The same course in another department. Every row needs its own id, or one course would take it from the other
+            val isShared = isShared(subjectId, set)
+            val prefix = if (isShared) "${subjectId}__" else if (isCopy) "soc_" else ""
             JsonReader(SecureAssets.open(context, "lessons/$set.json").bufferedReader()).use { reader ->
                 var level = ""
                 var cardLevel = ""
@@ -44,7 +46,7 @@ object LessonFiles {
                     }
                     "cards" -> reader.rows { (id, front, back, unit) -> flashcards += Flashcard(prefix + id, subjectId, front, back, gradeLevel = cardLevel, unit = unit) }
                     "notes" -> reader.rows { (unit, title, content, id) ->
-                        notes += SubjectNote(if (prefix.isEmpty()) id else socialNoteId(id), subjectId, unit, title, content, level)
+                        notes += SubjectNote(if (isCopy) socialNoteId(id) else prefix + id, subjectId, unit, title, content, level)
                     }
                     else -> reader.skipValue()
                 }
@@ -53,6 +55,11 @@ object LessonFiles {
         }
         return Lessons(notes, questions, flashcards)
     }
+
+    /** A course that has no lessons of its own and shows those of the same course elsewhere (tools/share_courses.py). */
+    fun isShared(subjectId: String, set: String) = COURSE_ID.matches(subjectId) && set != "Course_$subjectId"
+
+    private val COURSE_ID = Regex("[a-z]+_y[2-5]_s[12]_.+")
 
     /** The ids the social copy always had, so what a student read or saved stays marked. */
     private fun socialNoteId(id: String): String = when {

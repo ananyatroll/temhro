@@ -130,6 +130,8 @@ class StudyViewModel(application: Application) : AndroidViewModel(application) {
         sharedPrefs.unregisterOnSharedPreferenceChangeListener(timerWatcher)
     }
 
+    val isChangingSemester = MutableStateFlow(false)
+
     fun openToolsSidebar() {
         isToolsSidebarOpen.value = true
     }

@@ -42,6 +42,21 @@ class StudyContentTest {
         assertTrue("$grades", grades.containsAll(listOf("Grade 9", "Grade 10", "Grade 11", "Grade 12")))
     }
 
+    /** The same course in two departments has the same lessons, and neither takes a row from the other. */
+    @Test
+    fun aCourseWithoutItsOwnLessonsHasThoseOfTheSameCourse() {
+        val sets = LessonFiles.setsBySubject(app)
+        val shared = sets.filter { (id, of) -> of.any { LessonFiles.isShared(id, it) } }.keys
+        assertEquals(72, shared.size)
+        assertTrue(shared.all { sets.getValue(it).size == 1 })
+        val first = LessonFiles.read(app, "acc_y2_s1_acc1")
+        val second = LessonFiles.read(app, "bais_y2_s1_acc1")
+        assertEquals(first.questions.map { it.questionText to it.correctOption }, second.questions.map { it.questionText to it.correctOption })
+        assertEquals(first.notes.map { it.content }, second.notes.map { it.content })
+        assertEquals(emptySet<String>(), first.questions.map { it.id }.toSet() intersect second.questions.map { it.id }.toSet())
+        assertEquals(emptySet<String>(), first.flashcards.map { it.id }.toSet() intersect second.flashcards.map { it.id }.toSet())
+    }
+
     private val imported by lazy {
         val plan = JSONArray(File("../tools/courses.json").readText())
         List(plan.length()) { plan.getJSONObject(it).getString("set") }.toSet()

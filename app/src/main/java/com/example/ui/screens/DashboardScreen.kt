@@ -174,8 +174,9 @@ fun DashboardScreen(viewModel: StudyViewModel) {
         else -> listOf(CourseGroup("all", t("home_subjects"), subjects.sortedBy { viewModel.isSubjectLocked(it) }))
     }.filter { it.courses.isNotEmpty() }
 
-    var changesSemester by rememberSaveable { mutableStateOf(false) }
-    if (changesSemester) SemesterDialog(department, viewModel, ::t) { changesSemester = false }
+    // Asked for in the menu
+    val changesSemester by viewModel.isChangingSemester.collectAsState()
+    if (changesSemester && isDepartment) SemesterDialog(department, viewModel, ::t) { viewModel.isChangingSemester.value = false }
 
     // The list comes a moment after the lessons are ready, so an empty one only counts when it stays empty
     val isEmpty by produceState(false, groups.isEmpty(), isLoading, packageId) {
@@ -230,15 +231,6 @@ fun DashboardScreen(viewModel: StudyViewModel) {
             items(8) { SubjectCardSkeleton() }
         } else {
             if (upNext != null) wide("up_next") { UpNextCard(upNext, if (upNext == together) t("exit_all_courses") else upNext.name.withoutCourseCode, howFar(upNext), ::t) { open(upNext, false) } }
-            if (isDepartment) wide("department_buttons") {
-                Row(Modifier.padding(top = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    PrimaryButton(t("choose_courses"), null, "home_choose_courses", Modifier.weight(1f)) {
-                        viewModel.paywallPackageIdForUpgrade.value = "department"
-                        viewModel.showFreeTrialPaywall.value = true
-                    }
-                    OutlineButton(t("change_semester"), null, "home_change_semester", Modifier.weight(1f)) { changesSemester = true }
-                }
-            }
             // The exit exam has no card of its own: the bar above opens all of it, and the courses below open their part
             if (family != "exit_exam") groups.forEachIndexed { index, group ->
                 if (group.year != null && group.year != groups.getOrNull(index - 1)?.year) {

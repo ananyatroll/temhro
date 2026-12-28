@@ -30,7 +30,7 @@ class MaterialsTest {
         val written = answers(kept)
         val app = ApplicationProvider.getApplicationContext<Application>()
         val inApp = HashMap<String, String>()
-        for (subjectId in LessonFiles.setsBySubject(app).keys) LessonFiles.read(app, subjectId).questions.forEach { if (!it.id.startsWith("soc_")) inApp[it.id] = it.correctOption }
+        for (subjectId in LessonFiles.setsBySubject(app).keys) LessonFiles.read(app, subjectId).questions.forEach { if (!it.id.startsWith("soc_") && "__" !in it.id) inApp[it.id] = it.correctOption }
         val corrections = JSONObject(File("../materials/corrections.json").readText())
         val later = File("../tools/fixes/questions.tsv").readLines().map { it.split("\t") }.filter { it[1] == "answer" }.associate { it[0] to it[2] }
         val corrected = corrections.keys().asSequence().filter { corrections.getJSONObject(it).has("answer") }.associateWith { corrections.getJSONObject(it).getString("answer") } + later

@@ -90,6 +90,12 @@ fun SemesterDialog(department: String, viewModel: StudyViewModel, t: (String) ->
     var semester by rememberSaveable { mutableIntStateOf(if (year == 0) 0 else viewModel.academicSemester.value) }
     PopupCard(onDismiss, actions = {
         PrimaryButton(t("btn_continue"), null, "semester_save", Modifier.fillMaxWidth(), enabled = year > 0 && semester > 0, isMain = true) { viewModel.saveDepartmentSetup(department, "Year $year", semester); onDismiss() }
+        if (!isFirst) OutlineButton(t("choose_courses"), null, "semester_courses", Modifier.fillMaxWidth(), enabled = year > 0 && semester > 0) {
+            viewModel.saveDepartmentSetup(department, "Year $year", semester)
+            onDismiss()
+            viewModel.paywallPackageIdForUpgrade.value = "department"
+            viewModel.showFreeTrialPaywall.value = true
+        }
         QuietButton(t("btn_back"), "semester_back", Modifier.fillMaxWidth(), onClick = closing(onDismiss))
     }) {
         Text(department, style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold), modifier = Modifier.semantics { heading() })

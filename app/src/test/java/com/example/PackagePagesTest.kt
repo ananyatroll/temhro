@@ -607,24 +607,32 @@ class PackagePagesTest {
       rule.onNodeWithTag("group_y2_s${n + 1}").assert(hasClickAction().not())
       rule.onNode(hasScrollToNodeAction()).performScrollToNode(hasText(semester.second.last().name))
     }
-    rule.onNode(hasScrollToNodeAction()).performScrollToNode(hasTestTag("home_choose_courses"))
-    rule.onNodeWithTag("home_choose_courses").performClick()
-    assertTrue(viewModel.showFreeTrialPaywall.value)
+    rule.onNodeWithTag("home_choose_courses").assertDoesNotExist()
   }
 
   @Test
   fun theNextSemesterIsChosenAndTheDepartmentStays() {
     val viewModel = bais()
-    rule.setContent { MyApplicationTheme { DashboardScreen(viewModel) } }
+    rule.setContent { MyApplicationTheme { DashboardScreen(viewModel); com.example.ui.tools.ui.ToolMenu(viewModel) } }
     rule.waitFor(10_000) { viewModel.userProgress.value.activePackageId == "department" }
-    rule.waitFor(10_000) { rule.onAllNodesWithTag("home_change_semester").fetchSemanticsNodes().isNotEmpty() }
-    rule.onNodeWithTag("home_change_semester").performClick()
+    fun openFromMenu() {
+      viewModel.openToolsSidebar()
+      rule.waitForIdle()
+      rule.onNodeWithTag("tool_semester").performScrollTo().performClick()
+      rule.waitFor(10_000) { rule.onAllNodesWithTag("semester_save").fetchSemanticsNodes().isNotEmpty() }
+    }
+    openFromMenu()
     rule.onNodeWithTag("order_semester_2").performClick()
     rule.onNodeWithTag("semester_save").performClick()
     rule.waitForIdle()
     rule.onNodeWithTag("semester_save").assertDoesNotExist()
     assertEquals(listOf("Year 2", 2), listOf(viewModel.academicYear.value, viewModel.academicSemester.value))
     assertTrue(viewModel.academicDepartment.value.endsWith("(BAIS)"))
+    openFromMenu()
+    rule.onNodeWithTag("semester_courses").performClick()
+    rule.waitForIdle()
+    assertTrue(viewModel.showFreeTrialPaywall.value)
+    assertEquals("department", viewModel.paywallPackageIdForUpgrade.value)
   }
 
   @Test
@@ -775,10 +783,10 @@ class PackagePagesTest {
     rule.waitForIdle()
     assertEquals("dept_bais", viewModel.activeSubject.value?.id)
     viewModel.showStudyOptionsModal.value = false
-    // A course without lessons yet is not among the cards; one with lessons is, as soon as it is bought
-    rule.waitFor(10_000) { viewModel.subjectsAndCourses.value.map { it.id } == listOf("dept_bais") }
+    // A course with lessons is among the cards as soon as it is bought
+    rule.waitFor(10_000) { viewModel.subjectsAndCourses.value.map { it.id } == listOf("dept_bais", "bais_y2_s1_mgmt") }
     runBlocking { StudyRepository(AppDatabase.getDatabase(app).educationDao(), app).approvePayment("university_bais_course_bais_y2_s1_stats") }
-    rule.waitFor(10_000) { viewModel.subjectsAndCourses.value.map { it.id } == listOf("dept_bais", "bais_y2_s1_stats") }
+    rule.waitFor(10_000) { viewModel.subjectsAndCourses.value.map { it.id } == listOf("dept_bais", "bais_y2_s1_mgmt", "bais_y2_s1_stats") }
     // The shared lessons of the own department come along, those of the others do not
     val shared = allSubjects().filter { it.packageId == "department" && !viewModel.isSubjectLocked(it) }
     assertEquals(listOf("dept_bais"), shared.map { it.id })

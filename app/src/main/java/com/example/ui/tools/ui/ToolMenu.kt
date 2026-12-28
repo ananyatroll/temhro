@@ -74,6 +74,7 @@ private fun Tools(viewModel: StudyViewModel) {
         ToolRow(Icons.Default.Description, t("tool_documents"), t("menu_documents"), "documents") { leave { context.startActivity(Intent(context, DocumentActivity::class.java)) } }
         ToolRow(Icons.Default.DocumentScanner, t("tool_scanner"), t("menu_scanner"), "scanner") { leave { context.startActivity(Intent(context, ScanActivity::class.java)) } }
         ToolRow(Icons.Default.Bookmark, t("tab_saved_materials"), t("menu_saved"), "saved") { leave { viewModel.showSavedMaterialPickerModal.value = true } }
+        if (progress.activePackageId == "department") ToolRow(Icons.Default.School, t("tool_semester"), t("menu_semester"), "semester") { leave { viewModel.currentTab.value = "home"; viewModel.isChangingSemester.value = true } }
         ToolRow(Icons.Default.Person, t("tool_profile"), t("menu_profile"), "profile") { leave { viewModel.currentTab.value = "profile" } }
         ToolRow(Icons.Default.SwapHoriz, t("tool_package"), t("menu_package"), "package") { leave { viewModel.resetEnrollment() } }
         MadeBy(lang, Modifier.padding(horizontal = 16.dp, vertical = 8.dp))
