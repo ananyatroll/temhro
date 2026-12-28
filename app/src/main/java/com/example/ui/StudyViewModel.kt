@@ -1249,6 +1249,13 @@ class StudyViewModel(application: Application) : AndroidViewModel(application) {
                 // Geography and English are open for free trial
                 !(id == "euee_soc_geography" || id == "euee_soc_english")
             }
+            // The same two subjects as in EUEE prep
+            "remedial_natural" -> {
+                !(id == "remedial_nat_biology" || id == "remedial_nat_english")
+            }
+            "remedial_social" -> {
+                !(id == "remedial_soc_geography" || id == "remedial_soc_english")
+            }
             "aau_uat" -> {
                 !(id == "uat_verbal" || id == "uat_quantitative")
             }

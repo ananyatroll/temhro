@@ -26,6 +26,7 @@ import androidx.compose.ui.test.swipe
 import androidx.test.core.app.ApplicationProvider
 import androidx.compose.runtime.collectAsState
 import com.example.data.AppDatabase
+import com.example.data.LessonFiles
 import com.example.data.ProductCatalog
 import com.example.data.StudyRepository
 import com.example.data.StudySubject
@@ -248,7 +249,7 @@ class PackagePagesTest {
       val chosen = viewModel.activeSubject.value!!.id
       viewModel.startSubjectMode("practice")
       rule.waitFor(10_000) { viewModel.showContentPlayView.value }
-      assertTrue(viewModel.activeQuestions.value.let { it.size >= 750 && it.all { question -> question.subjectId == chosen } })
+      assertTrue(viewModel.activeQuestions.value.let { it.size >= 700 && it.all { question -> question.subjectId == chosen } })
       viewModel.resetPlayState()
     }
   }
@@ -646,13 +647,20 @@ class PackagePagesTest {
   }
 
   @Test
-  fun remedialIsAnnouncedButCannotBeBoughtOrTried() {
+  fun remedialCostsAsMuchAsEueeAndOpensItsLessons() {
     val viewModel = viewModel("euee_natural")
     showDialog(viewModel, "remedial")
     tap("order_social")
-    rule.onNodeWithTag("package_hint", useUnmergedTree = true).assertTextContains("not in the app yet", substring = true)
-    rule.onNodeWithTag("modal_upgrade_premium_button").assertDoesNotExist()
-    rule.onNodeWithTag("modal_confirm_button").assertDoesNotExist()
+    rule.onNodeWithTag("package_price").assertTextEquals("${ProductCatalog.get("euee_social")!!.amount} ETB")
+    rule.onNodeWithTag("modal_upgrade_premium_button").assertExists()
+    rule.onNodeWithTag("modal_confirm_button").assertExists()
+    val remedial = allSubjects().filter { it.packageId.startsWith("remedial") }
+    assertEquals(9, remedial.size)
+    assertTrue(remedial.all { LessonFiles.read(app, it.id).questions.size >= 400 })
+    runBlocking { StudyRepository(AppDatabase.getDatabase(app).educationDao(), app).approvePayment("remedial_social") }
+    rule.waitFor(10_000) { viewModel.userProgress.value.purchasedPackageId == "remedial_social" }
+    assertEquals(emptyList<String>(), remedial.filter(viewModel::isSubjectLocked).map { it.id })
+    assertTrue(viewModel.isSubjectLocked(allSubjects().first { it.id == "euee_soc_history" }))
   }
 
   @Test

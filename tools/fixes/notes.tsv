@@ -1,0 +1,1713 @@
+Course_acc_y2_s1_acc1_n55	example	Paying transport for stock from Addis Ababa.
+Course_acc_y2_s1_acc1_n9	example	December sales on credit recorded in December.
+Course_acc_y2_s2_acc2_n11	example	FOB shipping point goods on a truck.
+Course_acc_y2_s2_acc2_n13	example	December delivery recorded in January.
+Course_acc_y2_s2_acc2_n41	example	Monthly PAYE deducted from salaries.
+Course_acc_y2_s2_acc2_n62	example	Shareholders electing directors at AGM.
+Course_acc_y2_s2_acc2_n7	example	Stock costing 500 valued at 420 NRV.
+Course_acc_y3_s1_cma1_n22	meaning	document ordering materials from a supplier at an agreed price.
+Course_acc_y3_s1_fin_inst_n1	example	Banks and share markets moving household savings into business investment.
+Course_acc_y3_s1_fin_inst_n17	example	National Bank of Ethiopia setting policy.
+Course_acc_y3_s1_fin_inst_n24	example	SACCO lending to members.
+Course_acc_y3_s1_fin_mgmt1_n29	example	EBIT covering interest four times.
+Course_acc_y3_s1_fin_mgmt1_n30	example	ROE from margin asset turnover equity multiplier.
+Course_acc_y3_s1_fin_mgmt1_n71	example	IRR above cost of capital accepted.
+Course_acc_y3_s1_inter_acc1_n1	example	IFRS issued after exposure draft consultation.
+Course_acc_y3_s1_inter_acc1_n2	example	An Ethiopian bank prepares its yearly accounts under this global set of rules.
+Course_acc_y3_s1_inter_acc1_n30	example	FIFO for interchangeable goods.
+Course_acc_y3_s1_inter_acc1_n50	example	Choosing FIFO for inventories.
+Course_acc_y3_s1_inter_acc1_n64	example	Foreign translation differences in OCI.
+Course_acc_y3_s1_inter_acc1_n70	example	Note detailing PPE movements.
+Course_acc_y3_s1_pub_sector_n21	meaning	a commitment that reserves part of an appropriation when a purchase order is issued.
+Course_acc_y3_s1_pub_sector_n23	example	Ethiopian public bodies adopting these rules for their financial reports.
+Course_acc_y3_s1_pub_sector_n23	meaning	International Public Sector Accounting Standards issued by the IPSASB.
+Course_acc_y3_s1_pub_sector_n3	example	NGO implementing community health project.
+Course_acc_y3_s1_pub_sector_n38	meaning	the excess of assets over liabilities in a governmental fund, classified by the constraints on its use.
+Course_acc_y3_s1_pub_sector_n47	meaning	money set aside step by step over time to repay a debt at maturity.
+Course_acc_y3_s1_pub_sector_n54	meaning	a fiduciary fund holding pooled investments on behalf of other governments that take part.
+Course_acc_y3_s1_pub_sector_n71	meaning	accounting and reporting on the federal government's budget execution, assets and liabilities.
+Course_acc_y3_s1_pub_sector_n72	meaning	the main government account into which federal revenues are paid and from which expenditure is authorised.
+Course_acc_y3_s1_pub_sector_n73	meaning	a unified structure of government bank accounts that pools cash so it can be managed centrally.
+Course_acc_y3_s1_pub_sector_n74	example	Federal Auditor General auditing ministries.
+Course_acc_y3_s1_pub_sector_n74	meaning	the independent examination of government accounts by the Office of the Federal Auditor General.
+Course_acc_y3_s2_cost_acc2_n50	example	Division measured by ROI and residual income.
+Course_acc_y3_s2_cost_acc2_n55	example	NOPAT less WACC times capital.
+Course_acc_y3_s2_cost_acc2_n71	meaning	a method that measures performance through sales less totally variable costs, operating expenses and inventory, and focuses on the bottleneck.
+Course_acc_y3_s2_cost_acc2_n74	example	Project NPV above zero accepted.
+Course_acc_y3_s2_fin_mgmt2_n14	example	Debt versus equity EPS at forecast profit.
+Course_acc_y3_s2_fin_mgmt2_n15	example	EPS lines crossing point.
+Course_acc_y3_s2_fin_mgmt2_n3	example	Debt raising ROE when returns exceed interest.
+Course_acc_y3_s2_fin_mgmt2_n5	example	Sales change magnified to EPS change.
+Course_acc_y3_s2_fin_mgmt2_n7	example	EBIT divided by EBIT minus interest.
+Course_acc_y3_s2_fin_mgmt2_n8	example	Demand fluctuation affecting EBIT.
+Course_acc_y3_s2_inter_acc2_n36	example	Options assumed exercised for EPS.
+Course_acc_y3_s2_inter_acc2_n69	example	Net profit margin and ROA.
+Course_acc_y4_s1_adv_acc1_n23	example	Head office dispatched stock on the last day of the year and it reached the shop three days later.
+Course_acc_y4_s1_adv_acc1_n44	example	Black-Scholes value per option.
+Course_acc_y4_s1_adv_acc1_n62	example	A plain loan that repays the amount lent with ordinary interest passes.
+Course_acc_y4_s1_adv_acc1_n63	example	Strategic shareholding gains in OCI.
+Course_acc_y4_s1_audit1_n25	example	A client threatens to replace the auditor because of a planned qualified report.
+Course_acc_y4_s1_audit1_n27	example	ISA 315 on risk assessment.
+Course_acc_y4_s1_audit1_n70	example	Pervasive departure from IFRS.
+Course_acc_y4_s1_tax_n11	meaning	goods whose consumption the government encourages because they benefit society.
+Course_acc_y4_s1_tax_n18	example	15 percent VAT rate applied to price.
+Course_acc_y4_s1_tax_n20	example	VAT included in consumer price.
+Course_acc_y4_s1_tax_n28	example	Consumers bearing VAT despite seller remitting.
+Course_acc_y4_s1_tax_n46	example	Seller charging VAT and claiming input VAT.
+Course_acc_y4_s1_tax_n47	example	VAT on sales invoices issued.
+Course_acc_y4_s1_tax_n48	example	VAT on raw materials purchased.
+Course_acc_y4_s1_tax_n50	example	Sale of electronics subject to VAT.
+Course_acc_y4_s1_tax_n51	example	Financial services exempt from VAT.
+Course_acc_y4_s1_tax_n52	example	Exports zero rated for VAT.
+Course_acc_y4_s1_tax_n53	example	Before the 2025 reform, a small shop paid a percentage of its sales
+Course_acc_y4_s1_tax_n53	meaning	former tax on the gross sales of small businesses not registered for VAT, abolished by the Income Tax Amendment Proclamation 1395/2025
+Course_acc_y4_s1_tax_n56	example	CIF value used for duty assessment.
+Course_acc_y4_s1_tax_n57	example	Public institution withholding part of VAT.
+Course_acc_y4_s1_tax_n58	example	Tax invoice required to claim input VAT.
+Course_acc_y4_s1_tax_n59	example	Monthly VAT declaration and payment.
+Course_acc_y4_s1_tax_n73	example	VAT zero rating on exported goods.
+Course_acc_y4_s1_tax_n75	example	TIN required for business registration.
+Course_acc_y4_s2_adv_acc2_n12	example	NCI at 40 percent of net assets.
+Course_acc_y4_s2_adv_acc2_n32	example	Birr for Ethiopian domestic company.
+Course_acc_y4_s2_adv_acc2_n46	example	Retail division reviewed by CEO.
+Course_acc_y4_s2_adv_acc2_n54	example	Six months to June interim period.
+Course_acc_y4_s2_adv_acc2_n58	example	Quarterly EPS disclosure.
+Course_acc_y4_s2_adv_acc2_n59	example	June this year versus June last year.
+Course_acc_y4_s2_adv_acc2_n64	example	A company owned by a director of the reporting business.
+Course_acc_y4_s2_adv_acc2_n73	example	Group debt to equity including NCI.
+Course_acc_y4_s2_audit2_n20	example	HR hiring separate from payroll payment.
+Course_acc_y4_s2_audit2_n26	example	PAYE remitted to tax authority.
+Course_acc_y4_s2_audit2_n27	example	Unpaid December salaries accrued.
+Course_acc_y4_s2_audit2_n3	example	Goods dispatched in January were incorrectly recorded in December.
+Course_acc_y4_s2_audit2_n34	example	A supplier writes directly to the auditor stating the balance it is owed.
+Course_acc_y4_s2_audit2_n35	example	January payment for December delivery not recorded.
+Course_acc_y4_s2_audit2_n41	example	Goods received before year end are included in closing stock.
+Course_acc_y4_s2_audit2_n61	example	ERP system processing sales automatically.
+Course_acc_y4_s2_audit2_n73	example	The auditor draws attention to a note about a major lawsuit whose outcome is uncertain.
+Course_bais_y2_s2_mkt_n21	meaning	the study of how individuals select, buy, use and dispose of products.
+Course_bais_y2_s2_ob_n33	meaning	the degree to which members are attracted to a group and motivated to stay in it.
+Course_bais_y2_s2_ob_n39	meaning	the view that a leader's actions, both task oriented and people oriented, determine effectiveness.
+Course_bais_y2_s2_ob_n40	meaning	the view that effectiveness depends on matching a leader's style to the demands of the situation.
+Course_bais_y2_s2_ob_n54	meaning	a process in which parties exchange offers to reach an agreement.
+Course_bais_y2_s2_ob_n56	meaning	the number of subordinates a manager can effectively supervise.
+Course_bais_y2_s2_ob_n57	meaning	the degree to which decision making is concentrated at top management.
+Course_bais_y2_s2_ob_n58	meaning	the degree to which decision authority is delegated to lower levels.
+Course_bais_y2_s2_ob_n59	meaning	the degree to which jobs are standardised by rules and procedures.
+Course_bais_y3_s1_or_n41	meaning	the average number of customers coming into a system per unit of time.
+Course_bais_y3_s1_or_n42	meaning	the average number of customers a server can handle per unit of time.
+Course_bais_y3_s1_risk_n64	meaning	the rule that averages become more stable and predictable as the number of exposures increases.
+Course_bais_y3_s1_risk_n9	meaning	a tendency towards dishonesty, such as faking or exaggerating a loss, that makes loss more likely because insurance exists.
+Course_bais_y4_s1_cma_n12	meaning	the benefit given up by choosing one alternative over another.
+Course_bais_y4_s1_cma_n35	meaning	the relative proportions in which the products of a multi-product firm are sold.
+Course_bais_y4_s1_cma_n37	meaning	a comprehensive set of interrelated operating and financial plans for the whole organisation.
+Course_bais_y4_s1_cma_n50	meaning	a system of reporting performance by the areas that each manager can control.
+Course_bais_y4_s1_cma_n53	meaning	a unit whose manager is responsible for revenues, costs and invested capital.
+Course_bais_y4_s1_cma_n56	meaning	choosing between alternatives based only on the future costs and benefits that differ.
+Course_bais_y4_s1_cma_n57	meaning	choosing whether to produce an item internally or purchase it externally.
+Course_bais_y4_s1_cma_n58	meaning	analysing whether to accept a one-time sale at a reduced price.
+Course_bais_y4_s1_cma_n59	meaning	deciding whether to market a product now or put it through an additional production stage.
+Course_bais_y4_s1_cma_n60	meaning	deciding whether to discontinue a segment based on its avoidable costs and contribution margin.
+Course_bais_y4_s1_cma_n62	meaning	the time needed to recover the initial investment from cash inflows.
+Course_bais_y4_s2_fin_n10	meaning	a series of equal payments at regular intervals.
+Course_bais_y4_s2_fin_n16	meaning	the rate used to convert future amounts to present value.
+Course_bais_y4_s2_fin_n2	meaning	the objective of increasing the market value of the owners' equity.
+Course_bais_y4_s2_fin_n24	meaning	the time needed to recover an investment using cash flows converted to present value.
+Course_bais_y4_s2_fin_n31	meaning	a measure of a stock's sensitivity to overall market movements.
+Course_bais_y4_s2_fin_n33	meaning	the extra return expected from the market portfolio over the risk free rate.
+Course_bais_y4_s2_fin_n34	meaning	the average cost of debt, preferred and equity capital, each weighted by its share of total financing.
+Course_bais_y4_s2_fin_n35	meaning	the mix of debt and equity used to finance a firm's assets.
+Course_bais_y4_s2_fin_n39	meaning	decisions on the amount and timing of profits paid out to shareholders.
+Course_bais_y4_s2_fin_n40	meaning	dividends divided by the earnings available to shareholders.
+Course_bais_y4_s2_fin_n41	meaning	the proportion of earnings kept in the firm rather than paid as dividends.
+Course_bais_y4_s2_fin_n50	meaning	purchases divided by average payables.
+Course_bais_y4_s2_fin_n57	meaning	a facility for withdrawing more than the account balance up to an agreed limit.
+Course_bais_y4_s2_fin_n71	meaning	market price per share divided by earnings per share.
+Course_bais_y4_s2_pm_n19	meaning	the time an activity can be delayed without delaying the project finish.
+Course_bais_y4_s2_pm_n51	meaning	acknowledging a threat and taking no proactive action unless it occurs.
+Course_bais_y4_s2_sm_n12	meaning	the ability of suppliers to raise prices or reduce quality.
+Course_bais_y4_s2_sm_n15	meaning	the intensity of competition among existing firms in the same market.
+Course_bais_y4_s2_sm_n32	meaning	increasing sales of existing products in existing markets.
+Course_bais_y4_s2_sm_n61	meaning	the ability to anticipate, envision and empower long-term change.
+Course_bais_y4_s2_sm_n73	meaning	assessing whether the chosen plan is working and adjusting it as needed.
+Course_bais_y4_s2_sm_n8	meaning	matching internal strengths and weaknesses with external opportunities and threats.
+Course_cs_y2_s1_prog_n34	example	Writing int a[5] makes room for five whole numbers.
+Course_cs_y2_s1_prog_n39	example	If p holds the address of x, the program can reach x through p.
+Course_cs_y2_s2_oop_n19	example	Writing this.mark=mark separates the field from the parameter with the same name.
+Course_cs_y2_s2_oop_n9	example	Writing new Student("Hanna", 80) sets the name and mark.
+Course_cs_y3_s2_se_n54	example	A wrong tax formula stays unnoticed in the code until it runs one day and a wrong bill is printed.
+Course_cs_y3_s2_se_n54	meaning	the difference between a flaw sitting in the code, which may stay hidden, and the wrong visible behaviour it causes when that code runs.
+Course_cs_y4_s1_admin_n5	meaning	Microsoft's directory service for managing the users, computers and permissions of a Windows domain.
+Course_econ_y2_s1_micro1_n47	example	When tea gets dearer people buy more coffee, but when printers get dearer they buy less ink.
+Course_econ_y2_s1_micro1_n47	meaning	the use of the sign of the response of one product's demand to another's price, positive for substitutes and negative for complements.
+Course_econ_y2_s2_micro2_n42	example	One more worker adds 5 chairs that each bring in 200 birr of extra revenue, so the worker adds 1,000 birr.
+Course_econ_y2_s2_micro2_n42	meaning	the extra revenue from employing one more unit of an input, equal to its marginal product times marginal revenue.
+Course_econ_y3_s1_dev1_n35	meaning	United Nations targets for 2030 covering poverty, health, education, climate and institutions.
+Course_econ_y3_s1_dev1_n80	meaning	United Nations targets for 2015 on poverty, hunger, disease and schooling.
+Course_econ_y3_s1_intl1_n11	example	When coffee prices fall and fuel prices rise, a coffee exporter must sell more bags to buy the same fuel.
+Course_econ_y3_s1_intl1_n11	meaning	the price of a country's exports relative to the price of its imports, showing how many imports a unit of exports can buy.
+Course_econ_y3_s1_intl1_n41	meaning	Haberler's explanation of comparative advantage by goods given up instead of labour hours.
+Course_econ_y4_s1_monetary_n5	example	A central bank adds 10 million birr of base money and the money supply grows by 40 million, giving 4.
+Course_econ_y4_s1_monetary_n5	meaning	the ratio of the money supply to the monetary base, equal in the simplest case to one divided by the reserve ratio.
+Course_econ_y4_s1_monetary_n56	name	Portfolio choice and money
+Course_econ_y4_s1_planning_n6	example	Discounted gains of 150 million birr against discounted costs of 100 million give 1.5.
+Course_econ_y4_s1_planning_n6	meaning	the present value of a project's gains divided by the present value of its costs, with a value above one showing a worthwhile project.
+Course_econ_y4_s1_planning_n70	name	Project milestone
+Course_ee_y2_s1_circuits_n1	mistake	forgetting to give currents entering and leaving the node opposite signs.
+Course_ee_y2_s1_circuits_n10	mistake	adding quantities of different frequencies in this form.
+Course_ee_y2_s1_circuits_n11	mistake	adding resistance and reactance as ordinary numbers instead of as complex numbers.
+Course_ee_y2_s1_circuits_n12	mistake	thinking that the current is smallest at this frequency, when it is largest.
+Course_ee_y2_s1_circuits_n13	mistake	thinking that a low value means less current for the same real power, when it means more.
+Course_ee_y2_s1_circuits_n2	mistake	adding all voltages around the loop without regard to their polarity.
+Course_ee_y2_s1_circuits_n3	mistake	applying it with a fixed resistance to non-ohmic parts such as diodes.
+Course_ee_y2_s1_circuits_n4	mistake	using it to find power lost inside the original network, although it is valid only at the two terminals.
+Course_ee_y2_s1_circuits_n5	mistake	placing the resistance in series with the current source instead of in parallel.
+Course_ee_y2_s1_circuits_n6	mistake	adding the powers from each source, although power depends on the square of current.
+Course_ee_y2_s1_circuits_n7	mistake	thinking that efficiency is also highest at this point, when it is only 50 percent.
+Course_ee_y2_s1_circuits_n8	mistake	assuming that its voltage can jump instantly.
+Course_ee_y2_s1_circuits_n9	mistake	assuming that its current can jump instantly.
+Course_ee_y2_s2_digital_n1	mistake	writing the complement of A AND B as A' AND B' instead of A' OR B'.
+Course_ee_y2_s2_digital_n10	mistake	thinking that more bits also mean a higher sampling rate.
+Course_ee_y2_s2_digital_n11	mistake	expecting a perfectly smooth output without a filter.
+Course_ee_y2_s2_digital_n12	mistake	treating the carry out as the overflow sign for signed numbers.
+Course_ee_y2_s2_digital_n13	mistake	thinking that a higher clock frequency alone always makes a processor faster.
+Course_ee_y2_s2_digital_n2	mistake	assuming that the output changes at the same instant as the input.
+Course_ee_y2_s2_digital_n3	mistake	grouping cells in numbers that are not powers of two, such as three or six.
+Course_ee_y2_s2_digital_n4	mistake	confusing it with the circuit that sends one input to one of many outputs.
+Course_ee_y2_s2_digital_n42	meaning	a circuit that inverts the AND of its inputs and can by itself build any logic function.
+Course_ee_y2_s2_digital_n43	meaning	a circuit that inverts the OR of its inputs and can by itself build any logic function.
+Course_ee_y2_s2_digital_n46	meaning	a Boolean expression written as an OR of AND terms.
+Course_ee_y2_s2_digital_n47	meaning	a Boolean expression written as an AND of OR terms.
+Course_ee_y2_s2_digital_n5	mistake	confusing it with an encoder, which turns an active line into a binary code.
+Course_ee_y2_s2_digital_n57	meaning	the minimum time for which data must be stable before the clock edge.
+Course_ee_y2_s2_digital_n58	meaning	the minimum time for which data must remain stable after the clock edge.
+Course_ee_y2_s2_digital_n6	mistake	changing the data input too close to the clock edge.
+Course_ee_y2_s2_digital_n7	mistake	assuming that all outputs of a ripple type change at the same instant.
+Course_ee_y2_s2_digital_n8	mistake	forgetting that loading serial data takes one clock pulse for each bit.
+Course_ee_y2_s2_digital_n9	mistake	leaving unused states without a way back to a valid state.
+Course_ee_y2_s2_emag_n1	mistake	forgetting to square the distance between the charges.
+Course_ee_y2_s2_emag_n10	mistake	thinking that doubling the turns only doubles it, when it becomes about four times as large.
+Course_ee_y2_s2_emag_n11	mistake	leaving out the displacement current when fields change with time.
+Course_ee_y2_s2_emag_n13	mistake	thinking that current spreads evenly over a wire at every frequency.
+Course_ee_y2_s2_emag_n2	mistake	adding the fields of several charges as plain numbers instead of as vectors.
+Course_ee_y2_s2_emag_n26	meaning	worked out with VSWR = (1 + Γ) / (1 - Γ), with Γ taken as its size without sign.
+Course_ee_y2_s2_emag_n3	mistake	using it to find the field easily when the charge has no symmetry.
+Course_ee_y2_s2_emag_n4	mistake	treating it as a vector with a direction.
+Course_ee_y2_s2_emag_n5	mistake	thinking that it grows when the plates are moved further apart.
+Course_ee_y2_s2_emag_n6	mistake	thinking that a better insulator can stand any voltage without breakdown.
+Course_ee_y2_s2_emag_n7	mistake	counting currents that do not pass through the closed path.
+Course_ee_y2_s2_emag_n8	mistake	thinking that a steady flux induces a voltage.
+Course_ee_y2_s2_emag_n9	mistake	thinking that the induced current always opposes the flux itself and not its change.
+Course_ee_y3_s1_analog_n1	mistake	thinking that no current at all flows in reverse, or that any reverse voltage is safe.
+Course_ee_y3_s1_analog_n10	mistake	expecting oscillation when the loop gain is below one.
+Course_ee_y3_s1_analog_n11	mistake	assuming that signals common to both inputs are removed completely.
+Course_ee_y3_s1_analog_n12	mistake	ignoring the shift of the operating point with temperature.
+Course_ee_y3_s1_analog_n2	mistake	taking the unfiltered output for steady DC.
+Course_ee_y3_s1_analog_n3	mistake	connecting it without a series resistor to limit the current.
+Course_ee_y3_s1_analog_n6	mistake	using 10 log instead of 20 log for a voltage ratio.
+Course_ee_y3_s1_analog_n7	mistake	assuming that the output can rise above the supply voltage.
+Course_ee_y3_s1_analog_n71	name	Wien bridge oscillator
+Course_ee_y3_s1_analog_n8	mistake	thinking that it raises the gain, when it lowers the gain and makes it stable.
+Course_ee_y3_s1_analog_n9	mistake	ignoring the limited bandwidth of the op amp at high frequencies.
+Course_ee_y3_s1_signals_n1	mistake	thinking that every signal must be a function of time only.
+Course_ee_y3_s1_signals_n10	mistake	trying to remove it with a filter after sampling instead of before.
+Course_ee_y3_s1_signals_n12	mistake	thinking that a good gain margin alone guarantees a robust loop.
+Course_ee_y3_s1_signals_n19	meaning	worked out with ωn = √b for the denominator s² + a s + b.
+Course_ee_y3_s1_signals_n2	mistake	calling a system with a constant offset linear, although zero input does not give zero output.
+Course_ee_y3_s1_signals_n3	mistake	using it for systems that are nonlinear or change with time.
+Course_ee_y3_s1_signals_n4	mistake	thinking that changing to the frequency domain adds or removes information.
+Course_ee_y3_s1_signals_n5	mistake	ignoring the region of convergence when finding the inverse.
+Course_ee_y3_s1_signals_n6	mistake	including initial conditions, which are taken as zero.
+Course_ee_y3_s1_signals_n61	meaning	a root of the characteristic equation of a state matrix, giving the behaviour of one mode of the system.
+Course_ee_y3_s1_signals_n7	mistake	thinking that zeros decide the stability of a system.
+Course_ee_y3_s1_signals_n8	mistake	reading the straight line approximation as exact near a corner frequency.
+Course_ee_y3_s1_signals_n9	mistake	sampling at exactly the highest signal frequency instead of above twice that value.
+Course_ee_y3_s2_machines_n1	mistake	starting a large machine at full voltage without limiting the armature current.
+Course_ee_y3_s2_machines_n10	mistake	thinking that the main field stays undistorted when the machine is loaded.
+Course_ee_y3_s2_machines_n11	mistake	assuming that no steps are lost when the load torque is too high.
+Course_ee_y3_s2_machines_n12	mistake	raising the controller gain too far, which causes oscillation.
+Course_ee_y3_s2_machines_n2	mistake	thinking that it is present at standstill, when it is zero at zero speed.
+Course_ee_y3_s2_machines_n3	mistake	connecting it to the grid without matching voltage, frequency and phase.
+Course_ee_y3_s2_machines_n4	mistake	thinking that the rotor can reach synchronous speed and still give torque.
+Course_ee_y3_s2_machines_n5	mistake	dividing the speed difference by the rotor speed instead of the synchronous speed.
+Course_ee_y3_s2_machines_n6	mistake	connecting it to a DC supply.
+Course_ee_y3_s2_machines_n66	meaning	a motor whose torque comes from the tendency of the rotor to move to the position of least magnetic opposition.
+Course_ee_y3_s2_machines_n7	mistake	thinking that current is stepped up together with voltage, when it changes in the inverse ratio.
+Course_ee_y3_s2_machines_n8	mistake	thinking that core loss grows with the load current, when it is nearly constant.
+Course_ee_y3_s2_machines_n9	mistake	ignoring armature reaction and internal voltage drop when finding the terminal voltage under load.
+Course_ee_y3_s2_measure_n1	mistake	expecting the memory and speed of a general computer.
+Course_ee_y3_s2_measure_n10	mistake	sampling too slowly, so that fast changes appear as false slow ones.
+Course_ee_y3_s2_measure_n11	mistake	ignoring the scan time when very short input pulses must be detected.
+Course_ee_y3_s2_measure_n12	mistake	thinking that an instrument stays correct forever after one check.
+Course_ee_y3_s2_measure_n13	mistake	connecting the system to open networks without cyber security.
+Course_ee_y3_s2_measure_n2	mistake	ignoring deadlines and testing only that the results are correct.
+Course_ee_y3_s2_measure_n3	mistake	putting long calculations or delays inside the service routine.
+Course_ee_y3_s2_measure_n4	mistake	connecting a motor straight to the pin without a driver stage.
+Course_ee_y3_s2_measure_n5	mistake	using the raw signal without calibration.
+Course_ee_y3_s2_measure_n6	mistake	driving a coil without a diode to absorb the voltage spike at switch off.
+Course_ee_y3_s2_measure_n60	meaning	a Wheatstone arrangement of four resistances that turns a small resistance change into a voltage.
+Course_ee_y3_s2_measure_n7	mistake	thinking that a display with more digits is always more accurate.
+Course_ee_y3_s2_measure_n9	mistake	connecting the meter in parallel with the load when measuring current.
+Course_ee_y4_s1_comm_n1	mistake	thinking that the message is sent on its own without a carrier.
+Course_ee_y4_s1_comm_n10	mistake	bending the strand sharply or leaving connectors dirty.
+Course_ee_y4_s1_comm_n11	mistake	thinking that the added redundancy does not lower the useful data rate.
+Course_ee_y4_s1_comm_n12	mistake	thinking that one set of rules does every job, when the work is divided among layers.
+Course_ee_y4_s1_comm_n2	mistake	thinking that the carrier holds the information, when it is in the sidebands.
+Course_ee_y4_s1_comm_n3	mistake	thinking that it needs less bandwidth than AM, when it usually needs more.
+Course_ee_y4_s1_comm_n4	mistake	confusing it with the data rate, which also depends on noise and modulation.
+Course_ee_y4_s1_comm_n5	mistake	putting the signal to noise ratio into the capacity formula in decibels instead of as a plain ratio.
+Course_ee_y4_s1_comm_n6	mistake	thinking that more bits per symbol cost nothing, when they need a better signal to noise ratio.
+Course_ee_y4_s1_comm_n7	mistake	leaving no guard bands or guard times between the signals.
+Course_ee_y4_s1_comm_n8	mistake	thinking that an antenna creates extra power, when it only concentrates it.
+Course_ee_y4_s1_comm_n9	mistake	thinking that path loss depends only on distance and not on frequency and surroundings.
+Course_ee_y4_s1_drives_n1	mistake	thinking that removing the gate signal turns a conducting thyristor off.
+Course_ee_y4_s1_drives_n10	mistake	choosing a breaker rated above the current that the cable can carry.
+Course_ee_y4_s1_drives_n11	mistake	using it as the only protection against overload and short circuit.
+Course_ee_y4_s1_drives_n12	mistake	testing with electronic equipment still connected or the supply still on.
+Course_ee_y4_s1_drives_n2	mistake	ignoring switching losses when choosing a high switching frequency.
+Course_ee_y4_s1_drives_n3	mistake	thinking that the output is perfectly smooth DC and the supply current stays a pure sine wave.
+Course_ee_y4_s1_drives_n4	mistake	connecting it to the grid without matching voltage, frequency and phase.
+Course_ee_y4_s1_drives_n5	mistake	thinking that a higher output voltage means more output power than input power.
+Course_ee_y4_s1_drives_n6	mistake	thinking that a higher switching frequency always lowers losses, when it raises switching losses.
+Course_ee_y4_s1_drives_n7	mistake	running a motor slowly for long under full load with only its shaft fan for cooling.
+Course_ee_y4_s1_drives_n8	mistake	using it to control running speed, when it only controls the start.
+Course_ee_y4_s1_drives_n9	mistake	thinking that harmonics of three phases always cancel in the neutral, when the third ones add up.
+Course_ee_y4_s2_power_n1	mistake	combining values that were worked out on different bases.
+Course_ee_y4_s2_power_n10	mistake	thinking that a low earth resistance alone makes an installation safe without bonding.
+Course_ee_y4_s2_power_n11	mistake	placing it far from the equipment with long connecting leads.
+Course_ee_y4_s2_power_n12	mistake	thinking that the load's power factor has no effect on it.
+Course_ee_y4_s2_power_n2	mistake	treating it as a linear problem that is solved in one step.
+Course_ee_y4_s2_power_n3	mistake	adding too many capacitors, so that the factor becomes leading and the voltage rises.
+Course_ee_y4_s2_power_n4	mistake	leaving out shunt capacitance for a long line.
+Course_ee_y4_s2_power_n5	mistake	thinking that a thinner conductor reduces it, when a larger diameter does.
+Course_ee_y4_s2_power_n7	mistake	giving all relays the same setting, so that healthy feeders are also cut off.
+Course_ee_y4_s2_power_n8	mistake	thinking that the contacts open by themselves without a relay or trip unit to detect the fault.
+Course_ee_y4_s2_power_n9	meaning	protective device with a metal element that melts under excessive current.
+Course_ee_y4_s2_power_n9	mistake	replacing a blown one with thick wire or a higher rating.
+Course_is_y3_s1_isr_n55	meaning	Google's algorithm that scores a page by the number and importance of pages linking to it.
+Course_is_y3_s1_web_n43	meaning	Microsoft's framework for building web applications in languages such as C#.
+Course_is_y3_s2_auto_n44	name	Library report generation
+Course_is_y3_s2_auto_n45	name	Library data migration
+Course_is_y3_s2_auto_n49	name	Library system implementation
+Course_is_y3_s2_auto_n50	name	Library needs assessment
+Course_is_y3_s2_auto_n51	name	Library vendor selection
+Course_is_y3_s2_auto_n55	name	Library system maintenance
+Course_is_y3_s2_auto_n59	name	Library network infrastructure
+Course_is_y4_s1_scholar_n21	name	Scholarly institutional repository
+Course_is_y4_s1_scholar_n51	name	Scholarly data sharing
+Course_is_y4_s1_scholar_n72	meaning	Elsevier's large abstract and citation index of peer reviewed literature.
+Course_law_y2_s1_constitution_n10	name	House of Peoples' Representatives
+Course_law_y2_s1_constitution_n11	meaning	the federal house representing the nations, nationalities and peoples.
+Course_law_y2_s1_constitution_n16	meaning	mutual controls by which each state organ restrains the others.
+Course_law_y2_s1_constitution_n29	meaning	the right to seek, receive and impart information and ideas.
+Course_law_y2_s1_constitution_n35	meaning	vesting of land ownership in the state and the nations, nationalities and peoples of Ethiopia.
+Course_law_y2_s1_constitution_n39	meaning	a constitution that can be amended only by special and difficult procedures.
+Course_law_y2_s1_constitution_n5	meaning	allocation of legislative, executive and judicial functions among organs and levels.
+Course_law_y2_s1_constitution_n56	meaning	the constitution of the People's Democratic Republic of Ethiopia (PDRE), which ended the formal rule of the Derg.
+Course_law_y2_s1_constitution_n58	name	Nations, nationalities and peoples
+Course_law_y2_s1_constitution_n9	meaning	authority that both the federal and the regional level may exercise in a field.
+Course_law_y2_s1_contracts_n29	meaning	replacement of an existing obligation by a new one, or of one party by another.
+Course_law_y2_s1_contracts_n31	meaning	transfer of the duty to perform to another person, with any consent required.
+Course_law_y2_s1_contracts_n4	meaning	reply that varies the terms of an offer and so rejects the original offer.
+Course_law_y2_s1_contracts_n45	meaning	loss that the parties could have expected when they made the contract.
+Course_law_y2_s1_contracts_n52	meaning	extinction of an obligation because the same person becomes both creditor and debtor.
+Course_law_y2_s1_contracts_n56	meaning	surety who may require the creditor to proceed first against the debtor.
+Course_law_y2_s1_contracts_n58	meaning	surety's right to require the creditor to pursue the principal debtor first.
+Course_law_y2_s1_contracts_n59	meaning	co-surety's right to have the liability divided among the sureties.
+Course_law_y2_s1_contracts_n60	meaning	promise to answer for the obligation or performance of another person.
+Course_law_y2_s1_contracts_n62	meaning	agency where the third party knows that the agent acts for a principal and who the principal is.
+Course_law_y2_s1_contracts_n63	meaning	agency where the third party does not know that the agent acts for a principal.
+Course_law_y2_s1_contracts_n65	meaning	principal's adoption of an act done without authority.
+Course_law_y2_s1_contracts_n72	meaning	contract by which an insurer covers a specified risk in return for a premium.
+Course_law_y2_s1_contracts_n74	meaning	agreement to carry on business in common for profit.
+Course_law_y2_s1_criminal_n10	meaning	failing to foresee a risk that should have been foreseen, although no harm was intended.
+Course_law_y2_s1_criminal_n12	meaning	the link between the accused person's conduct and the prohibited result.
+Course_law_y2_s1_criminal_n15	meaning	early acts of planning or equipping for an offence, before an attempt begins.
+Course_law_y2_s1_criminal_n28	meaning	exemption from criminal responsibility because the person is below the age set by law.
+Course_law_y2_s1_criminal_n29	meaning	exemption from responsibility where mental disorder removes the capacity to understand or control one's acts.
+Course_law_y2_s1_criminal_n41	meaning	killing of an infant by its mother in circumstances the law treats specially.
+Course_law_y2_s1_criminal_n60	meaning	release of an offender under supervision and conditions instead of carrying out the sentence.
+Course_law_y2_s1_criminal_n73	meaning	exceptional liability for an offence committed by another person, where a statute so provides.
+Course_law_y2_s2_family_n11	meaning	evidence by which the existence of a marriage is established.
+Course_law_y2_s2_family_n18	meaning	legal assumption that the husband is the father of a child born in marriage.
+Course_law_y2_s2_family_n20	meaning	legal action to deny a presumed fatherhood.
+Course_law_y2_s2_family_n21	meaning	legal window of time used to link the start of a pregnancy with a marriage.
+Course_law_y2_s2_family_n22	meaning	legal creation of a parent and child relationship by an act approved by the court.
+Course_law_y2_s2_family_n30	meaning	undoing of acts done over common property without the required consent of the other spouse.
+Course_law_y2_s2_family_n36	meaning	dissolution based on grave grounds, required by the old Civil Code but no longer by the Revised Family Code.
+Course_law_y2_s2_family_n38	meaning	time for reflection that a court may give spouses before it decides on their divorce.
+Course_law_y2_s2_family_n39	meaning	legal consequences for status, property, maintenance and children.
+Course_law_y2_s2_family_n43	meaning	legal responsibility for managing a minor's property and representing the minor in legal acts.
+Course_law_y2_s2_family_n49	meaning	marriage valid until annulled at the request of an entitled person.
+Course_law_y2_s2_family_n50	meaning	ending of marriage by death, divorce or court order.
+Course_law_y2_s2_family_n55	meaning	official registers of births, marriages, divorces and deaths.
+Course_law_y2_s2_family_n58	meaning	process by which a child acquires the status of a child born in marriage.
+Course_law_y2_s2_family_n72	meaning	adoption of a child across national borders, which Ethiopia ended by law in 2018.
+Course_law_y2_s2_family_n74	meaning	court specialising in marriage, children and family disputes.
+Course_law_y2_s2_family_n75	meaning	process compelling a parent to support a child.
+Course_law_y2_s2_succession_n10	meaning	disqualification of an heir for a grave wrong against the deceased.
+Course_law_y2_s2_succession_n11	meaning	rule that an heir must outlive the deceased to take succession rights.
+Course_law_y2_s2_succession_n12	meaning	descendants taking the place of a predeceased heir.
+Course_law_y2_s2_succession_n19	meaning	principle that paternal property returns to the paternal line where applicable.
+Course_law_y2_s2_succession_n2	meaning	moment when succession begins, usually at the death of the deceased.
+Course_law_y2_s2_succession_n22	meaning	legal ability and sound mind needed to dispose of property for after death.
+Course_law_y2_s2_succession_n23	meaning	will read out before the testator and witnesses and signed by all of them.
+Course_law_y2_s2_succession_n24	meaning	will wholly written, dated and signed by the testator's own hand.
+Course_law_y2_s2_succession_n27	meaning	testator's act cancelling an earlier will.
+Course_law_y2_s2_succession_n29	meaning	evidence establishing the existence and contents of a will.
+Course_law_y2_s2_succession_n3	meaning	place where succession is opened, usually the last domicile of the deceased.
+Course_law_y2_s2_succession_n30	meaning	gift by will of property or a sum of money to a person.
+Course_law_y2_s2_succession_n31	meaning	gift by will of the whole estate or a share of it.
+Course_law_y2_s2_succession_n32	meaning	gift by will of a specific item or a determined sum.
+Course_law_y2_s2_succession_n36	meaning	settlement of an estate by paying debts and legacies and distributing the rest.
+Course_law_y2_s2_succession_n38	meaning	selection of the estate administrator by will, by the heirs or by the court.
+Course_law_y2_s2_succession_n39	meaning	to collect assets, pay debts and distribute the estate lawfully.
+Course_law_y2_s2_succession_n4	meaning	property, rights and debts left by a deceased person.
+Course_law_y2_s2_succession_n40	meaning	obligations payable from the estate before distribution.
+Course_law_y2_s2_succession_n41	meaning	preferred payment of reasonable burial costs from the estate.
+Course_law_y2_s2_succession_n42	meaning	ranking for paying creditors, legacies and heirs.
+Course_law_y2_s2_succession_n47	meaning	heir's act of taking the estate with its rights and debts.
+Course_law_y2_s2_succession_n48	meaning	heir's refusal to accept an inheritance.
+Course_law_y2_s2_succession_n49	meaning	acceptance that limits the heir's liability to the value of the estate's assets.
+Course_law_y2_s2_succession_n51	meaning	agreement about the inheritance of a living person, generally prohibited.
+Course_law_y2_s2_succession_n53	meaning	treatment of life insurance benefits on the death of the insured person.
+Course_law_y2_s2_succession_n56	meaning	inheritance rights of an adopted child in the adoptive family.
+Course_law_y2_s2_succession_n57	meaning	inheritance rights of a child regardless of whether the parents were married, as law provides.
+Course_law_y2_s2_succession_n58	name	Women's succession rights
+Course_law_y2_s2_succession_n59	meaning	inheritance protection for the children of the deceased.
+Course_law_y2_s2_succession_n59	name	Children's succession rights
+Course_law_y2_s2_succession_n60	meaning	list of the assets and debts of the deceased.
+Course_law_y2_s2_succession_n61	meaning	court measure securing the deceased's assets after death.
+Course_law_y2_s2_succession_n62	meaning	management of the property of the deceased until distribution.
+Course_law_y2_s2_succession_n64	meaning	court process of proving a will and authorising administration.
+Course_law_y2_s2_succession_n67	meaning	division equally among the living members of a class.
+Course_law_y2_s2_succession_n71	meaning	failure of a specific legacy because its subject matter no longer exists.
+Course_law_y2_s2_succession_n72	meaning	failure of a gift because the legatee dies before the testator.
+Course_law_y2_s2_succession_n75	meaning	heir's responsibility for the deceased's obligations within legal limits.
+Course_law_y2_s2_tort_n12	meaning	failure to meet the standard of a competent professional.
+Course_law_y2_s2_tort_n14	meaning	harm suffered by the claimant that the law recognises.
+Course_law_y2_s2_tort_n16	meaning	non financial harm such as pain, suffering or loss of reputation.
+Course_law_y2_s2_tort_n19	meaning	link between the defendant's conduct and the claimant's damage.
+Course_law_y2_s2_tort_n20	meaning	whether the harm would have occurred without the defendant's conduct.
+Course_law_y2_s2_tort_n21	meaning	whether the harm is sufficiently connected in law to the conduct.
+Course_law_y2_s2_tort_n22	meaning	limit on recovery for consequences too distant from the breach.
+Course_law_y2_s2_tort_n24	meaning	owner's or keeper's liability for harm caused by animals.
+Course_law_y2_s2_tort_n25	meaning	owner's liability for harm from the ruin or defect of a building.
+Course_law_y2_s2_tort_n29	meaning	liability for the acts of another person where the law provides.
+Course_law_y2_s2_tort_n30	meaning	employer's answerability for employees' acts in the course of work.
+Course_law_y2_s2_tort_n31	meaning	parents' answerability for harm caused by their minor children.
+Course_law_y2_s2_tort_n32	meaning	state's answerability for the acts of public servants.
+Course_law_y2_s2_tort_n33	meaning	connection between an employee's act and the employee's work.
+Course_law_y2_s2_tort_n34	meaning	reduction or defeat of a claim because of the claimant's own fault.
+Course_law_y2_s2_tort_n35	meaning	claimant's own carelessness that adds to the harm suffered.
+Course_law_y2_s2_tort_n37	meaning	lawful, proportionate force against an unlawful attack.
+Course_law_y2_s2_tort_n39	meaning	claimant's agreement that negates wrongfulness.
+Course_law_y2_s2_tort_n41	meaning	false statement harming the reputation of another person.
+Course_law_y2_s2_tort_n48	meaning	direct unlawful interference with the body of another person.
+Course_law_y2_s2_tort_n49	meaning	act causing reasonable fear of immediate unlawful physical contact.
+Course_law_y2_s2_tort_n5	meaning	liability where damage is caused by the fault of the defendant.
+Course_law_y2_s2_tort_n53	meaning	interference with a particular occupier's enjoyment of land.
+Course_law_y2_s2_tort_n55	meaning	dealing with another person's goods in a way inconsistent with the owner's rights.
+Course_law_y2_s2_tort_n56	meaning	duty of an occupier of premises toward visitors and trespassers.
+Course_law_y2_s2_tort_n56	name	Occupiers' liability
+Course_law_y2_s2_tort_n6	meaning	intentional or negligent conduct that falls below the required standard.
+Course_law_y2_s2_tort_n62	meaning	increased compensation for the humiliating manner of a wrong.
+Course_law_y2_s2_tort_n68	meaning	sharing of liability among persons liable for the same harm.
+Course_law_y2_s2_tort_n69	meaning	each liable person is responsible only for a share.
+Course_law_y2_s2_tort_n7	meaning	acting with purpose or knowledge as to a harmful consequence.
+Course_law_y2_s2_tort_n70	meaning	each liable person is answerable for the whole damage.
+Course_law_y2_s2_tort_n72	meaning	owner's answerability for a collapse or defect that harms others.
+Course_law_y3_s1_crimproc_n1	meaning	rules governing the investigation, prosecution and trial of offences.
+Course_law_y3_s1_crimproc_n14	meaning	right of a suspect or accused not to incriminate themselves.
+Course_law_y3_s1_crimproc_n16	meaning	treatment of the accused as innocent until proved guilty.
+Course_law_y3_s1_crimproc_n18	meaning	undertaking securing the appearance of a released accused.
+Course_law_y3_s1_crimproc_n19	meaning	reasons such as flight risk or danger to the public.
+Course_law_y3_s1_crimproc_n21	meaning	court order keeping the accused in custody pending proceedings.
+Course_law_y3_s1_crimproc_n26	meaning	formal accusation stating the offence and its particulars against the accused.
+Course_law_y3_s1_crimproc_n31	meaning	facts of time, place and conduct alleged in a charge.
+Course_law_y3_s1_crimproc_n32	meaning	accused person's answer of guilty or not guilty to a charge.
+Course_law_y3_s1_crimproc_n33	meaning	negotiation in which the accused admits guilt in return for a concession where allowed.
+Course_law_y3_s1_crimproc_n34	meaning	prosecution's outline of the case at the start of trial.
+Course_law_y3_s1_crimproc_n38	meaning	prosecution's duty to prove guilt beyond reasonable doubt.
+Course_law_y3_s1_crimproc_n40	meaning	questioning of the other side's witness to test the evidence.
+Course_law_y3_s1_crimproc_n5	meaning	offence committed in the presence of officers or immediately pursued.
+Course_law_y3_s1_crimproc_n50	meaning	legal extinguishing of punishment for a class of persons.
+Course_law_y3_s1_crimproc_n51	meaning	court's power over the offence, the person and the territory.
+Course_law_y3_s1_crimproc_n59	meaning	traditional Ethiopian gathering of a community to find out who committed a crime.
+Course_law_y3_s1_crimproc_n6	meaning	requirement to bring an arrested person before a court within two days, not counting reasonable travel time.
+Course_law_y3_s1_crimproc_n60	meaning	an old Ethiopian method of finding a thief by following a young boy who had been given a drug.
+Course_law_y3_s1_crimproc_n61	meaning	role of the victim in prosecution and sentencing.
+Course_law_y3_s1_crimproc_n65	meaning	re-enactment of events to test accounts of an offence.
+Course_law_y3_s1_crimproc_n68	meaning	person who guarantees the appearance of the accused.
+Course_law_y3_s1_crimproc_n70	meaning	trial conducted in the absence of the accused where the law allows.
+Course_law_y3_s1_crimproc_n74	meaning	protection against a second trial for the same offence after acquittal or conviction.
+Course_law_y3_s1_crimproc_n75	meaning	court order that the offender pay for the victim's loss.
+Course_law_y3_s1_property_n11	meaning	owner's power to use a thing personally.
+Course_law_y3_s1_property_n12	meaning	owner's power to take the yield and benefits of a thing.
+Course_law_y3_s1_property_n13	meaning	owner's power to transfer or encumber a thing.
+Course_law_y3_s1_property_n15	meaning	right to use a thing that belongs to another person and take its fruits while preserving its substance.
+Course_law_y3_s1_property_n17	meaning	right to live in a house that belongs to another person, for one's own and one's family's needs.
+Course_law_y3_s1_property_n18	meaning	burden on one piece of land for the benefit of another piece of land.
+Course_law_y3_s1_property_n19	meaning	burden on a servient piece of land that benefits the dominant one.
+Course_law_y3_s1_property_n20	meaning	servitude allowing passage over another person's land.
+Course_law_y3_s1_property_n28	meaning	possession obtained by violence, stealth or abuse of confidence.
+Course_law_y3_s1_property_n29	meaning	possession by one who believes that they have a lawful title.
+Course_law_y3_s1_property_n30	meaning	possession by one who knows that they have no lawful title.
+Course_law_y3_s1_property_n34	meaning	acquisition of ownership of an ownerless thing by taking control of it.
+Course_law_y3_s1_property_n36	meaning	thing that has left the owner's control involuntarily but is not abandoned.
+Course_law_y3_s1_property_n40	meaning	gradual deposit of soil by water that increases the land along a river.
+Course_law_y3_s1_property_n41	meaning	making a new thing from materials belonging to another person.
+Course_law_y3_s1_property_n46	meaning	passing of ownership by contract, succession or law.
+Course_law_y3_s1_property_n50	meaning	security right over movable property that is delivered to the creditor.
+Course_law_y3_s1_property_n52	meaning	security arrangement giving a creditor the enjoyment of the fruits of an immovable.
+Course_law_y3_s1_property_n55	meaning	division of commonly owned property among the co-owners.
+Course_law_y3_s1_property_n6	meaning	part so joined to a thing that separation would destroy the thing's nature.
+Course_law_y3_s1_property_n64	meaning	price that a willing buyer and a willing seller would agree on.
+Course_law_y3_s1_property_n66	meaning	view of property as an expression of personality and freedom.
+Course_law_y3_s1_property_n71	meaning	legal restriction on the owner's powers in the interest of the public or neighbours.
+Course_law_y3_s1_property_n74	meaning	owner's action to recover a thing from an unlawful possessor.
+Course_law_y3_s1_property_n75	meaning	owner's action to remove unlawful interference with ownership.
+Course_law_y3_s1_traders_n1	meaning	person who professionally performs acts of commerce in his or her own name.
+Course_law_y3_s1_traders_n10	meaning	internal rules governing the management and members of a company.
+Course_law_y3_s1_traders_n11	meaning	statement of the business purposes and powers of a company.
+Course_law_y3_s1_traders_n13	meaning	members' risk is limited to their contribution or unpaid capital.
+Course_law_y3_s1_traders_n14	meaning	members' risk extends to their personal assets.
+Course_law_y3_s1_traders_n15	meaning	company's status as a person distinct from its members.
+Course_law_y3_s1_traders_n19	meaning	simple form of association under the 1960 Commercial Code that was not kept in the 2021 Code.
+Course_law_y3_s1_traders_n23	meaning	company with a limited number of members and restricted share transfer.
+Course_law_y3_s1_traders_n24	meaning	unit of ownership in the capital of a company.
+Course_law_y3_s1_traders_n29	meaning	duties of loyalty, care and obedience owed by directors.
+Course_law_y3_s1_traders_n33	meaning	minimum presence required for a meeting to take valid decisions.
+Course_law_y3_s1_traders_n34	meaning	rights to vote in proportion to shares or as the statutes provide.
+Course_law_y3_s1_traders_n42	meaning	settlement of assets and debts and distribution of the remainder on dissolution.
+Course_law_y3_s1_traders_n43	meaning	process of closing a company's affairs after dissolution.
+Course_law_y3_s1_traders_n45	meaning	court process dealing with an insolvent trader's assets and creditors.
+Course_law_y3_s1_traders_n50	meaning	existing shareholders' priority right to subscribe for new shares.
+Course_law_y3_s1_traders_n52	meaning	shareholder's suit on behalf of the company for a wrong done to the company.
+Course_law_y3_s1_traders_n53	meaning	act beyond the powers stated in the company's object.
+Course_law_y3_s1_traders_n56	meaning	representation of a trader or company in business acts.
+Course_law_y3_s1_traders_n57	meaning	independent intermediary who promotes or concludes business for a principal.
+Course_law_y3_s1_traders_n59	meaning	agent who contracts in his or her own name for the account of a principal.
+Course_law_y3_s1_traders_n60	meaning	licence to operate a business under another firm's brand and system.
+Course_law_y3_s1_traders_n66	meaning	sign distinguishing the goods or services of one trader from those of others.
+Course_law_y3_s1_traders_n69	meaning	negotiable instrument such as a bill of exchange or cheque.
+Course_law_y3_s1_traders_n70	meaning	written order to another person to pay a sum to a named person or to that person's order.
+Course_law_y3_s1_traders_n74	meaning	holder who took an instrument in good faith, for value and without notice of defects.
+Course_law_y3_s1_traders_n9	meaning	founding document stating the name, object, capital and liability of a company.
+Course_law_y3_s2_civproc_n10	meaning	sufficient interest to bring a claim before a court.
+Course_law_y3_s2_civproc_n17	meaning	suit brought by one person on behalf of many with the same interest.
+Course_law_y3_s2_civproc_n19	meaning	bringing into a suit a person liable to indemnify a party.
+Course_law_y3_s2_civproc_n20	meaning	pleading setting out the facts and the relief sought by the plaintiff.
+Course_law_y3_s2_civproc_n22	meaning	formal written statements of the parties' cases in a suit.
+Course_law_y3_s2_civproc_n26	meaning	objection to competence or form raised before the merits.
+Course_law_y3_s2_civproc_n28	meaning	bar on relitigating a matter finally decided between the same parties.
+Course_law_y3_s2_civproc_n29	meaning	bar or stay where the same matter is pending in another court.
+Course_law_y3_s2_civproc_n31	meaning	court's formulation of the disputed questions for trial.
+Course_law_y3_s2_civproc_n39	meaning	decision given in the absence of one party after due summons.
+Course_law_y3_s2_civproc_n4	meaning	jurisdiction based on the place connected with the parties or the subject matter.
+Course_law_y3_s2_civproc_n40	meaning	removal of a suit or pleading for a defect or default.
+Course_law_y3_s2_civproc_n43	meaning	court decision determining the rights of the parties.
+Course_law_y3_s2_civproc_n47	meaning	securing of the defendant's presence before the decree.
+Course_law_y3_s2_civproc_n5	meaning	the power of a country's courts as a whole to hear a case that has a foreign element, such as a foreign party.
+Course_law_y3_s2_civproc_n52	meaning	seizure of the judgment debtor's property for sale.
+Course_law_y3_s2_civproc_n56	meaning	document stating the grounds and relief sought on appeal.
+Course_law_y3_s2_civproc_n58	meaning	reconsideration of a decision by the same court on limited grounds.
+Course_law_y3_s2_civproc_n62	meaning	deposit or guarantee for the opponent's costs in defined cases.
+Course_law_y3_s2_civproc_n64	meaning	written statement sworn or affirmed before an authorised officer.
+Course_law_y3_s2_civproc_n69	meaning	refusal to accept a fact alleged by the opponent.
+Course_law_y3_s2_civproc_n71	meaning	independent claim by the defendant against the plaintiff in the same suit.
+Course_law_y3_s2_evidence_n13	meaning	admission by the accused of guilt or of essential elements of the offence.
+Course_law_y3_s2_evidence_n23	meaning	inference a court may draw from proved facts.
+Course_law_y3_s2_evidence_n26	meaning	court's acceptance of well known facts without proof.
+Course_law_y3_s2_evidence_n28	meaning	preference for the original document over secondary copies.
+Course_law_y3_s2_evidence_n29	meaning	copy or oral account of a document used when the original is unavailable.
+Course_law_y3_s2_evidence_n32	meaning	document made by a public authority in its official duty.
+Course_law_y3_s2_evidence_n39	meaning	evidence of a person's general disposition or reputation.
+Course_law_y3_s2_evidence_n42	meaning	believability of a witness's testimony.
+Course_law_y3_s2_evidence_n46	meaning	questioning of the opponent's witness to test the testimony.
+Course_law_y3_s2_evidence_n47	meaning	further questioning by the calling party on matters raised in cross examination.
+Course_law_y3_s2_evidence_n48	meaning	question suggesting the answer wanted.
+Course_law_y3_s2_evidence_n50	meaning	attack on the credibility of a witness.
+Course_law_y3_s2_evidence_n52	meaning	right to keep certain confidential communications from the court.
+Course_law_y3_s2_evidence_n58	meaning	court's refusal to admit evidence for legal reasons.
+Course_law_y3_s2_evidence_n64	meaning	requirement that an admission of guilt be free from coercion.
+Course_law_y3_s2_evidence_n65	meaning	statement that harms the interest of the person making it and is therefore seen as reliable.
+Course_law_y3_s2_evidence_n70	meaning	general bar on lay opinion, except for helpful perceptions.
+Course_law_y3_s2_evidence_n71	meaning	opinion of a non expert witness based on what the witness perceived.
+Course_law_y3_s2_evidence_n72	meaning	limit on witnesses giving an opinion on the very issue the court must decide.
+Course_law_y3_s2_evidence_n73	meaning	record showing the handling of physical evidence.
+Course_law_y3_s2_evidence_n75	meaning	order compelling a witness to attend court.
+Course_law_y3_s2_evidence_n8	meaning	out of court statement offered to prove the truth of its contents.
+Course_law_y3_s2_rights_n10	meaning	solidarity rights such as development, peace and a healthy environment.
+Course_law_y3_s2_rights_n12	meaning	Universal Declaration of Human Rights, adopted by the UN General Assembly in 1948.
+Course_law_y3_s2_rights_n13	meaning	International Covenant on Civil and Political Rights.
+Course_law_y3_s2_rights_n14	meaning	International Covenant on Economic, Social and Cultural Rights.
+Course_law_y3_s2_rights_n15	meaning	UDHR together with the two covenants and their optional protocols.
+Course_law_y3_s2_rights_n23	meaning	requirement that a restriction be suitable, necessary and balanced.
+Course_law_y3_s2_rights_n25	meaning	permitted purpose such as public order, health or the rights of others.
+Course_law_y3_s2_rights_n29	meaning	duty to prevent, investigate, punish and redress violations.
+Course_law_y3_s2_rights_n31	meaning	superior's liability for crimes of subordinates whom he or she failed to control.
+Course_law_y3_s2_rights_n32	meaning	acts committed with intent to destroy a protected group in whole or in part.
+Course_law_y3_s2_rights_n33	meaning	inhumane acts committed as part of a widespread or systematic attack on a civilian population.
+Course_law_y3_s2_rights_n35	meaning	absolute ban on torture and cruel, inhuman or degrading treatment.
+Course_law_y3_s2_rights_n38	meaning	entitlement to a hearing by a competent, independent and impartial tribunal.
+Course_law_y3_s2_rights_n51	meaning	the child's interests as a primary consideration in every decision about the child.
+Course_law_y3_s2_rights_n54	meaning	guarantees of equality, accessibility and inclusion.
+Course_law_y3_s2_rights_n55	meaning	person outside their country who cannot return owing to a well founded fear of persecution.
+Course_law_y3_s2_rights_n59	meaning	protections for ethnic, religious or linguistic minorities.
+Course_law_y3_s2_rights_n60	name	Indigenous peoples' rights
+Course_law_y3_s2_rights_n67	meaning	review by states of the human rights records of all UN member states.
+Course_law_y3_s2_rights_n70	meaning	measures addressing past abuses during a political transition.
+Course_law_y3_s2_rights_n75	meaning	theory of natural rights to life, liberty and property.
+Course_law_y3_s2_rights_n75	name	Locke's natural rights
+Course_law_y3_s2_rights_n9	meaning	economic, social and cultural rights that require provision by the state.
+Course_law_y4_s1_employ_n22	meaning	legal floor of hours, leave, safety and related protections.
+Course_law_y4_s1_employ_n23	meaning	employer's duty to protect workers from workplace hazards.
+Course_law_y4_s1_employ_n28	meaning	sanction imposed for a worker's misconduct under a lawful procedure.
+Course_law_y4_s1_employ_n32	meaning	ending employment on a ground and by a procedure allowed by law.
+Course_law_y4_s1_employ_n33	meaning	ending employment without a lawful ground or the required procedure.
+Course_law_y4_s1_employ_n37	meaning	termination because the post or the need for the worker has ceased.
+Course_law_y4_s1_employ_n4	meaning	test of employment based on the employer's direction over how work is done.
+Course_law_y4_s1_employ_n41	meaning	payment owed on certain terminations based on length of service.
+Course_law_y4_s1_employ_n44	meaning	agreement between an employer and workers' representatives on working conditions.
+Course_law_y4_s1_employ_n5	meaning	test based on whether the work is part of the employer's organisation.
+Course_law_y4_s1_employ_n50	meaning	services whose interruption would endanger life, health or safety.
+Course_law_y4_s1_employ_n63	meaning	change of the owner of a business with continuity of employment.
+Course_law_y4_s1_employ_n71	meaning	grouping of posts by duties, skill and pay grade.
+Course_law_y4_s1_employ_n72	meaning	assessment of a worker's performance against set standards.
+Course_law_y4_s1_intlaw_n11	meaning	treaties, custom, general principles and, as subsidiary means, judicial decisions and scholarly writings.
+Course_law_y4_s1_intlaw_n12	meaning	provision listing the sources applied by the International Court of Justice.
+Course_law_y4_s1_intlaw_n15	meaning	conduct of states that shows a customary rule.
+Course_law_y4_s1_intlaw_n16	meaning	belief that a practice is required by international law.
+Course_law_y4_s1_intlaw_n2	meaning	rules choosing the applicable law in cross border private disputes.
+Course_law_y4_s1_intlaw_n24	meaning	negotiation, adoption, authentication and consent to be bound.
+Course_law_y4_s1_intlaw_n25	meaning	act authenticating the text and sometimes expressing consent to be bound.
+Course_law_y4_s1_intlaw_n27	meaning	consent to be bound given by a state that did not sign the treaty.
+Course_law_y4_s1_intlaw_n28	meaning	unilateral statement modifying the legal effect of treaty provisions for the state making it.
+Course_law_y4_s1_intlaw_n29	meaning	determination of meaning by text, context, object and purpose.
+Course_law_y4_s1_intlaw_n39	meaning	ban on the threat or use of force against the territorial integrity or political independence of a state.
+Course_law_y4_s1_intlaw_n4	meaning	a permanent population, a defined territory, a government and the capacity for foreign relations.
+Course_law_y4_s1_intlaw_n44	meaning	defence of another state that is the victim of an armed attack, at its request.
+Course_law_y4_s1_intlaw_n47	meaning	a permanent member's power to block substantive Security Council decisions.
+Course_law_y4_s1_intlaw_n48	meaning	deliberative and recommendatory powers of the plenary organ of the UN.
+Course_law_y4_s1_intlaw_n50	meaning	court's power to decide disputes between states with their consent.
+Course_law_y4_s1_intlaw_n55	meaning	rule that acts of successful rebels may be attributed to the new government.
+Course_law_y4_s1_intlaw_n56	meaning	restitution, compensation or satisfaction for an injury.
+Course_law_y4_s1_intlaw_n57	meaning	unfriendly but lawful act in response to another state's act.
+Course_law_y4_s1_intlaw_n58	meaning	otherwise unlawful act justified as a response to a prior wrong within limits.
+Course_law_y4_s1_intlaw_n60	meaning	protection of diplomats from the host state's jurisdiction.
+Course_law_y4_s1_intlaw_n64	meaning	belt of sea under the sovereignty of the coastal state.
+Course_law_y4_s1_intlaw_n66	meaning	seabed area over which the coastal state has resource rights.
+Course_law_y4_s1_intlaw_n69	meaning	principle that states may act unless prohibited by international law.
+Course_law_y4_s1_intlaw_n7	meaning	view that recognition by other states is what creates statehood.
+Course_law_y4_s1_intlaw_n70	meaning	rule that reparation must wipe out the consequences of an illegal act.
+Course_law_y4_s1_intlaw_n71	meaning	dispute over whether force may be used to stop grave human rights abuses.
+Course_law_y4_s1_intlaw_n72	meaning	principle that states, and the international community if they fail, must protect people from mass atrocity crimes.
+Course_law_y4_s1_intlaw_n75	meaning	protection granted in diplomatic premises in exceptional cases.
+Course_law_y4_s1_intlaw_n9	meaning	replacement of one state by another in responsibility for a territory.
+Course_law_y4_s1_tax_n18	meaning	use of a business loss against the profit of later years.
+Course_law_y4_s1_tax_n19	meaning	tax deducted at source by the payer and remitted to the authority.
+Course_law_y4_s1_tax_n2	meaning	law governing the assessment and collection of taxes and disputes over them.
+Course_law_y4_s1_tax_n20	meaning	withholding of tax on employment income from the salary by the employer.
+Course_law_y4_s1_tax_n22	meaning	VAT paid on purchases, which a registered business can credit against the VAT it charges on sales.
+Course_law_y4_s1_tax_n23	meaning	VAT charged on sales by a registered person.
+Course_law_y4_s1_tax_n28	meaning	former Ethiopian tax on the gross sales of persons not registered for VAT, abolished by the Income Tax Amendment Proclamation 1395/2025.
+Course_law_y4_s1_tax_n36	meaning	unexpected gain, such as a lottery prize, taxed under Schedule D.
+Course_law_y4_s1_tax_n37	meaning	principles of a good tax system such as equity and certainty.
+Course_law_y4_s1_tax_n4	meaning	tax shifted to another person through the price.
+Course_law_y4_s1_tax_n40	meaning	the tax burden should follow a person's economic capacity.
+Course_law_y4_s1_tax_n41	meaning	the tax burden should follow the benefits received from the government.
+Course_law_y4_s1_tax_n44	meaning	tax should be payable at a time and in a manner that suit the taxpayer.
+Course_law_y4_s1_tax_n45	meaning	tax liability should be clear and predictable to the taxpayer.
+Course_law_y4_s1_tax_n46	meaning	the cost of collection should be low relative to the revenue.
+Course_law_y4_s1_tax_n49	meaning	taxes shared or jointly exercised by the federal and regional governments.
+Course_law_y4_s1_tax_n5	meaning	tax on the earnings, profits or gains of a person.
+Course_law_y4_s1_tax_n53	meaning	official determination of the tax payable.
+Course_law_y4_s1_tax_n54	meaning	taxpayer's own declaration of income and tax due.
+Course_law_y4_s1_tax_n64	meaning	sanction for late filing, late payment or a false declaration.
+Course_law_y4_s1_tax_n69	meaning	same income taxed twice by the same or different jurisdictions.
+Course_law_y4_s1_tax_n71	meaning	fixed place of business that creates a tax presence.
+Course_law_y4_s1_tax_n73	meaning	amount or value on which a tax is charged.
+Course_law_y4_s1_tax_n74	meaning	proportion or amount charged on the tax base.
+Course_law_y4_s1_tax_n9	meaning	other income such as royalties, dividends and windfalls.
+Course_law_y4_s2_ethics_n11	meaning	duty to keep the client informed about the matter.
+Course_law_y4_s2_ethics_n12	meaning	charges that must be lawful, fair, and agreed or regulated.
+Course_law_y4_s2_ethics_n14	meaning	free legal service for the public good or needy clients.
+Course_law_y4_s2_ethics_n17	meaning	duty not to bring baseless or abusive proceedings.
+Course_law_y4_s2_ethics_n19	name	Respect for third persons' rights
+Course_law_y4_s2_ethics_n2	meaning	duties owed by a lawyer to the client, the court and the public.
+Course_law_y4_s2_ethics_n24	meaning	temporary removal of the right to practise.
+Course_law_y4_s2_ethics_n25	meaning	permanent removal from the roll of advocates.
+Course_law_y4_s2_ethics_n27	meaning	deciding without bias, favour or prejudice.
+Course_law_y4_s2_ethics_n29	meaning	judge's withdrawal from a case for bias or the appearance of bias.
+Course_law_y4_s2_ethics_n30	meaning	communication with the judge by one party without the other.
+Course_law_y4_s2_ethics_n34	meaning	avoiding improper conduct and the appearance of it.
+Course_law_y4_s2_ethics_n39	meaning	duty to reveal to the defence evidence that favours the accused.
+Course_law_y4_s2_ethics_n41	meaning	judging acts by their consequences for overall welfare.
+Course_law_y4_s2_ethics_n43	meaning	assessing rules by the consequences of their general observance.
+Course_law_y4_s2_ethics_n46	meaning	study of the meaning and status of moral statements.
+Course_law_y4_s2_ethics_n53	meaning	duty of loyalty and care owed by a person in a position of trust.
+Course_law_y4_s2_ethics_n54	meaning	duty to act solely in the client's best lawful interest.
+Course_law_y4_s2_ethics_n55	meaning	duty to follow the client's lawful instructions.
+Course_law_y4_s2_ethics_n56	meaning	client's right to decide the objectives of representation.
+Course_law_y4_s2_ethics_n57	meaning	ending representation for permitted reasons with protection of the client.
+Course_law_y4_s2_ethics_n59	meaning	the prohibited mixing of a client's money with the lawyer's own money.
+Course_law_y4_s2_ethics_n6	meaning	situation where duties to one client harm another client's interest.
+Course_law_y4_s2_ethics_n62	meaning	dealings requiring fairness, disclosure and consent.
+Course_law_y4_s2_ethics_n64	meaning	demeaning or discriminatory conduct towards colleagues, clients or staff, which is prohibited.
+Course_law_y4_s2_ethics_n7	meaning	bar on acting against a former client in a related matter.
+Course_law_y4_s2_ethics_n70	meaning	offering a benefit to influence a judicial decision.
+Course_law_y4_s2_ethics_n71	meaning	conduct obstructing or disrespecting the administration of justice.
+Course_law_y4_s2_ethics_n75	meaning	duty to share material evidence with the defence.
+Course_law_y4_s2_ethics_n8	meaning	client's agreement after disclosure of material risks.
+Course_law_y4_s2_juris_n1	meaning	philosophical study of law, its nature and its justification.
+Course_law_y4_s2_juris_n13	meaning	basic norm presupposed as the foundation of a legal system.
+Course_law_y4_s2_juris_n14	meaning	ordering of legal norms in which each gets its validity from a higher norm.
+Course_law_y4_s2_juris_n21	meaning	realist doubt about the certainty of fact finding at trial.
+Course_law_y4_s2_juris_n24	meaning	spirit of the people from which law develops in Savigny's theory.
+Course_law_y4_s2_juris_n3	meaning	theory that law is valid because it is laid down by a recognised authority.
+Course_law_y4_s2_juris_n38	meaning	utilitarian critique of the law and programme for its codification.
+Course_law_y4_s2_juris_n39	meaning	view of law as grounded in freedom, autonomy and universal moral duty.
+Course_law_y4_s2_juris_n45	meaning	freedom to realise one's potential and be one's own master.
+Course_law_y4_s2_juris_n5	meaning	Austin's view of law as commands of a sovereign backed by sanctions.
+Course_law_y4_s2_juris_n58	meaning	Dworkin's view that judges should decide cases so that they fit and best justify the legal practice of the community.
+Course_law_y4_s2_juris_n6	meaning	person or body that is habitually obeyed and obeys no superior.
+Course_law_y4_s2_juris_n61	meaning	collective goal that may guide law making.
+Course_law_y4_s2_juris_n66	meaning	deference by courts to the legislature and settled law.
+Course_law_y4_s2_juris_n70	meaning	approaches to finding the meaning of enacted text.
+Course_law_y4_s2_juris_n75	meaning	process of applying law to facts to reach a conclusion.
+Course_law_y4_s2_juris_n9	meaning	rules about the recognition, change and adjudication of primary rules.
+Course_lscm_y2_s1_intro_mgmt_n1	meaning	getting work done through others by planning, organising, leading and controlling resources to reach goals.
+Course_lscm_y2_s1_intro_mgmt_n13	meaning	managers who translate top level strategy into departmental plans and coordinate units.
+Course_lscm_y2_s1_intro_mgmt_n15	meaning	ability to apply the specialised knowledge and methods of a field.
+Course_lscm_y2_s1_intro_mgmt_n16	meaning	ability to work with, motivate and communicate with people.
+Course_lscm_y2_s1_intro_mgmt_n17	meaning	ability to see the organisation as a whole and think strategically.
+Course_lscm_y2_s1_intro_mgmt_n18	meaning	prioritising and scheduling tasks so that working hours are used effectively.
+Course_lscm_y2_s1_intro_mgmt_n2	meaning	person who coordinates people and resources to achieve organisational goals.
+Course_lscm_y2_s1_intro_mgmt_n22	meaning	Taylor's approach of using time study, standardisation and incentives to raise efficiency.
+Course_lscm_y2_s1_intro_mgmt_n23	meaning	Fayol's approach, which emphasises managers' functions and principles such as unity of command.
+Course_lscm_y2_s1_intro_mgmt_n24	meaning	Weber's model of organisation based on formal rules, hierarchy, division of labour and impersonal authority.
+Course_lscm_y2_s1_intro_mgmt_n33	meaning	setting goals jointly with employees and later reviewing how far they were achieved.
+Course_lscm_y2_s1_intro_mgmt_n37	meaning	choosing among alternatives to solve a problem or seize an opportunity.
+Course_lscm_y2_s1_intro_mgmt_n41	meaning	choosing an option that is good enough rather than searching for the best possible one.
+Course_lscm_y2_s1_intro_mgmt_n46	meaning	principle that each employee reports to only one boss.
+Course_lscm_y2_s1_intro_mgmt_n5	meaning	creating new ventures by identifying opportunities and taking risk.
+Course_lscm_y2_s1_intro_mgmt_n54	meaning	formal right to make decisions and direct others.
+Course_lscm_y2_s1_intro_mgmt_n55	meaning	obligation to perform assigned duties.
+Course_lscm_y2_s1_intro_mgmt_n61	meaning	coordinating a group whose members share goals and accountability.
+Course_lscm_y2_s1_intro_mgmt_n64	meaning	benchmark level against which actual results are judged.
+Course_lscm_y2_s1_intro_mgmt_n65	meaning	preventing problems by checking inputs before work begins.
+Course_lscm_y2_s1_intro_mgmt_n67	meaning	using approved financial plans to guide and monitor spending and results.
+Course_lscm_y2_s1_intro_mgmt_n71	meaning	groups that affect an organisation or are affected by it.
+Course_lscm_y2_s1_intro_mgmt_n72	meaning	obligation to act in ways that benefit society beyond what profit and law require.
+Course_lscm_y2_s1_log_mgmt_n1	meaning	planning and controlling the efficient flow and storage of goods, services and information from origin to consumption.
+Course_lscm_y2_s1_log_mgmt_n10	meaning	deciding how much stock to hold and where, so that service and cost are balanced.
+Course_lscm_y2_s1_log_mgmt_n15	meaning	shipping goods from the origin straight to the customer without intermediate warehousing.
+Course_lscm_y2_s1_log_mgmt_n16	meaning	getting the right product to the customer in the right quantity, condition, place and time at the right cost.
+Course_lscm_y2_s1_log_mgmt_n19	meaning	time between placing an order and having the goods ready for use or sale.
+Course_lscm_y2_s1_log_mgmt_n25	meaning	managing transport, storage, stock and information as one connected system, not as isolated functions.
+Course_lscm_y2_s1_log_mgmt_n28	meaning	removing waste, shortening lead time and reducing inventory while still protecting service.
+Course_lscm_y2_s1_log_mgmt_n40	meaning	danger of losing control or suffering service failure when work is handed to an outside provider.
+Course_lscm_y2_s1_log_mgmt_n41	meaning	performing transport and storage with the firm's own staff, vehicles and warehouses.
+Course_lscm_y2_s1_log_mgmt_n47	meaning	carriage by ship, cheapest for large volumes over long distances but slow.
+Course_lscm_y2_s1_log_mgmt_n62	meaning	flat platform on which goods are stacked for forklift handling and storage.
+Course_lscm_y2_s1_log_mgmt_n68	meaning	reading printed codes to record the movement of goods and update inventory accurately.
+Course_lscm_y2_s1_scm_n31	meaning	item with uncertain demand, a short life cycle, a higher margin and a higher risk of obsolescence.
+Course_lscm_y2_s1_scm_n52	meaning	situation in which demand cannot be met because no usable stock is available.
+Course_lscm_y2_s1_scm_n56	meaning	inventory that results from ordering in batches larger than immediate demand.
+Course_lscm_y2_s2_neg_contract_n1	meaning	process in which parties with shared and conflicting interests seek agreement through communication.
+Course_lscm_y2_s2_neg_contract_n14	meaning	win-lose bargaining over a fixed amount.
+Course_lscm_y2_s2_neg_contract_n35	meaning	pursuing one's own goals firmly with little concern for the other party's outcome.
+Course_lscm_y2_s2_neg_contract_n38	meaning	yielding to the other party's interests in order to preserve the relationship.
+Course_lscm_y2_s2_neg_contract_n5	meaning	best course of action a party can take if no agreement is reached, used to judge whether an offer is acceptable.
+Course_lscm_y2_s2_neg_contract_n51	meaning	requirement that the purpose and terms of an agreement comply with the law.
+Course_lscm_y2_s2_neg_contract_n62	meaning	promise that goods or services will meet a stated quality for a defined period.
+Course_lscm_y2_s2_ob_n1	meaning	study of how individuals, groups and structure affect the way people act within organisations.
+Course_lscm_y2_s2_ob_n11	meaning	belief about whether outcomes are controlled by oneself or by external forces.
+Course_lscm_y2_s2_ob_n12	meaning	degree to which people like or dislike themselves.
+Course_lscm_y2_s2_ob_n14	meaning	organising and interpreting sensory impressions to give them meaning.
+Course_lscm_y2_s2_ob_n16	meaning	judging a person generally on the basis of one favourable or unfavourable trait.
+Course_lscm_y2_s2_ob_n18	meaning	explanation of how people judge whether behaviour is caused internally or by the situation.
+Course_lscm_y2_s2_ob_n2	meaning	actions of a single employee, shaped by personality, attitudes and perception.
+Course_lscm_y2_s2_ob_n22	meaning	managing the demands of a job and of personal life without excessive conflict.
+Course_lscm_y2_s2_ob_n24	meaning	ability to perceive, understand and manage emotions in oneself and others.
+Course_lscm_y2_s2_ob_n33	meaning	view that specific, difficult targets with feedback improve performance.
+Course_lscm_y2_s2_ob_n34	meaning	view that behaviour is shaped by consequences such as rewards and punishments.
+Course_lscm_y2_s2_ob_n35	meaning	rewarding desired behaviour so that it is repeated.
+Course_lscm_y2_s2_ob_n38	meaning	structuring the tasks, responsibilities and relationships of a post.
+Course_lscm_y2_s2_ob_n39	meaning	adding responsibility, autonomy and growth opportunities to a post.
+Course_lscm_y2_s2_ob_n4	meaning	favourable or unfavourable evaluation of objects, people or events.
+Course_lscm_y2_s2_ob_n40	meaning	increasing the number of tasks at the same level to reduce monotony.
+Course_lscm_y2_s2_ob_n41	meaning	moving employees between posts to build skills and reduce boredom.
+Course_lscm_y2_s2_ob_n48	meaning	degree to which members are attracted to one another and motivated to stay together.
+Course_lscm_y2_s2_ob_n5	meaning	positive feeling about one's work that comes from evaluating its characteristics.
+Course_lscm_y2_s2_ob_n53	meaning	anything that distorts or interferes with the transmission of a message.
+Course_lscm_y2_s2_ob_n57	meaning	influencing a group to achieve its goals.
+Course_lscm_y2_s2_ob_n58	meaning	theories that seek the personal qualities that distinguish leaders from non-leaders.
+Course_lscm_y2_s2_ob_n6	meaning	degree to which an employee identifies with the organisation and its goals.
+Course_lscm_y2_s2_ob_n60	meaning	view that the most effective style of leading depends on the situation and the followers.
+Course_lscm_y2_s2_ob_n62	meaning	leading by exchanging rewards for performance and correcting deviations.
+Course_lscm_y2_s2_ob_n63	meaning	capacity to influence the behaviour of others.
+Course_lscm_y2_s2_ob_n66	meaning	influence based on the ability to distribute benefits that others value.
+Course_lscm_y2_s2_ob_n68	meaning	influence based on admiration for a person and the desire to identify with that person.
+Course_lscm_y2_s2_ob_n69	meaning	activities that influence decisions in order to serve personal or group interests.
+Course_lscm_y2_s2_ob_n7	meaning	degree to which an employee identifies psychologically with the work.
+Course_lscm_y2_s2_ob_n73	meaning	process in which two or more parties exchange offers and try to agree on terms.
+Course_lscm_y2_s2_ob_n9	meaning	stable pattern of thoughts, feelings and behaviours that distinguishes one person from others.
+Course_lscm_y3_s1_gov_proc_n27	meaning	procedure in which bidders first submit technical proposals and then price bids on the clarified specification.
+Course_lscm_y3_s1_gov_proc_n34	meaning	guarantee submitted with a tender to ensure that the bidder honours its offer.
+Course_lscm_y3_s1_gov_proc_n51	meaning	time for which a bidder must keep its offer open for acceptance.
+Course_lscm_y3_s1_gov_proc_n6	meaning	Proclamation No. 1333/2024, the federal law on public buying and government property, which replaced Proclamation No. 649/2009.
+Course_lscm_y3_s1_inv_mgmt_n16	meaning	goods that have not moved for a long period and have little chance of being used.
+Course_lscm_y3_s1_inv_mgmt_n2	meaning	deciding what to stock, how much and when to replenish so that service and cost are balanced.
+Course_lscm_y3_s1_inv_mgmt_n20	meaning	prediction found by averaging demand over a fixed number of recent periods.
+Course_lscm_y3_s1_inv_mgmt_n24	meaning	time from placing an order until the stock is ready for use.
+Course_lscm_y3_s1_inv_mgmt_n30	meaning	order size that balances ordering cost against holding cost so that their total is lowest.
+Course_lscm_y3_s1_inv_mgmt_n31	meaning	batch size model for stock that is replenished gradually during production.
+Course_lscm_y3_s1_inv_mgmt_n33	meaning	fixed cost of placing and receiving one order, whatever its size.
+Course_lscm_y3_s1_inv_mgmt_n35	meaning	loss that arises when demand cannot be met, including lost sales and penalties.
+Course_lscm_y3_s1_inv_mgmt_n39	meaning	classifying items by annual usage value into three groups to decide how closely each is controlled.
+Course_lscm_y3_s1_inv_mgmt_n43	meaning	yearly demand multiplied by unit cost, used to rank items in ABC analysis.
+Course_lscm_y3_s1_inv_mgmt_n44	meaning	classifying spare parts as vital, essential or desirable according to how critical they are.
+Course_lscm_y3_s1_inv_mgmt_n45	meaning	classifying items as fast, slow or non-moving according to their issue rate.
+Course_lscm_y3_s1_inv_mgmt_n46	meaning	classifying items by demand variability, where X items are stable and Z items are highly variable.
+Course_lscm_y3_s1_inv_mgmt_n47	meaning	rule that a small share of items accounts for most of the total stock value.
+Course_lscm_y3_s1_inv_mgmt_n49	meaning	probability of meeting demand during the lead time without a stockout.
+Course_lscm_y3_s1_inv_mgmt_n52	meaning	number of standard deviations of lead time demand held as safety stock to reach a chosen service level.
+Course_lscm_y3_s1_inv_mgmt_n56	meaning	monitoring stock constantly and ordering as soon as it falls to the reorder point.
+Course_lscm_y3_s1_inv_mgmt_n57	meaning	checking stock at fixed intervals and ordering enough to reach a target level.
+Course_lscm_y3_s1_inv_mgmt_n58	meaning	target stock level to which inventory is raised at each periodic review.
+Course_lscm_y3_s1_inv_mgmt_n62	meaning	arrangement in which the supplier monitors and replenishes the customer's stock within agreed limits.
+Course_lscm_y3_s1_inv_mgmt_n66	meaning	average inventory divided by daily demand, showing how long stock will last.
+Course_lscm_y3_s1_inv_mgmt_n68	meaning	counting a portion of stock regularly to verify records without a full shutdown.
+Course_lscm_y3_s1_inv_mgmt_n69	meaning	counting all inventory at one point in time to verify records and value.
+Course_lscm_y3_s1_inv_mgmt_n71	meaning	stock that expires or deteriorates and so requires rotation and date control.
+Course_lscm_y3_s1_inv_mgmt_n9	meaning	stock that results from ordering in batches larger than immediate demand.
+Course_lscm_y3_s1_trans_mgmt_n12	meaning	movement of goods by ship, which is cheap for large volumes but slow.
+Course_lscm_y3_s1_trans_mgmt_n28	meaning	costs that do not vary with shipment volume, such as vehicle ownership.
+Course_lscm_y3_s1_trans_mgmt_n29	meaning	costs that vary with distance or load, such as fuel and driver time.
+Course_lscm_y3_s1_trans_mgmt_n30	meaning	one tonne carried over one kilometre, used as a measure of transport output.
+Course_lscm_y3_s1_trans_mgmt_n4	meaning	facility where freight is transferred, consolidated or stored between legs of a journey.
+Course_lscm_y3_s1_trans_mgmt_n42	meaning	shipment that fills a whole vehicle and moves directly without consolidation.
+Course_lscm_y3_s1_trans_mgmt_n56	meaning	signed or electronic confirmation that goods were received.
+Course_lscm_y3_s1_trans_mgmt_n57	meaning	document that serves as the carrier's receipt for the goods and as evidence of the contract of carriage.
+Course_lscm_y3_s2_foreign_proc_n18	meaning	criteria that determine a product's country of origin for tariff preference.
+Course_lscm_y3_s2_foreign_proc_n26	meaning	arrangement in which a bank hands over trade documents to the buyer against payment or acceptance.
+Course_lscm_y3_s2_foreign_proc_n28	meaning	arrangement in which the buyer pays before shipment and bears the risk that the seller fails to deliver.
+Course_lscm_y3_s2_foreign_proc_n29	meaning	danger that a party fails to pay or deliver as agreed in international trade.
+Course_lscm_y3_s2_foreign_proc_n3	meaning	seeking suppliers from the best locations worldwide rather than only locally.
+Course_lscm_y3_s2_foreign_proc_n32	meaning	term under which the seller delivers goods on board the vessel, after which risk passes to the buyer.
+Course_lscm_y3_s2_foreign_proc_n33	meaning	term under which the seller pays carriage and cover to the destination port, while risk passes to the buyer on shipment.
+Course_lscm_y3_s2_foreign_proc_n34	meaning	term under which the buyer collects goods at the seller's premises and bears nearly all transport cost and risk.
+Course_lscm_y3_s2_foreign_proc_n35	meaning	term under which the seller delivers to a named place with import duty paid, bearing the maximum obligation.
+Course_lscm_y3_s2_foreign_proc_n42	meaning	document confirming that goods were checked and met requirements.
+Course_lscm_y3_s2_foreign_proc_n50	meaning	danger that government action or instability disrupts supply or payment.
+Course_lscm_y3_s2_foreign_proc_n52	meaning	danger that poor ports, roads, power or communications delay supply.
+Course_lscm_y3_s2_foreign_proc_n55	meaning	danger that designs or technology shared with foreign suppliers are copied.
+Course_lscm_y3_s2_foreign_proc_n59	meaning	confidence that required inputs will arrive in full, on time and to the right quality.
+Course_lscm_y3_s2_foreign_proc_n6	meaning	price plus freight, insurance, duty, handling and all other costs of getting goods ready for use.
+Course_lscm_y3_s2_foreign_proc_n60	meaning	buying from a nearby country to shorten lead time while keeping a cost advantage.
+Course_lscm_y3_s2_foreign_proc_n63	meaning	seller's commitment to invest or buy locally as a condition of a large sale.
+Course_lscm_y3_s2_foreign_proc_n67	meaning	smallest order a supplier will accept, which affects inventory and cash.
+Course_lscm_y3_s2_res_methods_n1	meaning	systematic investigation to discover facts, test ideas or solve problems.
+Course_lscm_y3_s2_res_methods_n10	meaning	in-depth investigation of a single organisation, event or situation.
+Course_lscm_y3_s2_res_methods_n12	meaning	collecting data from a sample at one point in time.
+Course_lscm_y3_s2_res_methods_n13	meaning	collecting data from the same subjects over an extended period.
+Course_lscm_y3_s2_res_methods_n17	meaning	specific issue or gap that a study investigates.
+Course_lscm_y3_s2_res_methods_n18	meaning	clear statement of the issue, context and significance of a study.
+Course_lscm_y3_s2_res_methods_n19	meaning	general or specific statement of what a study intends to achieve.
+Course_lscm_y3_s2_res_methods_n2	meaning	observing, forming hypotheses, testing and revising explanations based on evidence.
+Course_lscm_y3_s2_res_methods_n21	meaning	testable prediction about the relationship between variables.
+Course_lscm_y3_s2_res_methods_n22	meaning	statement that there is no relationship or difference, which is tested statistically.
+Course_lscm_y3_s2_res_methods_n23	meaning	statement that a relationship or difference exists.
+Course_lscm_y3_s2_res_methods_n24	meaning	characteristic that can take different values in a study.
+Course_lscm_y3_s2_res_methods_n25	meaning	factor presumed to cause change in another factor.
+Course_lscm_y3_s2_res_methods_n26	meaning	outcome that is affected by another factor in a study.
+Course_lscm_y3_s2_res_methods_n27	meaning	outside factor that may influence the results if it is not controlled.
+Course_lscm_y3_s2_res_methods_n28	meaning	statement of how a variable will be measured in a study.
+Course_lscm_y3_s2_res_methods_n30	meaning	established ideas and concepts that guide a study and explain how its variables are related.
+Course_lscm_y3_s2_res_methods_n31	meaning	diagram or explanation of the expected relationships among a study's concepts.
+Course_lscm_y3_s2_res_methods_n33	meaning	entire group about which conclusions are to be drawn.
+Course_lscm_y3_s2_res_methods_n35	meaning	list or source from which sample units are drawn.
+Course_lscm_y3_s2_res_methods_n38	meaning	dividing the population into strata and drawing a random sample from each.
+Course_lscm_y3_s2_res_methods_n39	meaning	selecting every kth unit from a list after a random start.
+Course_lscm_y3_s2_res_methods_n4	meaning	study that expands knowledge without an immediate application.
+Course_lscm_y3_s2_res_methods_n40	meaning	randomly selecting whole groups rather than individuals.
+Course_lscm_y3_s2_res_methods_n41	meaning	selecting units without knowing each one's chance of selection.
+Course_lscm_y3_s2_res_methods_n44	meaning	data collected first-hand by the researcher for the present study.
+Course_lscm_y3_s2_res_methods_n46	meaning	structured set of written questions for respondents.
+Course_lscm_y3_s2_res_methods_n47	meaning	collecting data through direct questioning, which may be structured or unstructured.
+Course_lscm_y3_s2_res_methods_n49	meaning	guided conversation of several participants that explores their views on a topic.
+Course_lscm_y3_s2_res_methods_n5	meaning	study that describes the characteristics of a population or phenomenon.
+Course_lscm_y3_s2_res_methods_n50	meaning	small trial of instruments and procedures before the main data collection.
+Course_lscm_y3_s2_res_methods_n51	meaning	rating scale that measures agreement, from strongly disagree to strongly agree.
+Course_lscm_y3_s2_res_methods_n53	meaning	consistency of results when a measurement is repeated.
+Course_lscm_y3_s2_res_methods_n54	meaning	assigning numbers or categories to responses for analysis.
+Course_lscm_y3_s2_res_methods_n55	meaning	checking for and correcting errors, missing values and inconsistencies.
+Course_lscm_y3_s2_res_methods_n56	meaning	summarising data with measures such as mean, median, mode, percentages and dispersion.
+Course_lscm_y3_s2_res_methods_n58	meaning	strength and direction of the relationship between two variables.
+Course_lscm_y3_s2_res_methods_n59	meaning	modelling how a dependent variable changes with one or more independent variables.
+Course_lscm_y3_s2_res_methods_n60	meaning	test of association between categorical variables.
+Course_lscm_y3_s2_res_methods_n61	meaning	test that compares the means of two groups.
+Course_lscm_y3_s2_res_methods_n68	meaning	participant's agreement to take part after understanding the purpose, risks and rights.
+Course_lscm_y3_s2_res_methods_n7	meaning	study that explains cause and effect relationships between variables.
+Course_lscm_y3_s2_res_methods_n8	meaning	overall plan for collecting and analysing data to answer the study's questions.
+Course_lscm_y3_s2_res_methods_n9	meaning	collecting data from a sample by using questionnaires or interviews.
+Course_lscm_y4_s1_custom_freight_n1	meaning	government authority that controls goods entering and leaving a country and collects duties.
+Course_lscm_y4_s1_custom_freight_n14	meaning	proof of the country where goods were produced or substantially transformed.
+Course_lscm_y4_s1_custom_freight_n38	meaning	store under customs supervision where duty is paid only when goods are removed.
+Course_lscm_y4_s1_custom_freight_n39	meaning	dry port or similar site away from the coast where customs formalities for containers are performed.
+Course_lscm_y4_s1_custom_freight_n49	meaning	moving goods under customs control to an inland destination without paying duty yet.
+Course_lscm_y4_s1_custom_freight_n54	meaning	notification to the consignee that cargo has arrived and is ready for clearance.
+Course_lscm_y4_s1_custom_freight_n55	meaning	formal act of presenting the declaration and documents to the border authority.
+Course_lscm_y4_s1_custom_freight_n56	meaning	one electronic portal for submitting trade documents to all agencies.
+Course_lscm_y4_s1_custom_freight_n64	meaning	forwarder that issues its own bills and assumes carrier responsibility without operating ships.
+Course_lscm_y4_s1_custom_freight_n67	meaning	choosing sea, air, road or multimodal carriage by balancing cost, time and type of cargo.
+Course_lscm_y4_s1_custom_freight_n68	meaning	standard delivery terms that allocate cost, risk and duties between buyer and seller.
+Course_lscm_y4_s1_sust_scm_n3	meaning	meeting present needs without compromising the ability of future generations to meet theirs.
+Course_lscm_y4_s1_sust_scm_n41	meaning	United Nations global goals on poverty, health, climate, work and more.
+Course_lscm_y4_s1_sust_scm_n42	meaning	purchasing that considers environmental and social impacts alongside price and quality.
+Course_lscm_y4_s1_sust_scm_n6	meaning	long-term financial viability without depleting the resources on which it depends.
+Course_lscm_y4_s2_om_n1	meaning	managing the processes that transform inputs into goods and services for customers.
+Course_lscm_y4_s2_om_n20	meaning	systematic analysis of methods and time to improve efficiency.
+Course_lscm_y4_s2_om_n21	meaning	examining how work is done to find simpler and safer ways.
+Course_lscm_y4_s2_om_n22	meaning	determining the standard time for a task by observation and allowances.
+Course_lscm_y4_s2_om_n23	meaning	time allowed for a qualified worker to complete a task at normal pace.
+Course_lscm_y4_s2_om_n24	meaning	designing work and equipment to fit human abilities and reduce strain.
+Course_lscm_y4_s2_om_n25	meaning	choosing the place for a facility by considering cost, access and markets.
+Course_lscm_y4_s2_om_n32	meaning	maximum output rate an operation can sustain in a period.
+Course_lscm_y4_s2_om_n38	meaning	ability of a service operation to serve customers in a period, which is hard to store.
+Course_lscm_y4_s2_om_n40	meaning	approach of improving output by identifying and relieving the main limiting factor.
+Course_lscm_y4_s2_om_n41	meaning	balancing demand, production rate, workforce and inventory over the medium term.
+Course_lscm_y4_s2_om_n5	meaning	network that supplies inputs to an operation and distributes its outputs.
+Course_lscm_y4_s2_om_n53	meaning	degree to which objectives such as delivery or quality are achieved.
+Course_lscm_y4_s2_om_n55	meaning	total time a unit spends in a process from entry to exit.
+Course_lscm_y4_s2_om_n56	meaning	planning, controlling and improving processes so that outputs meet customer requirements.
+Course_lscm_y4_s2_om_n58	meaning	inspecting and testing output to detect defects.
+Course_lscm_y4_s2_om_n59	meaning	building processes that prevent defects rather than only detecting them.
+Course_lscm_y4_s2_om_n60	meaning	using control charts and statistics to monitor process variation.
+Course_lscm_y4_s2_om_n63	meaning	ability of a process to produce output within specification limits consistently.
+Course_lscm_y4_s2_om_n64	meaning	eliminating waste and improving flow to deliver value with fewer resources.
+Course_lscm_y4_s2_om_n8	meaning	factor that mainly wins customer orders, such as price or delivery speed.
+Course_lscm_y4_s2_om_n9	meaning	minimum standard a firm must meet to be considered by customers.
+Course_lscm_y4_s2_strat_scm_n15	name	Porter's five forces
+Course_lscm_y4_s2_strat_scm_n46	name	Arm's length relationship
+Course_lscm_y4_s2_strat_scm_n66	meaning	inefficiency in which each stage adds its own margin, so the final price is higher and volume lower than is best for the whole chain.
+Course_me_y2_s1_materials_n1	mistake	confusing it with the applied force, without dividing by the area.
+Course_me_y2_s1_materials_n10	mistake	thinking that a hard material is always tough, when it may be brittle.
+Course_me_y2_s1_materials_n11	mistake	confusing it with the ability to deform without breaking under compression, which is malleability.
+Course_me_y2_s1_materials_n12	mistake	expecting fast cooled steel to show the phases of the equilibrium diagram.
+Course_me_y2_s1_materials_n13	mistake	leaving a quenched part untempered, so that it stays brittle.
+Course_me_y2_s1_materials_n2	mistake	giving it a unit such as millimetres, when it is a plain ratio.
+Course_me_y2_s1_materials_n3	mistake	thinking that a stiffer material is always a stronger one.
+Course_me_y2_s1_materials_n4	mistake	confusing it with the ultimate strength, the highest stress a material can carry.
+Course_me_y2_s1_materials_n56	meaning	the total rotation of one end of a shaft relative to the other end under torque.
+Course_me_y2_s1_materials_n8	mistake	using the formula for short, thick columns that crush before they bend.
+Course_me_y2_s1_materials_n9	mistake	thinking that a part is safe forever because the stress is below the static strength.
+Course_me_y2_s1_statics_n1	mistake	thinking that a balanced body has no internal stress.
+Course_me_y2_s1_statics_n10	mistake	using its conservation when an external moment acts on the body.
+Course_me_y2_s1_statics_n11	mistake	giving the value in rad/s as hertz without dividing by 2 pi.
+Course_me_y2_s1_statics_n12	mistake	thinking that a value above one makes the system vibrate, when it returns without oscillation.
+Course_me_y2_s1_statics_n13	mistake	thinking that only a very large force can cause violent vibration.
+Course_me_y2_s1_statics_n2	mistake	leaving out a support reaction or drawing internal forces.
+Course_me_y2_s1_statics_n3	mistake	using the slanted distance instead of the perpendicular distance.
+Course_me_y2_s1_statics_n4	mistake	assuming that it is always the centre of mass, even when density varies.
+Course_me_y2_s1_statics_n5	mistake	thinking that a larger contact area always gives more friction.
+Course_me_y2_s1_statics_n6	mistake	trying to find forces from it without using mass and Newton's laws.
+Course_me_y2_s1_statics_n7	mistake	using one applied force instead of the net force.
+Course_me_y2_s1_statics_n8	mistake	leaving out the work of gravity when the height changes.
+Course_me_y2_s1_statics_n9	mistake	adding momenta as plain numbers and ignoring direction.
+Course_me_y2_s2_manuf_n1	mistake	ignoring shrinkage, so that the finished part is too small or has cavities.
+Course_me_y2_s2_manuf_n10	mistake	assuming that a printed part is equally strong in every direction.
+Course_me_y2_s2_manuf_n11	mistake	making every limit as tight as possible, which only raises the cost.
+Course_me_y2_s2_manuf_n12	mistake	confusing it with errors of size or shape, which are much larger than fine surface marks.
+Course_me_y2_s2_manuf_n13	mistake	thinking that a fixture guides the tool, when only a jig does so.
+Course_me_y2_s2_manuf_n2	mistake	thinking that it weakens metal, when it usually improves grain flow and toughness.
+Course_me_y2_s2_manuf_n3	mistake	thinking that friction is only harmful, when it pulls the metal between the rolls.
+Course_me_y2_s2_manuf_n4	mistake	choosing it for parts whose cross section changes along the length.
+Course_me_y2_s2_manuf_n42	meaning	a machine that reduces the thickness of metal by passing it between turning rolls.
+Course_me_y2_s2_manuf_n5	mistake	keeping the same spindle speed for every diameter, although cutting speed changes with diameter.
+Course_me_y2_s2_manuf_n52	meaning	joining metals with a filler that melts above 450 degrees Celsius but below the melting point of the base metal.
+Course_me_y2_s2_manuf_n54	meaning	a machine tool that rotates the workpiece while a single point tool cuts it.
+Course_me_y2_s2_manuf_n6	mistake	confusing it with turning, in which the workpiece rotates and not the cutter.
+Course_me_y2_s2_manuf_n7	mistake	drilling a deep hole in one pass without clearing the chips.
+Course_me_y2_s2_manuf_n8	mistake	using it to remove large amounts of metal, when it is mainly a finishing process.
+Course_me_y2_s2_manuf_n9	mistake	running a new program at full speed without a trial run.
+Course_me_y2_s2_thermo_n1	mistake	mixing sign conventions for heat and work in one calculation.
+Course_me_y2_s2_thermo_n10	mistake	thinking that compression ratio can be raised without limit, when knock sets a limit.
+Course_me_y2_s2_thermo_n11	mistake	thinking that it adds heat at constant volume like the Otto cycle.
+Course_me_y2_s2_thermo_n12	mistake	thinking that a value above one breaks the law of energy conservation.
+Course_me_y2_s2_thermo_n13	mistake	thinking that dry bulb temperature alone fixes the state of moist air.
+Course_me_y2_s2_thermo_n2	mistake	thinking that an engine can turn all the heat it receives into work.
+Course_me_y2_s2_thermo_n3	mistake	thinking that the entropy of a system can never fall, when it falls if heat is given off.
+Course_me_y2_s2_thermo_n5	mistake	thinking that it is the same as heat in every process, when this holds only at constant pressure.
+Course_me_y2_s2_thermo_n7	mistake	thinking that no heat transfer means constant temperature.
+Course_me_y2_s2_thermo_n8	mistake	thinking that constant temperature means no heat transfer.
+Course_me_y2_s2_thermo_n9	mistake	thinking that the condenser heat is a fault that could be avoided completely.
+Course_me_y3_s1_design_n1	mistake	starting detailed design without checking the degrees of freedom.
+Course_me_y3_s1_design_n10	mistake	checking only shear and forgetting crushing stress.
+Course_me_y3_s1_design_n11	mistake	relying on tightening torque alone, although friction changes the clamping force it gives.
+Course_me_y3_s1_design_n12	mistake	ignoring the heat affected zone and residual stress next to the weld.
+Course_me_y3_s1_design_n13	mistake	thinking that it creates energy, when it only stores and returns it.
+Course_me_y3_s1_design_n2	mistake	adding the two shortest links instead of the shortest and the longest.
+Course_me_y3_s1_design_n3	meaning	input speed divided by output speed, equal to driven teeth divided by driver teeth for a simple pair.
+Course_me_y3_s1_design_n3	mistake	thinking that an idler gear changes the size of the ratio, when it changes only the direction.
+Course_me_y3_s1_design_n4	mistake	meshing gears of different modules or pressure angles.
+Course_me_y3_s1_design_n5	mistake	expecting an exact speed ratio from a friction belt, although it slips and creeps.
+Course_me_y3_s1_design_n6	mistake	running it without lubrication or correct tension.
+Course_me_y3_s1_design_n7	mistake	thinking that it never wears out if the load is below its rating.
+Course_me_y3_s1_design_n8	mistake	expecting a full oil film at very low speed, such as at starting.
+Course_me_y3_s1_design_n9	mistake	using a rigid type for shafts that are not aligned.
+Course_me_y3_s1_fluid_n1	mistake	using constant density for a gas flowing at high speed.
+Course_me_y3_s1_fluid_n10	mistake	thinking that the bubbles are leaked air, when they are vapour of the liquid itself.
+Course_me_y3_s1_fluid_n11	mistake	using the full piston area for the return stroke and forgetting the rod.
+Course_me_y3_s1_fluid_n12	mistake	expecting the same exact positioning as from a hydraulic system, although air is compressible.
+Course_me_y3_s1_fluid_n2	mistake	using it across a pump or a long rough pipe without extra terms.
+Course_me_y3_s1_fluid_n4	mistake	using the roughness of the pipe to find its friction factor, which is simply 64/Re.
+Course_me_y3_s1_fluid_n5	mistake	ignoring pipe roughness when finding the friction factor.
+Course_me_y3_s1_fluid_n53	meaning	Bernoulli's relation extended with head loss, pump and turbine terms.
+Course_me_y3_s1_fluid_n54	meaning	friction head loss equals the friction factor times length over diameter times the velocity head.
+Course_me_y3_s1_fluid_n6	mistake	always ignoring bends and valves, although they can dominate in short systems.
+Course_me_y3_s1_fluid_n7	mistake	thinking that a denser fluid is always more viscous.
+Course_me_y3_s1_fluid_n9	mistake	thinking that a heavy object always sinks, whatever volume of fluid it displaces.
+Course_me_y3_s2_heat_n1	mistake	thinking that a thicker wall passes more heat for the same temperature difference.
+Course_me_y3_s2_heat_n10	mistake	ignoring the moisture load, which needs latent heat.
+Course_me_y3_s2_heat_n11	mistake	thinking that temperature must rise whenever heat is added.
+Course_me_y3_s2_heat_n12	mistake	letting the material get wet or compressed, which makes it work poorly.
+Course_me_y3_s2_heat_n2	mistake	treating the heat transfer coefficient as a fixed property of the material.
+Course_me_y3_s2_heat_n3	mistake	using degrees Celsius instead of kelvin in the fourth power law.
+Course_me_y3_s2_heat_n36	meaning	convection heat rate equals h times area times the temperature difference between surface and fluid.
+Course_me_y3_s2_heat_n4	mistake	adding parallel paths in the same way as series ones.
+Course_me_y3_s2_heat_n41	meaning	product of the Grashof and Prandtl numbers, used to judge the regime of natural convection.
+Course_me_y3_s2_heat_n49	meaning	the power emitted per unit area by a blackbody is sigma times the fourth power of absolute temperature.
+Course_me_y3_s2_heat_n5	mistake	thinking that the two fluids must mix to exchange heat.
+Course_me_y3_s2_heat_n6	mistake	using the simple average of the end temperature differences when they differ greatly.
+Course_me_y3_s2_heat_n7	mistake	using a correlation outside its stated range.
+Course_me_y3_s2_heat_n8	mistake	thinking that the expansion valve does work, when it only throttles the refrigerant.
+Course_me_y3_s2_heat_n9	mistake	choosing a fluid by its cooling effect alone and ignoring safety and climate harm.
+Course_me_y4_s1_control_n1	mistake	expecting it to correct disturbances without measuring the output.
+Course_me_y4_s1_control_n10	mistake	calibrating once and never again.
+Course_me_y4_s1_control_n11	mistake	ignoring the resistance change caused by temperature.
+Course_me_y4_s1_control_n12	mistake	filtering so heavily that the signal is delayed.
+Course_me_y4_s1_control_n2	mistake	thinking that more gain always gives better control, when it can cause oscillation.
+Course_me_y4_s1_control_n3	mistake	using it for nonlinear systems or with initial conditions that are not zero.
+Course_me_y4_s1_control_n33	meaning	empirical tuning from the ultimate gain and the ultimate period of oscillation.
+Course_me_y4_s1_control_n4	mistake	using strong derivative action on a noisy signal.
+Course_me_y4_s1_control_n5	mistake	thinking that fine resolution always means good accuracy.
+Course_me_y4_s1_control_n6	mistake	ignoring the limits of power and speed when tuning the controller.
+Course_me_y4_s1_control_n7	mistake	ignoring scan time when events are very fast.
+Course_me_y4_s1_control_n8	mistake	adding electronics at the end instead of designing all parts together.
+Course_me_y4_s1_energy_n1	mistake	thinking that a turbine adds energy to the fluid, when it takes energy out.
+Course_me_y4_s1_energy_n11	mistake	confusing it with thermal efficiency, which compares work with fuel energy.
+Course_me_y4_s1_energy_n12	mistake	compressing to a very high pressure in one stage without cooling between stages.
+Course_me_y4_s1_energy_n2	mistake	thinking that head stays the same at every flow, when it falls as flow rises.
+Course_me_y4_s1_energy_n3	mistake	thinking that doubling the speed only doubles the power needed.
+Course_me_y4_s1_energy_n4	mistake	comparing values worked out in different units or definitions.
+Course_me_y4_s1_energy_n43	meaning	compressor, combustion chamber, turbine and the driven load such as a generator.
+Course_me_y4_s1_energy_n48	meaning	engine that gives a power stroke in every crankshaft revolution and usually clears exhaust gas through ports.
+Course_me_y4_s1_energy_n5	mistake	letting the steam become too wet, which erodes the blades.
+Course_me_y4_s1_energy_n6	mistake	thinking that all turbine work is useful, when much of it drives the compressor.
+Course_me_y4_s1_energy_n7	mistake	thinking that most of the fuel energy becomes work, when much of it leaves as heat.
+Course_me_y4_s1_energy_n8	mistake	dividing the swept volume alone by the clearance volume.
+Course_me_y4_s1_energy_n9	mistake	confusing it with brake power, which is lower because of friction.
+Course_me_y4_s2_industrial_n1	mistake	servicing far more often than needed, which wastes resources.
+Course_me_y4_s2_industrial_n10	mistake	trusting the result without testing other discount rates and forecasts.
+Course_me_y4_s2_industrial_n12	mistake	thinking that it is only about comfort and has no effect on safety or output.
+Course_me_y4_s2_industrial_n13	mistake	removing a guard for convenience.
+Course_me_y4_s2_industrial_n2	mistake	relying on readings without a baseline or skilled interpretation.
+Course_me_y4_s2_industrial_n3	mistake	giving a figure without stating the time and the conditions.
+Course_me_y4_s2_industrial_n43	meaning	choosing maintenance tasks according to the ways equipment can fail and the consequences of each failure.
+Course_me_y4_s2_industrial_n56	meaning	forecasting project cost from quantities and unit rates.
+Course_me_y4_s2_industrial_n6	mistake	thinking that inspection alone creates quality.
+Course_me_y4_s2_industrial_n7	mistake	confusing control limits with specification limits.
+Course_me_y4_s2_industrial_n8	mistake	thinking that it means no defects at all.
+Course_mgmt_y4_s1_fin_mgmt_n30	example	1,000 birr invested at 10 percent compounded yearly grows to 1,210 birr after two years.
+Course_mgmt_y4_s1_fin_mgmt_n30	meaning	the amount a sum invested today grows to after earning interest, found as P(1 + r)ⁿ for n periods at rate r.
+Course_mgmt_y4_s2_innov_entrep_n52	example	A shop spends 6,000 birr on adverts and wins 30 new buyers, which is 200 birr each.
+Course_mgmt_y4_s2_innov_entrep_n52	meaning	the average amount spent on marketing and sales to win one new buyer, found by dividing that spending by the number of new buyers.
+Course_mgmt_y4_s2_pm_n29a	example	Work worth 80,000 birr that cost 100,000 birr gives 0.8.
+Course_mgmt_y4_s2_pm_n29a	meaning	the ratio of earned value to actual cost, where a result below one means the work is over budget.
+Course_mgmt_y4_s2_pm_n29b	example	Work worth 90,000 birr done when 100,000 birr was planned gives 0.9.
+Course_mgmt_y4_s2_pm_n29b	meaning	the ratio of earned value to planned value, where a result below one means the work is behind plan.
+Course_mkt_y2_s1_cb_n1	meaning	how individuals and groups select, buy, use and dispose of products to satisfy their needs.
+Course_mkt_y2_s1_cb_n13	meaning	a group that a person does not belong to but wishes to join and imitates.
+Course_mkt_y2_s1_cb_n14	meaning	a group that a person already belongs to and that directly influences his or her behaviour.
+Course_mkt_y2_s1_cb_n16	meaning	a person whose views influence the choices of others in a certain product area.
+Course_mkt_y2_s1_cb_n2	meaning	a person who buys or uses goods and services for personal or household needs.
+Course_mkt_y2_s1_cb_n24	meaning	how people see themselves and how they wish to be seen by others.
+Course_mkt_y2_s1_cb_n3	meaning	the parts people can play in a purchase: initiator, influencer, decider, purchaser and user.
+Course_mkt_y2_s1_cb_n30	meaning	remembering mainly the information that supports one's existing attitudes and beliefs.
+Course_mkt_y2_s1_cb_n31	meaning	changes in behaviour that come from experience, through drives, stimuli, cues, responses and reinforcement.
+Course_mkt_y2_s1_cb_n33	meaning	a person's consistently favourable or unfavourable evaluations, feelings and tendencies towards an object or idea.
+Course_mkt_y2_s1_cb_n45	meaning	the buying stage in which a consumer compares the attributes and benefits of different brands before choosing.
+Course_mkt_y2_s1_cb_n46	meaning	the few brands that a consumer seriously considers when choosing what to buy.
+Course_mkt_y2_s1_cb_n48	meaning	a consumer's stated likelihood or plan to buy a product.
+Course_mkt_y2_s1_cb_n51	meaning	the buyer's feeling after use, which depends on how perceived performance compares with expectations.
+Course_mkt_y2_s1_cb_n57	meaning	a purchase decided on before shopping, based on need and evaluation.
+Course_mkt_y2_s1_cb_n63	meaning	a business reorder in which the buyer changes the specifications, price, terms or supplier.
+Course_mkt_y2_s1_cb_n72	meaning	deliberate people who take up a new product just before the average consumer does.
+Course_mkt_y2_s1_cb_n75	meaning	the spread of a new product or idea through a social system over time.
+Course_mkt_y2_s1_cb_n9	meaning	the process of learning shopping skills, knowledge and attitudes from family, media and peers.
+Course_mkt_y2_s1_mkt_n12	meaning	the portion of a buyer's total purchases in a product category that goes to one firm.
+Course_mkt_y2_s1_mkt_n15	meaning	the idea that consumers will not buy enough of a firm's products unless it promotes and sells them aggressively.
+Course_mkt_y2_s1_mkt_n21	meaning	the distribution activities that make products available where and when customers want them.
+Course_mkt_y2_s1_mkt_n3	meaning	a need shaped by culture and personality into a desire for something specific.
+Course_mkt_y2_s1_mkt_n32	meaning	the systematic gathering and analysis of information for marketing decisions.
+Course_mkt_y2_s1_mkt_n35	meaning	dividing a market into distinct groups of buyers with similar needs or responses.
+Course_mkt_y2_s1_mkt_n36	meaning	dividing a market by region, city size, climate or population density.
+Course_mkt_y2_s1_mkt_n37	meaning	dividing a market by age, gender, income, education or family size.
+Course_mkt_y2_s1_mkt_n38	meaning	dividing a market by lifestyle, personality, values or social class.
+Course_mkt_y2_s1_mkt_n39	meaning	dividing a market by usage, benefits sought, loyalty or readiness to buy.
+Course_mkt_y2_s1_mkt_n4	meaning	a want backed by the willingness and ability to pay.
+Course_mkt_y2_s1_mkt_n40	meaning	evaluating market segments and selecting which ones to serve.
+Course_mkt_y2_s1_mkt_n42	meaning	using a separate offer and marketing mix for each of several market segments.
+Course_mkt_y2_s1_mkt_n43	meaning	focusing on one or a few segments with a specialised marketing mix.
+Course_mkt_y2_s1_mkt_n45	meaning	designing an offer and image so that they hold a distinctive place in the minds of target customers.
+Course_mkt_y2_s1_mkt_n46	meaning	a short text that sums up the target customers, category, main benefit and reason to believe.
+Course_mkt_y2_s1_mkt_n48	meaning	the stages of introduction, growth, maturity and decline in the sales and profit of an item over time.
+Course_mkt_y2_s1_mkt_n49	meaning	a group of closely related items sold by the same firm.
+Course_mkt_y2_s1_mkt_n51	meaning	using a name, symbol or design to identify an offering and set it apart from competitors.
+Course_mkt_y2_s1_mkt_n54	meaning	an item that buyers compare on suitability, quality, price and style before purchase.
+Course_mkt_y2_s1_mkt_n56	meaning	an item that consumers do not know about or do not normally think of buying.
+Course_mkt_y2_s1_mkt_n58	meaning	how strongly the quantity demanded responds to a change in what is charged.
+Course_mkt_y2_s1_mkt_n62	meaning	paid, non-personal presentation of ideas, goods or services by an identified sponsor.
+Course_mkt_y2_s1_mkt_n63	meaning	short-term incentives, such as discounts and samples, that encourage immediate purchase.
+Course_mkt_y2_s1_mkt_n7	meaning	obtaining a desired object from someone by offering something of value in return.
+Course_mkt_y2_s1_mkt_n71	meaning	measuring results against plans and correcting deviations.
+Course_mkt_y2_s2_imc_n10	meaning	building good relations with the public through news, events and sponsorship.
+Course_mkt_y2_s2_imc_n2	meaning	the messages and media a firm uses to inform, persuade and remind customers about its offerings.
+Course_mkt_y2_s2_imc_n20	meaning	unpaid media coverage of a company or product that the firm does not control.
+Course_mkt_y2_s2_imc_n37	meaning	the reactions of the receiver after being exposed to a message.
+Course_mkt_y2_s2_imc_n39	meaning	unplanned distortion or distraction during the communication process.
+Course_mkt_y2_s2_imc_n43	meaning	a coordinated series of adverts that share one theme and run over a set period.
+Course_mkt_y2_s2_imc_n44	meaning	a review of all communication tools and messages to check their consistency and find gaps.
+Course_mkt_y2_s2_imc_n51	meaning	an advertising style in which a credible or likeable person endorses the product.
+Course_mkt_y2_s2_imc_n53	meaning	an advertising style that builds an atmosphere, such as beauty or calm, around a product without direct claims.
+Course_mkt_y2_s2_imc_n73	meaning	measuring how well an audience remembers an advert or message without being shown it.
+Course_mkt_y2_s2_imc_n74	meaning	measuring whether people know an advert as one they have seen before when it is shown to them.
+Course_mkt_y2_s2_sales_n1	meaning	planning, organising, leading and controlling a firm's personal selling activities and its sellers.
+Course_mkt_y2_s2_sales_n10	meaning	responding to a prospect's concerns and resistance during the presentation.
+Course_mkt_y2_s2_sales_n11	meaning	asking for the order and securing the customer's commitment.
+Course_mkt_y2_s2_sales_n12	meaning	testing a prospect's readiness to buy with a tentative question.
+Course_mkt_y2_s2_sales_n13	meaning	contact after the sale to ensure satisfaction and repeat business.
+Course_mkt_y2_s2_sales_n14	meaning	building long-term trust and partnership with customers instead of seeking a single transaction.
+Course_mkt_y2_s2_sales_n15	meaning	acting as an adviser who diagnoses a customer's problems and proposes solutions.
+Course_mkt_y2_s2_sales_n16	meaning	using a group of specialists to serve large, complex accounts.
+Course_mkt_y2_s2_sales_n19	meaning	bargaining with a customer on price, terms and conditions.
+Course_mkt_y2_s2_sales_n2	meaning	a person who represents a firm to customers by prospecting, presenting and servicing accounts.
+Course_mkt_y2_s2_sales_n22	meaning	the canned, formula and need-satisfaction ways of presenting an offer to a prospect.
+Course_mkt_y2_s2_sales_n26	meaning	a target assigned to a salesperson, territory or branch for a period.
+Course_mkt_y2_s2_sales_n27	meaning	a statement of planned revenue and selling expenses for a period.
+Course_mkt_y2_s2_sales_n28	meaning	the maximum possible sales of a product by all firms in a market under ideal conditions.
+Course_mkt_y2_s2_sales_n29	meaning	the maximum share of the total market potential that one firm can expect to achieve.
+Course_mkt_y2_s2_sales_n30	meaning	the geographic area or customer group assigned to a salesperson.
+Course_mkt_y2_s2_sales_n31	meaning	dividing a market into areas so that workload and sales potential are balanced among salespeople.
+Course_mkt_y2_s2_sales_n32	meaning	structuring a firm's sellers by geography, product, customer or a combination of these.
+Course_mkt_y2_s2_sales_n36	meaning	the number of salespeople needed, based on workload and sales potential.
+Course_mkt_y2_s2_sales_n37	meaning	working out the number of salespeople from the calls needed and the calls each one can make.
+Course_mkt_y2_s2_sales_n38	meaning	selling by phone, email or online from an office instead of through field visits.
+Course_mkt_y2_s2_sales_n39	meaning	field selling through face-to-face visits to customers.
+Course_mkt_y2_s2_sales_n44	meaning	a pay plan combining salary, commission, bonus and benefits for salespeople.
+Course_mkt_y2_s2_sales_n47	meaning	the rate at which salespeople leave an organisation.
+Course_mkt_y2_s2_sales_n48	meaning	paying salespeople a fixed amount regardless of how much they sell.
+Course_mkt_y2_s2_sales_n49	meaning	pay based entirely on a percentage of the sales made.
+Course_mkt_y2_s2_sales_n5	meaning	assessing whether a possible customer has the need, the money and the authority to buy.
+Course_mkt_y2_s2_sales_n50	meaning	a mix of salary, commission and bonus that balances security and incentive.
+Course_mkt_y2_s2_sales_n54	meaning	systems that track dealings with customers in order to improve selling and service.
+Course_mkt_y2_s2_sales_n55	meaning	a gathering of salespeople for training, motivation and information sharing.
+Course_mkt_y2_s2_sales_n58	meaning	the number of visits to a customer in a period, based on the customer's importance.
+Course_mkt_y2_s2_sales_n6	meaning	learning about a prospect and planning the presentation before the first contact.
+Course_mkt_y2_s2_sales_n60	meaning	grouping buyers by potential and importance in order to allocate selling effort.
+Course_mkt_y2_s2_sales_n62	meaning	materials and incentives that help salespeople in the field.
+Course_mkt_y2_s2_sales_n63	meaning	measuring a salesperson's performance against quotas and standards.
+Course_mkt_y2_s2_sales_n64	meaning	a salesperson's record of calls, orders, expenses and market information.
+Course_mkt_y2_s2_sales_n66	meaning	a record of the selling costs a salesperson claims for reimbursement.
+Course_mkt_y2_s2_sales_n68	meaning	a formal evaluation of a salesperson's results and behaviour.
+Course_mkt_y2_s2_sales_n69	meaning	the standards, measurements and corrective actions used to manage selling performance.
+Course_mkt_y2_s2_sales_n7	meaning	the first contact with a prospect, meant to gain attention and interest.
+Course_mkt_y2_s2_sales_n70	meaning	a systematic review of a firm's selling objectives, organisation and performance.
+Course_mkt_y2_s2_sales_n71	meaning	honest and fair conduct in selling that avoids deception and pressure tactics.
+Course_mkt_y2_s2_sales_n9	meaning	showing a product in use to prove its benefits.
+Course_mkt_y3_s1_emarketing_n22	meaning	managing a firm's reputation and publicity through digital media.
+Course_mkt_y3_s1_emarketing_n24	meaning	customer evaluations published on websites and platforms.
+Course_mkt_y3_s1_emarketing_n29	meaning	using moving pictures and sound to demonstrate products and to entertain and persuade audiences.
+Course_mkt_y3_s1_emarketing_n30	meaning	posts, photos, videos or reviews made by consumers and not by the brand.
+Course_mkt_y3_s1_emarketing_n35	meaning	banners and other visual advertisements shown on websites and in apps.
+Course_mkt_y3_s1_emarketing_n48	meaning	evaluating digital campaigns against their objectives with the help of metrics.
+Course_mkt_y3_s1_emarketing_n49	meaning	the revenue generated for each unit of money spent on adverts.
+Course_mkt_y3_s1_emarketing_n62	meaning	safeguarding personal information against misuse or breach.
+Course_mkt_y3_s1_emarketing_n71	meaning	the overall ease and satisfaction a person feels when using a website or app.
+Course_mkt_y3_s1_services_n1	meaning	an intangible activity or benefit offered for sale that does not result in the ownership of anything.
+Course_mkt_y3_s1_services_n11	meaning	a moment of direct interaction between a customer and a service provider.
+Course_mkt_y3_s1_services_n2	meaning	the feature that services cannot be seen, tasted or touched before purchase.
+Course_mkt_y3_s1_services_n25	meaning	the difference between the service a buyer expects and the service the buyer perceives.
+Course_mkt_y3_s1_services_n29	meaning	receiving, responding to and resolving the problems that customers report.
+Course_mkt_y3_s1_services_n38	meaning	teaching customers how to use a service effectively.
+Course_mkt_y3_s1_services_n39	meaning	the actions of dissatisfied customers, such as speaking up to the provider, telling others or switching.
+Course_mkt_y3_s1_services_n52	meaning	using consistent procedures and training so that every customer gets the same service.
+Course_mkt_y3_s1_services_n55	meaning	the channels and locations through which services are delivered.
+Course_mkt_y3_s1_services_n62	meaning	keeping existing customers through satisfaction and value.
+Course_mkt_y3_s1_services_n63	meaning	the rate at which customers stop using a service.
+Course_mkt_y3_s1_services_n64	meaning	a customer's commitment to keep using the same service provider.
+Course_mkt_y3_s1_services_n8	meaning	the employees and customers who influence how a service is delivered and perceived.
+Course_mkt_y3_s2_research_n13	meaning	a measurable characteristic that varies among respondents or situations.
+Course_mkt_y3_s2_research_n17	meaning	following the same respondents or market over time with repeated measurements.
+Course_mkt_y3_s2_research_n23	meaning	repeated measurements from the same sample of people over several periods.
+Course_mkt_y3_s2_research_n37	meaning	a rating tool on which respondents place a concept between two opposite adjectives.
+Course_mkt_y3_s2_research_n41	meaning	the person, household or organisation that is to be surveyed.
+Course_mkt_y3_s2_research_n42	meaning	the number of people or units included in a study.
+Course_mkt_y3_s2_research_n44	meaning	a group of respondents chosen by convenience or judgement, without known chances of selection.
+Course_mkt_y3_s2_research_n48	meaning	a questionnaire administered through the internet or mobile devices.
+Course_mkt_y3_s2_research_n52	meaning	drawing conclusions and implications from the analysed figures.
+Course_mkt_y3_s2_research_n55	meaning	a statistical association between variables that does not prove causation.
+Course_mkt_y3_s2_research_n58	meaning	the consistency of a study's results when it is repeated.
+Course_mkt_y3_s2_research_n68	meaning	studying how sensitive buyers are to price changes and how much they are willing to pay.
+Course_mkt_y3_s2_research_n69	meaning	identifying and profiling distinct groups of customers so that a firm can target them.
+Course_mkt_y3_s2_research_n73	meaning	exploring people's motivations and meanings through interviews and observation.
+Course_mkt_y4_s1_b2b_n12	meaning	an organisation's need for inputs that arises from the demand for the consumer goods it produces.
+Course_mkt_y4_s1_b2b_n14	meaning	a situation in which organisational demand changes little with price in the short run.
+Course_mkt_y4_s1_b2b_n16	meaning	a routine reorder from an approved supplier without any changes.
+Course_mkt_y4_s1_b2b_n17	meaning	a repeat purchase with changes in the specification, price or supplier.
+Course_mkt_y4_s1_b2b_n19	meaning	buying a complete solution from a single supplier instead of separate components.
+Course_mkt_y4_s1_b2b_n22	meaning	a technical description of the characteristics a product must have.
+Course_mkt_y4_s1_b2b_n23	meaning	identifying qualified vendors for a required product.
+Course_mkt_y4_s1_b2b_n25	meaning	choosing a vendor on the basis of quality, price, delivery and service.
+Course_mkt_y4_s1_b2b_n26	meaning	writing the final order with details of quantity, delivery and terms.
+Course_mkt_y4_s1_b2b_n27	meaning	evaluating how well a supplier has done after delivery.
+Course_mkt_y4_s1_b2b_n29	meaning	a long-term approach to choosing suppliers and managing purchase categories.
+Course_mkt_y4_s1_b2b_n3	meaning	an older term for the marketing of goods to factories and other organisations.
+Course_mkt_y4_s1_b2b_n38	meaning	the benefits an organisational buyer receives relative to the total cost of ownership.
+Course_mkt_y4_s1_b2b_n39	meaning	all the costs of acquiring, using and disposing of a product over its life.
+Course_mkt_y4_s1_b2b_n4	meaning	the formal purchasing process used by businesses, governments and institutions.
+Course_mkt_y4_s1_b2b_n40	meaning	selling on the basis of the economic gain created for the customer instead of on price.
+Course_mkt_y4_s1_b2b_n42	meaning	advising a customer as an expert partner in solving business problems.
+Course_mkt_y4_s1_b2b_n43	meaning	using a cross-functional group to serve complex organisational accounts.
+Course_mkt_y4_s1_b2b_n44	meaning	selling that requires engineering knowledge to match a product to its application.
+Course_mkt_y4_s1_b2b_n46	meaning	long-lasting installations such as machinery and buildings.
+Course_mkt_y4_s1_b2b_n5	meaning	all the people who take part in an organisation's purchase decision in different roles.
+Course_mkt_y4_s1_b2b_n50	meaning	materials that have been worked on before entering a finished product, such as steel sheet or yarn.
+Course_mkt_y4_s1_b2b_n52	meaning	items consumed in operations that do not enter the finished product, such as oil and cleaning materials.
+Course_mkt_y4_s1_b2b_n54	meaning	setting what is charged through bargaining between buyer and seller.
+Course_mkt_y4_s1_b2b_n56	meaning	the published amount charged before discounts and allowances.
+Course_mkt_y4_s1_b2b_n57	meaning	a reduction from the list price for volume, payment or trade reasons.
+Course_mkt_y4_s1_b2b_n59	meaning	an intermediary that stocks and sells technical and factory products to business users.
+Course_mkt_y4_s1_b2b_n65	meaning	a detailed listing of products, specifications and prices for buyers.
+Course_mkt_y4_s1_b2b_n67	meaning	setting up equipment at the customer's site so that it is ready for use.
+Course_mkt_y4_s1_b2b_n69	meaning	teaching the customer's staff to operate and maintain a product.
+Course_mkt_y4_s1_b2b_n7	meaning	a person who affects a purchase decision through technical or professional advice.
+Course_mkt_y4_s1_b2b_n70	meaning	fair and honest conduct in organisational purchasing and selling.
+Course_mkt_y4_s1_b2b_n8	meaning	the person with the authority to choose the supplier or product.
+Course_mkt_y4_s1_b2b_n9	meaning	the person who handles the ordering and negotiates the terms.
+Course_mkt_y4_s1_brand_n10	meaning	all the extra features and changes an item might receive in the future.
+Course_mkt_y4_s1_brand_n15	meaning	the stages of introduction, growth, maturity and decline in an item's sales and profit.
+Course_mkt_y4_s1_brand_n19	meaning	the period when sales and profit fall because the product is obsolete or tastes have changed.
+Course_mkt_y4_s1_brand_n4	meaning	shaping the appearance and function of an item so that it is useful and appealing.
+Course_mkt_y4_s1_brand_n50	meaning	the word or words that identify an offering and distinguish it from others.
+Course_mkt_y4_s1_brand_n51	meaning	a graphic symbol or design that identifies a firm or its offering.
+Course_mkt_y4_s1_brand_n55	meaning	the structure that organises a firm's names and the relationships among them.
+Course_mkt_y4_s1_brand_n68	meaning	repeated measurement of awareness, image and equity over time.
+Course_mkt_y4_s1_brand_n70	meaning	a person responsible for the planning and performance of a product or brand.
+Course_mkt_y4_s1_brand_n71	meaning	a name owned by a retailer or wholesaler and not by a manufacturer.
+Course_mkt_y4_s1_brand_n72	meaning	a name owned and marketed by the producer of the product.
+Course_mkt_y4_s1_brand_n75	meaning	unauthorised imitation or use of a known name, logo or other identity.
+Course_mkt_y4_s1_channels_n10	meaning	the task of gathering and sharing market research and intelligence.
+Course_mkt_y4_s1_channels_n14	meaning	the task of reaching agreement on price and other terms so that ownership can be transferred.
+Course_mkt_y4_s1_channels_n15	meaning	the task of transporting and storing goods as they move to buyers.
+Course_mkt_y4_s1_channels_n16	meaning	the task of acquiring and using funds to cover the costs of channel work.
+Course_mkt_y4_s1_channels_n19	meaning	a route with one or more intermediaries between the producer and the consumer.
+Course_mkt_y4_s1_channels_n27	meaning	stocking a product in as many outlets as possible.
+Course_mkt_y4_s1_channels_n28	meaning	using more than one but fewer than all of the intermediaries willing to carry a product.
+Course_mkt_y4_s1_channels_n32	meaning	choosing intermediaries according to their experience, coverage and capability.
+Course_mkt_y4_s1_channels_n33	meaning	encouraging intermediaries through margins, support and partnership.
+Course_mkt_y4_s1_channels_n41	meaning	legal protections for intermediaries, for example against unfair termination.
+Course_mkt_y4_s1_channels_n49	meaning	coordination of a channel through the size and power of one dominant member.
+Course_mkt_y4_s1_channels_n5	meaning	an intermediary that sells mainly to retailers or business users and not to final consumers.
+Course_mkt_y4_s1_channels_n52	meaning	using two or more routes to reach different customer segments.
+Course_mkt_y4_s1_channels_n55	meaning	an online route for selling to customers directly or through marketplaces.
+Course_mkt_y4_s1_channels_n63	meaning	protecting products and making them easier to handle while they are moved and stored.
+Course_mkt_y4_s1_intl_mkt_n11	meaning	a government restriction that limits imports, such as a tariff or quota.
+Course_mkt_y4_s1_intl_mkt_n12	meaning	a tax on imported goods that raises their price.
+Course_mkt_y4_s1_intl_mkt_n13	meaning	a limit on the quantity of goods that may be imported.
+Course_mkt_y4_s1_intl_mkt_n14	meaning	a ban on trade with a particular country or in a particular product.
+Course_mkt_y4_s1_intl_mkt_n15	meaning	the price of one currency in terms of another, which affects a firm's competitiveness abroad.
+Course_mkt_y4_s1_intl_mkt_n16	meaning	an area where goods can be stored or processed without customs duty.
+Course_mkt_y4_s1_intl_mkt_n17	meaning	a treaty that reduces barriers between member countries.
+Course_mkt_y4_s1_intl_mkt_n19	meaning	the method of entering a foreign market, such as exporting, licensing or investment.
+Course_mkt_y4_s1_intl_mkt_n22	meaning	a firm's own handling of its sales abroad to foreign buyers or distributors.
+Course_mkt_y4_s1_intl_mkt_n23	meaning	occasional selling abroad when a surplus or unsolicited orders arise.
+Course_mkt_y4_s1_intl_mkt_n24	meaning	committed, continuous selling abroad as part of the marketing strategy.
+Course_mkt_y4_s1_intl_mkt_n25	meaning	permitting a foreign firm to use a brand, patent or process for a fee.
+Course_mkt_y4_s1_intl_mkt_n26	meaning	licensing a business format and brand, with operating support, to partners abroad.
+Course_mkt_y4_s1_intl_mkt_n28	meaning	owning production or marketing facilities in a foreign country.
+Course_mkt_y4_s1_intl_mkt_n3	meaning	a business that expands into foreign markets rapidly from its founding.
+Course_mkt_y4_s1_intl_mkt_n30	meaning	a partnership with a foreign firm in which resources and risks are shared.
+Course_mkt_y4_s1_intl_mkt_n31	meaning	hiring a foreign firm to make products to the marketing firm's specification.
+Course_mkt_y4_s1_intl_mkt_n32	meaning	providing management expertise to a foreign firm for a fee.
+Course_mkt_y4_s1_intl_mkt_n34	meaning	using the same marketing mix across countries to gain economies of scale.
+Course_mkt_y4_s1_intl_mkt_n35	meaning	adjusting the marketing mix to local conditions in each country.
+Course_mkt_y4_s1_intl_mkt_n36	meaning	modifying an item's features, packaging or labelling for a foreign market.
+Course_mkt_y4_s1_intl_mkt_n38	meaning	changing both the product and its communication to suit a foreign market.
+Course_mkt_y4_s1_intl_mkt_n39	meaning	adjusting a brand's name, symbols or positioning to the local culture and language.
+Course_mkt_y4_s1_intl_mkt_n4	meaning	a firm that operates subsidiaries in many countries.
+Course_mkt_y4_s1_intl_mkt_n41	meaning	the influence of the image of a product's origin on how buyers evaluate it.
+Course_mkt_y4_s1_intl_mkt_n45	meaning	the movement of a product through its stages across countries as demand and production shift.
+Course_mkt_y4_s1_intl_mkt_n48	meaning	setting prices for goods that move between units of the same firm across borders.
+Course_mkt_y4_s1_intl_mkt_n49	meaning	selling a product abroad below its home price or cost to gain market share.
+Course_mkt_y4_s1_intl_mkt_n54	meaning	an agent or merchant that handles foreign sales for producers.
+Course_mkt_y4_s1_intl_mkt_n55	meaning	an independent firm that buys products and resells them in a market abroad.
+Course_mkt_y4_s1_intl_mkt_n56	meaning	communicating with foreign audiences by adapting the message and media.
+Course_mkt_y4_s1_intl_mkt_n58	meaning	an exhibition where firms display products to foreign buyers and distributors.
+Course_mkt_y4_s1_intl_mkt_n6	meaning	the economic, political, legal, cultural and technological forces in foreign markets.
+Course_mkt_y4_s1_intl_mkt_n60	meaning	a bank's guarantee that the exporter will be paid when the required documents are presented.
+Course_mkt_y4_s1_intl_mkt_n62	meaning	trade in which payment is made wholly or partly in goods instead of currency.
+Course_mkt_y4_s1_intl_mkt_n63	meaning	the danger that government action, instability or expropriation will harm foreign operations.
+Course_mkt_y4_s1_intl_mkt_n64	meaning	a government's seizure of a foreign firm's assets.
+Course_mkt_y4_s1_intl_mkt_n65	meaning	a government's taking of an industry or firm into public ownership.
+Course_mkt_y4_s1_intl_mkt_n72	meaning	a document detailing the target markets, entry mode, mix and resources for selling abroad.
+Course_mkt_y4_s1_intl_mkt_n74	meaning	illegal payments to officials to gain a business advantage.
+Course_mkt_y4_s2_agri_mkt_n1	meaning	the activities that move farm products from producers to consumers, including assembling, processing and distribution.
+Course_mkt_y4_s2_agri_mkt_n10	meaning	a situation in which farm output responds only a little to price changes in the short run.
+Course_mkt_y4_s2_agri_mkt_n12	meaning	the fall in the quantity or quality of produce between gathering and consumption.
+Course_mkt_y4_s2_agri_mkt_n2	meaning	selling standardised bulk products that are traded by grade, such as coffee, grain or oil.
+Course_mkt_y4_s2_agri_mkt_n26	meaning	a quality class defined by standards such as size, moisture and defects.
+Course_mkt_y4_s2_agri_mkt_n27	meaning	the proportion of water in grain, which affects its quality, weight and storage safety.
+Course_mkt_y4_s2_agri_mkt_n29	meaning	the difference between the consumer price and the farm gate price, covering selling costs and profit.
+Course_mkt_y4_s2_agri_mkt_n3	meaning	the linked activities from input supply through production to consumption, each of which adds value.
+Course_mkt_y4_s2_agri_mkt_n30	meaning	the amount a farmer receives at the farm or first point of sale.
+Course_mkt_y4_s2_agri_mkt_n32	meaning	the expenses of assembling, transporting, storing, processing and selling produce.
+Course_mkt_y4_s2_agri_mkt_n33	meaning	the difference between retail and farm prices for an equivalent quantity.
+Course_mkt_y4_s2_agri_mkt_n34	meaning	the process by which buyers and sellers arrive at a market price.
+Course_mkt_y4_s2_agri_mkt_n36	meaning	setting what is paid by an agreed rule linked to market quotations.
+Course_mkt_y4_s2_agri_mkt_n37	meaning	setting what is paid through bargaining between a farmer and a buyer.
+Course_mkt_y4_s2_agri_mkt_n38	meaning	selling produce to the highest bidder in open competition.
+Course_mkt_y4_s2_agri_mkt_n4	meaning	the network of producers, traders, processors and retailers that supplies people with things to eat.
+Course_mkt_y4_s2_agri_mkt_n40	meaning	the organised market in Addis Ababa where Ethiopian farm goods such as coffee and sesame are traded by grade.
+Course_mkt_y4_s2_agri_mkt_n40	name	Ethiopia Commodity Exchange
+Course_mkt_y4_s2_agri_mkt_n41	meaning	a place or system for trading commodities with immediate delivery and payment.
+Course_mkt_y4_s2_agri_mkt_n48	meaning	a standardised, exchange-traded agreement to buy or sell a commodity at a set price on a future date.
+Course_mkt_y4_s2_agri_mkt_n49	meaning	a private agreement to buy or sell a commodity at an agreed price on a future date.
+Course_mkt_y4_s2_agri_mkt_n50	meaning	an agreement giving the right, without the obligation, to buy or sell a commodity at a set price.
+Course_mkt_y4_s2_agri_mkt_n51	meaning	using futures or forwards to offset the price risk on a physical commodity.
+Course_mkt_y4_s2_agri_mkt_n52	meaning	uncertainty about future prices, which affects the income of farmers and traders.
+Course_mkt_y4_s2_agri_mkt_n55	meaning	a member-owned organisation that provides marketing, input or credit services to farmers.
+Course_mkt_y4_s2_agri_mkt_n56	meaning	an individual or firm that buys and sells farm produce for its own profit.
+Course_mkt_y4_s2_agri_mkt_n57	meaning	a trader who buys in bulk and sells to retailers or processors.
+Course_mkt_y4_s2_agri_mkt_n61	meaning	a public body that regulates or conducts the trade of specified commodities.
+Course_mkt_y4_s2_agri_mkt_n62	meaning	an agreement made in advance between a farmer and a buyer on production and purchase terms.
+Course_mkt_y4_s2_agri_mkt_n63	meaning	an arrangement in which a company contracts small farmers to grow a crop that it will buy.
+Course_mkt_y4_s2_agri_mkt_n65	meaning	borrowing with stored produce as security, proved by a document from the store.
+Course_mkt_y4_s2_agri_mkt_n7	meaning	large volume relative to value, which makes transport and storage costly.
+Course_mkt_y4_s2_agri_mkt_n71	meaning	the ability of farmers to reach buyers, information, transport and finance.
+Course_mkt_y4_s2_strat_mkt_n1	meaning	long-term decisions that align a firm's offerings and markets with its goals and environment.
+Course_mkt_y4_s2_strat_mkt_n11	meaning	a review of the market, customers, competitors and the firm's own performance.
+Course_mkt_y4_s2_strat_mkt_n12	meaning	a plan of selling and promotion expenditure with the expected revenue and profit.
+Course_mkt_y4_s2_strat_mkt_n14	meaning	evaluating a firm's own resources, capabilities and performance.
+Course_mkt_y4_s2_strat_mkt_n15	meaning	evaluating the market, competitors and forces of the macroenvironment.
+Course_mkt_y4_s2_strat_mkt_n18	meaning	the intensity of competition among the existing firms in an industry.
+Course_mkt_y4_s2_strat_mkt_n19	meaning	the ease with which new competitors can enter a market.
+Course_mkt_y4_s2_strat_mkt_n2	meaning	the logic by which a firm creates customer value and achieves profitable relationships.
+Course_mkt_y4_s2_strat_mkt_n21	meaning	the ability of customers to force prices down or demand more.
+Course_mkt_y4_s2_strat_mkt_n22	meaning	the ability of those who sell inputs to raise prices or reduce quality.
+Course_mkt_y4_s2_strat_mkt_n23	meaning	examining the activities that create value and cost, from supply to service.
+Course_mkt_y4_s2_strat_mkt_n25	meaning	comparing a firm's offerings with those of competitors on the attributes that buyers care about.
+Course_mkt_y4_s2_strat_mkt_n27	meaning	comparing a firm's performance and practices with those of the best firms.
+Course_mkt_y4_s2_strat_mkt_n28	meaning	the ability to deliver greater customer value or lower cost than rivals.
+Course_mkt_y4_s2_strat_mkt_n29	meaning	competing by being the producer with the lowest costs in the industry.
+Course_mkt_y4_s2_strat_mkt_n3	meaning	developing a fit between a firm's goals and capabilities and its changing market opportunities.
+Course_mkt_y4_s2_strat_mkt_n31	meaning	serving a narrow segment with a cost or differentiation advantage.
+Course_mkt_y4_s2_strat_mkt_n33	meaning	dividing a market into groups and selecting which ones to serve.
+Course_mkt_y4_s2_strat_mkt_n34	meaning	choosing the customer segments that a firm will serve with its offerings.
+Course_mkt_y4_s2_strat_mkt_n4	meaning	the overall direction of a firm across all its businesses and markets.
+Course_mkt_y4_s2_strat_mkt_n41	meaning	competing in an existing market space with defined boundaries.
+Course_mkt_y4_s2_strat_mkt_n54	meaning	growth from within the current business through market penetration, market development or product development.
+Course_mkt_y4_s2_strat_mkt_n57	meaning	acquiring distributors or retailers to control the channel.
+Course_mkt_y4_s2_strat_mkt_n58	meaning	acquiring competitors at the same level of the industry.
+Course_mkt_y4_s2_strat_mkt_n59	meaning	a partnership with other firms to gain access to markets, technology or distribution.
+Course_mkt_y4_s2_strat_mkt_n6	meaning	a part of a firm with its own mission, competitors and management.
+Course_mkt_y4_s2_strat_mkt_n60	meaning	the actions of the firm with the largest share to expand the total market and defend its position.
+Course_mkt_y4_s2_strat_mkt_n61	meaning	the approach of a runner-up firm that attacks the leader or others to gain share.
+Course_mkt_y4_s2_strat_mkt_n62	meaning	imitating the leader's offerings without provoking retaliation.
+Course_mkt_y4_s2_strat_mkt_n65	meaning	the structure that assigns responsibilities and authority for selling and promotion work.
+Course_mkt_y4_s2_strat_mkt_n66	meaning	the difference between a planned approach and its actual execution.
+Course_mkt_y4_s2_strat_mkt_n7	meaning	a statement of a firm's purpose and scope that guides its strategy.
+Course_mkt_y4_s2_strat_mkt_n72	meaning	a comprehensive, systematic review of a firm's marketing environment, objectives and activities.
+Course_padm_y2_s1_intro_n43	meaning	Taylor's approach of studying work to find and standardise the one best method.
+Course_padm_y2_s1_orgbeh_n4	meaning	Taylor's use of work study, standard methods and pay incentives to raise output.
+Course_padm_y3_s1_devtheory_n17	meaning	Wallerstein's view of one capitalist world economy divided into three unequal zones.
+Course_padm_y3_s1_devtheory_n43	meaning	Nyerere's policy of familyhood and communal village production in Tanzania.
+Course_psir_y2_s1_ir_n33	example	A state refuses to join any military alliance and stays out of its neighbours' war.
+Course_psir_y2_s1_ir_n33	meaning	a policy of not taking sides in conflicts between other states.
+Course_psir_y2_s1_ir_n53	example	A group bombs a crowded market to put pressure on the government.
+Course_psir_y2_s1_politics_n60	example	Parliament amends the electoral law to make elections fairer.
+Course_psir_y2_s1_politics_n60	meaning	gradual change that improves the existing system without replacing its foundations.
+Course_psir_y2_s1_politics_n9	example	A media campaign changes public opinion on a new law.
+Course_psir_y2_s1_politics_n9	meaning	the ability to shape decisions without direct command or force.
+Course_psir_y2_s1_state_n24	meaning	a state run as the ruler's personal property through networks of loyalty.
+Course_psir_y2_s1_state_n44	example	Most people of Japan share one language and national identity and live under their own government.
+Course_psir_y2_s2_compare_n32	example	The Labour and Conservative parties compete for office in Britain.
+Course_psir_y2_s2_compare_n5	example	A researcher studies one country's transition to democracy.
+Course_psir_y2_s2_compare_n50	meaning	the process by which democracy becomes stable and is accepted by all major groups as the only legitimate system.
+Course_psir_y2_s2_devpol_n38	example	A women's savings group controls its own loans.
+Course_psir_y2_s2_devpol_n38	meaning	increasing people's control over decisions and resources.
+Course_psir_y2_s2_devpol_n42	example	Average income in the capital is three times that of a remote region.
+Course_psir_y2_s2_devpol_n51	example	The government expands family planning services and women's education.
+Course_psir_y2_s2_devpol_n54	example	Doctors leave public hospitals at home to work abroad.
+Course_psir_y2_s2_devpol_n56	meaning	workers' organisation and rights in development.
+Course_psir_y2_s2_thought_n25	example	Property is owned in common and goods are distributed according to need.
+Course_psir_y2_s2_thought_n25	meaning	the classless and stateless society that Marx expected to follow capitalism.
+Course_psir_y2_s2_thought_n29	meaning	John Stuart Mill's defence of free thought, speech and individuality against state and social pressure.
+Course_psir_y2_s2_thought_n3	example	Individuals live without laws and feel insecure.
+Course_psir_y2_s2_thought_n3	meaning	an imagined condition in which people live without government or common authority.
+Course_psir_y2_s2_thought_n32	example	People design the rules of society without knowing whether they will be rich or poor.
+Course_psir_y2_s2_thought_n32	meaning	choosing principles of justice without knowing one's own position in society.
+Course_psir_y2_s2_thought_n63	example	An accused person can demand a fair trial from the state.
+Course_psir_y2_s2_thought_n63	meaning	the study of claims that individuals hold against others or the state.
+Course_psir_y3_s1_ethgov_n12	meaning	the Derg's campaign of violence against its opponents in the late 1970s.
+Course_psir_y3_s1_ethgov_n13	example	The EPLF fought the imperial army and later the Derg's army.
+Course_psir_y3_s1_ethgov_n14	meaning	the armed struggle of the TPLF against the Derg from 1975.
+Course_psir_y3_s1_ethgov_n16	meaning	the fall of the Derg and the transitional government that led to a federation.
+Course_psir_y3_s1_ethgov_n17	example	It recognised the right of nations, nationalities and peoples to self determination.
+Course_psir_y3_s1_ethgov_n24	name	House of Peoples' Representatives
+Course_psir_y3_s1_ethgov_n30	example	The Council of Constitutional Inquiry advises the House of Federation on a dispute.
+Course_psir_y3_s1_ethgov_n30	meaning	deciding what the supreme law means, a task of the House of Federation advised by a council of experts.
+Course_psir_y3_s1_ethgov_n31	meaning	the first past the post rule used to elect the House of Peoples' Representatives.
+Course_psir_y3_s1_ethgov_n36	meaning	the political opening under Abiy Ahmed, with prisoners released and restrictions eased.
+Course_psir_y3_s1_ethgov_n38	example	The war caused a humanitarian crisis in northern Ethiopia.
+Course_psir_y3_s1_ethgov_n38	meaning	the conflict of 2020 to 2022 between federal forces with their allies and Tigray forces.
+Course_psir_y3_s1_ethgov_n43	example	Rights groups counted as Ethiopian could receive no more than ten percent of their funds from abroad.
+Course_psir_y3_s1_ethgov_n43	meaning	the 2009 law that strictly regulated NGOs and limited foreign funding for rights work, replaced by a more open law in 2019.
+Course_psir_y3_s1_ethgov_n49	meaning	the hydroelectric dam on the Blue Nile that symbolises development and sovereignty.
+Course_psir_y3_s1_ethgov_n51	meaning	the interaction of Orthodox, Muslim and Protestant faiths with the state.
+Course_psir_y3_s1_ethgov_n57	example	A kebele office issues ID cards to residents.
+Course_psir_y3_s1_ethgov_n67	meaning	the Oromo youth movement central to the protests of 2015 to 2018.
+Course_psir_y3_s1_ethgov_n68	example	Protests in the Oromia and Amhara regions forced a change of leadership.
+Course_psir_y3_s1_ethgov_n72	example	People debate the use of Afaan Oromo in federal institutions.
+Course_psir_y3_s1_ethgov_n73	meaning	the position of the capital city, which answers to the federal government while Oromia holds a special interest in it.
+Course_psir_y3_s1_foreign_n14	example	States hold climate talks at the United Nations.
+Course_psir_y3_s1_foreign_n36	example	A state refuses to join any military alliance.
+Course_psir_y3_s1_foreign_n37	example	Many newly independent states stayed out of both superpower camps during the Cold War.
+Course_psir_y3_s1_foreign_n38	example	A small state joins the camp of the regional hegemon.
+Course_psir_y3_s1_foreign_n45	example	States agree not to attack hospitals online.
+Course_psir_y3_s1_foreign_n59	meaning	Putnam's idea that leaders bargain abroad and win approval at home at the same time.
+Course_psir_y3_s1_foreign_n72	name	Memorandum of understanding
+Course_psir_y3_s1_intorg_n1	example	The United Nations coordinates peacekeeping.
+Course_psir_y3_s1_intorg_n15	example	WHO works on health and FAO on food.
+Course_psir_y3_s1_intorg_n19	meaning	the UN agency for children's rights and welfare.
+Course_psir_y3_s1_intorg_n2	example	The African Union is made up of African states.
+Course_psir_y3_s1_intorg_n28	example	Its Peace and Security Council mediates in a conflict.
+Course_psir_y3_s1_intorg_n31	meaning	the regional body for development and peace in the Horn of Africa.
+Course_psir_y3_s1_intorg_n36	example	Members promise collective defence under Article 5.
+Course_psir_y3_s1_intorg_n36	meaning	a military alliance of North American and European states.
+Course_psir_y3_s1_intorg_n37	meaning	the regional organisation of Arab states.
+Course_psir_y3_s1_intorg_n38	meaning	the regional association for cooperation among Southeast Asian states.
+Course_psir_y3_s1_intorg_n4	example	Its Security Council authorises peacekeeping missions.
+Course_psir_y3_s1_intorg_n42	meaning	a group of emerging economies formed by Brazil, Russia, India, China and South Africa, with newer members.
+Course_psir_y3_s1_intorg_n44	example	The UN Security Council authorises joint action against an aggressor.
+Course_psir_y3_s1_intorg_n47	example	The Red Cross delivers aid impartially.
+Course_psir_y3_s1_intorg_n63	example	The World Bank gives a grant for education.
+Course_psir_y3_s1_intorg_n68	example	The Security Council imposes an arms embargo.
+Course_psir_y3_s1_intorg_n69	meaning	acceptance that an institution rightly acts for its members or for humanity.
+Course_psir_y3_s1_intorg_n7	meaning	the UN organ with primary responsibility for international peace and security.
+Course_psir_y3_s1_intorg_n72	example	African states demand permanent seats.
+Course_psir_y3_s2_ethforeign_n10	example	The emperor lobbied for support during his exile in Britain.
+Course_psir_y3_s2_ethforeign_n12	example	Ethiopian troops fought in Korea under the UN flag.
+Course_psir_y3_s2_ethforeign_n12	meaning	the country's part in founding the United Nations and in its early military operations.
+Course_psir_y3_s2_ethforeign_n13	example	The Kagnew battalions fought beside other UN troops.
+Course_psir_y3_s2_ethforeign_n13	meaning	the service of Ethiopian troops in the UN force in Korea.
+Course_psir_y3_s2_ethforeign_n15	meaning	the seat of the Organisation of African Unity in Addis Ababa.
+Course_psir_y3_s2_ethforeign_n17	example	Ethiopia supported African liberation movements and gave training to Nelson Mandela in 1962.
+Course_psir_y3_s2_ethforeign_n17	meaning	support for African liberation and unity.
+Course_psir_y3_s2_ethforeign_n19	meaning	the military government's socialist alignment with the Soviet Union and Cuba.
+Course_psir_y3_s2_ethforeign_n24	meaning	negotiation with Sudan and Egypt over the large Blue Nile dam.
+Course_psir_y3_s2_ethforeign_n29	example	The two states negotiate over the Al Fashaga dispute.
+Course_psir_y3_s2_ethforeign_n31	example	The two states fight Al Shabaab together.
+Course_psir_y3_s2_ethforeign_n33	example	Ethiopia exports power to Kenya and both manage the border at Moyale.
+Course_psir_y3_s2_ethforeign_n34	example	Addis Ababa hosted peace talks for the young state.
+Course_psir_y3_s2_ethforeign_n36	meaning	the country's contribution of troops to African Union missions.
+Course_psir_y3_s2_ethforeign_n37	example	Ethiopian soldiers have served in Abyei and South Sudan.
+Course_psir_y3_s2_ethforeign_n38	example	Ethiopian peacekeepers patrolled the disputed border area.
+Course_psir_y3_s2_ethforeign_n38	meaning	the service of Ethiopian troops in the UN interim security force for a disputed area between Sudan and South Sudan.
+Course_psir_y3_s2_ethforeign_n39	meaning	cooperation against Al Shabaab and other extremist threats.
+Course_psir_y3_s2_ethforeign_n44	example	The UAE gives financial support and Saudi Arabia hosts Ethiopian workers.
+Course_psir_y3_s2_ethforeign_n54	example	Camps shelter South Sudanese and Eritreans.
+Course_psir_y3_s2_ethforeign_n55	example	The government agrees on the protection of domestic workers in Gulf states.
+Course_psir_y3_s2_ethforeign_n56	example	Ethiopia presents its tree planting campaign at a COP summit.
+Course_psir_y3_s2_ethforeign_n56	meaning	the country's positions on adaptation, finance and emissions in global negotiations, backed by its Green Legacy campaign.
+Course_psir_y3_s2_ethforeign_n57	example	Ethiopia tells the world about its campaigns to plant billions of seedlings.
+Course_psir_y3_s2_ethforeign_n59	example	Embassies promote Lalibela and Axum.
+Course_psir_y3_s2_ethforeign_n6	meaning	the long tradition of external relations from Axum and the imperial missions to the modern state.
+Course_psir_y3_s2_ethforeign_n62	example	Ethiopia promotes its exports to Europe and Asia.
+Course_psir_y3_s2_ethforeign_n68	example	South Sudan's rivals held talks in Addis Ababa.
+Course_psir_y3_s2_ethforeign_n7	example	Foreign powers opened legations in Addis Ababa after the Adwa victory.
+Course_psir_y3_s2_ethforeign_n72	example	The United States ended Ethiopia's duty free access under AGOA in January 2022.
+Course_psir_y3_s2_ethforeign_n73	example	Ethiopia holds talks with creditors under the G20 Common Framework.
+Course_psir_y3_s2_ethforeign_n75	example	Ethiopia speaks at the UN General Assembly.
+Course_psir_y3_s2_ethforeign_n9	example	Haile Selassie addressed the assembly in Geneva in 1936.
+Course_psir_y3_s2_ethforeign_n9	meaning	the country's membership of the world body from 1923 and its appeal against the Italian invasion of 1935.
+Course_psir_y3_s2_law_n16	example	A small state has an equal vote in the General Assembly.
+Course_psir_y3_s2_law_n19	example	An invasion violates Article 2 of the UN Charter.
+Course_psir_y3_s2_law_n25	example	The Geneva Conventions protect the wounded and civilians.
+Course_psir_y3_s2_law_n3	example	The Vienna Convention on the Law of Treaties sets out these rules.
+Course_psir_y3_s2_law_n31	meaning	the principle that the court acts only when national courts are unwilling or unable to do so.
+Course_psir_y3_s2_law_n46	example	UNCLOS sets the main rules for the oceans.
+Course_psir_y3_s2_law_n47	example	It defines the territorial sea and the EEZ.
+Course_psir_y3_s2_law_n47	meaning	the 1982 UN Convention on the Law of the Sea.
+Course_psir_y3_s2_law_n49	example	No state may claim the Moon as its territory.
+Course_psir_y3_s2_law_n51	example	Soldiers' actions are treated as acts of their government.
+Course_psir_y3_s2_law_n55	example	The Security Council freezes the assets of leaders.
+Course_psir_y3_s2_law_n56	example	Governments accept South Sudan as a new country after its independence in 2011.
+Course_psir_y3_s2_law_n56	meaning	acceptance that an entity meets the conditions of statehood and will be treated as a state.
+Course_psir_y3_s2_law_n6	meaning	the belief of states that a practice is legally required.
+Course_psir_y3_s2_law_n66	example	States submit nationally determined contributions under the Paris Agreement.
+Course_psir_y3_s2_law_n7	example	Courts accept good faith and the rule that no one may be a judge in their own cause.
+Course_psir_y3_s2_local_n65	example	A town is ordered to provide a service without any budget for it.
+Course_psir_y3_s2_local_n73	meaning	a local organisation of farmers under the Derg's land reform.
+Course_psir_y3_s2_local_n74	meaning	a kebele based organisation in towns under the Derg.
+Course_psir_y4_s1_horn_n10	example	Fighting broke out in the town in May 1998.
+Course_psir_y4_s1_horn_n10	meaning	the quarrel over the border town at the centre of the war between Ethiopia and Eritrea.
+Course_psir_y4_s1_horn_n17	example	Puntland and Jubaland are member states.
+Course_psir_y4_s1_horn_n20	meaning	Ethiopian military involvement in the neighbouring country against Islamist forces.
+Course_psir_y4_s1_horn_n21	example	France, the United States and China have bases there.
+Course_psir_y4_s1_horn_n22	meaning	landlocked Ethiopia's reliance on its neighbours' ports.
+Course_psir_y4_s1_horn_n23	example	A road corridor links it to Ethiopia.
+Course_psir_y4_s1_horn_n23	meaning	a harbour in Somaliland developed with the UAE and of interest to Ethiopia.
+Course_psir_y4_s1_horn_n27	example	Vessels pass between Yemen and Djibouti.
+Course_psir_y4_s1_horn_n27	meaning	the strait linking the Red Sea and the Gulf of Aden, vital for shipping.
+Course_psir_y4_s1_horn_n28	meaning	competition for influence in the region among the UAE, Qatar, Saudi Arabia and Turkey.
+Course_psir_y4_s1_horn_n29	example	Ankara runs a training base and a hospital in Mogadishu.
+Course_psir_y4_s1_horn_n29	meaning	partnership with Somalia in aid, training and infrastructure.
+Course_psir_y4_s1_horn_n32	meaning	the Intergovernmental Authority on Development, a regional body in eastern Africa.
+Course_psir_y4_s1_horn_n39	meaning	the dispute over Blue Nile waters and the GERD among Ethiopia, Sudan and Egypt.
+Course_psir_y4_s1_horn_n40	meaning	the quarrel over Ethiopia's Blue Nile dam, which Egypt and Sudan downstream have objected to.
+Course_psir_y4_s1_horn_n41	example	The two states dispute the Al Fashaga border area.
+Course_psir_y4_s1_horn_n42	meaning	the quarrel between Ethiopia and Sudan over a fertile border area.
+Course_psir_y4_s1_horn_n43	example	Refugees cross into Ethiopia and peace talks are held in Addis Ababa.
+Course_psir_y4_s1_horn_n44	example	Kenya and Somalia cooperate against Al Shabaab.
+Course_psir_y4_s1_horn_n45	meaning	efforts against piracy and smuggling through naval patrols in the Gulf of Aden.
+Course_psir_y4_s1_horn_n48	example	Ethiopians travel to Gulf states for work.
+Course_psir_y4_s1_horn_n50	example	Al Shabaab bombs public places.
+Course_psir_y4_s1_horn_n51	example	Joint patrols work at the Moyale border.
+Course_psir_y4_s1_horn_n52	example	Livestock are traded to Gulf markets through neighbouring countries.
+Course_psir_y4_s1_horn_n53	example	Camels are shipped from the port of Berbera.
+Course_psir_y4_s1_horn_n55	example	A railway links Djibouti and Addis Ababa.
+Course_psir_y4_s1_horn_n57	example	Ethiopia and Somalia share the Juba and Shabelle rivers.
+Course_psir_y4_s1_horn_n58	example	A government is unable to control its territory.
+Course_psir_y4_s1_horn_n6	example	The Somali invasion was driven back with Cuban and Soviet help.
+Course_psir_y4_s1_horn_n6	meaning	the war between Ethiopia and Somalia in 1977 and 1978 over the Ogaden.
+Course_psir_y4_s1_horn_n7	example	The two states run joint operations against Al Shabaab.
+Course_psir_y4_s1_horn_n71	example	Three leaders held a summit in Asmara.
+Course_psir_y4_s1_horn_n75	example	Livestock from Ethiopia are sold in Somaliland.
+Course_psir_y4_s1_horn_n75	meaning	commerce among the states of the Horn in food, livestock and fuel.
+Course_psir_y4_s1_horn_n9	meaning	the separation of Eritrea from Ethiopia, confirmed by a referendum in 1993.
+Course_psir_y4_s1_media_n39	meaning	the opportunity to respond to criticism in the same outlet.
+Course_psir_y4_s1_media_n41	meaning	reporting that focuses on who is winning rather than on policy issues.
+Course_psir_y4_s1_media_n53	example	A protest video is viewed millions of times.
+Course_psir_y4_s1_media_n60	meaning	citizens' confidence that news outlets are accurate and fair.
+Course_psir_y4_s1_media_n66	meaning	a person who influences the views of others in a community.
+Course_psir_y4_s1_media_n75	example	A state agency tracks journalists' phone records.
+Course_psir_y4_s2_movements_n22	example	Campaigners demand voting and property rights for women.
+Course_psir_y4_s2_movements_n22	name	Women's movement
+Course_psir_y4_s2_movements_n48	example	Workers' councils claim power beside a provisional government.
+Course_psir_y4_s2_movements_n58	example	The slogan liberty, equality, fraternity inspired the French in 1789.
+Course_psir_y4_s2_movements_n6	name	Coup d'etat
+Course_psy_y2_s1_academic_n10	meaning	specific, measurable, achievable, relevant and time bound goal.
+Course_psy_y2_s1_academic_n12	meaning	a page layout divided into cues, notes and a summary.
+Course_psy_y2_s1_academic_n16	meaning	condensing material into its main ideas in one's own words.
+Course_psy_y2_s1_academic_n17	meaning	restating ideas in one's own words for understanding.
+Course_psy_y2_s1_academic_n19	meaning	a study method with five steps: survey, question, read, recite and review.
+Course_psy_y2_s1_academic_n38	meaning	structuring an argument with an introduction, body and conclusion.
+Course_psy_y2_s1_academic_n47	meaning	locating, evaluating and using information sources.
+Course_psy_y2_s1_academic_n49	meaning	honesty in study, research and assessment.
+Course_psy_y2_s1_academic_n51	meaning	clear, structured academic expression.
+Course_psy_y2_s1_academic_n60	meaning	judging one's own understanding and gaps.
+Course_psy_y2_s1_academic_n61	meaning	awareness and control of one's own thinking and learning.
+Course_psy_y2_s1_academic_n66	meaning	choosing a path based on interests, abilities and opportunities.
+Course_psy_y2_s1_academic_n67	meaning	writing a document that summarises one's education, skills and experience for employers.
+Course_psy_y2_s1_academic_n8	meaning	target achievable in the near future.
+Course_psy_y2_s1_academic_n9	meaning	target achievable over an extended period.
+Course_psy_y2_s1_essence_n19	meaning	approach stressing growth, choice and self actualisation.
+Course_psy_y2_s1_essence_n21	meaning	an approach stressing the brain, genes and physiology.
+Course_psy_y2_s1_essence_n3	meaning	internal activities such as thinking, feeling and remembering.
+Course_psy_y2_s1_essence_n35	meaning	branch studying attention, memory, language and problem solving.
+Course_psy_y2_s1_essence_n41	meaning	in depth study of one person or a small group.
+Course_psy_y2_s1_essence_n48	meaning	variable measured as the outcome in an experiment.
+Course_psy_y2_s1_essence_n53	meaning	the whole group a researcher wants to describe.
+Course_psy_y2_s1_essence_n54	meaning	the part of a population that is actually studied.
+Course_psy_y2_s1_essence_n56	meaning	extent to which a study measures what it claims to measure.
+Course_psy_y2_s1_essence_n57	meaning	consistency of a measure over time or between raters.
+Course_psy_y2_s1_essence_n62	meaning	participants' agreement after learning the risks and purpose of a study.
+Course_psy_y2_s1_essence_n63	meaning	explaining the purpose of a study to participants afterwards.
+Course_psy_y2_s1_essence_n64	meaning	protecting participants' identity and data.
+Course_psy_y2_s1_essence_n65	meaning	rules protecting the welfare and rights of participants.
+Course_psy_y2_s1_essence_n67	meaning	a cycle of systematic observation, hypothesis testing and revision of ideas.
+Course_psy_y2_s1_perception_n33	meaning	near objects seem to move faster across the visual field than far ones.
+Course_psy_y2_s1_perception_n40	meaning	two lines of equal length that look different because of the arrow fins at their ends.
+Course_psy_y2_s1_perception_n49	meaning	retinal area without receptors where the optic nerve exits.
+Course_psy_y2_s1_perception_n57	meaning	sweet, sour, salty, bitter and umami sensations.
+Course_psy_y2_s1_perception_n58	meaning	the skin's ability to feel pressure, temperature and pain.
+Course_psy_y2_s1_perception_n8	meaning	rule that the smallest noticeable change is a constant proportion of the stimulus intensity.
+Course_psy_y2_s1_perception_n8	name	Weber's law
+Course_psy_y2_s2_learning_n10	meaning	the weakening of a conditioned response when the conditioned stimulus is presented repeatedly without the unconditioned stimulus.
+Course_psy_y2_s2_learning_n13	meaning	responding only to the conditioned stimulus and not to similar stimuli.
+Course_psy_y2_s2_learning_n14	meaning	using an established conditioned stimulus to condition a new stimulus.
+Course_psy_y2_s2_learning_n27	meaning	reinforcement after a set number of responses.
+Course_psy_y2_s2_learning_n28	meaning	reinforcement after an unpredictable number of responses.
+Course_psy_y2_s2_learning_n29	meaning	reinforcement for the first response after a set time.
+Course_psy_y2_s2_learning_n30	meaning	reinforcement for the first response after a varying time.
+Course_psy_y2_s2_learning_n42	meaning	noticing the model's behaviour.
+Course_psy_y2_s2_learning_n57	meaning	motivation, practice, feedback and readiness, which affect how well a person learns.
+Course_psy_y2_s2_learning_n62	example	Knowing how to ride a bicycle makes it easier to learn to ride a motorcycle.
+Course_psy_y2_s2_learning_n68	meaning	system in which desired behaviour earns tokens that are exchanged for rewards.
+Course_psy_y2_s2_life_n16	meaning	promoting health, competence and responsible behaviour.
+Course_psy_y2_s2_life_n2	meaning	behaviour that fits the demands of the environment.
+Course_psy_y2_s2_life_n36	meaning	developing trust in one's abilities.
+Course_psy_y2_s2_life_n39	meaning	attending to and understanding the messages of others.
+Course_psy_y2_s2_life_n5	meaning	knowing one's strengths, weaknesses and feelings.
+Course_psy_y2_s2_life_n68	meaning	choosing the right action by moral principles.
+Course_psy_y2_s2_memory_n1	meaning	process of encoding, storing and retrieving information.
+Course_psy_y2_s2_memory_n10	meaning	relatively permanent storage of large amounts of information.
+Course_psy_y2_s2_memory_n16	meaning	encoding information by its meaning.
+Course_psy_y2_s2_memory_n17	meaning	encoding information by its sound.
+Course_psy_y2_s2_memory_n18	meaning	encoding information by its appearance.
+Course_psy_y2_s2_memory_n37	meaning	inability to access stored information without the right cues.
+Course_psy_y2_s2_memory_n40	meaning	unconscious exclusion of threatening memories in Freud's theory.
+Course_psy_y2_s2_memory_n56	meaning	better recall when in the same bodily or mental state as during learning.
+Course_psy_y2_s2_memory_n57	meaning	better recall when in the same place as during learning.
+Course_psy_y2_s2_memory_n63	meaning	memory of one's own life events.
+Course_psy_y3_s1_motivation_n1	meaning	process that energises, directs and sustains behaviour.
+Course_psy_y3_s1_motivation_n11	meaning	the principle that performance is best at moderate arousal, with a lower best level for difficult tasks.
+Course_psy_y3_s1_motivation_n13	meaning	basic needs for food, water, sleep and shelter.
+Course_psy_y3_s1_motivation_n14	meaning	needs for security, order and protection.
+Course_psy_y3_s1_motivation_n15	meaning	needs for love, friendship and acceptance.
+Course_psy_y3_s1_motivation_n16	meaning	needs for competence, recognition and respect.
+Course_psy_y3_s1_motivation_n17	meaning	realising one's full potential and growth.
+Course_psy_y3_s1_motivation_n23	meaning	drive regulated by the stomach, brain and hormones.
+Course_psy_y3_s1_motivation_n24	meaning	drive regulated by the balance of fluid in the body.
+Course_psy_y3_s1_motivation_n25	meaning	drive influenced by hormones, learning and culture.
+Course_psy_y3_s1_motivation_n34	meaning	belief in one's capability to perform a task.
+Course_psy_y3_s1_motivation_n35	meaning	motivation results from the expected chance of success multiplied by the value of the goal.
+Course_psy_y3_s1_motivation_n39	meaning	complex reaction involving arousal, expression and feeling.
+Course_psy_y3_s1_motivation_n41	meaning	facial, vocal and bodily signs of emotion.
+Course_psy_y3_s1_motivation_n43	meaning	innate emotions such as joy, anger, fear, sadness, disgust and surprise.
+Course_psy_y3_s1_motivation_n44	meaning	view that emotion comes from perceiving one's own bodily changes.
+Course_psy_y3_s1_motivation_n45	meaning	view that bodily arousal and emotion occur at the same time.
+Course_psy_y3_s1_motivation_n46	meaning	view that emotion comes from arousal plus a cognitive label for it.
+Course_psy_y3_s1_motivation_n47	meaning	view that emotion comes from evaluating the meaning of a situation.
+Course_psy_y3_s1_motivation_n60	meaning	understanding and sharing the feelings of another person.
+Course_psy_y3_s1_motivation_n61	meaning	perceiving, using, understanding and managing emotions.
+Course_psy_y3_s1_motivation_n65	meaning	general term for emotion, mood and feeling.
+Course_psy_y3_s1_personal_n1	meaning	beliefs and images a person holds about himself or herself.
+Course_psy_y3_s1_personal_n11	meaning	emotion from a perceived offence, frustration or injustice.
+Course_psy_y3_s1_personal_n16	meaning	perceiving, understanding and managing emotions in oneself and others.
+Course_psy_y3_s1_personal_n17	meaning	recognising emotions in faces, voices and behaviour.
+Course_psy_y3_s1_personal_n19	meaning	regulating emotions in oneself and in relationships.
+Course_psy_y3_s1_personal_n2	meaning	recognising one's feelings, strengths and limits.
+Course_psy_y3_s1_personal_n20	meaning	sharing and understanding the feelings of others.
+Course_psy_y3_s1_personal_n28	meaning	evading a stressful problem or feelings.
+Course_psy_y3_s1_personal_n29	meaning	seeking help, comfort or advice from others.
+Course_psy_y3_s1_personal_n3	meaning	overall evaluation of one's worth.
+Course_psy_y3_s1_personal_n4	meaning	trust in one's abilities to succeed.
+Course_psy_y3_s1_personal_n43	meaning	weighing the pros, cons and consequences of options.
+Course_psy_y3_s1_personal_n48	meaning	restating a message in one's own words to check understanding.
+Course_psy_y3_s1_personal_n5	meaning	regulating one's impulses, emotions and behaviour.
+Course_psy_y3_s1_personal_n51	meaning	body language, facial expression and tone as signals.
+Course_psy_y3_s1_personal_n55	meaning	valuing the dignity, rights and feelings of others.
+Course_psy_y3_s1_personal_n60	meaning	working together for a solution in which both sides win.
+Course_psy_y3_s1_personal_n9	meaning	evaluating one's own faults, constructively or harshly.
+Course_psy_y3_s1_personality_n1	meaning	relatively stable pattern of thinking, feeling and behaving.
+Course_psy_y3_s1_personality_n13	meaning	child's desire for the opposite sex parent and rivalry with the same sex parent.
+Course_psy_y3_s1_personality_n23	meaning	attributing one's own unacceptable impulses to others.
+Course_psy_y3_s1_personality_n26	meaning	expressing the opposite of an unacceptable impulse.
+Course_psy_y3_s1_personality_n3	meaning	the instinctive part of personality that seeks pleasure in Freud's theory.
+Course_psy_y3_s1_personality_n30	meaning	a universal symbolic pattern in Jung's theory.
+Course_psy_y3_s1_personality_n31	meaning	lasting and exaggerated feelings of being weaker or less able than others, which a person cannot overcome.
+Course_psy_y3_s1_personality_n34	meaning	theory that cardinal, central and secondary traits describe a person.
+Course_psy_y3_s1_personality_n36	meaning	extraversion, neuroticism and psychoticism as the basic dimensions of personality.
+Course_psy_y3_s1_personality_n38	meaning	curiosity, imagination and preference for novelty.
+Course_psy_y3_s1_personality_n39	meaning	organisation, discipline and dependability.
+Course_psy_y3_s1_personality_n4	meaning	rational part mediating between the id's demands and reality.
+Course_psy_y3_s1_personality_n40	meaning	sociability, assertiveness and outgoing energy.
+Course_psy_y3_s1_personality_n41	meaning	compassion, cooperation and trust toward others.
+Course_psy_y3_s1_personality_n44	meaning	view stressing growth, choice and self concept.
+Course_psy_y3_s1_personality_n46	meaning	the person one would like to be.
+Course_psy_y3_s1_personality_n47	meaning	the person one actually is.
+Course_psy_y3_s1_personality_n51	meaning	acceptance given only when a person meets the standards of others.
+Course_psy_y3_s1_personality_n54	meaning	view that personality comes from the interaction of person, behaviour and environment.
+Course_psy_y3_s1_personality_n55	meaning	mutual influence of person, behaviour and environment.
+Course_psy_y3_s1_personality_n6	meaning	the id's drive to seek pleasure and avoid pain.
+Course_psy_y3_s1_personality_n7	meaning	the ego's adjustment of desires to the limits of the real world.
+Course_psy_y3_s1_personality_n8	meaning	the psychic energy of the sexual instinct in Freud's theory.
+Course_psy_y3_s1_personality_n9	meaning	Freud's stages of development centred on erogenous zones.
+Course_psy_y3_s2_disorders_n17	meaning	disorder after trauma with intrusion, avoidance and arousal.
+Course_psy_y3_s2_disorders_n23	meaning	psychotic disorder with delusions, hallucinations and disorganised thought.
+Course_psy_y3_s2_disorders_n27	meaning	reduced emotion, motivation and speech.
+Course_psy_y3_s2_disorders_n30	meaning	disruption of memory, identity or consciousness.
+Course_psy_y3_s2_disorders_n34	meaning	pattern of disregard for the rights of others.
+Course_psy_y3_s2_disorders_n35	meaning	instability in relationships, self image and emotions.
+Course_psy_y3_s2_disorders_n4	meaning	identification of a disorder from its symptoms, pattern and duration.
+Course_psy_y3_s2_disorders_n43	meaning	disorder that begins during development and affects functioning.
+Course_psy_y3_s2_disorders_n45	meaning	pattern of inattention, hyperactivity and impulsivity.
+Course_psy_y3_s2_disorders_n5	meaning	the view that causes lie in the genes, brain and body.
+Course_psy_y3_s2_disorders_n52	meaning	Rogers's treatment based on empathy, congruence and unconditional positive regard.
+Course_psy_y3_s2_disorders_n6	meaning	the view that causes lie in learning, cognition and stress.
+Course_psy_y3_s2_disorders_n60	example	The therapist challenges a client's belief that everyone must like him.
+Course_psy_y3_s2_disorders_n60	meaning	Ellis's treatment that disputes irrational beliefs causing distress.
+Course_psy_y3_s2_disorders_n62	meaning	treatment that involves the family system and its relationships.
+Course_psy_y3_s2_disorders_n7	meaning	the view that causes lie in culture, poverty and social conditions.
+Course_psy_y3_s2_social_n13	meaning	equal rights, responsibilities and opportunities for all genders.
+Course_psy_y3_s2_social_n2	meaning	variety of cultures, values and practices in a society.
+Course_psy_y3_s2_social_n20	meaning	effect of others on a person's thoughts, feelings or behaviour.
+Course_psy_y3_s2_social_n22	meaning	following instructions from an authority figure.
+Course_psy_y3_s2_social_n28	meaning	expressing one's needs by violating the rights of others.
+Course_psy_y3_s2_social_n32	meaning	disagreement from incompatible goals, interests or values.
+Course_psy_y3_s2_social_n46	meaning	behaviour that endangers health, safety or the future.
+Course_psy_y3_s2_social_n48	meaning	the health and social dangers of starting sex at a young age.
+Course_psy_y3_s2_social_n5	meaning	judging other cultures by the standards of one's own.
+Course_psy_y3_s2_social_n54	meaning	understanding and sharing the feelings of others.
+Course_psy_y3_s2_social_n59	meaning	expectation that causes the behaviour which confirms it.
+Course_psy_y3_s2_social_n64	meaning	striving against others for a goal.
+Course_psy_y3_s2_social_n67	meaning	accepting beliefs and practices different from one's own.
+Course_se_y2_s1_db_n35	example	A query on the student table sorted by mark DESC lists the highest mark first.
+Course_se_y2_s1_prog_n54	example	The line new Thread(task).start(); executes the task's run method in a new thread.
+Course_se_y3_s2_mobile_n4	example	The code new Intent(this, ProfileActivity.class) opens the profile screen when passed to startActivity.
+Course_se_y4_s1_pm_n20	meaning	Boehm's model that predicts software effort from the size of the code and cost drivers.
+Grade10Amharic_n15	meaning	custom passed between generations.
+Grade10Amharic_n25	meaning	duties members owe each other.
+Grade10Amharic_n35	meaning	woman whose achievements inspire others.
+Grade10Amharic_n45	meaning	respectful exchange of views.
+Grade10Amharic_n55	meaning	way of conveying thoughts and feelings.
+Grade10Amharic_n65	meaning	guiding local affairs.
+Grade10Amharic_n75	meaning	voice telling the story.
+Grade10Chemistry_n30	name	pH scale
+Grade10Citizenship_n28	meaning	government reacting to citizens' needs in good time.
+Grade10English_n31	meaning	valuing other people's time by being prompt.
+Grade10Geography_n15	meaning	hill of sand built by wind.
+Grade10Geography_n25	meaning	amount of water vapour in air.
+Grade10Geography_n35	meaning	rivers lakes and groundwater used by people.
+Grade10Geography_n44	meaning	people per unit area.
+Grade10Geography_n50	meaning	countryside outside towns and cities.
+Grade10Geography_n54	meaning	average expected years of life.
+Grade10Geography_n74	meaning	planting trees where none grew before.
+Grade10History_n15	meaning	1884 to 1885 meeting setting rules for colonising Africa.
+Grade10History_n25	meaning	process of colonies gaining independence.
+Grade10History_n30	meaning	Ethiopian emperor who led the victory at Adwa in 1896.
+Grade10History_n34	meaning	Italy's control of Ethiopia from 1936 to 1941.
+Grade10History_n35	meaning	Ethiopians who resisted Italian occupation.
+Grade10History_n45	meaning	fighting from dug out trenches in World War I.
+Grade10History_n75	meaning	building roads power and communications.
+Grade10Math_n28	meaning	power to which a base must be raised to give a certain number.
+Grade10Math_n50	meaning	set of all points in a plane at the same distance from a fixed centre point.
+Grade10Math_n66	meaning	solid with two congruent parallel polygon faces joined by flat side faces.
+Grade10Physics_n56	meaning	end of a freely hanging magnet that points towards the Arctic.
+Grade10Physics_n57	meaning	end of a freely hanging magnet that points towards the Antarctic.
+Grade9Chemistry_n70	meaning	tendency of atoms to gain, lose or share electrons until they have eight electrons in the outer shell.
+Grade9Citizenship_n21	meaning	using another person's words or ideas as one's own without giving credit.
+Grade9Citizenship_n4	meaning	duty to carry out one's tasks and to answer for the results of one's own actions.
+Grade9English_n74	meaning	forming a word by putting its letters in the correct order.
+Grade9Geography_n14	meaning	settlement in the countryside where most people live from farming.
+Grade9Geography_n15	meaning	study of landforms and their formation.
+Grade9Geography_n25	meaning	landlocked country in the Horn of Africa.
+Grade9Geography_n35	meaning	position described in relation to other places.
+Grade9Geography_n45	meaning	eruption of magma gases and ash.
+Grade9Geography_n55	meaning	low lying area of land.
+Grade9Geography_n65	meaning	area draining into a river system.
+Grade9Math_n53	meaning	side next to a given angle that is not the hypotenuse.

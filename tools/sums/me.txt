@@ -1,0 +1,159 @@
+# me_y2_s1_materials
+Axial stress | A bar with a cross section of {A=200..900/20} mm² carries an axial load of {P=20..150/5} kN. What is the stress? | P*1000/A | MPa | σ = P / A
+Torsional shear stress | A solid shaft with a radius of {r=20..50/2} mm carries a torque of {T=500..4000/100} N m. What is the largest shear stress? (J = π r⁴ / 2) | T*1000*r/(pi*r**4/2) | MPa | τ = T r / J | 2*T*1000/(pi*r**3)<200
+Poisson lateral strain | A bar has an axial strain of {e=0.05..0.9/0.05}% and a Poisson ratio of {n=0.25..0.35/0.01}. How large is the lateral strain? | n*e | % | lateral strain = ν × axial strain
+Factor of safety | A steel has a yield strength of {y=250..500/10} MPa and works at {w=60..200/10} MPa. What is the factor of safety? | y/w |  | factor of safety = yield strength / working stress
+Angle of twist | A steel shaft (G = 80 GPa) is {L=0.5..3/0.5} m long and {d=30..80/5} mm thick and carries {T=100..1500/50} N m. By what angle does it twist? (J = π d⁴ / 32) | T*L/(80000000000*pi*(d/1000)**4/32)*180/pi | degrees | φ = T L / (G J) | T*L/(80000000000*pi*(d/1000)**4/32)<0.12
+Bending stress | A beam carries a bending moment of {M=5..60/1} kN m and has a section modulus of {Z=200..900/20} cm³. What is the bending stress? | M*1000/Z | MPa | σ = M / Z
+Hoop stress cylinder | A thin cylinder with a diameter of {d=300..1200/20} mm and a {t=6..20/1} mm wall holds a pressure of {p=1..4/0.5} MPa. What is the hoop stress? | p*d/(2*t) | MPa | σ = p d / (2 t)
+Bar elongation | A steel bar (E = 200 GPa) is {L=1..8/0.5} m long with an area of {A=200..900/20} mm² and carries {P=10..90/5} kN. How much does it stretch? | P*1000*L*1000/(A*200000) | mm | δ = P L / (A E)
+Shear stress average | A shear force of {V=5..80/1} kN acts on an area of {A=300..1500/25} mm². What is the average shear stress? | V*1000/A | MPa | τ = V / A
+Euler buckling load | A pinned steel column (E = 200 GPa) is {L=3..8/0.5} m long and has I = {I=200..2000/50} cm⁴. What is its buckling load? | pi**2*200*I/100/L**2 | kN | P = π² E I / L²
+Thermal stress constrained | A steel bar (α = 12 × 10⁻⁶ per °C, E = 200 GPa) is fully held while it warms by {T=10..90/2} °C. What stress develops? | 200000*0.000012*T | MPa | σ = E α ΔT
+Axial strain | A {L=500..2000/50} mm bar stretches by {d=0.2..2/0.1} mm. What is its strain? | d/L*100 | % | strain = change in length / length × 100
+Maximum shear stress | The principal stresses are {a=120..300/10} MPa and {b=20..110/5} MPa. What is the largest in-plane shear stress? | (a-b)/2 | MPa | τ max = (σ1 - σ2) / 2
+Principal stress simple | A point has normal stresses of {a=60..200/10} MPa and {b=10..50/5} MPa and a shear stress of {t=10..60/5} MPa. What is the larger principal stress? | (a+b)/2+sqrt(((a-b)/2)**2+t**2) | MPa | σ1 = (σx + σy) / 2 + √(((σx - σy) / 2)² + τ²)
+Young modulus from stress strain | A bar in its elastic range has a stress of {s=40..200/5} MPa at a strain of {e=0.05..0.12/0.01}%. What is its Young's modulus? | s/(e/100)/1000 | GPa | E = stress / strain | 60<=s/e/10<=215
+# me_y2_s1_statics
+Kinetic energy | A {m=50..1500/50} kg cart moves at {v=2..25/1} m/s. What is its kinetic energy? | 0.5*m*v**2/1000 | kJ | E = 0.5 m v²
+Power lifting | A load of {W=200..2000/50} N is lifted {h=2..20/1} m in {t=4..30/2} s. What is the average power? | W*h/t | W | P = W h / t
+Weight from mass | What is the weight of a {m=5..900/5} kg mass? (g = 9.81 m/s²) | m*9.81 | N | W = m g
+Momentum | A {m=2..900/4} kg body moves at {v=2..25/0.5} m/s. What is its momentum? | m*v | kg m/s | p = m v
+Inclined plane component | A {W=100..900/20} N block rests on a {a=10..45/5} degree slope. What is the part of its weight that acts down the slope? | W*sin(radians(a)) | N | W sin θ
+Natural frequency spring mass | A {m=5..150/5} kg mass sits on a spring of {k=10..90/5} kN/m. What is its natural frequency? | sqrt(k*1000/m)/(2*pi) | Hz | f = √(k / m) / (2π)
+Newton acceleration | A net force of {F=100..4000/50} N acts on a {m=40..900/20} kg body. What is its acceleration? | F/m | m/s² | a = F / m
+Resultant perpendicular forces | Forces of {a=30..200/5} N east and {b=20..180/8} N north act on a bracket. How large is the resultant? | sqrt(a**2+b**2) | N | R = √(Fx² + Fy²)
+Work done | A {F=50..900/25} N force moves a load {s=2..40/1} m in its own direction. How much work is done? | F*s | J | W = F s
+Potential energy | A {m=10..400/10} kg mass is raised {h=2..30/1} m. How much potential energy does it gain? (g = 9.81 m/s²) | m*9.81*h/1000 | kJ | E = m g h
+Impulse | A {F=50..900/25} N force acts for {t=0.5..8/0.5} s. What is the impulse? | F*t | N s | J = F t
+Friction limiting | A {W=100..900/20} N block rests on a flat floor with a friction coefficient of {u=0.2..0.6/0.05}. What is the limiting friction? | u*W | N | F = µ N
+Centroid composite simple | Two areas of {a=20..90/5} cm² and {b=22..98/4} cm² have their centroids at x = {p=2..5/1} cm and x = {q=6..14/1} cm. Where is the centroid of both together? | (a*p+b*q)/(a+b) | cm | x = (A1 x1 + A2 x2) / (A1 + A2)
+Angular speed | A shaft turns at {n=60..3000/30} rpm. What is its angular speed? | 2*pi*n/60 | rad/s | ω = 2π N / 60
+Moment of force | A {F=20..900/20} N force acts at right angles {d=0.2..3/0.1} m from a pivot. What is its moment? | F*d | N m | M = F d
+# me_y2_s2_manuf
+Tool life Taylor | Taylor's equation is V T^0.25 = C, with C = {C=250..450/10} and a cutting speed of {V=120..240/5} m/min. What is the tool life? | (C/V)**4 | min | V Tⁿ = C, so T = (C / V)^(1/n) | (C/V)**4>4
+Press blanking force | A blank has a perimeter of {L=100..700/20} mm and is cut from a {t=1..4/0.5} mm sheet with a shear strength of {s=250..400/25} MPa. What force is needed? | L*t*s/1000 | kN | F = perimeter × thickness × shear strength
+Material removal rate turning | A lathe cuts at {V=60..240/10} m/min with a feed of {f=0.1..0.5/0.05} mm per revolution and a depth of {d=1..5/0.5} mm. What is the material removal rate? | V*f*d | cm³/min | MRR = V f d
+Extrusion ratio | A billet of {a=100..400/10} cm² is extruded to {b=8..50/2} cm². What is the extrusion ratio? | a/b |  | ratio = billet area / product area
+Welding heat input | A weld uses {V=18..32/1} V and {I=90..300/10} A at {v=2..10/1} mm/s with an arc efficiency of {e=0.7..0.9/0.05}. What is the heat input? | e*V*I/v/1000 | kJ/mm | H = η V I / v
+Rolling draft | A plate is rolled from {a=20..80/2} mm to {b=8..18/1} mm. What is the draft? | a-b | mm | draft = entry thickness - exit thickness
+Tolerance width | A shaft has an upper deviation of +{a=0.03..0.3/0.01} mm and a lower deviation of -{b=0.01..0.2/0.01} mm. How wide is the tolerance? | a+b | mm | tolerance = upper deviation - lower deviation
+Milling feed rate | A cutter with {z=2..12/1} teeth takes {f=0.05..0.3/0.05} mm per tooth at {n=100..1200/50} rpm. What is the table feed? | f*z*n | mm/min | feed = feed per tooth × teeth × rpm
+Machining time turning | A {L=50..500/10} mm length is turned with a feed of {f=0.1..0.5/0.05} mm per revolution at {n=200..1200/50} rpm. How long does it take? | L/(f*n) | min | t = L / (f N)
+Forging reduction | Forging brings a billet from {a=100..400/10} mm to {b=50..95/5} mm height. What is the reduction? | (a-b)/a*100 | % | reduction = (h0 - hf) / h0 × 100
+Casting solidification time | The mould constant is {B=1..4/0.5} min/cm² and the volume to area ratio of the casting {r=0.8..3/0.1} cm. What is the solidification time? | B*r**2 | min | t = B (V / A)²
+Cutting speed lathe | A {D=20..200/5} mm bar turns at {n=100..900/25} rpm. What is the cutting speed? | pi*D*n/1000 | m/min | V = π D N / 1000 | pi*D*n/1000<320
+CNC feed time | A tool travels {d=200..3000/50} mm at a feed of {f=200..1500/50} mm/min. How long does it take? | d/f | min | t = distance / feed
+Surface speed grinding | A {D=150..400/10} mm grinding wheel turns at {n=1200..2400/50} rpm. What is its surface speed? | pi*D/1000*n/60 | m/s | v = π D N / 60
+Drilling time | A {d=20..150/5} mm deep hole is drilled with a feed of {f=0.1..0.4/0.05} mm per revolution at {n=300..1200/50} rpm. How long does it take? | d/(f*n) | min | t = depth / (f N)
+# me_y2_s2_thermo
+Thermal efficiency cycle | A cycle takes in {Q=500..3000/50} kJ of heat and gives {W=150..900/25} kJ of net work. What is its thermal efficiency? | W/Q*100 | % | efficiency = net work / heat supplied × 100 | W<0.5*Q
+Carnot efficiency | A Carnot engine works between {H=500..1100/20} K and {C=290..330/5} K. What is its efficiency? | (1-C/H)*100 | % | efficiency = (1 - Tc / Th) × 100
+COP refrigerator Carnot | An ideal refrigerator keeps {C=255..280/1} K inside while the room is at {H=295..320/1} K. What is its COP? | C/(H-C) |  | COP = Tc / (Th - Tc)
+Rankine net work | In a Rankine cycle the turbine gives {a=600..1300/10} kJ/kg and the pump takes {b=3..25/1} kJ/kg. What is the net work? | a-b | kJ/kg | net work = turbine work - pump work
+First law internal energy | A system receives {Q=100..600/10} kJ of heat and does {W=20..95/5} kJ of work. How much does its internal energy change? | Q-W | kJ | ΔU = Q - W
+Adiabatic temperature ratio | Air at 300 K is compressed adiabatically with a volume ratio of {r=6..20/0.5}. What is its final temperature? (γ = 1.4) | 300*r**0.4 | K | T2 = T1 r^(γ - 1)
+Enthalpy change heating | {m=1..20/1} kg of air (cp = 1.005 kJ/kg K) is heated by {T=20..300/5} K. What is the change in enthalpy? | m*1.005*T | kJ | ΔH = m cp ΔT
+Entropy change heating | {m=1..20/1} kg of air (cp = 1.005 kJ/kg K) is heated from 300 K to {T=350..900/10} K at constant pressure. What is the change in entropy? | m*1.005*ln(T/300) | kJ/K | ΔS = m cp ln(T2 / T1)
+Ideal gas pressure | {m=1..12/0.5} kg of air (R = 0.287 kJ/kg K) at {T=290..500/10} K fills {V=1..6/0.5} m³. What is its pressure? | m*0.287*T/V | kPa | p = m R T / V
+Otto efficiency | An Otto engine has a compression ratio of {r=6..12/0.25}. What is its ideal efficiency? (γ = 1.4) | (1-r**-0.4)*100 | % | efficiency = (1 - r^(1 - γ)) × 100
+COP heat pump Carnot | An ideal heat pump keeps a room at {H=293..320/1} K with a cold source at {C=260..285/1} K. What is its COP? | H/(H-C) |  | COP = Th / (Th - Tc)
+Compressor work enthalpy | A compressor raises the enthalpy of {m=0.5..12/0.5} kg/s of air by {h=60..300/10} kJ/kg. What power does it take? | m*h | kW | P = mass flow × enthalpy rise
+Nozzle exit velocity | The enthalpy drops by {h=20..400/10} kJ/kg in a nozzle. The inlet speed is negligible. What is the exit speed? | sqrt(2*h*1000) | m/s | V = √(2 Δh)
+Steam dryness enthalpy | Wet steam at 100 °C has hf = 419 kJ/kg, hfg = 2257 kJ/kg and a dryness of {x=0.5..0.98/0.02}. What is its enthalpy? | 419+x*2257 | kJ/kg | h = hf + x hfg
+Isothermal work | {m=1..12/0.5} kg of air (R = 0.287 kJ/kg K) expands to twice its volume at a constant {T=290..600/10} K. How much work does it do? | m*0.287*T*ln(2) | kJ | W = m R T ln(V2 / V1)
+# me_y3_s1_design
+Flywheel energy | A flywheel with an inertia of {I=5..150/5} kg m² turns at {n=100..900/20} rpm. How much energy does it store? | 0.5*I*(2*pi*n/60)**2/1000 | kJ | E = 0.5 I ω²
+Bearing life revolutions | A ball bearing has a dynamic rating of {C=20..80/2} kN and carries {P=4..18/1} kN. What is its rated life in million revolutions? | (C/P)**3 | million rev | L10 = (C / P)³
+Spring stiffness | A {F=50..2000/50} N force compresses a spring by {d=4..50/2} mm. What is its stiffness? | F/d | N/mm | k = F / δ
+Gear centre distance | Two gears of module {m=2..10/1} mm have {a=18..40/1} and {b=41..100/1} teeth. What is their centre distance? | m*(a+b)/2 | mm | a = m (Z1 + Z2) / 2
+Belt speed | A {D=80..400/10} mm pulley turns at {n=400..1500/20} rpm. What is the belt speed? | pi*D/1000*n/60 | m/s | v = π D N / 60
+Bolt tensile stress | A bolt with a stress area of {A=60..560/20} mm² carries {P=8..90/2} kN. What is its tensile stress? | P*1000/A | MPa | σ = P / A | P*1000/A<600
+Spring energy | A spring of {k=5..60/1} N/mm is compressed by {d=10..80/5} mm. How much energy does it store? | 0.5*k*d**2/1000 | J | E = 0.5 k δ²
+Gear ratio speed | A {a=18..36/1} tooth gear turning at 1440 rpm drives a {b=40..120/2} tooth gear. How fast does the driven gear turn? | 1440*a/b | rpm | N2 = N1 Z1 / Z2
+Bearing life hours | A bearing has a rated life of {L=50..900/25} million revolutions and turns at {n=300..1800/50} rpm. What is its life in hours? | L*1000000/(60*n) | hours | life = revolutions / (60 N)
+Chain sprocket ratio | A {a=15..25/1} tooth sprocket turning at {n=300..1500/50} rpm drives a {b=30..76/2} tooth sprocket by chain. What is the output speed? | n*a/b | rpm | N driven = N driver × Z driver / Z driven
+Belt power tension | A belt runs at {v=5..25/1} m/s with {a=800..3000/50} N on the tight side and {b=200..750/50} N on the slack side. What power does it carry? | (a-b)*v/1000 | kW | P = (T1 - T2) v
+Four bar Grashof check | A four bar linkage has links of {s=20..45/5} mm (shortest), {p=60..80/5} mm, {q=81..95/2} mm and {l=100..115/5} mm (longest). By how much does the sum of the two middle links exceed the sum of the shortest and longest? | p+q-s-l | mm | Grashof: shortest + longest ≤ sum of the other two | p+q-s-l>0
+Shaft torque power | A shaft carries {P=2..200/2} kW at {n=300..3000/50} rpm. What is its torque? | P*1000/(2*pi*n/60) | N m | T = P / ω
+Key shear stress | A key {w=8..20/2} mm wide and {l=40..100/5} mm long carries {T=100..1000/50} N m on a {d=30..80/5} mm shaft. What is its shear stress? | 2*T*1000/d/(l*w) | MPa | F = 2 T / d, τ = F / (l w) | 2*T*1000/d/(l*w)<120
+Gear module | A gear has {z=18..100/1} teeth and a module of {m=1.5..10/0.5} mm. What is its pitch diameter? | m*z | mm | m = d / Z, so d = m Z
+# me_y3_s1_fluid
+Hydraulic power flow pressure | A pump gives {Q=10..150/5} litres per minute at {p=50..250/10} bar. What is the hydraulic power? | p*Q/600 | kW | P = p Q
+Reynolds number | Water (ν = 10⁻⁶ m²/s) flows at {V=0.5..4/0.25} m/s in a {D=20..300/10} mm pipe. What is the Reynolds number? | V*D/1000/0.000001 |  | Re = V D / ν
+Drag force | A body with a drag coefficient of {C=0.25..1.2/0.05} and a front area of {A=0.5..8/0.5} m² meets air (1.2 kg/m³) at {v=5..35/1} m/s. What is the drag? | 0.5*1.2*C*A*v**2 | N | F = 0.5 ρ C A v²
+Hydrostatic pressure | What is the gauge pressure {h=2..90/1} m under water? (ρ = 1000 kg/m³, g = 9.81 m/s²) | 9.81*h | kPa | p = ρ g h
+Buoyancy force | A body of {V=2..900/6} litres is fully under water. What is the buoyant force? (g = 9.81 m/s²) | V*9.81 | N | F = ρ g V
+Flow rate pipe | Water flows at {V=0.5..4/0.25} m/s in a {D=25..250/5} mm pipe. What is the flow rate? | pi*(D/1000)**2/4*V*1000 | L/s | Q = A V
+Bernoulli pressure change | In a level pipe water speeds up from {a=1..4/0.5} m/s to {b=5..12/0.5} m/s. By how much does the pressure drop? | 0.5*(b**2-a**2) | kPa | Δp = 0.5 ρ (v2² - v1²)
+Viscosity shear | An oil with a viscosity of {u=0.05..0.9/0.05} Pa s has a velocity gradient of {g=50..900/25} per second. What is the shear stress? | u*g | Pa | τ = µ du/dy
+Pump hydraulic power | A pump lifts {Q=5..200/5} L/s of water by {H=5..80/5} m. What is the hydraulic power? (g = 9.81 m/s²) | 9.81*Q/1000*H | kW | P = ρ g Q H
+Froude number | Water flows at {V=0.5..8/0.25} m/s in an open channel {y=0.3..4/0.1} m deep. What is the Froude number? (g = 9.81 m/s²) | V/sqrt(9.81*y) |  | Fr = V / √(g y)
+Mach number | An aircraft flies at {V=120..900/10} m/s where sound travels at 340 m/s. What is its Mach number? | V/340 |  | M = V / c
+Hydraulic cylinder force | A {D=40..200/5} mm piston is pushed by {p=50..250/10} bar. What is the force? | p*100000*pi*(D/1000)**2/4/1000 | kN | F = p A
+Head loss Darcy | Water flows at {V=0.5..3/0.25} m/s in a {D=100..400/25} mm pipe, {L=50..500/25} m long, with a friction factor of 0.02. What is the head loss? (g = 9.81 m/s²) | 0.02*L/(D/1000)*V**2/(2*9.81) | m | h = f (L / D) V² / (2 g)
+Manometer pressure | A mercury manometer (13,600 kg/m³) shows a difference of {h=5..90/1} cm. What pressure is this? (g = 9.81 m/s²) | 13600*9.81*h/100/1000 | kPa | p = ρ g h
+# me_y3_s2_heat
+Latent heat moisture | An air conditioner removes {m=2..60/1} kg of moisture per hour (2500 kJ/kg). What is the latent load? | m*2500/3600 | kW | Q = m hfg
+Conduction wall | A {A=10..60/2} m² wall is {L=0.1..0.4/0.05} m thick with k = {k=0.3..1.5/0.1} W/m K and a difference of {T=5..35/1} K. How much heat flows through it? | k*A*T/L | W | Q = k A ΔT / L
+Sensible heat air | {m=0.5..8/0.5} kg/s of air (cp = 1.005 kJ/kg K) is cooled by {T=5..25/1} K. What is the sensible heat load? | m*1.005*T | kW | Q = m cp ΔT
+Thermal resistance conduction | A wall is {L=5..40/5} cm thick with k = {k=0.1..1.5/0.1} W/m K and an area of {A=5..40/1} m². What is its thermal resistance? | L/100/(k*A) | K/W | R = L / (k A)
+Humidity ratio approx | The vapour pressure in the air is {p=0.8..4/0.1} kPa and the total pressure 101 kPa. What is the humidity ratio, in grams of water per kg of dry air? | 0.622*p/(101-p)*1000 | g/kg | w = 0.622 pv / (p - pv)
+Refrigeration ton conversion | A cooling load is {t=1..60/0.5} tons of refrigeration. How many kilowatts is this? (1 ton = 3.517 kW) | 3.517*t | kW | 1 ton = 3.517 kW
+Biot number | A body has h = {h=10..300/10} W/m² K, a characteristic length of {L=5..60/5} mm and k = {k=15..200/5} W/m K. What is its Biot number? | h*L/1000/k |  | Bi = h L / k
+Nusselt from h | Water (k = 0.6 W/m K) flows in a {D=10..60/5} mm tube with h = {h=500..6000/100} W/m² K. What is the Nusselt number? | h*D/1000/0.6 |  | Nu = h D / k
+Fan power | A fan moves {Q=1..30/1} m³/s with a pressure rise of {p=100..900/25} Pa and an efficiency of {e=0.6..0.8/0.05}. What power does it take? | Q*p/e/1000 | kW | P = Q Δp / η
+COP refrigerator actual | A refrigerator removes {Q=5..90/1} kW of heat and its compressor takes {W=2..25/1} kW. What is its COP? | Q/W |  | COP = cooling / compressor power | 2<=Q/W<=6
+Radiation blackbody | A black surface of {A=0.5..6/0.5} m² is at {T=320..900/10} K. How much power does it radiate? (σ = 5.67 × 10⁻⁸ W/m² K⁴) | 5.67*0.00000001*A*T**4/1000 | kW | Q = σ A T⁴
+Insulation heat flux | Insulation with k = 0.04 W/m K is {L=2..20/1} cm thick and the temperature difference is {T=10..80/2} K. What is the heat flux? | 0.04*T/(L/100) | W/m² | q = k ΔT / L
+Convection heat | A {A=1..30/1} m² surface with h = {h=5..200/5} W/m² K is {T=5..60/5} K warmer than the air. How much heat does it give off? | h*A*T/1000 | kW | Q = h A ΔT
+Overall heat exchanger | A heat exchanger has U = {U=200..1200/50} W/m² K, an area of {A=2..40/2} m² and a log mean temperature difference of {T=10..50/2} K. How much heat does it transfer? | U*A*T/1000 | kW | Q = U A LMTD
+Fin heat approx | Fins with an efficiency of {e=50..95/5}% and an area of {A=0.5..6/0.5} m² have h = {h=10..60/5} W/m² K and are {T=20..80/5} K warmer than the air. How much heat do they give off? | e/100*h*A*T | W | Q = η h A ΔT
+# me_y4_s1_control
+ADC resolution mechatronics | A {n=8..16/1} bit ADC has a {V=5..10/5} V reference. What voltage does one step stand for? | V*1000/2**n | mV | one step = Vref / 2ⁿ
+Damping overshoot | A second order system has a damping ratio of {z=0.12..0.8/0.04}. What is its percent overshoot? | 100*exp(-pi*z/sqrt(1-z**2)) | % | overshoot = 100 e^(-πζ / √(1 - ζ²))
+Encoder resolution | An encoder gives {n=100..5000/50} pulses per revolution. What angle does one pulse stand for? | 360/n | degrees | angle = 360 / pulses per revolution
+Stepper angle | A stepper motor makes {n=20..400/10} steps per revolution. What is its step angle? | 360/n | degrees | step angle = 360 / steps
+Measurement error | An instrument shows {m=90..112/0.5} units and the true value is {t=95..108/1} units. How large is the absolute error? | abs(m-t) | units | error = measured value - true value | m!=t
+Hydraulic actuator power | A hydraulic actuator pushes with {F=5..120/5} kN at {v=0.05..0.8/0.05} m/s. What is its power? | F*v | kW | P = F v
+Strain gauge output | A quarter bridge has {V=3..10/1} V excitation, a gauge factor of 2 and a strain of {s=200..1500/25} microstrain. What is its output? | V*2*s/4/1000 | mV | Vout = Vex × gauge factor × strain / 4
+Pneumatic cylinder force | A {D=20..120/4} mm pneumatic cylinder works at {p=4..9/1} bar. What is its force? | p*100000*pi*(D/1000)**2/4 | N | F = p A
+First order settling | A first order system has a time constant of {t=0.5..60/0.5} s. What is its 2% settling time? | 4*t | s | ts = 4 τ
+PID output | A PID controller has Kp = {K=1..10/0.5} and an error of {e=2..30/1}. The integral part adds {i=2..20/2} and the derivative part {d=1..9/1}. What is its output? | K*e+i+d | units | u = Kp e + integral part + derivative part
+Calibration slope | A sensor's output rises by {a=100..2000/50} mV when its input rises by {b=10..200/5} units. What is the slope of its calibration line? | a/b | mV/unit | slope = change in output / change in input
+Percent error instrument | An instrument shows {m=180..220/1} units and the true value is {t=190..210/2} units. How large is the percent error? | abs(m-t)/t*100 | % | error = difference / true value × 100 | m!=t
+Servo gear output speed | A servo motor turns at {n=1000..6000/100} rpm and drives a {r=5..60/5} to 1 gearbox. What is the output speed? | n/r | rpm | output speed = motor speed / gear ratio
+Tachometer speed | An encoder with {p=100..1000/100} pulses per revolution gives {f=200..9000/100} pulses per second. What is the speed? | f/p*60 | rpm | N = pulse rate / pulses per revolution × 60 | f/p*60<6000
+Sensor sensitivity | A temperature sensor's output changes by {a=50..900/10} mV over {b=10..95/5} °C. What is its sensitivity? | a/b | mV/°C | sensitivity = change in output / change in input
+# me_y4_s1_energy
+Pump affinity flow | A pump that gives {Q=10..200/5} L/s at {a=1000..1500/50} rpm is slowed to {b=600..950/50} rpm. What flow does it give now? | Q*b/a | L/s | Q is proportional to N
+BSFC | An engine burns {f=5..80/1} kg of fuel per hour and gives {P=20..350/5} kW. What is its specific fuel consumption? | f*1000/P | g/kWh | bsfc = fuel rate / power | 195<=f*1000/P<=340
+Compression ratio engine | A cylinder has a swept volume of {s=300..900/10} cm³ and a clearance volume of {c=30..90/2} cm³. What is the compression ratio? | (s+c)/c |  | r = (Vs + Vc) / Vc | 7<=(s+c)/c<=20
+Pump affinity power | A pump takes {P=5..90/1} kW at full speed. What does it take at {r=50..95/5}% of that speed? | P*(r/100)**3 | kW | P is proportional to N³
+Mean piston speed | An engine has a stroke of {S=70..150/5} mm and turns at {n=1200..5000/100} rpm. What is the mean piston speed? | 2*S/1000*n/60 | m/s | mean piston speed = 2 S N / 60 | S*n/30000<20
+Compressor isothermal work | {m=0.1..3/0.1} kg/s of air (R = 0.287 kJ/kg K) at 300 K is compressed at constant temperature with a pressure ratio of {r=2..9/0.5}. What power is needed? | m*0.287*300*ln(r) | kW | P = m R T ln(p2 / p1)
+Brake thermal efficiency | An engine burns {f=5..80/1} kg of fuel per hour (42,000 kJ/kg) and gives {P=20..350/5} kW. What is its brake thermal efficiency? | P*3600/(f*42000)*100 | % | efficiency = power / (fuel rate × heating value) × 100 | 25<=P*3600/(f*420)<=43
+Pump affinity head | A pump gives a head of {H=10..90/2} m at full speed. What head does it give at {r=50..95/5}% of that speed? | H*(r/100)**2 | m | H is proportional to N²
+Engine brake power torque | An engine gives {T=60..600/10} N m at {n=1200..5000/100} rpm. What is its brake power? | T*2*pi*n/60/1000 | kW | P = T ω
+Specific speed pump approx | A pump gives {Q=0.02..0.5/0.02} m³/s at a head of {H=10..60/2} m and {n=960..1450/490} rpm. What is its specific speed, N √Q / H^0.75? | n*sqrt(Q)/H**0.75 |  | Ns = N √Q / H^0.75
+Turbine power water | A turbine receives {Q=2..80/2} m³/s of water from a head of {H=20..180/5} m and has an efficiency of {e=0.8..0.92/0.02}. What power does it give? (g = 9.81 m/s²) | e*9.81*Q*H/1000 | MW | P = η ρ g Q H
+Engine displacement | A {z=3..8/1} cylinder engine has a bore of {B=70..120/2} mm and a stroke of {S=72..130/2} mm. What is its displacement? | pi/4*(B/100)**2*S/100*z | L | V = (π / 4) B² S × cylinders
+Volumetric efficiency engine | A four stroke engine could take in {s=1.2..4/0.1} litres per cycle and really takes in {a=0.9..3.5/0.05} litres. What is its volumetric efficiency? | a/s*100 | % | volumetric efficiency = real air volume / swept volume × 100 | 0.7<=a/s<=0.95
+Wind turbine power | A wind turbine has a {D=20..90/5} m rotor and a power coefficient of {C=0.3..0.45/0.05}. The wind blows at {v=5..12/0.5} m/s (air 1.2 kg/m³). What power does it give? | 0.5*1.2*pi*D**2/4*v**3*C/1000 | kW | P = 0.5 ρ A v³ Cp
+Pump power efficiency | A pump gives {P=5..300/5} kW of hydraulic power with an efficiency of {e=60..88/2}%. What shaft power does it need? | P/(e/100) | kW | shaft power = hydraulic power / efficiency
+# me_y4_s2_industrial
+MTBF | A machine ran {t=2000..20000/200} hours with {n=4..45/1} failures. What is its mean time between failures? | t/n | hours | MTBF = operating time / failures
+Process capability Cp | The specification is {w=6..30/1} units wide and the process has a standard deviation of {s=0.6..3/0.1} units. What is Cp? | w/(6*s) |  | Cp = specification width / (6 σ) | 0.6<=w/(6*s)<=2.2
+Contribution margin | A product sells for {p=300..2000/20} birr and has a variable cost of {v=120..1200/20} birr. What is the contribution per unit? | p-v | birr | contribution = price - variable cost | v<0.85*p
+Inventory turnover | The yearly cost of goods sold is {c=3000..20000/250} thousand birr and the average inventory {i=500..2500/50} thousand birr. What is the inventory turnover? | c/i | times | turnover = cost of goods sold / average inventory | 2<=c/i<=15
+Payback period | A machine costs {c=500..6000/100} thousand birr and brings in {a=150..1500/50} thousand birr a year. What is its payback period? | c/a | years | payback = cost / yearly inflow | 1.5<=c/a<=10
+Availability | A machine has an MTBF of {a=100..900/20} hours and a mean repair time of {b=2..30/1} hours. What is its availability? | a/(a+b)*100 | % | availability = MTBF / (MTBF + MTTR) × 100
+Reorder point | A store uses {d=20..300/10} units a day, waits {t=3..20/1} days for delivery and keeps {s=50..400/25} units as safety stock. What is the reorder point? | d*t+s | units | reorder point = daily demand × lead time + safety stock
+EOQ | The yearly demand is {D=5000..90000/2500} units, one order costs {S=100..500/20} birr and holding one unit for a year {H=5..40/1} birr. What is the economic order quantity? | sqrt(2*D*S/H) | units | EOQ = √(2 D S / H)
+Defect percent | {d=2..30/1} of {n=200..900/20} inspected parts are defective. What is the defect rate? | d/n*100 | % | defect rate = defects / inspected × 100
+Labour productivity | Workers made {o=2000..50000/500} units in {h=400..4000/100} hours of labour. How many units is this per labour hour? | o/h | units/hour | productivity = output / labour hours
+Failure rate | Machines had {f=5..60/1} failures in {t=10..60/2} thousand operating hours. How many failures is this per 1000 hours? | f/t | per 1000 h | failure rate = failures / time
+Break even units | The fixed cost is {F=200..2000/50} thousand birr and the contribution {c=100..800/20} birr per unit. How many units must be sold to break even? | F*1000/c | units | break-even quantity = fixed cost / contribution
+Future worth | {P=100..900/20} thousand birr is invested at {i=5..15/1}% for {n=2..10/1} years. What is its future worth? | P*(1+i/100)**n | thousand birr | F = P (1 + i)ⁿ
+Straight line depreciation | A machine costs {c=600..3000/50} thousand birr and will be sold for {s=50..500/25} thousand birr after {n=4..12/1} years. What is the yearly straight line depreciation? | (c-s)/n | thousand birr | depreciation = (cost - salvage value) / life
+Present worth | {F=200..2000/50} thousand birr will be received in {n=2..10/1} years. The rate is {i=5..15/1}%. What is its present worth? | F/(1+i/100)**n | thousand birr | P = F / (1 + i)ⁿ

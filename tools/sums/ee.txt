@@ -1,0 +1,159 @@
+# ee_y2_s1_circuits
+Inductor energy | A {L=20..400/10} mH inductor carries {I=1..12/0.5} A. How much energy does it store? | 0.5*L*I**2 | mJ | E = 0.5 L I²
+Resonant frequency | A series circuit has L = {L=5..90/5} mH and C = {C=2..50/2} µF. What is its resonant frequency? | 1/(2*pi*sqrt(L/1000*C/1000000)) | Hz | f = 1 / (2π √(L C))
+Voltage divider | A {V=6..60/2} V supply feeds {R1=10..90/5} ohms and {R2=10..90/5} ohms in series. What is the voltage across the {R2} ohm resistor? | V*R2/(R1+R2) | V | V2 = V × R2 / (R1 + R2) | R1!=R2
+Ohm law current | A {V=12..240/4} V source is connected across a {R=10..90/2} ohm resistor. What current flows? | V/R | A | I = V / R
+RC time constant | A {R=2..100/2} kilohm resistor charges a {C=5..100/5} µF capacitor. What is the time constant? | R*C | ms | τ = R C
+Three phase power | A balanced three phase load has a line voltage of {V=380..420/5} V, a line current of {I=5..80/5} A and a power factor of {p=0.75..0.95/0.05}. What is its real power? | sqrt(3)*V*I*p/1000 | kW | P = √3 V I × power factor
+Ohm law voltage | A {R=5..90/1} ohm resistor carries {I=0.5..6/0.5} A. What is the voltage across it? | I*R | V | V = I R
+RL time constant | A {L=20..400/10} mH coil has a resistance of {R=4..60/2} ohms. What is its time constant? | L/R | ms | τ = L / R
+Inductive reactance | A {L=20..400/10} mH inductor works at {f=50..200/10} Hz. What is its reactance? | 2*pi*f*L/1000 | ohms | XL = 2π f L
+Current divider | A total current of {I=4..30/1} A enters two parallel branches of {R1=10..40/2} ohms and {R2=11..41/2} ohms. What is the current in the {R2} ohm branch? | I*R1/(R1+R2) | A | I2 = I × R1 / (R1 + R2)
+Series resistance | Resistors of {R1=10..90/2} ohms and {R2=11..99/4} ohms are in series. What is their equivalent resistance? | R1+R2 | ohms | R = R1 + R2
+Capacitive reactance | A {C=5..100/5} µF capacitor works at {f=50..400/10} Hz. What is its reactance? | 1/(2*pi*f*C/1000000) | ohms | XC = 1 / (2π f C)
+Parallel resistance | Resistors of {R1=10..90/5} ohms and {R2=12..92/4} ohms are in parallel. What is their equivalent resistance? | R1*R2/(R1+R2) | ohms | R = R1 R2 / (R1 + R2)
+Capacitor energy | A {C=10..100/5} µF capacitor is charged to {V=20..200/5} V. How much energy does it store? | 0.5*C/1000*V**2 | mJ | E = 0.5 C V²
+Resistor power | A {R=5..60/1} ohm heater carries {I=1..9/0.5} A. How much power does it use? | I**2*R | W | P = I² R
+# ee_y2_s2_digital
+Decoder outputs | A decoder has {n=2..7/1} input lines. How many output lines can it have at most? | 2**n | outputs | outputs = 2ⁿ
+Memory capacity bytes | A memory has {n=10..18/1} address lines and {w=8..32/8} data lines. What is its capacity? (1 KB = 1024 bytes) | 2**n*w/8/1024 | KB | capacity = 2ⁿ × width / 8
+Clock period | A processor clock runs at {f=100..4000/50} MHz. What is the clock period? | 1000/f | ns | T = 1 / f
+ADC resolution voltage | An ADC has a reference of {V=2..10/1} V and a resolution of {n=8..12/1} bits. What voltage does one step stand for? | V*1000/2**n | mV | one step = Vref / 2ⁿ
+DAC output | A 10 bit DAC with a {V=2..10/1} V reference receives the code {c=100..1000/20}. What is its output voltage? | c/1024*V | V | Vout = code / 2ⁿ × Vref
+Cache hit average time | A cache has a hit time of {h=1..5/0.5} ns, a miss penalty of {p=50..150/10} ns and a miss rate of {m=2..12/1}%. What is the average access time? | h+m/100*p | ns | average time = hit time + miss rate × miss penalty
+ADC code | The input of an {n=8..12/1} bit ADC is at {p=10..95/5}% of full scale. What is the output code, to the nearest whole number? | round(p/100*(2**n-1)) |  | code = fraction × (2ⁿ - 1)
+Propagation delay chain | A signal passes through {n=5..40/1} gates, and each gate delays it by {d=2..10/1} ns. What is the total delay? | n*d | ns | total delay = gates × delay of one gate
+Baud bit time | A serial link sends {b=1200..115200/1200} bits per second. How long does one bit last? | 1000000/b | µs | bit time = 1 / bit rate
+Sampling rate Nyquist | The highest frequency in a signal is {f=3..96/1} kHz. What sampling rate must be exceeded to avoid aliasing? | 2*f | kHz | sampling rate > 2 × highest frequency
+Bits for states | A system must represent {s=5..600/3} different states. How many bits does it need at least? | ceil(log2(s)) | bits | bits = log2(states), rounded up
+Counter modulus states | A counter goes through {n=4..50/2} states and is driven by a {f=10..200/10} kHz clock. What is its output frequency? | f*1000/n | Hz | f out = f clock / number of states
+Multiplexer select lines | A multiplexer has {s=3..64/1} inputs. How many select lines does it need? | ceil(log2(s)) | lines | select lines = log2(inputs), rounded up
+Binary to decimal value | A binary number has ones only in the places worth {a=32..128/32}, {b=8..16/8} and {c=1..4/1}. What is its decimal value? | a+b+c |  | value = sum of the place values that hold a one | c!=3 and a!=96
+Twos complement range | What is the most negative value that a signed {n=4..16/1} bit integer can hold in two's complement? | -2**(n-1) |  | range = -2ⁿ⁻¹ to 2ⁿ⁻¹ - 1
+# ee_y2_s2_emag
+Inductance flux linkage | A coil has a flux linkage of {l=1..12/0.5} weber-turns at a current of {I=2..20/1} A. What is its inductance? | l/I*1000 | mH | L = flux linkage / I
+MMF | A coil of {N=50..900/25} turns carries {I=1..10/0.5} A. What is its magnetomotive force? | N*I | ampere-turns | F = N I
+Induced EMF Faraday | The flux through a coil of {N=50..900/25} turns changes by {p=2..20/1} mWb in {t=10..90/5} ms. What is the average induced EMF? | N*p/t | V | e = N ΔΦ / Δt
+Intrinsic impedance | A plane wave travels in a nonmagnetic dielectric with relative permittivity {e=1.5..9.5/0.5}. What is the intrinsic impedance? (377 ohms in free space) | 377/sqrt(e) | ohms | η = 377 / √εr
+Skin depth copper | The skin depth of copper is about 66 / √f millimetres, with f in hertz. What is it at {f=10..900/10} kHz? | 66/sqrt(f*1000) | mm | δ = 66 / √f
+Reluctance | A magnetic path is {l=10..60/2} cm long with an area of {A=4..30/2} cm² and a relative permeability of 1000. What is its reluctance? (µ0 = 4π × 10⁻⁷ H/m) | l/100/(4*pi*0.0000001*1000*A/10000)/1000 | kA-t/Wb | R = l / (µ0 µr A)
+Reflection coefficient | A line with a characteristic impedance of {Z0=50..75/25} ohms ends in a load of {ZL=80..300/10} ohms. What is the reflection coefficient? | (ZL-Z0)/(ZL+Z0) |  | Γ = (ZL - Z0) / (ZL + Z0)
+Poynting magnitude | In a plane wave E is {E=50..900/25} V/m and H is {H=0.5..3/0.25} A/m, at right angles. What is the power density? | E*H | W/m² | S = E H
+Energy density magnetic | The flux density in air is {B=0.2..1.5/0.05} T. What is the magnetic energy density? (µ0 = 4π × 10⁻⁷ H/m) | B**2/(2*4*pi*0.0000001)/1000 | kJ/m³ | u = B² / (2 µ0)
+VSWR | The magnitude of a reflection coefficient is {G=0.05..0.8/0.05}. What is the voltage standing wave ratio? | (1+G)/(1-G) |  | VSWR = (1 + Γ) / (1 - Γ)
+Wave speed medium | A wave travels in a nonmagnetic dielectric with relative permittivity {e=1.5..9.5/0.5}. What is its speed? (c = 3 × 10⁸ m/s) | 300/sqrt(e) | million m/s | v = c / √εr
+Electric field point charge | What is the electric field {r=20..95/5} cm from a point charge of {q=1..9/1} µC in air? (k = 9 × 10⁹) | 9*q*1000/(r/100)**2/1000 | kN/C | E = k q / r²
+Capacitance parallel plate | A parallel plate capacitor in air has an area of {A=50..400/10} cm² and a separation of {d=0.5..3/0.5} mm. What is its capacitance? (ε0 = 8.85 × 10⁻¹² F/m) | 8.85*A/10000/(d/1000) | pF | C = ε0 A / d
+Flux density | A flux of {p=1..20/1} mWb crosses an area of {A=100..400/20} cm² evenly. What is the flux density? | p/1000/(A/10000) | T | B = Φ / A | p*10/A<=1.8
+Coulomb force | Charges of {a=2..9/1} µC and {b=1..8/1} µC are {r=10..60/2} cm apart in air. What is the force between them? (k = 9 × 10⁹) | 0.009*a*b/(r/100)**2 | N | F = k q1 q2 / r²
+# ee_y3_s1_analog
+MOSFET drain current saturation | A MOSFET in saturation has k = {k=0.5..8/0.5} mA/V², a gate voltage of {G=3..7/0.5} V and a threshold of {T=1..2.5/0.5} V. What is its drain current? (ID = k (VGS - VT)²) | k*(G-T)**2 | mA | ID = k (VGS - VT)²
+Oscillator RC phase shift | A phase shift oscillator has R = {R=5..60/5} kilohms and C = {C=5..60/5} nF. What is its frequency? | 1/(2*pi*R*1000*C/1000000000*sqrt(6)) | Hz | f = 1 / (2π R C √6)
+Noninverting gain | A noninverting amplifier has Rf = {F=10..90/5} kilohms, R1 = {R=5..20/1} kilohms and an input of {V=0.2..1/0.2} V. What is its output? | (1+F/R)*V | V | Vout = (1 + Rf / R1) Vin | (1+F/R)*V<13
+Rectifier average full wave | A full wave rectifier has a peak output of {V=10..340/10} V. What is the average DC voltage? | 2*V/pi | V | Vdc = 2 Vm / π
+Transconductance BJT | A BJT has a collector current of {I=0.5..20/0.5} mA. The thermal voltage is 25 mV. What is its transconductance? | I/25 | S | gm = IC / VT
+Diode resistor current | A {V=5..24/1} V supply feeds a silicon diode (0.7 V drop) through a {R=220..2200/110} ohm resistor. What current flows? | (V-0.7)/R*1000 | mA | I = (V - 0.7) / R
+Emitter resistor bias | The emitter voltage is {V=1..6/0.5} V and the emitter resistor {R=220..2200/110} ohms. What is the emitter current? | V/R*1000 | mA | IE = VE / RE
+RC filter cutoff | An RC low pass filter has R = {R=2..90/2} kilohms and C = {C=5..100/5} nF. What is its cutoff frequency? | 1/(2*pi*R*1000*C/1000000000) | Hz | fc = 1 / (2π R C)
+Inverting amplifier gain | An inverting amplifier has Rf = {F=20..100/10} kilohms, Rin = {R=5..20/1} kilohms and an input of {V=0.2..1/0.2} V. What is its output? | -F/R*V | V | Vout = -(Rf / Rin) Vin | F/R*V<13
+Zener series resistor | The input is {V=15..30/1} V, the zener voltage {Z=5..12/1} V and the total current {I=10..60/5} mA. What series resistor is needed? | (V-Z)/I*1000 | ohms | R = (Vin - Vz) / I
+Amplifier gain dB | An amplifier has a voltage gain of {A=2..1000/7}. What is its gain in decibels? | 20*log10(A) | dB | gain in dB = 20 log10(gain)
+Summing amplifier | An inverting summing amplifier with equal resistors has inputs of {a=0.5..6/0.5} V and {b=0.5..5/0.25} V. What is its output? | -(a+b) | V | Vout = -(V1 + V2)
+BJT emitter current | A BJT has a collector current of {c=1..20/0.5} mA and a base current of {b=0.02..0.2/0.02} mA. What is its emitter current? | c+b | mA | IE = IC + IB
+Rectifier average half wave | A half wave rectifier has a peak output of {V=10..340/10} V. What is the average DC voltage? | V/pi | V | Vdc = Vm / π
+BJT collector current | A BJT has a base current of {b=10..200/5} µA and a current gain β of {g=50..200/10}. What is its collector current? | g*b/1000 | mA | IC = β IB
+# ee_y3_s1_signals
+Signal period | A sine wave has a frequency of {f=50..5000/50} Hz. What is its period? | 1000/f | ms | T = 1 / f
+DC gain transfer | A transfer function is {n=10..90/2} / (s + {p=2..40/1}). What is its DC gain? | n/p |  | DC gain = value at s = 0
+Steady state error type0 | A type 0 system with unity feedback has a position constant Kp of {K=4..99/1}. What is the steady state error for a unit step? | 1/(1+K) |  | ess = 1 / (1 + Kp)
+Fourier harmonic frequency | A periodic signal has a fundamental frequency of {f=50..400/10} Hz. What is the frequency of its harmonic number {n=2..15/1}? | n*f | Hz | fn = n × f1
+Sampling alias frequency | A {f=600..900/10} Hz signal is sampled at {s=1000..1100/20} Hz. What aliased frequency appears? | s-f | Hz | alias = sampling frequency - signal frequency (when the signal lies between fs/2 and fs)
+Phase margin | The phase at the gain crossover is -{p=95..170/1} degrees. What is the phase margin? | 180-p | degrees | phase margin = 180 + phase
+Settling time approx | A first order system has a time constant of {t=2..90/2} ms. What is its 2% settling time? | 4*t | ms | ts = 4 τ
+Peak overshoot zeta | A second order system has a damping ratio of {z=0.15..0.8/0.05}. What is its percent overshoot? | 100*exp(-pi*z/sqrt(1-z**2)) | % | overshoot = 100 e^(-πζ / √(1 - ζ²))
+Angular frequency | A signal has a frequency of {f=20..900/10} Hz. What is its angular frequency? | 2*pi*f | rad/s | ω = 2π f
+First order time constant | A first order system has its pole at s = -{p=2..200/3}. What is its time constant? | 1000/p | ms | τ = 1 / size of the pole
+Gain margin dB | The loop gain at the phase crossover is {g=0.05..0.9/0.05}. What is the gain margin? | -20*log10(g) | dB | gain margin = -20 log10(loop gain)
+PID proportional output | A proportional controller has a gain Kp of {K=0.5..12/0.5} and an error of {e=2..40/1} units. What is its output? | K*e | units | u = Kp e
+RMS sine signal | A sine wave has a peak value of {V=5..340/5} V. What is its RMS value? | V/sqrt(2) | V | Vrms = Vm / √2
+Damping ratio poles | The denominator of a second order system is s² + {a=2..12/1}s + {b=40..200/5}. What is the damping ratio? | a/(2*sqrt(b)) |  | ζ = a / (2 √b)
+# ee_y3_s2_machines
+Air gap power rotor loss | An induction motor has an air gap power of {P=10..300/5} kW and a slip of {s=2..6/0.5}%. What is the rotor copper loss? | s/100*P | kW | rotor copper loss = slip × air gap power
+Transformer voltage regulation | A transformer gives {a=231..245/1} V without load and {b=218..230/1} V at full load. What is the voltage regulation, based on the full load voltage? | (a-b)/b*100 | % | regulation = (V no load - V full load) / V full load × 100
+Generator efficiency | A generator gives {P=100..900/20} kW and loses {l=8..60/2} kW. What is its efficiency? | P/(P+l)*100 | % | efficiency = output / (output + losses) × 100 | l<P*0.2
+Shaft torque motor | A motor gives {P=5..200/5} kW at {n=720..2950/10} rpm. What is its shaft torque? | P*1000/(2*pi*n/60) | N m | T = P / ω
+Mechanical power induction | An induction motor has an air gap power of {P=10..300/5} kW and a slip of {s=2..6/0.5}%. What mechanical power is developed? | (1-s/100)*P | kW | Pm = (1 - s) × air gap power
+Slip percent | A motor has a synchronous speed of 1500 rpm and turns at {n=1410..1485/1} rpm. What is its slip? | (1500-n)/1500*100 | % | slip = (ns - n) / ns × 100
+Transformer current ratio | A transformer has a turns ratio of {r=2..20/1} to 1 and a primary current of {I=1..15/0.5} A. What is the ideal secondary current? | I*r | A | Is = Ip × Np / Ns
+Rotor frequency | A 50 Hz induction motor runs with a slip of {s=1..8/0.25}%. What is the frequency of the rotor current? | s/100*50 | Hz | rotor frequency = slip × supply frequency
+Stepper step angle | A stepper motor makes {n=20..400/20} steps per revolution. What is its step angle? | 360/n | degrees | step angle = 360 / steps
+DC motor torque power | A DC motor develops {P=2..90/2} kW at {n=600..2400/25} rpm. What torque does it develop? | P*1000/(2*pi*n/60) | N m | T = P / ω
+Synchronous speed | A machine with {p=2..16/2} poles is fed at {f=50..60/10} Hz. What is its synchronous speed? | 120*f/p | rpm | ns = 120 f / P
+Frequency poles generator | A generator with {p=2..12/2} poles turns at {n=300..1500/20} rpm. What frequency does it produce? | p*n/120 | Hz | f = P n / 120
+DC motor back EMF | A DC motor on {V=110..440/10} V takes {I=5..60/1} A through an armature of {R=0.1..0.9/0.1} ohms. What is its back EMF? | V-I*R | V | Eb = V - Ia Ra
+Transformer turns ratio | A transformer has {a=800..2000/50} primary and {b=80..400/10} secondary turns. The primary voltage is 2300 V. What is the secondary voltage? | 2300*b/a | V | Vs = Vp × Ns / Np
+Motor input power | A motor gives {P=5..200/5} kW with an efficiency of {e=80..95/1}%. What is its input power? | P/(e/100) | kW | input = output / efficiency
+# ee_y3_s2_measure
+I2C transfer time | An I2C bus at {f=100..400/50} kHz sends {n=4..64/2} bytes of 9 bits each. How long does this take? | n*9/f | ms | time = bits / clock rate
+Strain gauge bridge | A quarter bridge has {V=3..10/1} V excitation, a gauge factor of 2 and a strain of {s=200..1500/50} microstrain. What is its output? | V*2*s/4/1000 | mV | Vout = Vex × gauge factor × strain / 4
+UART frame time | A UART sends 10 bit frames at {b=1200..115200/1200} baud. How long does one frame take? | 10/b*1000 | ms | time = bits / baud rate
+Sensor voltage divider | A sensor of {S=1..20/1} kilohms and a fixed resistor of {F=5..50/5} kilohms divide 5 V. What is the voltage across the fixed resistor? | 5*F/(S+F) | V | Vout = Vs × Rf / (Rs + Rf)
+Oscilloscope voltage | A signal is {d=1.5..7.5/0.5} divisions high on an oscilloscope set to {v=0.5..5/0.5} V per division. What is its peak to peak voltage? | d*v | V | V = divisions × volts per division
+ADC LSB embedded | A microcontroller has a {n=8..16/1} bit ADC with a {V=3..5/1} V reference. What voltage does one step stand for? | V*1000/2**n | mV | one step = Vref / 2ⁿ
+Instrument accuracy band | An instrument reads {r=50..900/10} units with an accuracy of {a=0.5..3/0.5}% of the reading. How large is the uncertainty, plus or minus? | r*a/100 | units | uncertainty = reading × accuracy
+Thermocouple voltage | A type K thermocouple gives about 41 µV per degree. The temperature difference is {T=20..600/10} °C. What is its voltage? | 41*T/1000 | mV | V = sensitivity × temperature difference
+Interrupt rate | A timer interrupts every {t=2..500/2} ms. How many interrupts come per second? | 1000/t | per second | rate = 1 / period
+PWM duty resolution | A PWM timer counts {n=500..1000/25} steps per period and the output is on for {c=50..480/5} steps. What is the duty cycle? | c/n*100 | % | duty cycle = on count / period count × 100
+Timer overflow period | A 16 bit timer (65,536 counts) runs from a {f=1..16/1} MHz clock with a prescaler of {p=8..64/8}. How long until it overflows? | 65536*p/f/1000 | ms | T = counts × prescaler / clock
+RTD resistance | A PT100 sensor has 100 ohms at 0 °C and gains 0.385 ohms per degree. What is its resistance at {T=10..300/5} °C? | 100+0.385*T | ohms | R = 100 + 0.385 T
+Data logger memory | A logger takes {r=10..300/10} samples per second of 2 bytes each for {t=1..24/1} hours. How much data does it store? (1 MB = 1,000,000 bytes) | r*2*t*3600/1000000 | MB | data = rate × bytes × time
+Measurement error percent | A reading is {m=92..108/1} units and the true value is {t=95..105/1} units. How large is the percent error? | abs(m-t)/t*100 | % | error = difference / true value × 100 | m!=t
+Battery life embedded | A {c=1000..6000/100} mAh battery supplies {i=10..300/5} mA on average. How long does it last? | c/i | hours | life = capacity / current
+# ee_y4_s1_comm
+Fibre attenuation | A fibre is {l=5..90/1} km long and loses {a=0.2..0.5/0.05} dB per km. What is the total loss? | a*l | dB | loss = attenuation × length
+Shannon capacity | A channel has a bandwidth of {B=3..40/1} kHz and an SNR of {s=10..40/5} dB. What is its Shannon capacity? | B*log2(1+10**(s/10)) | kbps | C = B log2(1 + SNR), with the SNR as a plain ratio
+Wavelength | A radio signal has a frequency of {f=90..3000/10} MHz. What is its wavelength? (c = 3 × 10⁸ m/s) | 300/f | m | λ = c / f
+Quarter wave antenna | How long is a quarter wave antenna for {f=90..3000/10} MHz? (c = 3 × 10⁸ m/s) | 300/f/4*100 | cm | length = λ / 4
+SNR dB | The signal power is {s=1..50/1} mW and the noise power {n=2..90/4} µW. What is the SNR? | 10*log10(s*1000/n) | dB | SNR = 10 log10(Ps / Pn)
+Noise power thermal | Thermal noise at 290 K is -174 dBm per hertz. What is the noise power in a bandwidth of {B=1..100/1} MHz? | -174+10*log10(B*1000000) | dBm | N = -174 + 10 log10(B)
+FM Carson bandwidth | An FM signal has a deviation of {d=25..75/5} kHz and a message bandwidth of {m=3..15/1} kHz. What is its bandwidth by Carson's rule? | 2*(d+m) | kHz | BW = 2 (Δf + fm)
+Bit error count | A {r=2..100/2} Mbps link has a bit error rate of 10⁻⁶. How many bit errors come per second on average? | r*1000000*0.000001 | errors | errors = bit rate × bit error rate
+AM bandwidth | An AM signal carries a message of {f=3..20/0.5} kHz bandwidth. What bandwidth is transmitted? | 2*f | kHz | BW = 2 fm
+Modulation index AM | An AM carrier of {c=10..60/2} V is modulated by a message of {m=2..50/1} V. What is the modulation index? | m/c*100 | % | m = Vm / Vc × 100 | m<c
+Symbol rate | A link carries {r=12..240/12} Mbps with {b=2..8/1} bits per symbol. What is its symbol rate? | r/b | Mbaud | symbol rate = bit rate / bits per symbol
+Nyquist data rate | A noiseless channel has {B=4..90/2} kHz of bandwidth and uses {b=1..6/1} bits per symbol. What is its highest data rate? | 2*B*b | kbps | rate = 2 B × bits per symbol
+Antenna gain power | A {P=1..50/1} W transmitter feeds an antenna with a gain of {G=3..18/1} dBi. What is the EIRP? | P*10**(G/10) | W | EIRP = P × 10^(gain / 10)
+Bits per symbol rate | A modem sends {s=2..40/2} Mbaud with {b=2..8/1} bits per symbol. What is its bit rate? | s*b | Mbps | bit rate = symbol rate × bits per symbol
+Free space path loss | A {f=400..5000/100} MHz link is {d=1..60/1} km long. What is its free space path loss? | 32.44+20*log10(d)+20*log10(f) | dB | loss = 32.44 + 20 log10(km) + 20 log10(MHz)
+# ee_y4_s1_drives
+Buck boost magnitude | A buck boost converter has a {V=12..48/2} V input and a duty cycle of {D=20..70/5}%. How large is the output voltage? | D/100/(1-D/100)*V | V | Vout = D / (1 - D) × Vin
+Earth fault current | The supply is 230 V and the earth fault loop impedance {Z=0.2..5/0.1} ohms. What is the fault current? | 230/Z | A | If = V / Zs
+Motor speed VFD | A drive feeds a {p=2..8/2} pole motor at {f=10..60/5} Hz. What is the synchronous speed? | 120*f/p | rpm | ns = 120 f / P
+Cable voltage drop | A cable with a loop resistance of {R=0.02..0.3/0.02} ohms carries {I=10..90/5} A. What is the voltage drop? | I*R | V | drop = I × loop resistance
+Rectifier DC average bridge | A three phase diode bridge is fed with {V=380..480/5} V line voltage. What is its average DC output? | 1.35*V | V | Vdc = 1.35 × line voltage
+Conduction loss IGBT | An IGBT drops {v=1.5..2.5/0.1} V while it carries {I=20..200/10} A, with a duty cycle of {D=30..90/5}%. What is its conduction loss? | v*I*D/100 | W | P = Vce I D
+PWM average voltage | A {V=12..400/4} V supply is switched with a duty cycle of {D=10..95/5}%. What is the average output voltage? | D/100*V | V | Vavg = D V
+Buck output | A buck converter has a {V=24..400/4} V input and a duty cycle of {D=10..90/5}%. What is its output voltage? | D/100*V | V | Vout = D Vin
+Inverter fundamental approx | A six step inverter has a DC bus of {V=300..700/10} V. What is the fundamental RMS line voltage, about 0.78 of the bus? | 0.78*V | V | V line = 0.78 Vdc
+Cable power loss | A cable with a loop resistance of {R=0.05..0.6/0.05} ohms carries {I=10..90/5} A. How much power is lost? | I**2*R | W | P = I² R
+Boost output | A boost converter has a {V=5..48/1} V input and a duty cycle of {D=20..70/5}%. What is its output voltage? | V/(1-D/100) | V | Vout = Vin / (1 - D)
+Switching loss approx | A switch blocks {V=100..600/20} V, carries {I=5..50/5} A, takes {t=0.1..1/0.1} µs to switch and works at {f=5..40/5} kHz. What is its switching loss, by P = 0.5 V I t f? | 0.5*V*I*t*f/1000 | W | P = 0.5 V I t f
+Single phase full rectifier | A single phase full wave rectifier has a peak voltage of {V=20..340/10} V. What is the average DC voltage? | 2*V/pi | V | Vdc = 2 Vm / π
+Harmonic current THD | The fundamental current is {a=50..500/10} A and the RMS harmonic current {h=5..80/1} A. What is the total harmonic distortion? | h/a*100 | % | THD = Ih / I1 × 100 | h<0.5*a
+RCD trip threshold multiple | The earth leakage current is {I=15..300/15} mA and the RCD is rated at 30 mA. How many times its rating flows? | I/30 | times | multiple = leakage / rating
+# ee_y4_s2_power
+Diversity factor | The individual maximum demands add up to {a=120..300/5} MW and the system maximum is {b=70..115/5} MW. What is the diversity factor? | a/b |  | diversity factor = sum of maxima / system maximum
+Power factor correction kvar | A {P=50..900/25} kW load is corrected from a power factor of {a=0.65..0.8/0.05} to {b=0.9..0.98/0.02}. What capacitor rating is needed? | P*(tan(acos(a))-tan(acos(b))) | kvar | Qc = P (tan φ1 - tan φ2)
+Load factor | The average load is {a=50..300/5} MW and the maximum demand {m=100..500/10} MW. What is the load factor? | a/m*100 | % | load factor = average / maximum × 100 | a<0.9*m and a>0.3*m
+Base impedance | The base voltage is {V=11..230/11} kV and the base power {S=50..200/25} MVA. What is the base impedance? | V**2/S | ohms | Z base = kV² / MVA
+Short circuit MVA | The fault current is {I=2..40/1} kA at {V=11..132/11} kV, three phase. What is the fault level? | sqrt(3)*V*I | MVA | S = √3 V I
+Capacitor bank current | A {Q=50..600/25} kvar capacitor bank is connected at {V=380..420/20} V, three phase. What is its line current? | Q*1000/(sqrt(3)*V) | A | I = Q / (√3 V)
+Relay pickup current | A current transformer has a ratio of {C=200..800/100} to 5. The relay must pick up at {I=150..1200/50} A on the primary side. What is the relay setting? | I*5/C | A | relay current = primary current × 5 / CT primary
+Sag approx | A line span is {L=150..350/10} m, the conductor weighs {w=8..18/1} N per metre and the tension is {T=15..30/1} kN. What is the sag? | w*L**2/(8*T*1000) | m | sag = w L² / (8 T)
+Fault current simple | The phase voltage is {V=6..80/2} kV and the impedance up to the fault {Z=2..20/1} ohms. What is the fault current? | V/Z | kA | If = V / Z
+Voltage drop approx | A single phase line of {R=0.05..0.5/0.05} ohms per conductor carries {I=10..90/5} A at unity power factor. What is the voltage drop over both conductors? | 2*I*R | V | drop = 2 I R
+Line losses | A three phase line of {R=0.5..8/0.5} ohms per phase carries {I=50..400/10} A. What is its total loss? | 3*I**2*R/1000 | kW | loss = 3 I² R
+Energy consumption | A {P=5..90/5} kW load runs {h=2..20/1} hours a day for 30 days. How much energy does it use? | P*h*30/1000 | MWh | E = P t
+Demand factor | The maximum demand is {d=200..800/20} kW and the connected load {c=500..1200/50} kW. What is the demand factor? | d/c*100 | % | demand factor = maximum demand / connected load × 100 | d<0.95*c
+Per unit impedance | An impedance is {Z=2..60/2} ohms and the base impedance {B=65..300/5} ohms. What is its per unit value? | Z/B | pu | Z pu = Z / Z base
+Transformer full load current | A three phase transformer is rated at {S=100..2500/50} kVA and {V=11..33/11} kV. What is its full load current? | S/(sqrt(3)*V) | A | I = S / (√3 V)

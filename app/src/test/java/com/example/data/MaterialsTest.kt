@@ -32,14 +32,17 @@ class MaterialsTest {
         val inApp = HashMap<String, String>()
         for (subjectId in LessonFiles.setsBySubject(app).keys) LessonFiles.read(app, subjectId).questions.forEach { if (!it.id.startsWith("soc_")) inApp[it.id] = it.correctOption }
         val corrections = JSONObject(File("../materials/corrections.json").readText())
-        val corrected = corrections.keys().asSequence().filter { corrections.getJSONObject(it).has("answer") }.associateWith { corrections.getJSONObject(it).getString("answer") }
+        val later = File("../tools/fixes/questions.tsv").readLines().map { it.split("\t") }.filter { it[1] == "answer" }.associate { it[0] to it[2] }
+        val corrected = corrections.keys().asSequence().filter { corrections.getJSONObject(it).has("answer") }.associateWith { corrections.getJSONObject(it).getString("answer") } + later
         assertEquals(750 * kept.size, written.size)
-        for ((id, answer) in written) assertEquals(id, corrected[id] ?: answer, inApp[id])
+        // Broken questions were taken out and the department and exit questions are made anew, but one that stays keeps its answer
+        for ((id, answer) in written) if (id in inApp) assertEquals(id, corrected[id] ?: answer, inApp[id])
         // Of a replaced set the app may still hold a question, and then with the answer it always had
         val earlier = answers(replaced)
         for ((id, answer) in inApp) if (id in earlier) assertEquals(id, corrected[id] ?: earlier[id], answer)
         // What came with the new files carries the name of its set
+        val inFiles = File("src/main/assets/lessons").list()!!.map { it.removeSuffix(".json") }.toSet()
         val new = inApp.keys - written.keys - earlier.keys
-        assertTrue("${new.size}", new.size > 150_000 && new.all { id -> id.substringBeforeLast("_q") in imported })
+        assertTrue("${new.size}", new.size > 150_000 && new.all { id -> id.substringBeforeLast("_q") in inFiles })
     }
 }

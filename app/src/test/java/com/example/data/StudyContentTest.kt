@@ -129,10 +129,10 @@ class StudyContentTest {
         for (subject in subjects) {
             val sets = LessonFiles.setsBySubject(app).getValue(subject.id)
             val file = LessonFiles.read(app, subject.id)
-            // The sets made before the course files hold 750 and 500; of the files only what was sound was taken over
+            // The sets made before the course files held 750 and 500 before broken questions were taken out; of the files only what was sound was taken over
             val untouched = sets.count { it !in imported }
-            assertTrue(subject.id, file.questions.size >= 750 * untouched + 400 * (sets.size - untouched))
-            assertTrue(subject.id, file.flashcards.size >= 500 * untouched + 290 * (sets.size - untouched))
+            assertTrue(subject.id, file.questions.size >= 700 * untouched + 400 * (sets.size - untouched))
+            assertTrue(subject.id, file.flashcards.size >= 450 * untouched + 290 * (sets.size - untouched))
             val notes = repository.getNotesBySubject(subject.id).first()
             val questions = repository.getQuestionsBySubject(subject.id).first()
             val cards = repository.getFlashcardsBySubject(subject.id).first()

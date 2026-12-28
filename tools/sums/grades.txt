@@ -1,0 +1,41 @@
+# Grade9Math
+2 fraction | What is {b=20..150/10}% of {a=200..900/20}? | a*b/100 |  | b% of a = a × b / 100
+2 discount | A pair of shoes costs {p=600..3000/100} birr and is sold with {d=5..40/5}% off. What is the new price? | p*(1-d/100) | birr | new price = old price × (1 - discount)
+2 increase | A price rises from {a=100..800/20} to {b=110..1200/10} birr. What is the percentage increase? | (b-a)/a*100 | % | increase = (new - old) / old × 100 | 1.05<=b/a<=1.8 and (b-a)*100%a==0
+7 ratio | {t=60..900/10} birr is shared in the ratio {a=1..4/1} to {b=5..8/1}. How much larger is the bigger share? | t/(a+b)*(b-a) | birr | one part = total / (sum of the parts) | t%(a+b)==0
+3 speed | A bus covers {d=60..420/10} km in {t=1.5..6/0.5} hours. What is its average speed? | d/t | km/h | speed = distance / time | d/t<=90 and d/t>=30
+6 rectangle | A garden is {a=6..40/1} m long and {b=3..25/1} m wide. How long is a fence around it? | 2*(a+b) | m | perimeter = 2 × (length + width) | a>b
+6 triangle | A triangle has a base of {b=4..40/2} cm and a height of {h=3..25/1} cm. What is its area? | 0.5*b*h | cm² | area = base × height / 2
+6 circle | A circle has a radius of {r=2..30/1} cm. What is its area? (π ≈ 3.14) | 3.14*r**2 | cm² | area = π r²
+3 equation | What is x in {a=2..9/1}x + {b=1..20/1} = {c=20..90/1}? | (c-b)/a |  | x = (c - b) / a | (c-b)%a==0 and c>b
+3 equation two | What is x in {a=5..12/1}x - {b=1..20/1} = {d=1..4/1}x + {c=5..60/1}? | (c+b)/(a-d) |  | bring the x terms to one side and the numbers to the other | (c+b)%(a-d)==0
+9 mean | The scores of four students are {a=40..60/2}, {b=61..75/2}, {c=76..88/3} and {d=30..98/4}. What is their mean? | (a+b+c+d)/4 | points | mean = sum / number of values
+2 power | What is {a=2..5/1} to the power of {n=3..6/1}? | a**n |  | aⁿ is a multiplied by itself, n factors in all
+5 pythagoras | The two short sides of a right-angled triangle are {a=3..24/1} cm and {b=4..45/1} cm. How long is the longest side? | sqrt(a**2+b**2) | cm | c = √(a² + b²) | sqrt(a**2+b**2)%1==0
+6 box | A box is {a=5..30/5} cm long, {b=4..20/2} cm wide and {c=3..15/3} cm high. What is its volume? | a*b*c | cm³ | volume = length × width × height
+6 sum of angles | Two angles of a triangle are {a=20..80/5}° and {b=25..85/5}°. How large is the third? | 180-a-b | degrees | the angles of a triangle add up to 180°
+6 polygon | How large is the sum of the angles in a polygon with {n=5..14/1} sides? | (n-2)*180 | degrees | sum = (n - 2) × 180°
+7 work | {a=3..12/1} workers finish a wall in {d=4..20/2} days. How long do {b=2..15/1} workers take at the same speed? | a*d/b | days | workers × days stays the same | a!=b and a*d%b==0
+7 proportion | {a=3..8/1} exercise books cost {p=60..400/5} birr. What do {b=9..20/1} cost? | p/a*b | birr | price of one × number | p%a==0
+9 probability | A bag holds {a=2..9/1} red and {b=3..12/1} green balls. What is the probability of drawing a red one? | a/(a+b) |  | probability = red balls / all balls | a!=b
+3 interest | {P=2000..20000/500} birr earns {r=5..12/1}% simple interest a year. How much interest is this in {n=2..5/1} years? | P*r/100*n | birr | interest = P × r × t
+# Grade10Math
+3 compound | {P=2000..20000/1000} birr grows at {r=5..12/1}% compound interest for {n=2..4/1} years. What does it become? | P*(1+r/100)**n | birr | value = P (1 + r)ⁿ
+7 slope | What is the slope of the line through ({a=-5..2/1}, {b=-6..6/1}) and ({c=3..9/1}, {d=-8..12/1})? | (d-b)/(c-a) |  | slope = (y2 - y1) / (x2 - x1) | d!=b
+7 distance | How far apart are the points ({a=-6..3/1}, {b=-5..4/1}) and ({c=4..14/1}, {d=5..16/1})? | sqrt((c-a)**2+(d-b)**2) |  | distance = √((x2 - x1)² + (y2 - y1)²)
+7 midpoint | What is the x value of the midpoint between ({a=-9..4/1}, 3) and ({c=5..20/1}, 7)? | (a+c)/2 |  | midpoint = ((x1 + x2) / 2, (y1 + y2) / 2) | a+c!=0
+1 function | f(x) = {a=2..6/1}x² - {b=1..9/1}x + {c=1..12/1}. What is f({x=2..6/1})? | a*x**2-b*x+c |  | put the number in for x
+2 discriminant | What is the discriminant of {a=1..5/1}x² + {b=5..12/1}x + {c=1..4/1} = 0? | b**2-4*a*c |  | discriminant = b² - 4ac | b**2-4*a*c>0
+1 vertex | At which x does y = x² - {b=2..24/2}x + {c=1..30/1} have its lowest point? | b/2 |  | x = -b / (2a)
+2 root sum | What is the sum of the solutions of {a=1..4/1}x² - {b=9..40/1}x + {c=2..5/1} = 0? | b/a |  | sum of the solutions = -b / a | b%a==0
+2 root product | What is the product of the solutions of {a=1..5/1}x² - {b=25..50/1}x + {c=6..90/2} = 0? | c/a |  | product of the solutions = c / a | c%a==0
+3 logarithm | What is log₂({x=8|16|32|64|128|256|512|1024})? | log2(x) |  | log₂(x) is the exponent that turns 2 into x
+3 exponential | A colony of {a=50..400/50} bacteria doubles every hour. How many are there after {n=3..7/1} hours? | a*2**n | bacteria | number = start × 2ⁿ
+4 sine | A ladder {L=4..20/2} m long leans at 30° to the ground. How high does it reach? (sin 30° = 0.5) | L*0.5 | m | height = length × sin(angle)
+4 tangent | From {d=20..90/5} m away the top of a tower is seen at an angle of 45°. How tall is the tower? (tan 45° = 1) | d*1 | m | height = distance × tan(angle)
+4 similar | Two similar triangles have sides of {a=4..12/2} cm and {b=14..36/2} cm in the same place. Another side of the small one is {c=5..15/1} cm. How long is it in the large one? | c*b/a | cm | the sides of similar triangles have the same ratio | c*b%a==0
+5 arc | A circle has a radius of {r=6..30/2} cm. How long is the arc of a {t=30..150/30}° angle at the centre? (π ≈ 3.14) | t/360*2*3.14*r | cm | arc = angle / 360 × 2 π r
+5 sector | A circle has a radius of {r=6..30/2} cm. How large is the sector of a {t=30..150/30}° angle at the centre? (π ≈ 3.14) | t/360*3.14*r**2 | cm² | sector = angle / 360 × π r²
+6 cylinder | A tank is a cylinder with a radius of {r=1..5/0.5} m and a height of {h=2..9/1} m. What is its volume? (π ≈ 3.14) | 3.14*r**2*h | m³ | volume = π r² h
+6 cone | A cone has a radius of {r=3..15/1} cm and a height of {h=6..30/3} cm. What is its volume? (π ≈ 3.14) | 3.14*r**2*h/3 | cm³ | volume = π r² h / 3
+3 percentage back | After a rise of {r=5..50/5}% a rent is {n=2100..9000/60} birr. What was it before? | n/(1+r/100) | birr | old = new / (1 + rise) | n*100%(100+r)==0

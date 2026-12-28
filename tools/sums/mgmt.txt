@@ -1,0 +1,139 @@
+# mgmt_y2_s1_intro
+goal attainment | A sales team aimed at {t=200..900/20} contracts and signed {a=120..880/10}. What is its goal attainment? | a/t*100 | % | goal attainment = achieved / target × 100 | 0.55<=a/t<=0.98
+span-of-control load | {s=24..240/6} employees report to {m=3..20/1} supervisors. What is the average span of control? | s/m | employees per supervisor | span of control = subordinates / managers | 4<=s/m<=20 and s%m==0
+decision payoff (expected value) | A plan earns {v=100..900/20} thousand birr with a probability of {p=0.3..0.9/0.1} and nothing otherwise. What is its expected value? | p*v | thousand birr | expected value = probability × payoff
+efficiency ratio | The standard output is {s=100..400/20} units a day and a worker makes {a=70..390/5}. What is the efficiency? | a/s*100 | % | efficiency = actual output / standard output × 100 | 0.65<=a/s<=0.98
+productivity | A team made {o=200..3000/50} units in {h=40..400/20} hours. What is its productivity? | o/h | units per hour | productivity = output / hours of input
+cost saving | A new method brings the monthly cost down from {a=80..400/10} to {b=50..380/7} thousand birr. What is the saving? | a-b | thousand birr | saving = old cost - new cost | 0.6<=b/a<=0.95
+defect rate | {d=3..60/1} of {n=400..2000/50} products have a defect. What is the defect rate? | d/n*100 | % | defect rate = defects / units produced × 100 | d/n<0.08
+# mgmt_y2_s1_intro, mgmt_y4_s2_pm
+budget variance % | A department had a budget of {b=200..900/20} thousand birr and spent {a=180..990/10} thousand birr. What is the variance in percent of the budget? | (a-b)/b*100 | % | variance = (actual - budget) / budget × 100 | a!=b and 0.8<=a/b<=1.25
+# mgmt_y2_s1_stats1
+range | In a class the highest score is {a=75..100/1} and the lowest {b=15..60/1}. What is the range? | a-b | points | range = maximum - minimum
+probability | A box holds {a=2..12/1} red and {b=3..15/1} blue balls. One ball is drawn without looking. What is the probability that it is red? | a/(a+b) |  | probability = favourable outcomes / all outcomes | a!=b
+class width | The values of a data set lie between {a=10..40/5} and {b=90..180/5} and are to be put into {n=5..10/1} classes. What is the class width? | (b-a)/n |  | class width = range / number of classes
+index number | A kilo of teff cost {b=60..110/5} birr in the base year and costs {a=85..180/5} birr now. What is the price index? | a/b*100 |  | index = current price / base price × 100 | a>b
+mean | {n=5..40/5} students scored {s=300..3200/10} points in total. What is the mean score? | s/n | points | mean = sum / number of values | 45<=s/n<=90
+expected value | A shop earns {a=8..40/1} thousand birr on a dry day (probability {p=0.5..0.9/0.1}) and {b=1..7/1} thousand on a rainy day. What does it earn on average per day? | p*a+(1-p)*b | thousand birr | expected value = p × x1 + (1 - p) × x2
+median position | {n=7..99/2} values are put in order. At which position is the median? | (n+1)/2 |  | position = (n + 1) / 2
+coefficient of variation | The mean wage is {m=5000..12000/500} birr and the standard deviation {s=500..3500/100} birr. What is the coefficient of variation? | s/m*100 | % | CV = standard deviation / mean × 100
+# mgmt_y2_s2_mkt
+market share | A bakery sells {a=20..300/5} thousand loaves a month in a market of {t=400..1000/50} thousand. What is its market share? | a/t*100 | % | market share = firm sales / market sales × 100 | 0.04<=a/t<=0.45
+promotion roi | A promotion cost {c=20..200/5} thousand birr and brought {g=30..500/5} thousand birr of extra profit before its cost. What is the return on investment? | (g-c)/c*100 | % | ROI = (gain - cost) / cost × 100 | 1.1<=g/c<=3
+customer lifetime value (simple) | A customer brings a profit of {m=300..2500/50} birr a year and stays {n=2..10/1} years. What is the simple lifetime value? | m*n | birr | lifetime value = yearly margin × years
+segment size value | A segment has {n=500..9000/250} customers who spend {s=200..1500/50} birr a year each. What is the segment worth per year? | n*s/1000 | thousand birr | segment value = customers × average spending
+brand awareness | {a=60..380/5} of {n=200..500/20} people asked know the brand. What is the brand awareness? | a/n*100 | % | awareness = people who know the brand / people asked × 100 | 0.2<=a/n<=0.9
+price elasticity | The price of a drink rose by {p=5..20/5}% and sales fell by {q=2..36/2}%. What is the price elasticity? | -q/p |  | elasticity = % change in quantity / % change in price | p!=q
+# mgmt_y2_s2_mkt, mgmt_y4_s2_innov_entrep
+conversion rate | {b=10..150/2} of {v=400..3000/100} visitors to a shop's page bought something. What is the conversion rate? | b/v*100 | % | conversion rate = buyers / visitors × 100 | 0.01<=b/v<=0.12
+# mgmt_y2_s2_mkt, mgmt_y4_s2_om, mgmt_y4_s2_innov_entrep
+break-even units | A firm has fixed costs of {F=20..300/4} thousand birr. Its product sells for {p=150..500/10} birr and has a variable cost of {v=60..400/10} birr. How many units must it sell to break even? | F*1000/(p-v) | units | break-even quantity = fixed costs / (price - variable cost) | p-v>=40 and F*1000%(p-v)==0
+# mgmt_y2_s2_ob
+group cohesiveness proxy | A team of {n=5..12/1} people could have {n}×({n}-1)/2 links between its members, and {k=5..50/1} links really exist. What share of the possible links exists? | k/(n*(n-1)/2)*100 | % | share = existing links / possible links × 100 | 0.3<=k/(n*(n-1)/2)<=0.95
+stress score change | The average stress score of a team went from {a=40..80/2} to {b=30..90/1} points. By how many percent did it change? | (b-a)/a*100 | % | change = (new - old) / old × 100 | a!=b and 0.75<=b/a<=1.3
+conflict incidents change | A workplace had {a=10..40/1} conflicts last year and {b=4..45/1} this year. How large is the change? | b-a | incidents | change = new number - old number | a!=b
+participation rate | {s=4..28/1} of the {n=10..30/2} people in a meeting spoke. What is the participation rate? | s/n*100 | % | participation rate = speakers / members × 100 | 0.25<=s/n<=0.95
+turnover intention rate | In a survey {a=10..90/2} of {n=100..300/20} employees plan to leave. What is the turnover intention rate? | a/n*100 | % | rate = employees who plan to leave / employees asked × 100 | 0.05<=a/n<=0.45
+job satisfaction index | {a=60..270/5} of {n=100..300/20} answers to a survey about work are favourable. What is the satisfaction index? | a/n*100 | % | index = favourable answers / all answers × 100 | 0.4<=a/n<=0.92
+productivity per member | A team of {n=4..15/1} people packs {o=200..3000/20} boxes a day. What is the output per member? | o/n | boxes | output per member = output / group size | o%n==0
+# mgmt_y2_s2_ob, mgmt_y3_s1_hrm
+absenteeism rate | The staff missed {a=20..300/5} of {s=2000..5000/100} scheduled working days. What is the absenteeism rate? | a/s*100 | % | absenteeism rate = days absent / scheduled days × 100 | 0.01<=a/s<=0.09
+# mgmt_y2_s2_stats2
+chi-square contribution | A cell of a table has an observed count of {o=20..90/1} and an expected count of {e=25..80/5}. What does it add to the chi-square value? | (o-e)**2/e |  | (observed - expected)² / expected | o!=e and abs(o-e)<=25
+confidence half-width | A sample mean has a standard error of {s=0.5..9/0.5}. How far does the 95% confidence interval reach on each side, with a critical value of 1.96? | 1.96*s |  | half-width = critical value × standard error
+sample proportion | {a=30..220/5} of {n=100..400/20} people in a sample use mobile banking. What is the sample proportion? | a/n |  | proportion = successes / sample size | 0.15<=a/n<=0.9
+regression prediction | A regression gives sales = {a=10..60/5} + {b=2..9/0.5} × advertising, both in thousand birr. What sales does it predict for an advertising budget of {x=5..40/1} thousand birr? | a+b*x | thousand birr | Y = a + b X
+z-statistic | A sample mean is {m=48..60/0.5}, the claimed mean 50 and the standard error {s=0.8..3/0.2}. What is the z value? | (m-50)/s |  | z = (sample mean - claimed mean) / standard error | m!=50 and abs((m-50)/s)<5
+standard error of mean | A population has a standard deviation of {s=6..60/3} and a sample of {n=16|25|36|49|64|100|144} is drawn. What is the standard error of the mean? | s/sqrt(n) |  | standard error = σ / √n
+anova f ratio | The mean square is {b=60..400/10} between the groups and {w=20..90/5} within the groups. What is the F ratio? | b/w |  | F = mean square between groups / mean square within groups | b>w
+correlation interpretation r² | The correlation between training hours and output is {r=0.3..0.95/0.05}. What share of the variation in output does it explain? | r**2*100 | % | share explained = r² × 100
+# mgmt_y3_s1_hrm
+selection ratio | {n=80..900/20} people applied and {h=4..60/1} were hired. What is the selection ratio? | h/n*100 | % | selection ratio = hired / applicants × 100 | 0.02<=h/n<=0.2
+appraisal completion | {a=80..390/5} of {n=120..400/20} employees have had their appraisal. What is the completion rate? | a/n*100 | % | completion rate = appraised / all employees × 100 | 0.5<=a/n<=0.97
+revenue per employee | A firm with {n=20..200/10} employees has a revenue of {r=10..200/2} million birr. What is the revenue per employee? | r*1000/n | thousand birr | revenue per employee = revenue / employees | 200<=r*1000/n<=2000
+training cost per employee | Training {n=20..120/5} employees costs {c=60..600/12} thousand birr. What is the cost per employee? | c*1000/n | birr | cost per employee = total cost / trainees | 1000<=c*1000/n<=12000
+turnover rate | {l=5..60/1} employees left a firm that has {n=150..500/10} employees on average. What is the turnover rate? | l/n*100 | % | turnover rate = leavers / average number of employees × 100 | 0.02<=l/n<=0.25
+vacancy rate | {v=5..60/1} of the {n=150..500/10} posts of an office are empty. What is the vacancy rate? | v/n*100 | % | vacancy rate = vacant posts / all posts × 100 | 0.02<=v/n<=0.25
+overtime share | A workshop worked {t=1000..4000/100} hours in a month, {o=50..600/10} of them overtime. What is the share of overtime? | o/t*100 | % | overtime share = overtime hours / all hours × 100 | 0.03<=o/t<=0.25
+# mgmt_y3_s1_intl_mkt
+foreign sales growth | A coffee exporter's foreign sales went from {a=100..400/10} to {b=105..520/5} million birr. What is the growth? | (b-a)/a*100 | % | growth = (new - old) / old × 100 | 1.03<=b/a<=1.4
+distributor margin | A distributor buys at {w=60..400/10} birr and the shelf price is {r=80..600/10} birr. What is the margin on the shelf price? | (r-w)/r*100 | % | margin = (retail - wholesale) / retail × 100 | 1.1<=r/w<=1.7
+entry cost per outlet | A firm spends {b=6..90/1} million birr to open {n=3..20/1} shops in a new country. What is the entry cost per shop? | b/n | million birr | entry cost per outlet = entry budget / outlets | b/n>1
+price escalation | A leather bag costs {h=800..2000/50} birr at home and {f=1000..4500/50} birr in a foreign shop. What is the price escalation? | (f-h)/h*100 | % | price escalation = (foreign price - home price) / home price × 100 | 1.2<=f/h<=2.6
+campaign roi | A campaign abroad cost {c=100..900/20} thousand birr and brought a gain of {g=150..2000/25} thousand birr. What is the return on investment? | (g-c)/c*100 | % | ROI = (gain - cost) / cost × 100 | 1.1<=g/c<=3
+export intensity | A textile firm sells for {t=100..600/20} million birr, {x=20..400/5} million of it abroad. What is its export intensity? | x/t*100 | % | export intensity = export sales / total sales × 100 | 0.1<=x/t<=0.85
+market share abroad | An Ethiopian coffee brand sells {a=10..200/2} tons in a foreign market of {t=500..2500/100} tons. What is its market share there? | a/t*100 | % | market share = firm sales / market sales × 100 | 0.01<=a/t<=0.2
+landed cost | A machine costs {p=200..900/20} thousand birr at the factory, {f=20..90/5} thousand for freight and {d=30..200/10} thousand in duty. What is its landed cost? | p+f+d | thousand birr | landed cost = factory price + freight + duty
+# mgmt_y3_s1_mis
+user adoption | {a=60..380/5} of {n=100..400/20} people with a licence use the new system. What is the adoption rate? | a/n*100 | % | adoption rate = active users / licensed users × 100 | 0.35<=a/n<=0.97
+storage growth | A database grew from {a=100..600/20} to {b=110..900/10} GB. What is its growth? | (b-a)/a*100 | % | growth = (new - old) / old × 100 | 1.05<=b/a<=1.6
+error rate | A system made {e=4..90/2} errors in {n=2..20/1} thousand transactions. What is the error rate? | e/(n*1000)*100 | % | error rate = errors / transactions × 100
+downtime cost | A bank's system was down for {h=1..12/0.5} hours, and each hour costs {c=20..200/5} thousand birr. What did the downtime cost? | h*c | thousand birr | downtime cost = hours × cost per hour
+response-time improvement | The response time fell from {a=800..3000/100} to {b=200..1900/50} milliseconds. By how many percent did it improve? | (a-b)/a*100 | % | improvement = (old - new) / old × 100 | 0.2<=b/a<=0.9
+system uptime | A system was down for {d=1..30/1} of the 720 hours of a month. What is its uptime? | (720-d)/720*100 | % | uptime = hours in use / all hours × 100
+data completeness | {c=700..4900/50} of {n=1000..5000/250} customer records are complete. What is the data completeness? | c/n*100 | % | completeness = complete records / all records × 100 | 0.6<=c/n<=0.98
+cost per transaction | A payment system costs {c=60..900/20} thousand birr a month and handles {n=20..300/10} thousand transactions. What does one transaction cost? | c/n | birr | cost per transaction = system cost / transactions | 1<=c/n<=15
+# mgmt_y3_s2_brm
+sample proportion | {a=30..260/5} of {n=100..400/20} people in a sample prefer the new product. What percentage is this? | a/n*100 | % | proportion = successes / sample size × 100 | 0.15<=a/n<=0.9
+effect difference | After a training the trained group scored {a=60..92/1} points on average and the control group {b=50..80/1}. How large is the effect? | a-b | points | effect = mean of the treated group - mean of the control group | 2<=a-b<=25
+coding agreement | Two researchers coded {n=50..200/10} answers and agreed on {a=30..195/5}. What is the agreement rate? | a/n*100 | % | agreement = same codes / all codes × 100 | 0.6<=a/n<=0.97
+attrition rate | {d=5..90/1} of the {n=150..500/10} people in a study dropped out. What is the attrition rate? | d/n*100 | % | attrition = dropouts / people at the start × 100 | 0.03<=d/n<=0.3
+response rate | {r=60..450/5} of {n=150..500/10} questionnaires came back. What is the response rate? | r/n*100 | % | response rate = returned / sent out × 100 | 0.3<=r/n<=0.95
+mean score | {n=20..100/5} respondents gave {s=60..480/4} points in total on a 5 point scale. What is the mean score? | s/n | points | mean = sum of scores / respondents | 1.6<=s/n<=4.8
+stratum allocation | {p=10..60/5}% of the students are in their first year. How many first-year students belong in a stratified sample of {n=200..800/20}? | n*p/100 | students | size of the stratum = its share × total sample
+margin of error (approx) | A survey asks {n=100|144|196|225|256|400|576|625|900|1000|1200|1600|2000|2500} people. What is the margin of error at 95% confidence with p = 0.5? | 1.96*sqrt(0.25/n)*100 | percentage points | margin = 1.96 × √(p (1 - p) / n)
+# mgmt_y3_s2_lead_change
+survey favourable share | {a=50..260/5} of {n=100..300/20} employees like the planned change. What share is this? | a/n*100 | % | share = favourable answers / respondents × 100 | 0.25<=a/n<=0.92
+training completion | {a=40..290/5} of {n=100..300/20} enrolled employees finished the training. What is the completion rate? | a/n*100 | % | completion rate = finished / enrolled × 100 | 0.4<=a/n<=0.97
+team output per member | A team of {n=4..15/1} people handles {o=100..900/10} files a week. What is the output per member? | o/n | files | output per member = output / team size | o%n==0
+turnover after change | {l=5..60/1} of {n=150..500/10} employees left after a reorganisation. What is the turnover rate? | l/n*100 | % | turnover rate = leavers / employees × 100 | 0.02<=l/n<=0.25
+engagement score change | The engagement score went from {a=50..75/1} to {b=48..92/1} points. By how much did it change? | b-a | points | change = new score - old score | a!=b and abs(b-a)<25
+resistance incidents rate | A change project recorded {i=5..60/1} cases of resistance over {m=4..20/1} milestones. How many is this per milestone? | i/m |  | rate = incidents / milestones | i>m
+milestone slippage | A step was planned for {p=20..90/5} days and took {a=22..130/1} days. How large is the slippage? | a-p | days | slippage = actual days - planned days | 1<=a-p<=40
+adoption rate | {a=50..380/5} of {n=120..400/20} employees use the new method. What is the adoption rate? | a/n*100 | % | adoption rate = users / all employees × 100 | 0.2<=a/n<=0.95
+# mgmt_y4_s1_fin_mgmt
+dividend yield | A share costs {p=400..2000/50} birr and pays a dividend of {d=20..240/5} birr. What is its dividend yield? | d/p*100 | % | dividend yield = dividend / price × 100 | 0.02<=d/p<=0.15
+future value | {P=2000..50000/1000} birr is saved at {r=5..15/1}% a year for {n=2..8/1} years. What does it become? | P*(1+r/100)**n | birr | future value = P (1 + r)ⁿ
+payback | A machine costs {c=200..2000/50} thousand birr and brings in {a=50..600/25} thousand birr a year. What is its payback period? | c/a | years | payback = cost / yearly cash flow | 1.5<=c/a<=9
+cost of debt after tax | A firm borrows at {i=9..20/0.5}% and pays {t=25..35/5}% tax. What is its after-tax cost of debt? | i*(1-t/100) | % | after-tax cost = interest rate × (1 - tax rate)
+net present value (2 flows) | A machine costs {c=300..900/50} thousand birr now and brings {a=200..700/20} thousand after one year and {b=200..800/20} thousand after two. The discount rate is {r=8..18/1}%. What is its net present value? | -c+a/(1+r/100)+b/(1+r/100)**2 | thousand birr | NPV = -cost + CF1 / (1 + r) + CF2 / (1 + r)² | abs(-c+a/(1+r/100)+b/(1+r/100)**2)>10
+# mgmt_y4_s1_or
+expected value | A plan earns {a=200..900/20} thousand birr with a probability of {p=0.3..0.8/0.1} and {b=20..150/10} thousand birr otherwise. What is its expected value? | p*a+(1-p)*b | thousand birr | expected value = p × x1 + (1 - p) × x2
+objective value | A furniture maker earns {a=200..900/50} birr per table and {b=100..500/50} birr per chair. What is the profit from {x=10..60/5} tables and {y=20..90/5} chairs? | a*x+b*y | birr | Z = c1 x1 + c2 x2
+shadow price gain | One more hour of machine time is worth {s=50..400/10} birr in the best plan. How much do {h=5..40/5} more hours add, if the shadow price still holds? | s*h | birr | gain = shadow price × extra units
+queue utilisation rho | {a=6..50/1} customers an hour arrive at a counter that can serve {b=10..60/2} an hour. How busy is the counter? | a/b |  | ρ = arrival rate / service rate | 0.3<=a/b<=0.95
+assignment total | Three jobs are given to three workers at costs of {a=100..400/10}, {b=110..420/10} and {c=90..390/15} birr. What is the total cost? | a+b+c | birr | total = sum of the costs of the chosen pairs
+transport cost | {q=20..300/10} tons are sent at {c=200..1500/50} birr per ton. What is the transport cost? | q*c/1000 | thousand birr | cost = units × cost per unit
+utilisation | A machine is used for {u=60..230/2} of the {a=100..240/20} hours it is available. What is its utilisation? | u/a*100 | % | utilisation = used / available × 100 | 0.45<=u/a<=0.97
+slack | A plan uses {u=100..780/10} of {a=200..800/25} hours of labour. How large is the slack? | a-u | hours | slack = available - used | 5<=a-u<=200
+# mgmt_y4_s2_innov_entrep
+payback | A start-up needs {c=200..2000/50} thousand birr and brings in {a=50..600/25} thousand birr a year. What is the payback period? | c/a | years | payback = investment / yearly cash flow | 1.5<=c/a<=9
+customer acquisition cost | A start-up spent {s=20..300/5} thousand birr on marketing and won {n=50..600/10} customers. What did one new customer cost? | s*1000/n | birr | acquisition cost = marketing spending / new customers | 100<=s*1000/n<=2500
+revenue growth | A start-up's revenue went from {a=100..600/20} to {b=120..1200/10} thousand birr. What is its growth? | (b-a)/a*100 | % | growth = (new - old) / old × 100 | 1.08<=b/a<=2.2
+contribution per unit | A bag sells for {p=300..1500/50} birr and has a variable cost of {v=120..1100/20} birr. What is the contribution per bag? | p-v | birr | contribution = price - variable cost | 0.3<=v/p<=0.85
+gross margin | A juice sells for {p=30..90/5} birr and costs {c=12..75/3} birr to make. What is the gross margin? | (p-c)/p*100 | % | gross margin = (price - unit cost) / price × 100 | 0.3<=c/p<=0.85
+runway | A start-up has {c=300..3000/100} thousand birr and loses {b=50..300/10} thousand birr a month. How long does its money last? | c/b | months | runway = cash / monthly loss | 2<=c/b<=24
+# mgmt_y4_s2_om
+throughput time sum | An order is processed for {a=20..90/5} minutes, waits {b=30..180/10}, is moved for {c=5..30/5} and inspected for {d=5..25/5} minutes. What is its throughput time? | a+b+c+d | minutes | throughput time = processing + waiting + moving + inspection
+eoq | A shop sells {D=1000..20000/500} units a year. One order costs {S=50..400/10} birr and holding one unit for a year {H=2..20/1} birr. What is the economic order quantity? | sqrt(2*D*S/H) | units | EOQ = √(2 D S / H)
+cycle time | A line runs {t=420..480/10} minutes a day and must make {q=60..400/10} units. What is the cycle time? | t/q | minutes | cycle time = available time / required output
+defect rate | {d=3..60/1} of {n=400..2000/50} units fail the inspection. What is the defect rate? | d/n*100 | % | defect rate = defects / units × 100 | d/n<0.08
+inventory turnover | The yearly cost of goods sold is {c=1000..9000/200} thousand birr and the average stock {i=200..1500/50} thousand birr. What is the inventory turnover? | c/i | times | turnover = cost of goods sold / average inventory | 2<=c/i<=15
+productivity | A plant makes {o=500..9000/100} units with {h=100..900/20} hours of labour. What is its labour productivity? | o/h | units per hour | productivity = output / labour hours | o>h
+# mgmt_y4_s2_pm
+schedule performance index | A project has an earned value of {e=100..600/10} and a planned value of {p=100..650/20} thousand birr. What is its SPI? | e/p |  | SPI = earned value / planned value | e!=p and 0.6<=e/p<=1.3
+percent complete | A project has a budget of {b=500..2000/50} thousand birr and an earned value of {e=100..1900/20} thousand birr. How complete is it? | e/b*100 | % | percent complete = earned value / total budget × 100 | 0.15<=e/b<=0.95
+cost performance index | A project has an earned value of {e=100..600/10} and an actual cost of {a=100..650/20} thousand birr. What is its CPI? | e/a |  | CPI = earned value / actual cost | e!=a and 0.6<=e/a<=1.3
+earned value cost variance | A project has an earned value of {e=100..600/10} and an actual cost of {a=100..650/15} thousand birr. What is its cost variance? | e-a | thousand birr | cost variance = earned value - actual cost | e!=a and 0.6<=e/a<=1.4
+expected duration (pert) | A task takes {o=3..10/1} days at best, {m=11..18/1} days most likely and {p=20..40/1} days at worst. What is its expected duration? | (o+4*m+p)/6 | days | expected time = (best + 4 × most likely + worst) / 6
+critical path length | The tasks on the critical path take {a=5..30/1}, {b=6..36/2} and {c=4..25/3} days. How long does the project take? | a+b+c | days | project length = sum of the critical tasks
+float | A task could finish on day {e=20..60/1} at the earliest and on day {l=22..80/1} at the latest. How much float does it have? | l-e | days | float = latest finish - earliest finish | 1<=l-e<=20
+# mgmt_y4_s2_sm
+return on assets | A firm earns a net income of {n=5..90/1} million birr with assets of {a=100..700/20} million birr. What is its return on assets? | n/a*100 | % | ROA = net income / assets × 100 | 0.03<=n/a<=0.25
+market growth rate | A market grew from {a=200..800/20} to {b=210..1000/10} million birr. What is its growth rate? | (b-a)/a*100 | % | growth = (new - old) / old × 100 | 1.02<=b/a<=1.3
+capacity gap | Customers want {d=500..2000/50} units a month and the plant can make {c=400..1900/60}. How large is the capacity gap? | d-c | units | capacity gap = demand - capacity | 20<=d-c<=600
+relative market share | A firm has {a=10..45/1}% of a market and its largest rival {b=8..40/1}%. What is its relative market share? | a/b |  | relative market share = own share / share of the largest rival | a!=b and a+b<=85
+profit margin | A firm makes a profit of {p=5..120/1} million birr on sales of {s=100..600/20} million birr. What is its profit margin? | p/s*100 | % | profit margin = profit / sales × 100 | 0.03<=p/s<=0.3
+synergy value | Two firms are worth {a=100..400/10} and {b=80..300/10} million birr alone and {c=200..900/10} million birr together. What is the synergy? | c-a-b | million birr | synergy = joint value - sum of the separate values | 5<=c-a-b<=150
+weighted efe score | In an EFE matrix an opportunity has a weight of {w=0.1..0.9/0.1} and a rating of {a=2..4/1}, and a threat has the rest of the weight and a rating of {b=1..3/1}. What is the total score? | w*a+(1-w)*b |  | score = sum of weight × rating | a!=b
+herfindahl index (2 firms) | A market has two firms, one with {a=55..95/1}% and the other with the rest. What is the Herfindahl index? | a**2+(100-a)**2 | points | HHI = s1² + s2², with the shares in percent

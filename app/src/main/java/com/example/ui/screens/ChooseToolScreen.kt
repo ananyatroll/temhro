@@ -95,7 +95,7 @@ fun ChooseToolScreen(viewModel: StudyViewModel) {
         items(packages.sortedBy { (id, _) -> when { id == first -> 0; isBought(id) -> 1; else -> 2 } }, key = { it.first }) { (id, key) ->
             PackageCard(
                 title = t("pkg_${key}_title"), text = t(packageTexts.getValue(id)), icon = packageLook(id).icon,
-                badge = when { isBought(id) -> t("package_yours"); id == now -> personal(t("package_for_you"), name); id == "remedial" -> t("status_coming_soon"); else -> null },
+                badge = when { isBought(id) -> t("package_yours"); id == now -> personal(t("package_for_you"), name); else -> null },
                 action = if (id == first) t(if (isBought(id)) "btn_open" else "package_start") else null,
                 tag = "enroll_button_$id"
             ) { open(id) }

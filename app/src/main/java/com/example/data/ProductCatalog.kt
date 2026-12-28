@@ -219,10 +219,10 @@ object ProductCatalog {
         Product("exit_exam", "exit_exam", plan = "full_package", amount = 300, shortLabel = "Exit Exam Prep")
     )
 
-    /** Works like EUEE prep, one package for each stream. No price and no lessons yet, so it cannot be bought. */
+    /** Works like EUEE prep, one package for each stream and at the same price. */
     private val remedialProducts = listOf(
-        Product("remedial_natural", "remedial", stream = "natural_science", plan = "full_package", shortLabel = "Remedial"),
-        Product("remedial_social", "remedial", stream = "social_science", plan = "full_package", shortLabel = "Remedial")
+        Product("remedial_natural", "remedial", stream = "natural_science", plan = "full_package", amount = 300, shortLabel = "Remedial"),
+        Product("remedial_social", "remedial", stream = "social_science", plan = "full_package", amount = 300, shortLabel = "Remedial")
     )
 
     /** The kind of package an app package id or a product id belongs to. */

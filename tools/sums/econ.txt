@@ -1,0 +1,106 @@
+# econ_y2_s1_macro1
+per capita gdp | A country has a GDP of {G=200..9000/50} billion birr and {P=5..130/5} million people. What is its GDP per person? | G*1000/P | birr | GDP per person = GDP / population | 2000<=G*1000/P<=150000
+gdp expenditure | C = {C=2000..6000/50}, I = {I=400..1500/50}, G = {G=300..1200/50}, X = {X=100..700/20} and M = {M=200..900/30} billion birr. What is GDP? | C+I+G+X-M | billion birr | GDP = C + I + G + (X - M)
+real gdp growth | Real GDP rose from {a=800..2000/25} to {b=820..2200/7} billion birr. What is the growth rate? | (b-a)/a*100 | % | growth = (new - old) / old × 100 | 1.02<=b/a<=1.12
+inflation rate | The consumer price index rose from {a=110..240/2} to {b=115..290/1}. What is the inflation rate? | (b-a)/a*100 | % | inflation = (new CPI - old CPI) / old CPI × 100 | 1.03<=b/a<=1.35
+net exports | A country exports goods worth {X=200..900/10} billion birr and imports goods worth {M=250..950/15} billion birr. What are its net exports? | X-M | billion birr | net exports = exports - imports | X!=M
+# econ_y2_s1_micro1
+budget constraint quantity | A student has {I=200..900/20} birr for exercise books that cost {p=20..60/5} birr each. How many can the student buy at most? | floor(I/p) | books | quantity = income / price
+total revenue | A shop sells {q=20..400/10} loaves at {p=8..40/2} birr each. What is its total revenue? | p*q | birr | total revenue = price × quantity
+marginal utility per birr | The last orange gives {u=20..90/5} utils and costs {p=5..25/5} birr. What is the marginal utility per birr? | u/p | utils per birr | MU / price
+cross elasticity | When the price of tea rises by {p=5..25/5}%, the quantity of coffee bought rises by {q=2..30/2}%. What is the cross elasticity? | q/p |  | cross elasticity = % change in quantity of X / % change in price of Y | q!=p
+income elasticity | When income rises by {i=5..25/5}%, the quantity of meat bought rises by {q=2..38/3}%. What is the income elasticity? | q/i |  | income elasticity = % change in quantity / % change in income | q!=i
+consumer surplus (triangle) | The highest price anyone would pay is {a=60..200/10} birr, the market price is {p=20..50/5} birr and {q=50..500/25} units are sold. Demand is a straight line. What is the consumer surplus? | 0.5*(a-p)*q | birr | consumer surplus = 0.5 × (highest price - price) × quantity
+# econ_y2_s2_macro2
+real interest rate | A bank pays {n=8..20/0.5}% interest while prices rise by {p=5..30/1}%. What is the real interest rate? | n-p | % | real rate = nominal rate - inflation | n!=p
+spending multiplier | Households spend {c=0.5..0.95/0.01} of every extra birr. What is the spending multiplier? | 1/(1-c) |  | multiplier = 1 / (1 - MPC)
+capital per worker growth | Capital per worker grew from {a=40..120/5} to {b=42..140/1} thousand birr. What is its growth rate? | (b-a)/a*100 | % | growth = (new - old) / old × 100 | 1.02<=b/a<=1.15
+mpc | Income rose by {y=500..4000/100} birr and spending on consumption by {c=300..3600/50} birr. What is the marginal propensity to consume? | c/y |  | MPC = change in consumption / change in disposable income | 0.5<=c/y<=0.95
+investment share | Investment is {i=200..900/20} billion birr and GDP {g=1000..3500/100} billion birr. What is the share of investment in GDP? | i/g*100 | % | share = investment / GDP × 100 | 0.12<=i/g<=0.42
+velocity of money | Nominal GDP is {g=1200..9000/100} billion birr and the money supply {m=400..2500/100} billion birr. What is the velocity of money? | g/m |  | V = nominal GDP / money supply | 1.5<=g/m<=6
+fiscal balance | A government collects {r=300..900/10} billion birr and spends {e=350..1100/15} billion birr. What is its fiscal balance? | r-e | billion birr | fiscal balance = revenue - expenditure | r!=e
+money multiplier | Banks keep {r=4..25/0.5}% of deposits as reserves. What is the simple money multiplier? | 1/(r/100) |  | money multiplier = 1 / reserve ratio
+# econ_y2_s2_micro2
+marginal revenue product | One more worker makes {m=5..40/1} more shirts a day, sold at {p=80..300/10} birr each. What is the marginal revenue product? | m*p | birr | MRP = marginal product × price
+profit-maximising gap | At its present output a firm has a marginal revenue of {r=120..400/10} birr and a marginal cost of {c=60..380/8} birr. How much does the next unit add to profit? | r-c | birr | gain from one more unit = MR - MC | r>c
+externality corrective tax | A factory's private marginal cost is {p=100..300/10} birr and the social marginal cost {s=130..420/10} birr at the best output. What tax per unit corrects this? | s-p | birr | tax = marginal external cost = social cost - private cost | 10<s-p<150
+average total cost | Making {q=20..400/20} chairs costs {t=20..320/4} thousand birr in total. What is the average total cost? | t*1000/q | birr | ATC = total cost / quantity | 300<=t*1000/q<=2500
+monopoly markup | A monopoly sells at {p=100..500/10} birr with a marginal cost of {c=50..400/10} birr. What is its Lerner index? | (p-c)/p |  | Lerner index = (P - MC) / P | c<0.9*p
+deadweight loss (triangle) | A tax puts a gap of {t=10..60/5} birr between buyers and sellers and cuts sales by {q=40..400/20} units. What is the deadweight loss? | 0.5*t*q | birr | deadweight loss = 0.5 × price gap × lost quantity
+wage share | A workshop pays {w=20..180/5} thousand birr in wages out of a total cost of {c=100..400/20} thousand birr. What is the share of wages? | w/c*100 | % | wage share = wages / total cost × 100 | 0.15<=w/c<=0.7
+herfindahl index (2 firms) | Two firms share a market, one with {a=55..95/1}% and the other with the rest. What is the Herfindahl index? | a**2+(100-a)**2 | points | HHI = s1² + s2², with the shares in percent
+# econ_y3_s1_dev1
+dependency ratio | A region has {d=300..900/20} thousand children and old people and {w=600..1200/50} thousand people of working age. What is its dependency ratio? | d/w*100 | % | dependency ratio = dependants / working-age people × 100 | 0.4<=d/w<=1
+savings rate | A family earns {y=6000..30000/1000} birr a month and saves {s=300..6000/100} birr. What is its savings rate? | s/y*100 | % | savings rate = savings / income × 100 | 0.03<=s/y<=0.35
+income growth rate | Average income rose from {a=20..90/2} to {b=21..110/1} thousand birr a year. What is the growth rate? | (b-a)/a*100 | % | growth = (new - old) / old × 100 | 1.02<=b/a<=1.25
+poverty headcount ratio | {p=20..400/5} thousand of the {n=300..1500/50} thousand people in a zone live below the poverty line. What is the headcount ratio? | p/n*100 | % | headcount ratio = poor people / all people × 100 | 0.08<=p/n<=0.5
+capital-output ratio | An economy uses capital worth {k=900..6000/100} billion birr to produce {y=300..2000/50} billion birr a year. What is its capital-output ratio? | k/y |  | capital-output ratio = capital / output | 2<=k/y<=6
+per capita income | A town's total income is {y=600..9000/100} million birr and it has {n=20..180/5} thousand people. What is the income per person? | y*1000/n | birr | income per person = total income / population | 15000<=y*1000/n<=90000
+population growth | A town grew from {a=40..180/5} to {b=41..200/1} thousand people in one year. What is the growth rate? | (b-a)/a*100 | % | growth = (new - old) / old × 100 | 1.01<=b/a<=1.07
+hdi-style average | A country scores {h=0.6..0.85/0.01} for health, {e=0.35..0.7/0.01} for education and {i=0.4..0.75/0.01} for income. What is the simple average of the three? | (h+e+i)/3 |  | average = (health + education + income) / 3
+# econ_y3_s1_intl1
+opportunity cost | To make {c=20..90/5} more tons of cloth a country gives up {w=40..300/10} tons of wheat. What is the opportunity cost of one ton of cloth? | w/c | tons of wheat | opportunity cost = units given up / units gained | w>c
+effective protection | The value added in a shoe factory is {a=200..500/20} birr per pair at free-trade prices and {b=220..800/10} birr with the tariffs. What is the effective rate of protection? | (b-a)/a*100 | % | effective protection = (value added with tariff - free-trade value added) / free-trade value added × 100 | 1.05<=b/a<=1.8
+trade balance | A country exports {x=100..600/10} and imports {m=150..900/15} billion birr of goods. What is its trade balance? | x-m | billion birr | trade balance = exports - imports | x!=m
+quota rent | A quota allows {q=100..900/50} tons of imports. The price is {d=60..95/5} thousand birr per ton at home and {w=30..55/5} thousand abroad. What is the quota rent? | (d-w)*q | thousand birr | quota rent = (home price - world price) × quota
+terms of trade | The export price index is {x=80..140/1} and the import price index {m=85..150/5}. What are the terms of trade? | x/m*100 |  | terms of trade = export price index / import price index × 100 | x!=m
+comparative cost ratio | One ton of coffee takes {a=10..40/2} hours of labour at home and {b=15..80/5} hours abroad. What is the ratio of the home cost to the cost abroad? | a/b |  | ratio = labour per unit at home / labour per unit abroad | a!=b
+tariff revenue | Goods worth {v=50..900/10} million birr are imported and the tariff is {t=5..35/5}%. What is the tariff revenue? | t/100*v | million birr | tariff revenue = tariff rate × import value
+export share | Exports are {x=80..700/10} billion birr and GDP {g=1000..4000/100} billion birr. What is the share of exports in GDP? | x/g*100 | % | export share = exports / GDP × 100 | 0.05<=x/g<=0.4
+# econ_y3_s1_math_econ
+marginal revenue from p=a-bq | A firm faces the demand curve P = {a=200..500/10} - {b=1..5/1}Q. What is its marginal revenue at Q = {q=5..35/1}? | a-2*b*q | birr | MR = a - 2bQ | a-2*b*q>0
+partial derivative value | For Y = {a=2..9/1}X², what is dY/dX at X = {x=2..20/1}? | 2*a*x |  | dY/dX = 2aX
+price elasticity (point) | Demand is Q = {a=200..600/20} - {b=2..8/1}P. What is the price elasticity at P = {p=10..60/5}? | -b*p/(a-b*p) |  | elasticity = (dQ/dP) × (P / Q) | b*p<0.75*a
+growth with compounding | {P=1000..20000/500} birr grows at {r=4..15/1}% a year for {n=2..8/1} years. What does it become? | P*(1+r/100)**n | birr | value = P (1 + r)ⁿ
+marginal cost from tc=aq²+bq | Total cost is TC = {a=1..6/1}Q² + {b=5..40/1}Q. What is the marginal cost at Q = {q=5..40/1}? | 2*a*q+b | birr | MC = 2aQ + b
+average cost | A firm spends {t=40..400/4} thousand birr to make {q=100..800/50} units. What is the average cost? | t*1000/q | birr | average cost = total cost / quantity | 100<=t*1000/q<=2000
+profit | A firm has a revenue of {r=100..900/10} thousand birr and a total cost of {c=80..850/15} thousand birr. What is its profit? | r-c | thousand birr | profit = total revenue - total cost | r>c
+budget-line slope | Good X costs {x=10..90/5} birr and good Y {y=15..80/5} birr. What is the slope of the budget line with X on the horizontal axis? | -x/y |  | slope = -Px / Py | x!=y
+# econ_y3_s1_metrics1
+mean of sample | {n=20..200/10} households spend {s=200..4000/50} thousand birr on food in total. What is the sample mean? | s*1000/n | birr | mean = sum / n | 3000<=s*1000/n<=30000
+slope interpretation | In a regression one more year of schooling raises the monthly wage by {b=150..900/25} birr. By how much do {x=2..8/1} more years raise it? | b*x | birr | change in Y = slope × change in X
+elasticity from log-log | In a log-log model of demand the coefficient of the price is -{b=0.3..2.5/0.1}. By how many percent does demand change when the price rises by {p=2..20/1}%? | -b*p | % | % change in Y = coefficient × % change in X
+confidence interval half-width | An estimate has a standard error of {s=0.5..12/0.5}. How far does the 95% confidence interval reach on each side, with a critical value of 1.96? | 1.96*s |  | half-width = critical value × standard error
+variance | In a sample of {n=11..61/2} values the squared deviations from the mean add up to {s=200..4000/50}. What is the sample variance? | s/(n-1) |  | variance = sum of squared deviations / (n - 1)
+# econ_y3_s2_dev2
+urbanisation rate | {u=100..900/10} thousand of a region's {t=1000..4000/100} thousand people live in towns. What is its urbanisation rate? | u/t*100 | % | urbanisation rate = urban people / all people × 100 | 0.08<=u/t<=0.6
+migration rate | {m=2..60/1} thousand of the {t=200..900/20} thousand people of a zone moved away. What is the migration rate? | m/t*100 | % | migration rate = migrants / population × 100 | 0.01<=m/t<=0.15
+fertility change | The average number of children per woman went from {a=4.5..7/0.1} to {b=2.8..5.5/0.1}. By how many percent did it change? | (b-a)/a*100 | % | change = (new - old) / old × 100 | b<0.95*a
+aid dependency | A government has a revenue of {r=200..900/20} billion birr and receives {a=10..200/5} billion birr of aid. What is aid as a share of revenue? | a/r*100 | % | aid dependency = aid / government revenue × 100 | 0.04<=a/r<=0.5
+rural income gap | Average monthly income is {u=5000..15000/250} birr in town and {r=2000..7000/200} birr in the countryside. How large is the gap? | u-r | birr | gap = urban income - rural income | u>r
+remittance share | People abroad send home {r=20..300/5} billion birr and GDP is {g=1000..4000/100} billion birr. What is the share of remittances in GDP? | r/g*100 | % | share = remittances / GDP × 100 | 0.01<=r/g<=0.15
+# econ_y3_s2_intl2
+current account balance | A country has exports of {x=100..500/10}, imports of {m=200..800/20}, net income from abroad of {i=5..40/5} and net transfers of {t=20..200/10} billion birr. What is its current account balance? | x-m+i+t | billion birr | current account = exports - imports + net income + net transfers | x-m+i+t!=0
+import cover change | A country's reserves covered {a=1.5..3.5/0.1} months of imports last year and cover {b=0.8..5/0.1} months now. By how many months did the cover change? | b-a | months | change = new cover - old cover | abs(b-a)>0.15
+external debt ratio | External debt is {d=200..1500/25} billion birr and GDP {g=1500..4000/100} billion birr. What is the external debt ratio? | d/g*100 | % | debt ratio = external debt / GDP × 100 | 0.1<=d/g<=0.6
+interest parity forward premium | The spot rate is {s=110..160/2} birr per dollar and the one year forward rate {f=112..190/1} birr. What is the forward premium on the dollar? | (f-s)/s*100 | % | forward premium = (forward - spot) / spot × 100 | 1.01<=f/s<=1.2
+reserve cover | A country has {r=2..12/0.5} billion dollars of reserves and imports goods for {m=1..3/0.25} billion dollars a month. How many months do the reserves cover? | r/m | months | cover = reserves / monthly imports
+exchange-rate change | The dollar went from {a=100..150/2} to {b=104..200/1} birr. By how many percent did its price rise? | (b-a)/a*100 | % | change = (new - old) / old × 100 | 1.03<=b/a<=1.4
+purchasing power parity rate | The same basket costs {d=3000..15000/250} birr in Ethiopia and {f=50..150/10} dollars abroad. What exchange rate does purchasing power parity give? | d/f | birr per dollar | PPP rate = home price / foreign price | 40<=d/f<=160
+# econ_y3_s2_metrics2
+growth in logs | GDP went from {a=500..900/20} to {b=520..1000/10} billion birr. What is the growth rate by the log difference? | (ln(b)-ln(a))*100 | % | growth ≈ (ln Yt - ln Yt-1) × 100 | 1.02<=b/a<=1.15
+first difference | A price series is {a=200..900/10} in one month and {b=205..950/15} in the next. What is the first difference? | b-a |  | first difference = Yt - Yt-1 | 0.8<b/a<1.25 and a!=b
+autocorrelation check | The Durbin-Watson statistic of a regression is {d=0.4..3.4/0.1}. About how large is the first order autocorrelation of the residuals? | 1-d/2 |  | r ≈ 1 - DW / 2 | d!=2
+cointegration gap | Two series move together as Y = {b=0.5..3/0.5}X in the long run. Now Y = {y=100..600/10} and X = {x=80..300/10}. How far is Y from its long-run value? | y-b*x |  | gap = Y - βX | y!=b*x and abs(y-b*x)<200
+panel within change | A household spends {v=4000..12000/250} birr this year and {m=3800..11500/300} birr a year on average. What is its within deviation? | v-m | birr | within deviation = value - mean of the unit | v!=m and abs(v-m)<3000
+forecast error | A model forecast sales of {f=200..900/20} units and {a=190..950/15} were sold. What is the forecast error? | a-f | units | forecast error = actual - forecast | a!=f and abs(a-f)<150
+probability from logit index | A logit model gives an index of z = {z=-2.5..2.5/0.25}. What probability is this? | 1/(1+exp(-z)) |  | p = 1 / (1 + e^-z)
+odds ratio | A farmer adopts a new seed with a probability of {p=0.1..0.9/0.05}. What are the odds? | p/(1-p) |  | odds = p / (1 - p)
+# econ_y4_s1_monetary
+currency-deposit ratio | People hold {c=50..400/10} billion birr in cash and {d=500..2500/50} billion birr in deposits. What is the currency-deposit ratio? | c/d*100 | % | ratio = currency / deposits × 100 | 0.05<=c/d<=0.4
+reserve shortfall | A bank has deposits of {d=20..200/5} billion birr, must keep {r=5..12/1}% as reserves and holds {h=1..12/0.5} billion birr. How much reserve is it short of? | d*r/100-h | billion birr | shortfall = required reserves - actual reserves | 0.1<d*r/100-h<6
+inflation tax base change | Real money balances fell from {a=400..900/20} to {b=300..850/10} billion birr. By how many percent did the base of the inflation tax change? | (b-a)/a*100 | % | change = (new - old) / old × 100 | 0.7<=b/a<=0.97
+real interest rate | A loan costs {n=10..25/0.5}% a year and inflation is {p=5..30/1}%. What is the real interest rate? | n-p | % | real rate = nominal rate - inflation | n!=p
+velocity | Nominal GDP is {g=2000..9000/100} billion birr and the money supply {m=600..2500/100} billion birr. How often does each birr change hands in a year on average? | g/m | times | V = nominal GDP / money supply | 1.5<=g/m<=6
+real money balances | The money supply is {m=600..2500/50} billion birr and the price index {p=110..260/5} (base 100). What are the real money balances? | m/(p/100) | billion birr | real balances = nominal money / price level
+deposit creation | A bank receives a new deposit of {d=10..200/5} million birr. The money multiplier is {k=4..10/0.5}. How much can deposits grow in total at most? | d*k | million birr | deposit creation = first deposit × money multiplier
+money multiplier | The required reserve ratio is {r=4..25/0.5}%. What is the simple money multiplier? | 1/(r/100) |  | money multiplier = 1 / reserve ratio
+# econ_y4_s1_planning
+net present value (2 flows) | A project costs {c=300..900/50} thousand birr now and brings {a=200..700/20} thousand after one year and {b=200..800/20} thousand after two. The discount rate is {r=8..15/1}%. What is its net present value? | -c+a/(1+r/100)+b/(1+r/100)**2 | thousand birr | NPV = -cost + CF1 / (1 + r) + CF2 / (1 + r)² | abs(-c+a/(1+r/100)+b/(1+r/100)**2)>10
+shadow-price adjustment | Unskilled labour costs a project {m=200..3000/50} thousand birr at market wages. The conversion factor is {k=0.5..0.9/0.05}. What is its shadow cost? | m*k | thousand birr | shadow price = market price × conversion factor
+discount factor | What is the discount factor for {n=2..8/1} years at {r=5..15/1}%? | 1/(1+r/100)**n |  | discount factor = 1 / (1 + r)ⁿ
+payback period | A water project costs {c=2..30/1} million birr and saves {a=0.5..6/0.5} million birr a year. What is its payback period? | c/a | years | payback = cost / yearly cash flow | 2<=c/a<=12
+internal rate check (simple) | A project costs {c=200..2000/50} thousand birr and returns {a=20..400/10} thousand birr every year. What is its simple rate of return? | a/c*100 | % | simple rate = yearly return / cost × 100 | 0.06<=a/c<=0.35
+benefit-cost ratio | The discounted benefits of a road are {b=100..900/20} million birr and the discounted costs {c=80..700/20} million birr. What is the benefit-cost ratio? | b/c |  | BCR = present value of benefits / present value of costs | b!=c and 0.6<=b/c<=3
+cost overrun | A school was planned at {a=10..60/2} million birr and cost {b=11..80/1} million birr. What is the cost overrun? | (b-a)/a*100 | % | overrun = (actual - budget) / budget × 100 | 1.03<=b/a<=1.6
+economic rate margin | A project has discounted benefits of {b=100..900/20} and discounted costs of {c=80..800/25} million birr. What is its net benefit? | b-c | million birr | net benefit = benefits - costs | b>c

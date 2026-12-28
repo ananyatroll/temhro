@@ -1,0 +1,358 @@
+DeptAccountingFinance:145	example	every company pays the same 30 percent rate on its taxable profit, whether the profit is small or large
+DeptAccountingFinance:163	example	an analyst concludes that a new control reduced errors when in truth it changed nothing
+DeptBAIS:109	meaning	a valid agreement needs the consent of capable parties, a defined, possible and lawful object, and any form the law requires
+DeptBAIS:34	meaning	Taylor's approach of standardising tasks, timing work and paying by output to raise efficiency
+DeptBAIS:64	fact	insurers in Ethiopia need a licence from the National Bank of Ethiopia
+DeptBAIS:64	meaning	licensed insurers underwrite risks, collect premiums and settle claims for households, transport, property and investment, and pass part of large risks on to reinsurers
+DeptBAIS:99	fact	its decisions include product and service design, process selection, capacity planning, and facility location and layout
+DeptBAIS:99	meaning	designing and controlling the processes that transform inputs into goods and services
+DeptComputerScience:262	meaning	a divide and conquer sort merging sorted halves in linear extra space
+DeptComputerScience:263	meaning	an asymptotic upper bound on how resource use grows with input size
+DeptComputerScience:264	meaning	a constraint in which one attribute set determines another
+DeptEconomics:143	example	a currency that pays higher interest is expected to lose value by about the same percentage
+DeptEconomics:214	name	Demand pull inflation
+DeptEconomics:234	example	a coefficient of 0.08 on schooling means about 8 percent higher wages for each extra year of study
+DeptEconomics:277	example	shoppers are hurt more by a price rise of ten birr than they are pleased by a price cut of ten birr
+DeptInformationSciences:96	meaning	a very common word, such as 'the' or 'and', removed before indexing
+DeptLSCM:119	meaning	under Ethiopian law a binding agreement needs capable parties, free consent, a defined, possible and lawful object, and any form the law requires
+DeptLSCM:42	fact	Choosing CIF rather than FOB changes who pays freight and insurance, but under both rules risk passes when goods are loaded on board at the port of shipment
+DeptLSCM:94	fact	A items get tight control, C items get simple periodic control
+DeptLaw:147	example	Before the 2025 reform, a small trader paid a percentage of total sales
+DeptLaw:147	meaning	Former tax on the gross sales of small businesses not registered for VAT, abolished by the Income Tax Amendment Proclamation 1395/2025
+DeptManagement:130	example	a buyer expected to bring 500 birr profit a year for many years is worth more than one large single sale of 600 birr
+DeptManagement:149	meaning	selecting a subset to represent a population by probability or judgement methods
+DeptManagement:172	meaning	market penetration, market development, product development and diversification
+DeptManagement:205	meaning	under Ethiopian law a binding agreement needs capable parties, free consent, a defined, possible and lawful object, and any form the law requires
+DeptManagement:286	meaning	entering new products and new markets at the same time, related or unrelated to the present business
+DeptManagement:300	meaning	sum of all outcomes, each multiplied by its probability
+DeptManagement:35	meaning	need for achievement, risk tolerance, creativity and internal locus of control
+DeptMarketingManagement:104	meaning	deciding intermediary levels, distribution intensity, storage and transport so that customer service is balanced with cost
+DeptMarketingManagement:107	meaning	under Ethiopian law a binding agreement needs capable parties, free consent, a defined, possible and lawful object, and any form the law requires
+DeptMarketingManagement:84	meaning	search engines, social media, email, content and mobile used to reach and win customers online
+DeptMechanicalEngineering:17	meaning	ratio of failure capacity (yield or ultimate) to working load or stress
+DeptMechanicalEngineering:65	meaning	ratio of input speed to output speed, equal to driven teeth divided by driver teeth for a simple pair
+DeptPADM:27	name	Millennium and Sustainable Development Goals
+DeptPADM:4	meaning	Fayol's theory that managing consists of five functions: planning, organising, commanding, coordinating and controlling
+DeptPSIR:135	example	An ambassador accused of a crime cannot be arrested by host police, though she can be expelled
+DeptPSIR:153	example	After a territory declares independence, foreign ministries announce that they accept it as a sovereign member of the world community
+DeptPSIR:221	name	House of Peoples' Representatives
+DeptPSIR:233	meaning	wave of protests that began in Tunisia in December 2010 and spread across several Arab states in 2011, demanding reform or regime change
+DeptSoftwareEngineering:260	meaning	a failure during execution such as division by zero
+DeptSoftwareEngineering:261	meaning	a structure mapping keys to buckets through a hash function
+DeptSoftwareEngineering:262	meaning	an agile framework organising work into fixed length sprints
+DeptSoftwareEngineering:263	meaning	a synchronisation variable using wait and signal operations
+DeptSoftwareEngineering:264	meaning	dividing memory into fixed size pages and frames, which avoids external fragmentation
+DeptSoftwareEngineering:265	meaning	processes waiting forever for resources held by each other
+ExitAccountingFinance:60	meaning	legal and registration costs of starting a business are expensed, while the costs of issuing shares are deducted from equity
+ExitBAIS:158	meaning	arranging the money to pay for losses that occur, through reserves, credit or insurance
+ExitBAIS:28	fact	a data driven DSS analyses large sales data for patterns, but the manager still makes the final decision
+ExitBAIS:70	fact	legacy systems can block integration with mobile services, and an installed system still needs continuous management
+ExitBAIS:70	meaning	security, integration, skills, cost and rapid technology change facing IS managers
+ExitBAIS:71	fact	mobile money suits customers without bank cards in Ethiopia, while cash on delivery still leaves some payment risk
+ExitBAIS:81	fact	insurers can price risk by using loss frequency and severity data, which is not possible under uncertainty
+ExitBAIS:95	fact	retargeting reminds visitors about products they viewed, and results must be measured to know what works
+ExitBAIS:97	fact	a marketplace earns commission by connecting buyers and sellers, so e-commerce is more than having a website
+ExitEconomics:148	meaning	high inflation combined with stagnant output and high unemployment
+ExitEconomics:164	meaning	the satisfaction a consumer gets from consuming goods and services
+ExitEconomics:170	name	Stolper-Samuelson theorem
+ExitEconomics:216	name	Pigouvian tax
+ExitEconomics:25	meaning	using logs of variables so that coefficients can be read as approximate percentage changes
+ExitEconomics:33	meaning	the output where price equals minimum average variable cost, below which a firm stops producing in the short run
+ExitEconomics:34	example	wages and investment income that residents earn abroad are added
+ExitEconomics:97	name	Giffen good
+ExitEconomics:98	meaning	M1 plus savings and time deposits and similar liquid assets
+ExitLSCM:11	fact	choosing CIF rather than FOB changes who pays freight and insurance, but under both rules risk passes when goods are loaded on board at the port of shipment
+ExitManagement:193	name	Type II error statistics
+ExitManagement:197	meaning	Fayol's principles such as unity of command and scalar chain
+ExitManagement:31	name	McGregor Theory Y
+ExitManagement:53	example	a contract covers building a clinic but states that furniture is not included
+ExitManagement:81	example	a clerk takes orders only from the branch supervisor
+ExitMarketingManagement:106	meaning	derived demand, fewer larger buyers, professional purchasing and close relationships in B2B markets
+ExitMarketingManagement:11	fact	perishable goods need fast, short channels
+ExitMarketingManagement:34	fact	a dominant retailer can demand promotional support from suppliers, so power does not come only from ownership
+ExitMarketingManagement:64	fact	a farmer selling at a market uses a direct channel, but direct channels are not always cheaper overall
+ExitMarketingManagement:83	fact	a specialty store offers depth in one product category, and service levels differ between retailers
+ExitMarketingManagement:84	fact	the Ethiopia Commodity Exchange grades coffee into standard lots, while prices are discovered through trading
+ExitMarketingManagement:87	fact	a manufacturer selling online can clash with its retailers, but such disagreement is not always destructive
+ExitMarketingManagement:94	fact	a wholesaler lets small shops buy in small quantities and does not mainly sell to final consumers
+ExitSoftwareEngineering:103	meaning	the budgeted value of the work actually completed at a given date
+Grade11Agriculture:13	meaning	selecting and breeding wild plants or animals over generations for human use
+Grade11IT:18	name	HTML
+Grade11IT:29	name	RAM
+Grade11IT:50	meaning	a system producing reports that help managers make decisions
+Grade11IT:52	name	Form in Access
+Grade11IT:57	name	Report in Access
+Grade11IT:60	name	IT entrepreneurship
+Grade12Agriculture:15	example	Potato and yam
+Grade12Agriculture:20	meaning	the fat store on a camel's back used in scarcity
+Grade12Agriculture:21	example	White Leghorn hens laying almost daily
+Grade12Agriculture:30	meaning	directly changing an organism's DNA in a laboratory
+Grade12Agriculture:33	meaning	the height up to which an animal can reach leaves and twigs to eat
+Grade12Agriculture:71	meaning	increasing women's control over resources and decisions
+Grade12IT:13	name	XML attribute
+Grade12IT:18	name	Well formed XML
+Grade12IT:20	meaning	presenting another person's work as your own
+Grade12IT:27	name	UPDATE statement
+Grade12IT:3	name	XML
+Grade12IT:32	name	DELETE statement
+Grade12IT:34	name	LAN
+Grade12IT:37	name	CREATE TABLE
+Grade12IT:39	name	WAN
+Grade12IT:54	name	IP address
+Grade12IT:8	name	XML element
+RemedialBiology:12	meaning	organ system that breaks down food and absorbs nutrients
+RemedialBiology:13	meaning	the order of structure in living things from atoms to cells, tissues, organs, organ systems and the organism
+RemedialBiology:14	example	grasses, zebras and lions together
+RemedialBiology:15	example	brain, spinal cord and nerves
+RemedialBiology:15	meaning	organ system that coordinates responses using electrical signals
+RemedialBiology:19	meaning	organ system that transports oxygen, nutrients and hormones
+RemedialBiology:26	meaning	the principle that only about a tenth of the energy at one trophic level passes to the next
+RemedialBiology:32	meaning	inheritance pattern in which both alleles are fully expressed together
+RemedialBiology:33	meaning	simple, mostly aquatic photosynthetic organisms without true roots, stems or leaves
+RemedialBiology:42	example	carbohydrate, protein and fat
+RemedialBiology:45	meaning	organ system that exchanges oxygen and carbon dioxide with the air
+RemedialBiology:50	meaning	the principle that allele pairs separate when gametes form
+RemedialBiology:56	meaning	organ system that regulates body functions with hormones
+RemedialBiology:57	meaning	plant organ that supports leaves and transports materials
+RemedialBiology:61	meaning	the principle that all living things are made of cells and that cells come from existing cells
+RemedialBiology:63	example	injera, legumes, vegetables and milk
+RemedialBiology:64	meaning	the ability of water to dissolve many substances and so transport materials
+RemedialBiology:76	meaning	the principle that genes on different chromosomes sort into gametes separately from each other
+RemedialBiology:8	example	sparks passed through methane, ammonia, water vapour and hydrogen
+RemedialBiology:8	meaning	laboratory test showing that amino acids can form from simple inorganic gases when energy is supplied
+RemedialBiology:80	meaning	monomer made of a sugar, a phosphate and a base
+RemedialBiology:89	meaning	inheritance pattern in which the heterozygote shows an intermediate phenotype
+RemedialChemistry:0	meaning	voltage of a half-cell measured against the hydrogen half-cell under standard conditions
+RemedialChemistry:10	meaning	one of two or more atoms of the same element with different neutron numbers
+RemedialChemistry:13	meaning	form of matter with a definite volume that takes the shape of its container
+RemedialChemistry:15	meaning	organic compound formed from a carboxylic acid and an alcohol
+RemedialChemistry:17	meaning	change in which an insoluble solid forms when solutions mix
+RemedialChemistry:20	meaning	form of matter with no definite shape or volume that is easily compressed
+RemedialChemistry:21	meaning	the rule that gas volume is proportional to kelvin temperature at constant pressure
+RemedialChemistry:23	meaning	movement of solvent through a semipermeable membrane toward the higher solute concentration
+RemedialChemistry:25	meaning	packet of light energy equal to Planck's constant times frequency
+RemedialChemistry:27	meaning	attraction between oppositely charged ions formed when a metal transfers electrons to a non-metal
+RemedialChemistry:32	meaning	device in which electricity drives a non-spontaneous reaction
+RemedialChemistry:34	meaning	the relation PV = nRT linking pressure, volume, moles and temperature
+RemedialChemistry:35	meaning	faster reaching of equilibrium without any change in its position
+RemedialChemistry:36	example	carbon dioxide at about 31 C and 73 atm
+RemedialChemistry:38	meaning	the rule that gas pressure is inversely proportional to volume at constant temperature
+RemedialChemistry:4	meaning	the rule that equal volumes of gases at the same temperature and pressure contain equal moles
+RemedialChemistry:40	meaning	reactive part of a molecule that decides its organic family
+RemedialChemistry:41	meaning	the tendency of atoms to gain, lose or share electrons to reach eight valence electrons
+RemedialChemistry:42	meaning	the rule that the mass deposited in electrolysis is proportional to the charge passed
+RemedialChemistry:43	meaning	lowering concentration by adding solvent, where M1V1 = M2V2
+RemedialChemistry:46	meaning	chemical statement with equal atoms of each element on both sides
+RemedialChemistry:47	meaning	device in which a spontaneous redox reaction produces electricity
+RemedialChemistry:52	meaning	attraction between metal cations and a sea of delocalised electrons
+RemedialChemistry:55	meaning	description of one real hybrid molecule by two or more Lewis structures
+RemedialChemistry:58	meaning	substance used up first, which limits the amount of product
+RemedialChemistry:59	meaning	picture of the atom with electrons in fixed energy levels around the nucleus
+RemedialChemistry:72	meaning	reaction of an acid with a base to give salt and water
+RemedialChemistry:74	meaning	link between two half-cells that completes the circuit and balances ion charge
+RemedialChemistry:76	meaning	product concentrations divided by reactant concentrations, each raised to the power of its coefficient
+RemedialChemistry:77	meaning	state in which forward and reverse rates are equal and concentrations stay constant
+RemedialChemistry:78	meaning	the rule that a system at equilibrium shifts to oppose an imposed change
+RemedialChemistry:8	example	n, l, ml and ms
+RemedialChemistry:8	meaning	one of the numbers describing an electron's energy level, orbital shape, orientation and spin
+RemedialChemistry:82	meaning	compound with the same molecular formula as another but a different structure
+RemedialChemistry:83	meaning	the theory that electron pairs repel each other and so determine molecular shape
+RemedialChemistry:85	meaning	suppression of a weak electrolyte's ionisation when an ion it already contains is added
+RemedialEnglish:0	meaning	tense for an action happening now, formed with be plus verb-ing
+RemedialEnglish:10	meaning	pattern in which verbs such as want, hope, decide and plan are followed by to plus base verb
+RemedialEnglish:12	meaning	form for a planned action, made with be going to plus base verb
+RemedialEnglish:15	meaning	reporting an order with told someone to plus base verb
+RemedialEnglish:16	meaning	sentence about a real future possibility, with if plus present and will plus base verb
+RemedialEnglish:18	meaning	word meaning a small number, almost none, used with countable nouns in a negative sense
+RemedialEnglish:19	meaning	tense linking a past action to the present, formed with have or has plus past participle
+RemedialEnglish:2	meaning	sentence, usually the first, that states the main idea of a paragraph
+RemedialEnglish:21	example	bad, worse, worst
+RemedialEnglish:21	meaning	adjective forms that do not follow the er and est pattern, such as good, better, best
+RemedialEnglish:22	meaning	reason for writing, such as to inform, persuade or entertain
+RemedialEnglish:24	meaning	phrase meaning some amount, used with uncountable nouns in a positive sense
+RemedialEnglish:25	example	first, then, finally
+RemedialEnglish:25	meaning	logical flow of ideas joined by linking words
+RemedialEnglish:26	meaning	modal used to give a recommendation or suggestion
+RemedialEnglish:28	meaning	written message in an official tone, with Dear Sir or Madam and Yours faithfully
+RemedialEnglish:29	meaning	use of no article before plural or uncountable nouns with a general meaning
+RemedialEnglish:3	meaning	quality of a text section in which all sentences relate to one main idea
+RemedialEnglish:31	meaning	changing words such as today to that day in reported speech
+RemedialEnglish:32	meaning	word used before specific, known or unique nouns
+RemedialEnglish:33	meaning	question that begins with an auxiliary and expects a yes or a no
+RemedialEnglish:34	meaning	tense for the earlier of two past actions, formed with had plus past participle
+RemedialEnglish:39	meaning	tense for a habit or general truth, formed with the base verb, with s after he, she or it
+RemedialEnglish:45	meaning	question in which who or what is the subject, so no do auxiliary is needed
+RemedialEnglish:46	meaning	word used before a singular countable noun that begins with a consonant sound
+RemedialEnglish:47	meaning	form for a prediction or spontaneous decision, made with will plus base verb
+RemedialEnglish:50	meaning	modal form showing that something is not allowed
+RemedialEnglish:52	meaning	sentence about an unreal present situation, with if plus past and would plus base verb
+RemedialEnglish:53	meaning	word that sounds the same as another but has a different meaning
+RemedialEnglish:54	meaning	adjective form comparing two things with er or more
+RemedialEnglish:55	meaning	modal used to ask or give formal permission or to show possibility
+RemedialEnglish:57	meaning	the rule that a plural subject takes a plural verb
+RemedialEnglish:60	meaning	if sentence linking an unreal past condition with a present result
+RemedialEnglish:62	meaning	offer asking someone to do or attend something, often with would you like to plus base verb
+RemedialEnglish:63	meaning	the rule that nouns such as news, mathematics and physics take singular verbs
+RemedialEnglish:64	meaning	stating a personal view with phrases such as in my opinion or I think
+RemedialEnglish:65	meaning	the rule that with either or and neither nor the verb agrees with the closest subject
+RemedialEnglish:66	meaning	changing pronouns to match the reporter's viewpoint
+RemedialEnglish:67	meaning	phrase meaning some, used with countable nouns in a positive sense
+RemedialEnglish:7	meaning	word used before a singular countable noun that begins with a vowel sound
+RemedialEnglish:70	meaning	question reported with asked plus if or a wh word and statement order
+RemedialEnglish:71	meaning	tense for an action in progress at a past time, formed with was or were plus verb-ing
+RemedialEnglish:72	meaning	word meaning almost no amount, used with uncountable nouns in a negative sense
+RemedialEnglish:80	meaning	written message in a friendly tone to someone known
+RemedialEnglish:81	meaning	tense for a completed past action, using the past form of the verb
+RemedialEnglish:85	meaning	the rule that a noun naming a group usually takes a singular verb
+RemedialEnglish:86	meaning	pattern of stop followed by verb-ing, meaning to quit an activity
+RemedialEnglish:87	meaning	the rule that words such as everyone and somebody take singular verbs
+RemedialEnglish:88	meaning	pattern in which verbs such as enjoy, avoid, finish and suggest are followed by verb-ing
+RemedialEnglish:9	meaning	asking for something courteously with could you please plus base verb
+RemedialEnglish:90	meaning	showing that two things are equal by putting an adjective between as and as
+RemedialEnglish:91	meaning	sentence stating a general truth, with present tense in both the if part and the result part
+RemedialEnglish:92	meaning	the rule that a singular subject takes a singular verb
+RemedialEnglish:93	meaning	sentence about an unreal past, with if plus past perfect and would have plus past participle
+RemedialEnglish:94	meaning	the rule that superlative adjectives normally take the article the
+RemedialEnglish:97	meaning	adjective form comparing three or more things with est or most
+RemedialGeography:0	meaning	eruption of magma, lava and ash
+RemedialGeography:12	example	a family crossing into another country to escape war
+RemedialGeography:15	meaning	bending of rock layers by compression
+RemedialGeography:16	meaning	fracturing and displacement of rock along a crack
+RemedialGeography:19	meaning	the theory that continents were once joined as Pangaea and moved apart
+RemedialGeography:24	example	woodland cleared for farmland and charcoal
+RemedialGeography:28	example	farming, mining and fishing
+RemedialGeography:5	meaning	study of the Earth's surface, its people and their interactions
+RemedialGeography:51	example	Ethiopia paying more for fuel and machinery imports than it earns from exports
+RemedialGeography:56	meaning	branch studying population, culture, economy and settlements
+RemedialGeography:62	example	about 67 years in Ethiopia
+RemedialGeography:65	example	about 4 in Ethiopia
+RemedialGeography:7	meaning	travel for leisure, culture or nature that earns income
+RemedialGeography:74	meaning	branch studying landforms, climate, soils and water
+RemedialGeography:77	example	famine, disease and war as checks
+RemedialGeography:77	meaning	the idea that population grows faster than food supply until checks reduce it
+RemedialHistory:16	meaning	rebirth of learning, art and humanism in Europe
+RemedialHistory:17	meaning	1789 overthrow of the old order for liberty, equality and fraternity
+RemedialHistory:21	meaning	reforms that brought schools, the telegraph and new administration to Ethiopia
+RemedialHistory:34	example	Locke, Rousseau and Voltaire
+RemedialHistory:34	meaning	eighteenth century movement stressing reason, rights and reform
+RemedialHistory:36	meaning	period in which the EPRDF took power and ethnic federalism was introduced
+RemedialHistory:53	example	Gada, Timkat, Meskel and Geez script
+RemedialHistory:54	meaning	commerce centred on Gondar as a commercial and cultural hub
+RemedialHistory:55	meaning	creation of the Organisation of African Unity in Addis Ababa in 1963
+RemedialHistory:64	example	palm oil, groundnuts and ivory
+RemedialHistory:82	example	Du Bois, Garvey and Nkrumah
+RemedialHistory:83	meaning	focus on human reason, achievement and classical learning
+RemedialHistory:87	example	artefact, letter or coin from the period
+RemedialMath:0	example	limit of 2x as x approaches 3 is 6
+RemedialMath:0	meaning	value a function approaches as its input approaches a point
+RemedialMath:12	example	for rows (2, 0) and (0, 4) it has rows (1/2, 0) and (0, 1/4)
+RemedialMath:12	meaning	matrix that gives the identity matrix when multiplied by the original, existing only when the determinant is not zero
+RemedialMath:13	meaning	matrix formed by turning the rows of another into columns
+RemedialMath:14	example	|x| < 3 gives -3 < x < 3
+RemedialMath:14	meaning	inequality about distance from zero, such as |x| < a
+RemedialMath:17	example	x squared minus 5x plus 6 equals 0 gives x = 2 or x = 3
+RemedialMath:18	example	A = {1, 2, 3}
+RemedialMath:2	meaning	multiplication of two vectors A and B equal to AB cos theta, giving a scalar
+RemedialMath:20	example	fixed cost 1000 birr and contribution 10 birr per unit give 100 units
+RemedialMath:20	meaning	sales level at which revenue equals total cost, with no profit and no loss
+RemedialMath:21	meaning	set whose every element is also in another set
+RemedialMath:23	example	adding 2x + y = 7 and x - y = 2 gives 3x = 9
+RemedialMath:28	example	1 + 1/2 + 1/4 + 1/8 and so on without end gives 2
+RemedialMath:28	meaning	total of endless terms with a constant ratio, equal to a/(1 - r) when |r| < 1
+RemedialMath:30	example	mode of 2, 2, 5 is 2
+RemedialMath:34	meaning	function with f(-x) = -f(x), whose graph is symmetric about the origin
+RemedialMath:35	example	{1, 2} and {2, 3} give {1, 2, 3}
+RemedialMath:37	example	{1, 2} and {2, 3} give {2}
+RemedialMath:41	meaning	check that a graph is a function by seeing that every vertical line meets it at most once
+RemedialMath:44	example	if the universal set is {1, 2, 3} and A is {1}, it is {2, 3}
+RemedialMath:47	example	d = 4 in 1, 5, 9
+RemedialMath:48	example	triangle with sides 3, 4 and 5
+RemedialMath:48	meaning	the rule that in a right triangle the hypotenuse squared equals the sum of the squares of the other two sides
+RemedialMath:49	example	3, 6, 12, 24 with ratio 2
+RemedialMath:49	meaning	list of numbers in which each term is the previous one times a constant ratio
+RemedialMath:52	example	2x + y = 7 and x - y = 2
+RemedialMath:53	example	2, 5, 8, 11 with difference 3
+RemedialMath:53	meaning	list of numbers in which each term is the previous one plus a constant difference
+RemedialMath:54	example	rows (1, 2) and (3, 4) give row (4, 6)
+RemedialMath:54	meaning	adding corresponding entries of matrices of the same size
+RemedialMath:59	meaning	slope of the line touching a curve at a point, equal to the derivative there
+RemedialMath:6	example	angles of 60, 70 and 50 degrees
+RemedialMath:6	meaning	the rule that the three interior angles total 180 degrees
+RemedialMath:60	meaning	events where the occurrence of one does not affect the probability of the other
+RemedialMath:61	meaning	property of a function with no break, jump or hole at a point
+RemedialMath:62	example	median of 1, 3, 9 is 3
+RemedialMath:65	meaning	vertex of the feasible region where an optimum can occur
+RemedialMath:70	meaning	x = (-b plus or minus the square root of (b^2 - 4ac)) / (2a), for ax^2 + bx + c = 0
+RemedialMath:71	meaning	the differentiation rule that x^n has derivative n times x^(n - 1)
+RemedialMath:74	meaning	interest on the principal only, equal to principal times rate times time over 100
+RemedialMath:78	example	marks of 2 students in 3 subjects set out in 2 rows and 3 columns
+RemedialMath:79	example	mean of 2, 4, 6 is 4
+RemedialMath:80	example	r = 3 in 2, 6, 18
+RemedialMath:81	meaning	condition that decision variables cannot be less than zero
+RemedialMath:87	meaning	n/2 times (first term plus last term)
+RemedialMath:89	example	3 + 6 + 12 + 24 is 45
+RemedialMath:89	meaning	first term a times (r^n - 1) divided by (r - 1)
+RemedialMath:9	example	first term 2 and d = 3 give 29 as the tenth term
+RemedialMath:9	meaning	first term plus (n minus 1) times the common difference, a + (n - 1)d
+RemedialMath:90	meaning	function with f(-x) = f(x), whose graph is symmetric about the y axis
+RemedialPhysics:0	meaning	absolute scale whose reading is about the Celsius reading plus 273
+RemedialPhysics:1	example	starting from rest at 2 m per s squared for 5 s gives 10 m per s
+RemedialPhysics:1	meaning	the relation v = u + at, giving final velocity from initial velocity, acceleration and time
+RemedialPhysics:12	meaning	resistors joined in one path so that their resistances add
+RemedialPhysics:13	meaning	energy of motion, equal to half m v squared
+RemedialPhysics:14	meaning	material doped so that electrons are the majority carriers
+RemedialPhysics:15	meaning	linear speed of a point on a rotating object, v = r omega
+RemedialPhysics:16	example	AND, OR and NOT circuits in computers
+RemedialPhysics:17	meaning	overlap of waves in phase so that their amplitudes add
+RemedialPhysics:18	meaning	standard fundamental unit such as the metre, kilogram or second
+RemedialPhysics:19	meaning	the law that an object stays at rest or in uniform motion unless a net force acts
+RemedialPhysics:2	example	velocity, force and displacement
+RemedialPhysics:2	meaning	physical quantity with both magnitude and direction
+RemedialPhysics:20	meaning	the principle that energy cannot be created or destroyed, only changed from one form to another
+RemedialPhysics:21	meaning	placing absorbing material such as lead between a source and people to reduce the dose
+RemedialPhysics:25	meaning	material doped so that holes are the majority carriers
+RemedialPhysics:27	meaning	increase in size of a material when it is heated
+RemedialPhysics:29	meaning	machine that converts electrical energy to rotation
+RemedialPhysics:30	meaning	time for half of the radioactive nuclei in a sample to decay
+RemedialPhysics:31	meaning	time for one oscillation, T = 1/f
+RemedialPhysics:32	example	visible light is a small part between infrared and ultraviolet
+RemedialPhysics:32	meaning	full range of radiation from radio waves to gamma rays, ordered by wavelength
+RemedialPhysics:34	meaning	energy stored by an object because of its height, equal to mgh
+RemedialPhysics:36	meaning	pressure in a liquid at rest, equal to rho g h
+RemedialPhysics:38	meaning	size of the vector product of two vectors, equal to AB sin theta
+RemedialPhysics:39	meaning	distance a wave travels per second, equal to frequency times wavelength
+RemedialPhysics:40	meaning	transfer of heat through a material by particle vibration
+RemedialPhysics:43	example	radius 2 m and angle 3 radians give 6 m
+RemedialPhysics:43	meaning	distance along a circle, equal to r theta with theta in radians
+RemedialPhysics:45	example	mass, temperature and speed
+RemedialPhysics:45	meaning	physical quantity with magnitude but no direction
+RemedialPhysics:46	meaning	the rule that faster fluid flow has lower pressure
+RemedialPhysics:48	meaning	the rule that electric force is proportional to the product of two charges over distance squared
+RemedialPhysics:5	meaning	transfer of heat by moving fluid currents
+RemedialPhysics:50	meaning	complete reflection of light inside a denser medium beyond the critical angle
+RemedialPhysics:51	meaning	emission of a helium nucleus, reducing the mass number by 4 and the atomic number by 2
+RemedialPhysics:52	meaning	force per unit area, P = F/A
+RemedialPhysics:55	meaning	force opposing sliding, equal to mu times the normal force
+RemedialPhysics:56	meaning	the rule that the buoyant force equals the weight of displaced fluid
+RemedialPhysics:58	example	3 east and 4 north give 5 at 53 degrees north of east
+RemedialPhysics:59	meaning	mass times velocity, p = mv
+RemedialPhysics:6	meaning	the rule that voltage equals current times resistance
+RemedialPhysics:62	meaning	overlap of waves out of phase so that they cancel
+RemedialPhysics:64	meaning	the law that net force equals mass times acceleration
+RemedialPhysics:66	meaning	the relation A1 v1 = A2 v2 for incompressible flow
+RemedialPhysics:67	meaning	machine that converts rotation to electrical energy
+RemedialPhysics:68	meaning	the law that action and reaction are equal and opposite and act on different bodies
+RemedialPhysics:7	meaning	the refraction rule n1 sin theta1 = n2 sin theta2
+RemedialPhysics:72	meaning	heat needed to raise the temperature of 1 kg of a substance by 1 degree
+RemedialPhysics:74	meaning	rate of doing work, P = W/t
+RemedialPhysics:75	meaning	the rule that net work equals change in kinetic energy
+RemedialPhysics:76	meaning	the rule that pressure on an enclosed fluid is transmitted equally in all directions
+RemedialPhysics:77	meaning	transfer of heat by electromagnetic waves without a medium
+RemedialPhysics:78	meaning	multiplication of two vectors equal to AB cos theta, giving a scalar
+RemedialPhysics:79	example	80 J of useful output from 100 J of input is 80 percent
+RemedialPhysics:80	meaning	magnetic force on a current-carrying wire, F = B I L sin theta
+RemedialPhysics:85	meaning	rate of change of angle, symbol omega
+RemedialPhysics:86	meaning	resistors joined side by side across the same two points, whose reciprocals add to give a lower total
+RemedialPhysics:87	meaning	rate of change of angular velocity, symbol alpha
+RemedialPhysics:88	meaning	the relation E = m c squared between mass and energy
+RemedialPhysics:9	meaning	force multiplied by time, which equals change in momentum
