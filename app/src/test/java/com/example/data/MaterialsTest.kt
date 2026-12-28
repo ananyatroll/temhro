@@ -3,8 +3,10 @@ package com.example.data
 import android.app.Application
 import androidx.test.core.app.ApplicationProvider
 import java.io.File
+import org.json.JSONArray
 import org.json.JSONObject
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
@@ -19,14 +21,25 @@ class MaterialsTest {
     fun everyQuestionKeepsItsAnswer() {
         val sets = File("../materials/sets").listFiles { file -> file.name.endsWith("Questions.kt") }!!
         assertEquals(111, sets.size)
+        val plan = JSONArray(File("../tools/courses.json").readText())
+        val imported = List(plan.length()) { plan.getJSONObject(it).getString("set") }.toSet()
+        assertEquals(281, imported.size)
         val row = Regex("""ExamQuestion\((?:id = )?"([^"]+)".*(?:correctOption = |, )"([ABCD])", (?:explanation = )?"""")
-        val written = sets.flatMap { file -> file.readLines().mapNotNull(row::find).map { it.groupValues[1] to it.groupValues[2] } }.toMap()
+        fun answers(files: List<File>) = files.flatMap { file -> file.readLines().mapNotNull(row::find).map { it.groupValues[1] to it.groupValues[2] } }.toMap()
+        val (replaced, kept) = sets.partition { it.name.removeSuffix("Questions.kt") in imported }
+        val written = answers(kept)
         val app = ApplicationProvider.getApplicationContext<Application>()
         val inApp = HashMap<String, String>()
         for (subjectId in LessonFiles.setsBySubject(app).keys) LessonFiles.read(app, subjectId).questions.forEach { if (!it.id.startsWith("soc_")) inApp[it.id] = it.correctOption }
-        assertEquals(83250, inApp.size)
         val corrections = JSONObject(File("../materials/corrections.json").readText())
         val corrected = corrections.keys().asSequence().filter { corrections.getJSONObject(it).has("answer") }.associateWith { corrections.getJSONObject(it).getString("answer") }
-        assertEquals(written + corrected, inApp)
+        assertEquals(750 * kept.size, written.size)
+        for ((id, answer) in written) assertEquals(id, corrected[id] ?: answer, inApp[id])
+        // Of a replaced set the app may still hold a question, and then with the answer it always had
+        val earlier = answers(replaced)
+        for ((id, answer) in inApp) if (id in earlier) assertEquals(id, corrected[id] ?: earlier[id], answer)
+        // What came with the new files carries the name of its set
+        val new = inApp.keys - written.keys - earlier.keys
+        assertTrue("${new.size}", new.size > 150_000 && new.all { id -> id.substringBeforeLast("_q") in imported })
     }
 }

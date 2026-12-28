@@ -685,7 +685,7 @@ object OfficialTextbookRegistry {
                 )
             )
 
-            lower.contains("phys") -> listOf(
+            lower.contains("physics") -> listOf(
                 TextbookEdition(
                     grade = "Grade 12",
                     title = "Grade 12 Physics Student Textbook",

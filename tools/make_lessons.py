@@ -9,6 +9,7 @@ materials/corrections.json  mistakes found in the sets: id -> the parts that cha
 materials/notes/    what the notes were first written from; the app does not read it
 Result            app/src/main/assets/lessons/<Set>.json and index.json (subject id -> sets)
 
+Run import_courses.py after it: most sets come from the course packs, and this script puts the older ones back.
 Raise LESSONS_VERSION in LessonFiles.kt after running it, so phones take over the new lessons.
 """
 import json

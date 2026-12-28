@@ -69,7 +69,7 @@ fun departmentCurriculum(department: String): List<Pair<String, List<Pair<Pair<S
         )
 
         // Management
-        dept.contains("Management", ignoreCase = true) && !dept.contains("Marketing", ignoreCase = true) && !dept.contains("Logistics", ignoreCase = true) && !dept.contains("BAIS", ignoreCase = true) && !dept.contains("Supply", ignoreCase = true) -> listOf(
+        dept.contains("Management", ignoreCase = true) && !dept.contains("Public Administration", ignoreCase = true) && !dept.contains("Marketing", ignoreCase = true) && !dept.contains("Logistics", ignoreCase = true) && !dept.contains("BAIS", ignoreCase = true) && !dept.contains("Supply", ignoreCase = true) -> listOf(
             "Year 2" to listOf(
                 ("Semester 1" to "Sem 1") to listOf(
                     s("mgmt_y2_s1_app", "Computer Applications in Management", "computer"),
@@ -371,19 +371,311 @@ fun departmentCurriculum(department: String): List<Pair<String, List<Pair<Pair<S
             )
         )
 
-        // Computer Science & Software Engineering Fallback
-        dept.contains("Computer Science", ignoreCase = true) || dept.contains("Software", ignoreCase = true) -> listOf(
+        // The year and semester of the courses of these departments are a common order; universities differ
+        dept.contains("Computer Science", ignoreCase = true) -> listOf(
             "Year 2" to listOf(
-                ("Semester 1" to "Sem 1") to listOf(s("dept_dsa", "Data Structures & Algorithms", "computer"), s("dept_oop", "Object Oriented Programming", "software")),
-                ("Semester 2" to "Sem 2") to listOf(s("dept_db_sys", "Database Systems & SQL", "analytics"), s("dept_comp_org", "Computer Architecture", "computer"))
+                ("Semester 1" to "Sem 1") to listOf(
+                    s("cs_y2_s1_prog", "Computer Programming", "computer"),
+                    s("cs_y2_s1_db", "Fundamentals of Database Systems", "analytics")
+                ),
+                ("Semester 2" to "Sem 2") to listOf(
+                    s("cs_y2_s2_dsa", "Data Structures and Algorithms", "computer"),
+                    s("cs_y2_s2_oop", "Object Oriented Programming", "software"),
+                    s("cs_y2_s2_coa", "Computer Organization and Architecture", "computer")
+                )
             ),
             "Year 3" to listOf(
-                ("Semester 1" to "Sem 1") to listOf(s("dept_os", "Operating Systems", "computer"), s("dept_networks", "Computer Networks", "computer")),
-                ("Semester 2" to "Sem 2") to listOf(s("dept_soft_eng", "Software Engineering", "software"), s("dept_web_dev", "Web Architecture", "computer"))
+                ("Semester 1" to "Sem 1") to listOf(
+                    s("cs_y3_s1_os", "Operating Systems", "computer"),
+                    s("cs_y3_s1_net", "Data Communication and Computer Networking", "computer"),
+                    s("cs_y3_s1_adb", "Advanced Database Systems", "analytics"),
+                    s("cs_y3_s1_web", "Web Programming", "computer")
+                ),
+                ("Semester 2" to "Sem 2") to listOf(
+                    s("cs_y3_s2_algo", "Design and Analysis of Algorithms", "computer"),
+                    s("cs_y3_s2_automata", "Automata and Complexity Theory", "maths"),
+                    s("cs_y3_s2_se", "Software Engineering", "software"),
+                    s("cs_y3_s2_ai", "Introduction to Artificial Intelligence", "computer")
+                )
             ),
             "Year 4" to listOf(
-                ("Semester 1" to "Sem 1") to listOf(s("dept_distributed_sys", "Distributed Systems", "computer"), s("dept_ai_ml", "Artificial Intelligence", "computer")),
-                ("Semester 2" to "Sem 2") to listOf(s("dept_cybersecurity", "Information Security", "computer"), s("dept_capstone_1", "Senior Capstone Project", "software"))
+                ("Semester 1" to "Sem 1") to listOf(
+                    s("cs_y4_s1_sec", "Computer Security", "computer"),
+                    s("cs_y4_s1_compiler", "Compiler Design", "software"),
+                    s("cs_y4_s1_admin", "Network and System Administration", "computer")
+                ),
+                ("Semester 2" to "Sem 2") to listOf(
+                    s("cs_y4_s2_distributed", "Distributed Systems", "computer"),
+                    s("cs_y4_s2_capstone", "Senior Capstone Project", "software")
+                )
+            )
+        )
+
+        dept.contains("Software", ignoreCase = true) -> listOf(
+            "Year 2" to listOf(
+                ("Semester 1" to "Sem 1") to listOf(
+                    s("se_y2_s1_prog", "Computer Programming", "computer"),
+                    s("se_y2_s1_db", "Fundamentals of Database", "analytics")
+                ),
+                ("Semester 2" to "Sem 2") to listOf(
+                    s("se_y2_s2_dsa", "Fundamentals of Data Structures and Analysis", "computer"),
+                    s("se_y2_s2_oop", "Object Oriented Programming", "software"),
+                    s("se_y2_s2_intro", "Fundamentals of Software Engineering", "software")
+                )
+            ),
+            "Year 3" to listOf(
+                ("Semester 1" to "Sem 1") to listOf(
+                    s("se_y3_s1_os", "Operating Systems and System Programming", "computer"),
+                    s("se_y3_s1_net", "Fundamentals of Networking", "computer"),
+                    s("se_y3_s1_web", "Web Design and Programming", "computer")
+                ),
+                ("Semester 2" to "Sem 2") to listOf(
+                    s("se_y3_s2_req", "Requirements Engineering, Architecture and Design", "software"),
+                    s("se_y3_s2_mobile", "Mobile Application Development", "computer"),
+                    s("se_y3_s2_ai", "Artificial Intelligence", "computer")
+                )
+            ),
+            "Year 4" to listOf(
+                ("Semester 1" to "Sem 1") to listOf(
+                    s("se_y4_s1_test", "Software Testing, Verification and Quality Assurance", "software"),
+                    s("se_y4_s1_pm", "Software Project Management", "management"),
+                    s("se_y4_s1_sec", "Software and Information Security", "computer")
+                ),
+                ("Semester 2" to "Sem 2") to listOf(
+                    s("se_y4_s2_bigdata", "Big Data Modeling", "analytics"),
+                    s("se_y4_s2_capstone", "Senior Capstone Project", "software")
+                )
+            )
+        )
+
+        dept.contains("Information Science", ignoreCase = true) -> listOf(
+            "Year 2" to listOf(
+                ("Semester 1" to "Sem 1") to listOf(
+                    s("is_y2_s1_intro", "Introduction to Information Science", "info_sci"),
+                    s("is_y2_s1_prog1", "Fundamentals of Programming I", "computer"),
+                    s("is_y2_s1_kom", "Knowledge Organization and Management", "info_sci")
+                ),
+                ("Semester 2" to "Sem 2") to listOf(
+                    s("is_y2_s2_prog2", "Fundamentals of Programming II", "computer"),
+                    s("is_y2_s2_db", "Fundamentals of Database", "analytics"),
+                    s("is_y2_s2_net", "Data Communication and Networking", "computer")
+                )
+            ),
+            "Year 3" to listOf(
+                ("Semester 1" to "Sem 1") to listOf(
+                    s("is_y3_s1_isr", "Information Storage and Retrieval System", "info_sci"),
+                    s("is_y3_s1_web", "Internet Programming", "computer"),
+                    s("is_y3_s1_vb", "Visual Basic Programming", "software")
+                ),
+                ("Semester 2" to "Sem 2") to listOf(
+                    s("is_y3_s2_auto", "Automation of Library and Information Systems", "info_sci"),
+                    s("is_y3_s2_media", "Multimedia System", "computer")
+                )
+            ),
+            "Year 4" to listOf(
+                ("Semester 1" to "Sem 1") to listOf(
+                    s("is_y4_s1_scholar", "Scholarly Communication", "info_sci")
+                )
+            )
+        )
+
+        dept.contains("Electrical Engineering", ignoreCase = true) -> listOf(
+            "Year 2" to listOf(
+                ("Semester 1" to "Sem 1") to listOf(
+                    s("ee_y2_s1_circuits", "Circuits and Network Analysis", "electrical")
+                ),
+                ("Semester 2" to "Sem 2") to listOf(
+                    s("ee_y2_s2_emag", "Electromagnetics", "physics"),
+                    s("ee_y2_s2_digital", "Digital Logic and Computing", "computer")
+                )
+            ),
+            "Year 3" to listOf(
+                ("Semester 1" to "Sem 1") to listOf(
+                    s("ee_y3_s1_analog", "Applied and Analog Electronics", "electrical"),
+                    s("ee_y3_s1_signals", "Signals, Systems and Control", "analytics")
+                ),
+                ("Semester 2" to "Sem 2") to listOf(
+                    s("ee_y3_s2_machines", "Electrical Machines", "electrical"),
+                    s("ee_y3_s2_measure", "Embedded Systems, Measurement and Instrumentation", "electrical")
+                )
+            ),
+            "Year 4" to listOf(
+                ("Semester 1" to "Sem 1") to listOf(
+                    s("ee_y4_s1_comm", "Communication Systems", "electrical"),
+                    s("ee_y4_s1_drives", "Power Electronics, Drives and Installation", "electrical")
+                ),
+                ("Semester 2" to "Sem 2") to listOf(
+                    s("ee_y4_s2_power", "Power Systems and Protection", "electrical")
+                )
+            )
+        )
+
+        dept.contains("Mechanical Engineering", ignoreCase = true) -> listOf(
+            "Year 2" to listOf(
+                ("Semester 1" to "Sem 1") to listOf(
+                    s("me_y2_s1_statics", "Statics, Dynamics and Vibrations", "mechanical"),
+                    s("me_y2_s1_materials", "Engineering Materials and Strength of Materials", "mechanical")
+                ),
+                ("Semester 2" to "Sem 2") to listOf(
+                    s("me_y2_s2_thermo", "Engineering Thermodynamics", "physics"),
+                    s("me_y2_s2_manuf", "Manufacturing Engineering", "mechanical")
+                )
+            ),
+            "Year 3" to listOf(
+                ("Semester 1" to "Sem 1") to listOf(
+                    s("me_y3_s1_fluid", "Fluid Mechanics and Fluid Power", "physics"),
+                    s("me_y3_s1_design", "Mechanisms, Machine Elements and Design", "mechanical")
+                ),
+                ("Semester 2" to "Sem 2") to listOf(
+                    s("me_y3_s2_heat", "Heat Transfer, Refrigeration and Air Conditioning", "physics")
+                )
+            ),
+            "Year 4" to listOf(
+                ("Semester 1" to "Sem 1") to listOf(
+                    s("me_y4_s1_control", "Control, Mechatronics and Instrumentation", "mechanical"),
+                    s("me_y4_s1_energy", "Energy Conversion, Turbomachinery and IC Engines", "mechanical")
+                ),
+                ("Semester 2" to "Sem 2") to listOf(
+                    s("me_y4_s2_industrial", "Industrial Management, Maintenance, Quality and Economy", "management")
+                )
+            )
+        )
+
+        dept.contains("Psychology", ignoreCase = true) -> listOf(
+            "Year 2" to listOf(
+                ("Semester 1" to "Sem 1") to listOf(
+                    s("psy_y2_s1_essence", "Essence of Psychology", "psychology"),
+                    s("psy_y2_s1_perception", "Sensation and Perception", "psychology"),
+                    s("psy_y2_s1_academic", "Academic Skills", "english")
+                ),
+                ("Semester 2" to "Sem 2") to listOf(
+                    s("psy_y2_s2_learning", "Learning and Theories of Learning", "psychology"),
+                    s("psy_y2_s2_memory", "Memory and Forgetting", "psychology"),
+                    s("psy_y2_s2_life", "Introduction to Life Skills", "groups")
+                )
+            ),
+            "Year 3" to listOf(
+                ("Semester 1" to "Sem 1") to listOf(
+                    s("psy_y3_s1_motivation", "Motivation and Emotions", "psychology"),
+                    s("psy_y3_s1_personality", "Personality", "psychology"),
+                    s("psy_y3_s1_personal", "Intra-personal and Interpersonal Skills", "groups")
+                ),
+                ("Semester 2" to "Sem 2") to listOf(
+                    s("psy_y3_s2_disorders", "Psychological Disorders and Treatment", "psychology"),
+                    s("psy_y3_s2_social", "Social Skills", "groups")
+                )
+            ),
+            "Year 4" to listOf(
+
+            )
+        )
+
+        dept.contains("PSIR", ignoreCase = true) || dept.contains("Political Science", ignoreCase = true) -> listOf(
+            "Year 2" to listOf(
+                ("Semester 1" to "Sem 1") to listOf(
+                    s("psir_y2_s1_politics", "Introduction to Politics and Government", "psir"),
+                    s("psir_y2_s1_ir", "Introduction to International Relations", "psir"),
+                    s("psir_y2_s1_state", "Theories of State and Society", "psir")
+                ),
+                ("Semester 2" to "Sem 2") to listOf(
+                    s("psir_y2_s2_compare", "Introduction to Comparative Politics", "psir"),
+                    s("psir_y2_s2_thought", "Modern Political Thought", "psir"),
+                    s("psir_y2_s2_devpol", "Introduction to Politics of Development", "psir")
+                )
+            ),
+            "Year 3" to listOf(
+                ("Semester 1" to "Sem 1") to listOf(
+                    s("psir_y3_s1_ethgov", "Politics and Government in Ethiopia", "civics"),
+                    s("psir_y3_s1_intorg", "International Organizations", "psir"),
+                    s("psir_y3_s1_foreign", "Foreign Policy and Diplomacy", "psir")
+                ),
+                ("Semester 2" to "Sem 2") to listOf(
+                    s("psir_y3_s2_law", "International Law for Political Science Students", "civics"),
+                    s("psir_y3_s2_local", "Theories and Practices of Local Government", "psir"),
+                    s("psir_y3_s2_ethforeign", "Ethiopian Foreign Policy and Diplomacy", "psir")
+                )
+            ),
+            "Year 4" to listOf(
+                ("Semester 1" to "Sem 1") to listOf(
+                    s("psir_y4_s1_horn", "Politics and Interstate Relations in the Horn of Africa", "geography"),
+                    s("psir_y4_s1_media", "Media, Politics and Political Communication", "psir")
+                ),
+                ("Semester 2" to "Sem 2") to listOf(
+                    s("psir_y4_s2_movements", "Social Movements and Revolutions", "groups")
+                )
+            )
+        )
+
+        dept.contains("PADM", ignoreCase = true) || dept.contains("Public Administration", ignoreCase = true) -> listOf(
+            "Year 2" to listOf(
+                ("Semester 1" to "Sem 1") to listOf(
+                    s("padm_y2_s1_intro", "Introduction to Public Administration", "padm"),
+                    s("padm_y2_s1_orgbeh", "Organization Theory and Behavior", "management")
+                ),
+                ("Semester 2" to "Sem 2") to listOf(
+                    s("padm_y2_s2_dev", "Introduction to Development Management", "padm"),
+                    s("padm_y2_s2_hrm", "Human Resource Management", "management"),
+                    s("padm_y2_s2_ethics", "Ethics in Public Administration", "civics")
+                )
+            ),
+            "Year 3" to listOf(
+                ("Semester 1" to "Sem 1") to listOf(
+                    s("padm_y3_s1_finance", "Public Financial Administration and Budgeting", "accounting"),
+                    s("padm_y3_s1_policy", "Public Policy Analysis and Implementation", "padm"),
+                    s("padm_y3_s1_devtheory", "Theories and Politics of Development", "padm")
+                ),
+                ("Semester 2" to "Sem 2") to listOf(
+                    s("padm_y3_s2_project", "Project Planning and Management", "management"),
+                    s("padm_y3_s2_urban", "Urban Governance and Administration", "padm"),
+                    s("padm_y3_s2_enterprise", "Governance and Management of Public Enterprises", "business")
+                )
+            ),
+            "Year 4" to listOf(
+                ("Semester 1" to "Sem 1") to listOf(
+                    s("padm_y4_s1_strategy", "Strategic Planning and Management", "management"),
+                    s("padm_y4_s1_service", "Public Service Delivery and E-Governance", "computer")
+                ),
+                ("Semester 2" to "Sem 2") to listOf(
+                    s("padm_y4_s2_ngo", "Governance and Management of NGOs", "groups")
+                )
+            )
+        )
+
+        dept.contains("Law", ignoreCase = true) -> listOf(
+            "Year 2" to listOf(
+                ("Semester 1" to "Sem 1") to listOf(
+                    s("law_y2_s1_constitution", "Constitutional Law", "civics"),
+                    s("law_y2_s1_contracts", "Law of Contracts", "civics"),
+                    s("law_y2_s1_criminal", "Criminal Law", "civics")
+                ),
+                ("Semester 2" to "Sem 2") to listOf(
+                    s("law_y2_s2_family", "Family Law", "civics"),
+                    s("law_y2_s2_tort", "Law of Extra-Contractual Liabilities", "civics"),
+                    s("law_y2_s2_succession", "Law of Successions", "civics")
+                )
+            ),
+            "Year 3" to listOf(
+                ("Semester 1" to "Sem 1") to listOf(
+                    s("law_y3_s1_property", "General Property Law", "civics"),
+                    s("law_y3_s1_traders", "Law of Traders and Business Organizations", "business"),
+                    s("law_y3_s1_crimproc", "Law of Criminal Procedure", "civics")
+                ),
+                ("Semester 2" to "Sem 2") to listOf(
+                    s("law_y3_s2_civproc", "Law of Civil Procedure", "civics"),
+                    s("law_y3_s2_evidence", "Law of Evidence", "civics"),
+                    s("law_y3_s2_rights", "Human Rights Law", "civics")
+                )
+            ),
+            "Year 4" to listOf(
+                ("Semester 1" to "Sem 1") to listOf(
+                    s("law_y4_s1_employ", "Employment Law", "civics"),
+                    s("law_y4_s1_intlaw", "Public International Law", "civics"),
+                    s("law_y4_s1_tax", "Tax Law", "accounting")
+                ),
+                ("Semester 2" to "Sem 2") to listOf(
+                    s("law_y4_s2_juris", "Jurisprudence", "civics"),
+                    s("law_y4_s2_ethics", "Legal Ethics", "civics")
+                )
             )
         )
 

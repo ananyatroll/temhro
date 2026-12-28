@@ -93,7 +93,7 @@ data class ExamQuestion(
     val shownText: String get() = questionText.replaceFirst(BOOK_LABEL, "")
 
     private companion object {
-        val GRADE_ID = Regex("^(?:soc_)?g(9|1[0-2])_")
+        val GRADE_ID = Regex("^(?:soc_)?(?:g|Grade)(9|1[0-2])(?=_|[A-Z])")
         val BOOK_LABEL = Regex("""^(?:Q?\d+\.?\s*(?=[\[(]))?(?:\[[^\]]*\]\s*)*?(?:\[[^\]]*\b(?:Easy|Medium|Hard)\]|\((?:Easy|Medium|Hard)\))\.?\s*""")
     }
 }

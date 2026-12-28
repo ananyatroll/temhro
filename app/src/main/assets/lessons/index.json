@@ -1,4 +1,100 @@
 {
+ "acc_y2_s1_acc1": [
+  "Course_acc_y2_s1_acc1"
+ ],
+ "acc_y2_s2_acc2": [
+  "Course_acc_y2_s2_acc2"
+ ],
+ "acc_y3_s1_cma1": [
+  "Course_acc_y3_s1_cma1"
+ ],
+ "acc_y3_s1_fin_inst": [
+  "Course_acc_y3_s1_fin_inst"
+ ],
+ "acc_y3_s1_fin_mgmt1": [
+  "Course_acc_y3_s1_fin_mgmt1"
+ ],
+ "acc_y3_s1_inter_acc1": [
+  "Course_acc_y3_s1_inter_acc1"
+ ],
+ "acc_y3_s1_pub_sector": [
+  "Course_acc_y3_s1_pub_sector"
+ ],
+ "acc_y3_s2_cost_acc2": [
+  "Course_acc_y3_s2_cost_acc2"
+ ],
+ "acc_y3_s2_fin_mgmt2": [
+  "Course_acc_y3_s2_fin_mgmt2"
+ ],
+ "acc_y3_s2_inter_acc2": [
+  "Course_acc_y3_s2_inter_acc2"
+ ],
+ "acc_y4_s1_adv_acc1": [
+  "Course_acc_y4_s1_adv_acc1"
+ ],
+ "acc_y4_s1_audit1": [
+  "Course_acc_y4_s1_audit1"
+ ],
+ "acc_y4_s1_tax": [
+  "Course_acc_y4_s1_tax"
+ ],
+ "acc_y4_s2_adv_acc2": [
+  "Course_acc_y4_s2_adv_acc2"
+ ],
+ "acc_y4_s2_audit2": [
+  "Course_acc_y4_s2_audit2"
+ ],
+ "bais_y2_s1_stats": [
+  "Course_bais_y2_s1_stats"
+ ],
+ "bais_y2_s2_hrm": [
+  "Course_bais_y2_s2_hrm"
+ ],
+ "bais_y2_s2_mkt": [
+  "Course_bais_y2_s2_mkt"
+ ],
+ "bais_y2_s2_ob": [
+  "Course_bais_y2_s2_ob"
+ ],
+ "bais_y3_s1_db1": [
+  "Course_bais_y3_s1_db1"
+ ],
+ "bais_y3_s1_or": [
+  "Course_bais_y3_s1_or"
+ ],
+ "bais_y3_s1_risk": [
+  "Course_bais_y3_s1_risk"
+ ],
+ "bais_y3_s1_sad": [
+  "Course_bais_y3_s1_sad"
+ ],
+ "bais_y3_s2_ecom": [
+  "Course_bais_y3_s2_ecom"
+ ],
+ "bais_y3_s2_web": [
+  "Course_bais_y3_s2_web"
+ ],
+ "bais_y4_s1_bi_dss": [
+  "Course_bais_y4_s1_bi_dss"
+ ],
+ "bais_y4_s1_cma": [
+  "Course_bais_y4_s1_cma"
+ ],
+ "bais_y4_s1_om": [
+  "Course_bais_y4_s1_om"
+ ],
+ "bais_y4_s2_fin": [
+  "Course_bais_y4_s2_fin"
+ ],
+ "bais_y4_s2_ism": [
+  "Course_bais_y4_s2_ism"
+ ],
+ "bais_y4_s2_pm": [
+  "Course_bais_y4_s2_pm"
+ ],
+ "bais_y4_s2_sm": [
+  "Course_bais_y4_s2_sm"
+ ],
  "biology": [
   "EueeNaturalBiology",
   "Grade10Biology",
@@ -12,6 +108,54 @@
   "Grade11Chemistry",
   "Grade12Chemistry",
   "Grade9Chemistry"
+ ],
+ "cs_y2_s1_db": [
+  "Course_cs_y2_s1_db"
+ ],
+ "cs_y2_s1_prog": [
+  "Course_cs_y2_s1_prog"
+ ],
+ "cs_y2_s2_coa": [
+  "Course_cs_y2_s2_coa"
+ ],
+ "cs_y2_s2_dsa": [
+  "Course_cs_y2_s2_dsa"
+ ],
+ "cs_y2_s2_oop": [
+  "Course_cs_y2_s2_oop"
+ ],
+ "cs_y3_s1_adb": [
+  "Course_cs_y3_s1_adb"
+ ],
+ "cs_y3_s1_net": [
+  "Course_cs_y3_s1_net"
+ ],
+ "cs_y3_s1_os": [
+  "Course_cs_y3_s1_os"
+ ],
+ "cs_y3_s1_web": [
+  "Course_cs_y3_s1_web"
+ ],
+ "cs_y3_s2_ai": [
+  "Course_cs_y3_s2_ai"
+ ],
+ "cs_y3_s2_algo": [
+  "Course_cs_y3_s2_algo"
+ ],
+ "cs_y3_s2_automata": [
+  "Course_cs_y3_s2_automata"
+ ],
+ "cs_y3_s2_se": [
+  "Course_cs_y3_s2_se"
+ ],
+ "cs_y4_s1_admin": [
+  "Course_cs_y4_s1_admin"
+ ],
+ "cs_y4_s1_compiler": [
+  "Course_cs_y4_s1_compiler"
+ ],
+ "cs_y4_s1_sec": [
+  "Course_cs_y4_s1_sec"
  ],
  "dept_accounting": [
   "DeptAccountingFinance"
@@ -58,8 +202,89 @@
  "dept_software": [
   "DeptSoftwareEngineering"
  ],
+ "econ_y2_s1_macro1": [
+  "Course_econ_y2_s1_macro1"
+ ],
+ "econ_y2_s1_micro1": [
+  "Course_econ_y2_s1_micro1"
+ ],
+ "econ_y2_s2_macro2": [
+  "Course_econ_y2_s2_macro2"
+ ],
+ "econ_y2_s2_micro2": [
+  "Course_econ_y2_s2_micro2"
+ ],
+ "econ_y3_s1_dev1": [
+  "Course_econ_y3_s1_dev1"
+ ],
+ "econ_y3_s1_intl1": [
+  "Course_econ_y3_s1_intl1"
+ ],
+ "econ_y3_s1_math_econ": [
+  "Course_econ_y3_s1_math_econ"
+ ],
+ "econ_y3_s1_metrics1": [
+  "Course_econ_y3_s1_metrics1"
+ ],
+ "econ_y3_s2_dev2": [
+  "Course_econ_y3_s2_dev2"
+ ],
+ "econ_y3_s2_intl2": [
+  "Course_econ_y3_s2_intl2"
+ ],
+ "econ_y3_s2_metrics2": [
+  "Course_econ_y3_s2_metrics2"
+ ],
+ "econ_y4_s1_monetary": [
+  "Course_econ_y4_s1_monetary"
+ ],
+ "econ_y4_s1_planning": [
+  "Course_econ_y4_s1_planning"
+ ],
+ "ee_y2_s1_circuits": [
+  "Course_ee_y2_s1_circuits"
+ ],
+ "ee_y2_s2_digital": [
+  "Course_ee_y2_s2_digital"
+ ],
+ "ee_y2_s2_emag": [
+  "Course_ee_y2_s2_emag"
+ ],
+ "ee_y3_s1_analog": [
+  "Course_ee_y3_s1_analog"
+ ],
+ "ee_y3_s1_signals": [
+  "Course_ee_y3_s1_signals"
+ ],
+ "ee_y3_s2_machines": [
+  "Course_ee_y3_s2_machines"
+ ],
+ "ee_y3_s2_measure": [
+  "Course_ee_y3_s2_measure"
+ ],
+ "ee_y4_s1_comm": [
+  "Course_ee_y4_s1_comm"
+ ],
+ "ee_y4_s1_drives": [
+  "Course_ee_y4_s1_drives"
+ ],
+ "ee_y4_s2_power": [
+  "Course_ee_y4_s2_power"
+ ],
+ "euee_nat_agriculture": [
+  "Grade11Agriculture",
+  "Grade12Agriculture"
+ ],
+ "euee_nat_amharic": [
+  "Grade10Amharic"
+ ],
  "euee_nat_aptitude": [
-  "EueeNaturalAptitude"
+  "EueeNaturalAptitude",
+  "Grade12Aptitude"
+ ],
+ "euee_nat_citizenship": [
+  "Grade10Citizenship",
+  "Grade9Citizenship"
  ],
  "euee_nat_english": [
   "EueeNaturalEnglish",
@@ -67,6 +292,14 @@
   "Grade11English",
   "Grade12English",
   "Grade9English"
+ ],
+ "euee_nat_hpe": [
+  "Grade9HPE"
+ ],
+ "euee_nat_it": [
+  "Grade11IT",
+  "Grade12IT",
+  "Grade9IT"
  ],
  "euee_nat_maths": [
   "EueeNaturalMathematics",
@@ -82,8 +315,16 @@
   "Grade12Physics",
   "Grade9Physics"
  ],
+ "euee_soc_amharic": [
+  "Grade10Amharic"
+ ],
  "euee_soc_aptitude": [
-  "EueeSocialAptitude"
+  "EueeSocialAptitude",
+  "Grade12Aptitude"
+ ],
+ "euee_soc_citizenship": [
+  "Grade10Citizenship",
+  "Grade9Citizenship"
  ],
  "euee_soc_economics": [
   "EueeSocialEconomics",
@@ -112,6 +353,14 @@
   "Grade11History",
   "Grade12History",
   "Grade9History"
+ ],
+ "euee_soc_hpe": [
+  "Grade9HPE"
+ ],
+ "euee_soc_it": [
+  "Grade11IT",
+  "Grade12IT",
+  "Grade9IT"
  ],
  "euee_soc_maths": [
   "EueeSocialMathematics",
@@ -260,6 +509,447 @@
  ],
  "freshman_soc_psychology": [
   "FreshmanSocialPsychology"
+ ],
+ "is_y2_s1_intro": [
+  "Course_is_y2_s1_intro"
+ ],
+ "is_y2_s1_kom": [
+  "Course_is_y2_s1_kom"
+ ],
+ "is_y2_s1_prog1": [
+  "Course_is_y2_s1_prog1"
+ ],
+ "is_y2_s2_db": [
+  "Course_is_y2_s2_db"
+ ],
+ "is_y2_s2_net": [
+  "Course_is_y2_s2_net"
+ ],
+ "is_y2_s2_prog2": [
+  "Course_is_y2_s2_prog2"
+ ],
+ "is_y3_s1_isr": [
+  "Course_is_y3_s1_isr"
+ ],
+ "is_y3_s1_vb": [
+  "Course_is_y3_s1_vb"
+ ],
+ "is_y3_s1_web": [
+  "Course_is_y3_s1_web"
+ ],
+ "is_y3_s2_auto": [
+  "Course_is_y3_s2_auto"
+ ],
+ "is_y3_s2_media": [
+  "Course_is_y3_s2_media"
+ ],
+ "is_y4_s1_scholar": [
+  "Course_is_y4_s1_scholar"
+ ],
+ "law_y2_s1_constitution": [
+  "Course_law_y2_s1_constitution"
+ ],
+ "law_y2_s1_contracts": [
+  "Course_law_y2_s1_contracts"
+ ],
+ "law_y2_s1_criminal": [
+  "Course_law_y2_s1_criminal"
+ ],
+ "law_y2_s2_family": [
+  "Course_law_y2_s2_family"
+ ],
+ "law_y2_s2_succession": [
+  "Course_law_y2_s2_succession"
+ ],
+ "law_y2_s2_tort": [
+  "Course_law_y2_s2_tort"
+ ],
+ "law_y3_s1_crimproc": [
+  "Course_law_y3_s1_crimproc"
+ ],
+ "law_y3_s1_property": [
+  "Course_law_y3_s1_property"
+ ],
+ "law_y3_s1_traders": [
+  "Course_law_y3_s1_traders"
+ ],
+ "law_y3_s2_civproc": [
+  "Course_law_y3_s2_civproc"
+ ],
+ "law_y3_s2_evidence": [
+  "Course_law_y3_s2_evidence"
+ ],
+ "law_y3_s2_rights": [
+  "Course_law_y3_s2_rights"
+ ],
+ "law_y4_s1_employ": [
+  "Course_law_y4_s1_employ"
+ ],
+ "law_y4_s1_intlaw": [
+  "Course_law_y4_s1_intlaw"
+ ],
+ "law_y4_s1_tax": [
+  "Course_law_y4_s1_tax"
+ ],
+ "law_y4_s2_ethics": [
+  "Course_law_y4_s2_ethics"
+ ],
+ "law_y4_s2_juris": [
+  "Course_law_y4_s2_juris"
+ ],
+ "lscm_y2_s1_intro_mgmt": [
+  "Course_lscm_y2_s1_intro_mgmt"
+ ],
+ "lscm_y2_s1_log_mgmt": [
+  "Course_lscm_y2_s1_log_mgmt"
+ ],
+ "lscm_y2_s1_scm": [
+  "Course_lscm_y2_s1_scm"
+ ],
+ "lscm_y2_s2_neg_contract": [
+  "Course_lscm_y2_s2_neg_contract"
+ ],
+ "lscm_y2_s2_ob": [
+  "Course_lscm_y2_s2_ob"
+ ],
+ "lscm_y3_s1_gov_proc": [
+  "Course_lscm_y3_s1_gov_proc"
+ ],
+ "lscm_y3_s1_inv_mgmt": [
+  "Course_lscm_y3_s1_inv_mgmt"
+ ],
+ "lscm_y3_s1_trans_mgmt": [
+  "Course_lscm_y3_s1_trans_mgmt"
+ ],
+ "lscm_y3_s2_ecom_scis": [
+  "Course_lscm_y3_s2_ecom_scis"
+ ],
+ "lscm_y3_s2_foreign_proc": [
+  "Course_lscm_y3_s2_foreign_proc"
+ ],
+ "lscm_y3_s2_res_methods": [
+  "Course_lscm_y3_s2_res_methods"
+ ],
+ "lscm_y4_s1_custom_freight": [
+  "Course_lscm_y4_s1_custom_freight"
+ ],
+ "lscm_y4_s1_sust_scm": [
+  "Course_lscm_y4_s1_sust_scm"
+ ],
+ "lscm_y4_s2_om": [
+  "Course_lscm_y4_s2_om"
+ ],
+ "lscm_y4_s2_strat_scm": [
+  "Course_lscm_y4_s2_strat_scm"
+ ],
+ "me_y2_s1_materials": [
+  "Course_me_y2_s1_materials"
+ ],
+ "me_y2_s1_statics": [
+  "Course_me_y2_s1_statics"
+ ],
+ "me_y2_s2_manuf": [
+  "Course_me_y2_s2_manuf"
+ ],
+ "me_y2_s2_thermo": [
+  "Course_me_y2_s2_thermo"
+ ],
+ "me_y3_s1_design": [
+  "Course_me_y3_s1_design"
+ ],
+ "me_y3_s1_fluid": [
+  "Course_me_y3_s1_fluid"
+ ],
+ "me_y3_s2_heat": [
+  "Course_me_y3_s2_heat"
+ ],
+ "me_y4_s1_control": [
+  "Course_me_y4_s1_control"
+ ],
+ "me_y4_s1_energy": [
+  "Course_me_y4_s1_energy"
+ ],
+ "me_y4_s2_industrial": [
+  "Course_me_y4_s2_industrial"
+ ],
+ "mgmt_y2_s1_intro": [
+  "Course_mgmt_y2_s1_intro"
+ ],
+ "mgmt_y2_s1_stats1": [
+  "Course_mgmt_y2_s1_stats1"
+ ],
+ "mgmt_y2_s2_mkt": [
+  "Course_mgmt_y2_s2_mkt"
+ ],
+ "mgmt_y2_s2_ob": [
+  "Course_mgmt_y2_s2_ob"
+ ],
+ "mgmt_y2_s2_stats2": [
+  "Course_mgmt_y2_s2_stats2"
+ ],
+ "mgmt_y3_s1_hrm": [
+  "Course_mgmt_y3_s1_hrm"
+ ],
+ "mgmt_y3_s1_intl_mkt": [
+  "Course_mgmt_y3_s1_intl_mkt"
+ ],
+ "mgmt_y3_s1_mis": [
+  "Course_mgmt_y3_s1_mis"
+ ],
+ "mgmt_y3_s2_brm": [
+  "Course_mgmt_y3_s2_brm"
+ ],
+ "mgmt_y3_s2_lead_change": [
+  "Course_mgmt_y3_s2_lead_change"
+ ],
+ "mgmt_y4_s1_fin_mgmt": [
+  "Course_mgmt_y4_s1_fin_mgmt"
+ ],
+ "mgmt_y4_s1_or": [
+  "Course_mgmt_y4_s1_or"
+ ],
+ "mgmt_y4_s2_innov_entrep": [
+  "Course_mgmt_y4_s2_innov_entrep"
+ ],
+ "mgmt_y4_s2_om": [
+  "Course_mgmt_y4_s2_om"
+ ],
+ "mgmt_y4_s2_pm": [
+  "Course_mgmt_y4_s2_pm"
+ ],
+ "mgmt_y4_s2_sm": [
+  "Course_mgmt_y4_s2_sm"
+ ],
+ "mkt_y2_s1_cb": [
+  "Course_mkt_y2_s1_cb"
+ ],
+ "mkt_y2_s1_mkt": [
+  "Course_mkt_y2_s1_mkt"
+ ],
+ "mkt_y2_s2_imc": [
+  "Course_mkt_y2_s2_imc"
+ ],
+ "mkt_y2_s2_sales": [
+  "Course_mkt_y2_s2_sales"
+ ],
+ "mkt_y3_s1_emarketing": [
+  "Course_mkt_y3_s1_emarketing"
+ ],
+ "mkt_y3_s1_services": [
+  "Course_mkt_y3_s1_services"
+ ],
+ "mkt_y3_s2_research": [
+  "Course_mkt_y3_s2_research"
+ ],
+ "mkt_y4_s1_b2b": [
+  "Course_mkt_y4_s1_b2b"
+ ],
+ "mkt_y4_s1_brand": [
+  "Course_mkt_y4_s1_brand"
+ ],
+ "mkt_y4_s1_channels": [
+  "Course_mkt_y4_s1_channels"
+ ],
+ "mkt_y4_s1_intl_mkt": [
+  "Course_mkt_y4_s1_intl_mkt"
+ ],
+ "mkt_y4_s2_agri_mkt": [
+  "Course_mkt_y4_s2_agri_mkt"
+ ],
+ "mkt_y4_s2_strat_mkt": [
+  "Course_mkt_y4_s2_strat_mkt"
+ ],
+ "padm_y2_s1_intro": [
+  "Course_padm_y2_s1_intro"
+ ],
+ "padm_y2_s1_orgbeh": [
+  "Course_padm_y2_s1_orgbeh"
+ ],
+ "padm_y2_s2_dev": [
+  "Course_padm_y2_s2_dev"
+ ],
+ "padm_y2_s2_ethics": [
+  "Course_padm_y2_s2_ethics"
+ ],
+ "padm_y2_s2_hrm": [
+  "Course_padm_y2_s2_hrm"
+ ],
+ "padm_y3_s1_devtheory": [
+  "Course_padm_y3_s1_devtheory"
+ ],
+ "padm_y3_s1_finance": [
+  "Course_padm_y3_s1_finance"
+ ],
+ "padm_y3_s1_policy": [
+  "Course_padm_y3_s1_policy"
+ ],
+ "padm_y3_s2_enterprise": [
+  "Course_padm_y3_s2_enterprise"
+ ],
+ "padm_y3_s2_project": [
+  "Course_padm_y3_s2_project"
+ ],
+ "padm_y3_s2_urban": [
+  "Course_padm_y3_s2_urban"
+ ],
+ "padm_y4_s1_service": [
+  "Course_padm_y4_s1_service"
+ ],
+ "padm_y4_s1_strategy": [
+  "Course_padm_y4_s1_strategy"
+ ],
+ "padm_y4_s2_ngo": [
+  "Course_padm_y4_s2_ngo"
+ ],
+ "psir_y2_s1_ir": [
+  "Course_psir_y2_s1_ir"
+ ],
+ "psir_y2_s1_politics": [
+  "Course_psir_y2_s1_politics"
+ ],
+ "psir_y2_s1_state": [
+  "Course_psir_y2_s1_state"
+ ],
+ "psir_y2_s2_compare": [
+  "Course_psir_y2_s2_compare"
+ ],
+ "psir_y2_s2_devpol": [
+  "Course_psir_y2_s2_devpol"
+ ],
+ "psir_y2_s2_thought": [
+  "Course_psir_y2_s2_thought"
+ ],
+ "psir_y3_s1_ethgov": [
+  "Course_psir_y3_s1_ethgov"
+ ],
+ "psir_y3_s1_foreign": [
+  "Course_psir_y3_s1_foreign"
+ ],
+ "psir_y3_s1_intorg": [
+  "Course_psir_y3_s1_intorg"
+ ],
+ "psir_y3_s2_ethforeign": [
+  "Course_psir_y3_s2_ethforeign"
+ ],
+ "psir_y3_s2_law": [
+  "Course_psir_y3_s2_law"
+ ],
+ "psir_y3_s2_local": [
+  "Course_psir_y3_s2_local"
+ ],
+ "psir_y4_s1_horn": [
+  "Course_psir_y4_s1_horn"
+ ],
+ "psir_y4_s1_media": [
+  "Course_psir_y4_s1_media"
+ ],
+ "psir_y4_s2_movements": [
+  "Course_psir_y4_s2_movements"
+ ],
+ "psy_y2_s1_academic": [
+  "Course_psy_y2_s1_academic"
+ ],
+ "psy_y2_s1_essence": [
+  "Course_psy_y2_s1_essence"
+ ],
+ "psy_y2_s1_perception": [
+  "Course_psy_y2_s1_perception"
+ ],
+ "psy_y2_s2_learning": [
+  "Course_psy_y2_s2_learning"
+ ],
+ "psy_y2_s2_life": [
+  "Course_psy_y2_s2_life"
+ ],
+ "psy_y2_s2_memory": [
+  "Course_psy_y2_s2_memory"
+ ],
+ "psy_y3_s1_motivation": [
+  "Course_psy_y3_s1_motivation"
+ ],
+ "psy_y3_s1_personal": [
+  "Course_psy_y3_s1_personal"
+ ],
+ "psy_y3_s1_personality": [
+  "Course_psy_y3_s1_personality"
+ ],
+ "psy_y3_s2_disorders": [
+  "Course_psy_y3_s2_disorders"
+ ],
+ "psy_y3_s2_social": [
+  "Course_psy_y3_s2_social"
+ ],
+ "remedial_nat_biology": [
+  "RemedialBiology"
+ ],
+ "remedial_nat_chemistry": [
+  "RemedialChemistry"
+ ],
+ "remedial_nat_english": [
+  "RemedialEnglish"
+ ],
+ "remedial_nat_maths": [
+  "RemedialMath"
+ ],
+ "remedial_nat_physics": [
+  "RemedialPhysics"
+ ],
+ "remedial_soc_english": [
+  "RemedialEnglish"
+ ],
+ "remedial_soc_geography": [
+  "RemedialGeography"
+ ],
+ "remedial_soc_history": [
+  "RemedialHistory"
+ ],
+ "remedial_soc_maths": [
+  "RemedialMath"
+ ],
+ "se_y2_s1_db": [
+  "Course_se_y2_s1_db"
+ ],
+ "se_y2_s1_prog": [
+  "Course_se_y2_s1_prog"
+ ],
+ "se_y2_s2_dsa": [
+  "Course_se_y2_s2_dsa"
+ ],
+ "se_y2_s2_intro": [
+  "Course_se_y2_s2_intro"
+ ],
+ "se_y2_s2_oop": [
+  "Course_se_y2_s2_oop"
+ ],
+ "se_y3_s1_net": [
+  "Course_se_y3_s1_net"
+ ],
+ "se_y3_s1_os": [
+  "Course_se_y3_s1_os"
+ ],
+ "se_y3_s1_web": [
+  "Course_se_y3_s1_web"
+ ],
+ "se_y3_s2_ai": [
+  "Course_se_y3_s2_ai"
+ ],
+ "se_y3_s2_mobile": [
+  "Course_se_y3_s2_mobile"
+ ],
+ "se_y3_s2_req": [
+  "Course_se_y3_s2_req"
+ ],
+ "se_y4_s1_pm": [
+  "Course_se_y4_s1_pm"
+ ],
+ "se_y4_s1_sec": [
+  "Course_se_y4_s1_sec"
+ ],
+ "se_y4_s1_test": [
+  "Course_se_y4_s1_test"
+ ],
+ "se_y4_s2_bigdata": [
+  "Course_se_y4_s2_bigdata"
  ],
  "uat_quantitative": [
   "AauUatQuantitative"

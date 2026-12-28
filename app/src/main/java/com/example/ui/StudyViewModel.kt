@@ -831,6 +831,15 @@ class StudyViewModel(application: Application) : AndroidViewModel(application) {
         viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList()
     )
 
+    /** The subjects, and with them the courses of the department that are open to the student and have lessons. */
+    val subjectsAndCourses: StateFlow<List<StudySubject>> = combine(subjects, userProgress, entitlements, academicDepartment) { own, progress, _, department ->
+        if (progress.activePackageId != "department") own
+        else {
+            val courses = com.example.data.departmentCurriculum(department).flatMap { it.second }.flatMap { it.second } + boughtCourses(progress)
+            own + courses.distinctBy { it.id }.filter { it.id in repository.subjectsWithLessonFiles && !isSubjectLocked(it) }
+        }
+    }.stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
+
     enum class OrderCheck { Fine, Asking, NoAnswer, Refused }
 
     /** Only the bot can take the money for an order. An order of several courses shows where to pay after the bot said that it knows it. */
@@ -1377,7 +1386,7 @@ class StudyViewModel(application: Application) : AndroidViewModel(application) {
 
     fun navigateToSourceNote(subjectId: String, grade: String, unit: String) {
         viewModelScope.launch {
-            val sub = subjects.value.find { it.id == subjectId } ?: activeSubject.value ?: return@launch
+            val sub = subjectsAndCourses.value.find { it.id == subjectId } ?: activeSubject.value ?: return@launch
             val unitNumber = Regex("""(?:Unit|Chapter)\s*(\d+)""", RegexOption.IGNORE_CASE).find(unit)?.groupValues?.get(1)
                 ?: unit.filter(Char::isDigit)
             // EUEE cards name their topic, other cards the unit of their grade
@@ -1583,7 +1592,7 @@ class StudyViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     fun openSavedNote(note: SubjectNote) {
-        val sub = subjects.value.find { it.id == note.subjectId } ?: activeSubject.value ?: return
+        val sub = subjectsAndCourses.value.find { it.id == note.subjectId } ?: activeSubject.value ?: return
         showSavedNotesModal.value = false
         showSavedMaterialPickerModal.value = false
         viewModelScope.launch { openNote(sub, "All", { it.id == note.id }) }

@@ -62,7 +62,7 @@ private class SavedBookPage(val subject: StudySubject, val edition: TextbookEdit
 /** Saved pages of the books that belong to the student's own subjects. */
 @Composable
 private fun savedBookPages(viewModel: StudyViewModel): List<SavedBookPage> {
-    val subjects by viewModel.subjects.collectAsState()
+    val subjects by viewModel.subjectsAndCourses.collectAsState()
     val saved by viewModel.savedTextbookBookmarksSet.collectAsState()
     return remember(subjects, saved) {
         if (saved.isEmpty()) emptyList()
@@ -80,7 +80,7 @@ private fun savedBookPages(viewModel: StudyViewModel): List<SavedBookPage> {
 /** Items of the student's own subjects, together with their subject. */
 @Composable
 private fun <T> ofMySubjects(viewModel: StudyViewModel, items: List<T>, subjectId: (T) -> String): List<Pair<StudySubject, T>> {
-    val subjects by viewModel.subjects.collectAsState()
+    val subjects by viewModel.subjectsAndCourses.collectAsState()
     return remember(subjects, items) {
         val byId = subjects.associateBy { it.id }
         items.mapNotNull { item -> byId[subjectId(item)]?.let { it to item } }.sortedBy { it.first.name }

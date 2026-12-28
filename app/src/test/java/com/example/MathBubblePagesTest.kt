@@ -22,6 +22,7 @@ import org.robolectric.annotation.Config
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [36], qualifiers = "w360dp-h740dp-xhdpi")
 class MathBubblePagesTest {
+  @get:Rule(order = -1) val viewModels = CloseViewModels()
   @get:Rule val rule = createEmptyComposeRule()
 
   @Test
@@ -34,7 +35,7 @@ class MathBubblePagesTest {
     }
     ActivityScenario.launch(MainActivity::class.java).use { scenario ->
       lateinit var model: StudyViewModel
-      scenario.onActivity { model = ViewModelProvider(it)[StudyViewModel::class.java]; model.isOnboardingCompleted.value = true }
+      scenario.onActivity { model = ViewModelProvider(it)[StudyViewModel::class.java]; closeLater(model); model.isOnboardingCompleted.value = true }
       fun isThere(tag: String) = runCatching { rule.onNodeWithTag(tag, useUnmergedTree = true).assertExists() }.isSuccess
       runCatching { rule.waitFor(30_000) { model.subjects.value.isNotEmpty() && isThere("tools_sidebar_toggle") } }
         .onFailure { throw AssertionError("No home page: ${model.subjects.value.size} subjects, splash ${model.isSplashChecking.value}, ${model.userProgress.value}", it) }

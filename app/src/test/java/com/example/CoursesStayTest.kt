@@ -31,6 +31,7 @@ import org.robolectric.annotation.GraphicsMode
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 @Config(sdk = [36], qualifiers = "w360dp-h740dp-xhdpi")
 class CoursesStayTest {
+  @get:Rule(order = -1) val viewModels = CloseViewModels()
   @get:Rule val rule = createEmptyComposeRule()
 
   @Test
@@ -44,7 +45,7 @@ class CoursesStayTest {
     ActivityScenario.launch(MainActivity::class.java).use { scenario ->
       lateinit var model: StudyViewModel
       lateinit var page: View
-      scenario.onActivity { model = ViewModelProvider(it)[StudyViewModel::class.java]; model.isOnboardingCompleted.value = true; page = it.window.decorView }
+      scenario.onActivity { model = ViewModelProvider(it)[StudyViewModel::class.java]; closeLater(model); model.isOnboardingCompleted.value = true; page = it.window.decorView }
       fun isThere(tag: String) = rule.onAllNodesWithTag(tag, useUnmergedTree = true).fetchSemanticsNodes().isNotEmpty()
       rule.waitFor(30_000) { model.subjects.value.isNotEmpty() && isThere("subject_card_english") }
       model.endPageTour("subject")

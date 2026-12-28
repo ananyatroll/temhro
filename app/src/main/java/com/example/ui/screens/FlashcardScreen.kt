@@ -113,7 +113,7 @@ internal fun unitOf(card: Flashcard): String? {
 @Composable
 fun FlashcardScreen(viewModel: StudyViewModel) {
     NoScreenshots()
-    val subjects by viewModel.subjects.collectAsState()
+    val subjects by viewModel.subjectsAndCourses.collectAsState()
     val openId by viewModel.showFlashcardSubjectDetailId.collectAsState()
     val active by viewModel.activeSubject.collectAsState()
     val open = subjects.firstOrNull { it.id == (openId ?: active?.id) }?.takeUnless(viewModel::isSubjectLocked)

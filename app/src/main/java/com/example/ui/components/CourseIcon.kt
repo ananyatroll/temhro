@@ -216,7 +216,32 @@ private val rules by lazy {
         rule(Icons.Default.Article, "thesis", "essay"),
         rule(Icons.Default.Groups, "seminar"),
         rule(Icons.Default.DesignServices, "project", "studio"),
-        rule(Icons.Default.ManageAccounts, "management")
+        rule(Icons.Default.ManageAccounts, "management"),
+        // Courses the rules above do not name
+        shown("አማ", "amharic"),
+        rule(Icons.Default.Computer, "information technology", "multimedia"),
+        rule(Icons.Default.Balance, "citizenship", "jurisprudence"),
+        rule(Icons.Default.FitnessCenter, "physical education"),
+        rule(Icons.Default.Functions, "algorithm", "automata"),
+        rule(Icons.Default.Code, "compiler"),
+        rule(Icons.Default.Checklist, "requirements"),
+        rule(Icons.Default.PhoneAndroid, "mobile application"),
+        rule(Icons.Default.BarChart, "big data"),
+        rule(Icons.Default.Bolt, "electromagnetic", "power electronics", "power systems"),
+        rule(Icons.Default.Memory, "digital logic", "analog electronics", "embedded"),
+        rule(Icons.Default.GraphicEq, "signals"),
+        rule(Icons.Default.Construction, "statics"),
+        rule(Icons.Default.Thermostat, "thermodynamics", "heat transfer"),
+        rule(Icons.Default.PrecisionManufacturing, "manufacturing", "machine elements", "mechatronics"),
+        rule(Icons.Default.WaterDrop, "fluid"),
+        rule(Icons.Default.WindPower, "energy conversion"),
+        rule(Icons.Default.Visibility, "perception"),
+        rule(Icons.Default.School, "academic skills", "theories of learning"),
+        rule(Icons.Default.Psychology, "memory", "motivation", "personality", "psychological"),
+        rule(Icons.Default.Groups, "life skills", "interpersonal", "social skills", "social movements"),
+        rule(Icons.Default.Public, "international relations", "interstate", "foreign policy"),
+        rule(Icons.Default.Flag, "politics", "state and society", "local government"),
+        rule(Icons.Default.AccountBalance, "public financial", "public policy", "public service")
     )
 }
 

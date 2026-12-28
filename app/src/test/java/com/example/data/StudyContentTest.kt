@@ -10,6 +10,8 @@ import com.example.ui.api.ActivateResponse
 import com.squareup.moshi.Moshi
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
+import java.io.File
+import org.json.JSONArray
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -40,6 +42,42 @@ class StudyContentTest {
         assertTrue("$grades", grades.containsAll(listOf("Grade 9", "Grade 10", "Grade 11", "Grade 12")))
     }
 
+    private val imported by lazy {
+        val plan = JSONArray(File("../tools/courses.json").readText())
+        List(plan.length()) { plan.getJSONObject(it).getString("set") }.toSet()
+    }
+
+    @Test
+    fun everyCourseWithLessonsIsOnAListOfTheApp() = runBlocking {
+        val db = database()
+        StudyRepository(db.educationDao(), app).seedDatabaseIfEmpty()
+        val courses = ProductCatalog.departmentNames.values.flatMap { departmentCurriculum(it) }.flatMap { it.second }.flatMap { it.second }
+        assertEquals("One id, one course", courses.size, courses.map { it.id }.toSet().size)
+        assertEquals(emptySet<String>(), LessonFiles.setsBySubject(app).keys - courses.map { it.id }.toSet() - db.educationDao().getSubjects().first().map { it.id }.toSet())
+        for ((key, name) in ProductCatalog.departmentNames) {
+            val ready = departmentCurriculum(name).flatMap { it.second }.flatMap { it.second }.filter { it.id in LessonFiles.setsBySubject(app) }
+            assertTrue("$key ${ready.size}", ready.size >= 9)
+            for (course in ready) assertEquals(100, ProductCatalog.courseProduct(key, course.id)?.amount)
+        }
+        db.close()
+    }
+
+    /** No question, card or page may take the place of one of another subject. */
+    @Test
+    fun everyIdIsUsedOnce() {
+        val questions = HashSet<String>()
+        val cards = HashSet<String>()
+        for (subjectId in LessonFiles.setsBySubject(app).keys) {
+            val lessons = LessonFiles.read(app, subjectId)
+            for (question in lessons.questions) assertTrue(question.id, questions.add(question.id))
+            if (subjectId.startsWith("euee") || subjectId in listOf("biology", "chemistry")) {
+                val grades = LessonFiles.setsBySubject(app).getValue(subjectId).map { set -> if (set.startsWith("Grade")) "Grade " + set.removePrefix("Grade").takeWhile(Char::isDigit) else "EUEE" }
+                assertEquals(subjectId, grades.toSet(), lessons.questions.map { it.grade }.toSet())
+            }
+            for (card in lessons.flashcards) assertTrue(card.id, cards.add(card.id))
+        }
+    }
+
     private val prefs = app.getSharedPreferences("offline_study_local_cache", 0)
     private fun database() = Room.inMemoryDatabaseBuilder(app, AppDatabase::class.java).build()
 
@@ -51,7 +89,7 @@ class StudyContentTest {
         repository.seedDatabaseIfEmpty()
         val counts = listOf(dao.getSubjectsCount(), dao.getNotesCount(), dao.getQuestionsCount(), dao.getFlashcardsCount())
         println("BASE subjects/notes/questions/flashcards = $counts")
-        assertEquals(79, counts[0])
+        assertEquals(97, counts[0])
 
         dao.insertSubjects(listOf(dao.getSubjects().first().first().copy(name = "Changed")))
         repository.seedDatabaseIfEmpty()
@@ -91,8 +129,10 @@ class StudyContentTest {
         for (subject in subjects) {
             val sets = LessonFiles.setsBySubject(app).getValue(subject.id)
             val file = LessonFiles.read(app, subject.id)
-            assertEquals(subject.id, 750 * sets.size, file.questions.size)
-            assertEquals(subject.id, 500 * sets.size, file.flashcards.size)
+            // The sets made before the course files hold 750 and 500; of the files only what was sound was taken over
+            val untouched = sets.count { it !in imported }
+            assertTrue(subject.id, file.questions.size >= 750 * untouched + 400 * (sets.size - untouched))
+            assertTrue(subject.id, file.flashcards.size >= 500 * untouched + 290 * (sets.size - untouched))
             val notes = repository.getNotesBySubject(subject.id).first()
             val questions = repository.getQuestionsBySubject(subject.id).first()
             val cards = repository.getFlashcardsBySubject(subject.id).first()
@@ -123,7 +163,7 @@ class StudyContentTest {
         val social = LessonFiles.read(app, "euee_soc_maths")
         assertEquals(setOf("EUEE", "Grade 9", "Grade 10", "Grade 11", "Grade 12"), social.questions.map { it.grade }.toSet())
         assertEquals(emptySet<String>(), natural.questions.map { it.id }.toSet() intersect social.questions.map { it.id }.toSet())
-        assertTrue(social.questions.any { it.id == "soc_g9_math_q_1" }) // the id version 1.5 gave it
+        assertTrue(social.questions.any { it.id == "soc_g11_math_q_1" }) // the id version 1.5 gave it
         assertTrue(social.questions.filter { it.grade == "EUEE" }.none { it.id.startsWith("soc_") })
     }
 
@@ -153,7 +193,7 @@ class StudyContentTest {
         val subjects = db.educationDao().getSubjects().first()
         val books = subjects.associate { it.id to OfficialTextbookRegistry.booksFor(it).map { book -> book.fileName } }
         for (subject in subjects.filter { it.packageId.startsWith("euee") || it.packageId.startsWith("freshman") }) {
-            if ("aptitude" !in subject.id) assertEquals("Books of ${subject.id}", if (subject.packageId.startsWith("euee")) 4 else 1, books.getValue(subject.id).size)
+            if (listOf("aptitude", "_it", "citizenship", "hpe", "amharic", "agriculture").none { it in subject.id }) assertEquals("Books of ${subject.id}", if (subject.packageId.startsWith("euee")) 4 else 1, books.getValue(subject.id).size)
         }
         assertEquals(OfficialBookLinks.urls.keys, books.values.flatten().toSet()) // every book can be reached
         assertEquals(listOf("Freshman_Applied_Mathematics_I_Math1041.pdf"), books["freshman_nat_applied_maths"])

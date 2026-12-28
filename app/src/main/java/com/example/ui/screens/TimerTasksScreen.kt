@@ -31,7 +31,7 @@ import java.util.Locale
 /** The student's own subjects, to choose from in every tool. */
 @Composable
 fun toolSubjects(viewModel: StudyViewModel): List<String> {
-    val subjects by viewModel.subjects.collectAsState()
+    val subjects by viewModel.subjectsAndCourses.collectAsState()
     return remember(subjects) { subjects.map { it.name.withoutCourseCode }.filter { it.isNotBlank() }.distinct() }
 }
 

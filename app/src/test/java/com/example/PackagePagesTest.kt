@@ -317,16 +317,16 @@ class PackagePagesTest {
     rule.onNodeWithTag("questions_grade").performClick()
     rule.onNodeWithTag("questions_grade_Grade 9").performClick()
     rule.waitFor(10_000) { viewModel.questionUnits.value.size == 6 }
-    assertTrue(practise().let { all -> all.size > 500 && all.all { it.id.startsWith("g9_") } })
+    assertTrue(practise().let { all -> all.size > 400 && all.all { it.grade == "Grade 9" } })
     val cells = viewModel.questionUnits.value[2]
     rule.onNodeWithTag("questions_unit").performClick()
     rule.onNodeWithTag("questions_unit_$cells").performClick()
     rule.waitForIdle()
-    assertTrue(practise().let { all -> all.isNotEmpty() && all.size < 500 && all.all { it.unit == cells } })
+    assertTrue(practise().let { all -> all.isNotEmpty() && all.size < 400 && all.all { it.unit == cells } })
     // The chapters of another grade are different ones
     viewModel.chooseStudyGrade("Grade 11")
     rule.waitFor(10_000) { viewModel.questionUnits.value.isNotEmpty() && cells !in viewModel.questionUnits.value }
-    assertTrue(practise().all { it.id.startsWith("g11_") })
+    assertTrue(practise().all { it.grade == "Grade 11" })
   }
 
   /** The code itself is not in the project, so these run with it only when it is given: OWNER_CODE="..." gradlew test */
@@ -667,6 +667,10 @@ class PackagePagesTest {
     assertEquals(listOf("bais_y2_s1_mgmt"), bais.filter { !viewModel.isSubjectLocked(it) }.map { it.id })
     assertEquals("department", viewModel.userProgress.value.activePackageId)
     rule.onNodeWithTag("group_mine").assertExists()
+    // A course without lessons yet is not among the cards; one with lessons is, as soon as it is bought
+    rule.waitFor(10_000) { viewModel.subjectsAndCourses.value.map { it.id } == listOf("dept_bais") }
+    runBlocking { StudyRepository(AppDatabase.getDatabase(app).educationDao(), app).approvePayment("university_bais_course_bais_y2_s1_stats") }
+    rule.waitFor(10_000) { viewModel.subjectsAndCourses.value.map { it.id } == listOf("dept_bais", "bais_y2_s1_stats") }
     // The shared lessons of the own department come along, those of the others do not
     val shared = allSubjects().filter { it.packageId == "department" && !viewModel.isSubjectLocked(it) }
     assertEquals(listOf("dept_bais"), shared.map { it.id })

@@ -4,13 +4,14 @@ import android.content.Context
 import android.util.JsonReader
 import org.json.JSONObject
 
-/** Raise this after running tools/make_lessons.py, so phones take over the changed lessons. */
-const val LESSONS_VERSION = 3
+/** Raise this after running tools/make_lessons.py and tools/import_courses.py, so phones take over the changed lessons. */
+const val LESSONS_VERSION = 4
 
 class Lessons(val notes: List<SubjectNote>, val questions: List<ExamQuestion>, val flashcards: List<Flashcard>)
 
 /**
- * The lessons in assets/lessons: one file per set (such as Grade9Biology), made by tools/make_lessons.py.
+ * The lessons in assets/lessons: one file per set (such as Grade9Biology), made by tools/make_lessons.py
+ * and tools/import_courses.py.
  * index.json tells which sets belong to a subject. They are read one subject at a time, because all of them
  * together are too much for the memory of a small phone.
  */
@@ -27,8 +28,10 @@ object LessonFiles {
         val questions = ArrayList<ExamQuestion>()
         val flashcards = ArrayList<Flashcard>()
         for (set in setsBySubject(context)[subjectId].orEmpty()) {
-            // The social stream has its own copy of the Grade 9-12 maths and English lessons
-            val prefix = if (set.startsWith("Grade") && subjectId.startsWith("euee_soc_") && setsBySubject(context).any { (id, sets) -> id.startsWith("euee_nat_") && set in sets }) "soc_" else ""
+            // The social stream has its own copy of the lessons both streams learn, such as maths and English
+            val packageOfBoth = listOf("Grade" to "euee_", "Remedial" to "remedial_").firstOrNull { set.startsWith(it.first) }?.second
+            val isCopy = packageOfBoth != null && subjectId.startsWith("${packageOfBoth}soc_") && setsBySubject(context).any { (id, sets) -> id.startsWith("${packageOfBoth}nat_") && set in sets }
+            val prefix = if (isCopy) "soc_" else ""
             JsonReader(SecureAssets.open(context, "lessons/$set.json").bufferedReader()).use { reader ->
                 var level = ""
                 var cardLevel = ""

@@ -18,6 +18,9 @@ fun studyViewModel(app: Application, withPageTours: Boolean = false) = StudyView
   if (!withPageTours) it.pageToursSeen.value = setOf("notes", "cards", "mode", "practice", "exam", "book")
 }
 
+/** For a view model the activity made itself, so that what it still does is stopped as well. */
+fun closeLater(model: StudyViewModel) { open += model }
+
 /** Like waitUntil, but the main thread goes on as on a phone; there it stands still while the test waits. */
 fun ComposeTestRule.waitFor(millis: Long, isTrue: () -> Boolean) = waitUntil(millis) {
   shadowOf(Looper.getMainLooper()).idle()
