@@ -1,283 +1,2591 @@
 [
- {"pack": "Accounting-and-Finance_accounting-for-public-sector-and-civil-society", "set": "Course_acc_y3_s1_pub_sector", "subjects": ["acc_y3_s1_pub_sector"]},
- {"pack": "Accounting-and-Finance_advanced-financial-accounting-i", "set": "Course_acc_y4_s1_adv_acc1", "subjects": ["acc_y4_s1_adv_acc1"]},
- {"pack": "Accounting-and-Finance_advanced-financial-accounting-ii", "set": "Course_acc_y4_s2_adv_acc2", "subjects": ["acc_y4_s2_adv_acc2"]},
- {"pack": "Accounting-and-Finance_auditing-principles-and-practices-i", "set": "Course_acc_y4_s1_audit1", "subjects": ["acc_y4_s1_audit1"]},
- {"pack": "Accounting-and-Finance_auditing-principles-and-practices-ii", "set": "Course_acc_y4_s2_audit2", "subjects": ["acc_y4_s2_audit2"]},
- {"pack": "Accounting-and-Finance_cost-and-management-accounting-i", "set": "Course_acc_y3_s1_cma1", "subjects": ["acc_y3_s1_cma1"]},
- {"pack": "Accounting-and-Finance_cost-and-management-accounting-ii", "set": "Course_acc_y3_s2_cost_acc2", "subjects": ["acc_y3_s2_cost_acc2"]},
- {"pack": "Accounting-and-Finance_financial-management-i", "set": "Course_acc_y3_s1_fin_mgmt1", "subjects": ["acc_y3_s1_fin_mgmt1"]},
- {"pack": "Accounting-and-Finance_financial-management-ii", "set": "Course_acc_y3_s2_fin_mgmt2", "subjects": ["acc_y3_s2_fin_mgmt2"]},
- {"pack": "Accounting-and-Finance_financial-markets-and-institutions", "set": "Course_acc_y3_s1_fin_inst", "subjects": ["acc_y3_s1_fin_inst"]},
- {"pack": "Accounting-and-Finance_fundamentals-of-accounting-i", "set": "Course_acc_y2_s1_acc1", "subjects": ["acc_y2_s1_acc1"]},
- {"pack": "Accounting-and-Finance_fundamentals-of-accounting-ii", "set": "Course_acc_y2_s2_acc2", "subjects": ["acc_y2_s2_acc2"]},
- {"pack": "Accounting-and-Finance_intermediate-financial-accounting-i", "set": "Course_acc_y3_s1_inter_acc1", "subjects": ["acc_y3_s1_inter_acc1"]},
- {"pack": "Accounting-and-Finance_intermediate-financial-accounting-ii", "set": "Course_acc_y3_s2_inter_acc2", "subjects": ["acc_y3_s2_inter_acc2"]},
- {"pack": "Accounting-and-Finance_public-finance-and-taxation", "set": "Course_acc_y4_s1_tax", "subjects": ["acc_y4_s1_tax"]},
- {"pack": "BAIS_business-intelligence-and-decision-support-system", "set": "Course_bais_y4_s1_bi_dss", "subjects": ["bais_y4_s1_bi_dss"]},
- {"pack": "BAIS_business-statistics", "set": "Course_bais_y2_s1_stats", "subjects": ["bais_y2_s1_stats"]},
- {"pack": "BAIS_cost-and-managerial-accounting", "set": "Course_bais_y4_s1_cma", "subjects": ["bais_y4_s1_cma"]},
- {"pack": "BAIS_database-systems-and-database-design-and-programming-using-sql", "set": "Course_bais_y3_s1_db1", "subjects": ["bais_y3_s1_db1"]},
- {"pack": "BAIS_e-commerce", "set": "Course_bais_y3_s2_ecom", "subjects": ["bais_y3_s2_ecom"]},
- {"pack": "BAIS_financial-management", "set": "Course_bais_y4_s2_fin", "subjects": ["bais_y4_s2_fin"]},
- {"pack": "BAIS_human-resource-management", "set": "Course_bais_y2_s2_hrm", "subjects": ["bais_y2_s2_hrm"]},
- {"pack": "BAIS_information-systems-management", "set": "Course_bais_y4_s2_ism", "subjects": ["bais_y4_s2_ism"]},
- {"pack": "BAIS_operations-management", "set": "Course_bais_y4_s1_om", "subjects": ["bais_y4_s1_om"]},
- {"pack": "BAIS_operations-research", "set": "Course_bais_y3_s1_or", "subjects": ["bais_y3_s1_or"]},
- {"pack": "BAIS_organizational-behavior", "set": "Course_bais_y2_s2_ob", "subjects": ["bais_y2_s2_ob"]},
- {"pack": "BAIS_principles-of-marketing", "set": "Course_bais_y2_s2_mkt", "subjects": ["bais_y2_s2_mkt"]},
- {"pack": "BAIS_project-management", "set": "Course_bais_y4_s2_pm", "subjects": ["bais_y4_s2_pm"]},
- {"pack": "BAIS_risk-management-and-insurance", "set": "Course_bais_y3_s1_risk", "subjects": ["bais_y3_s1_risk"]},
- {"pack": "BAIS_sad-i-fundamentals-of-system-analysis-and-design", "set": "Course_bais_y3_s1_sad", "subjects": ["bais_y3_s1_sad"]},
- {"pack": "BAIS_strategic-management", "set": "Course_bais_y4_s2_sm", "subjects": ["bais_y4_s2_sm"]},
- {"pack": "BAIS_web-page-development", "set": "Course_bais_y3_s2_web", "subjects": ["bais_y3_s2_web"]},
- {"pack": "Computer-Science_advanced-database-systems", "set": "Course_cs_y3_s1_adb", "subjects": ["cs_y3_s1_adb"]},
- {"pack": "Computer-Science_automata-and-complexity-theory", "set": "Course_cs_y3_s2_automata", "subjects": ["cs_y3_s2_automata"]},
- {"pack": "Computer-Science_compiler-design", "set": "Course_cs_y4_s1_compiler", "subjects": ["cs_y4_s1_compiler"]},
- {"pack": "Computer-Science_computer-organization-and-architecture", "set": "Course_cs_y2_s2_coa", "subjects": ["cs_y2_s2_coa"]},
- {"pack": "Computer-Science_computer-programming", "set": "Course_cs_y2_s1_prog", "subjects": ["cs_y2_s1_prog"]},
- {"pack": "Computer-Science_computer-security", "set": "Course_cs_y4_s1_sec", "subjects": ["cs_y4_s1_sec"]},
- {"pack": "Computer-Science_data-communication-and-computer-networking", "set": "Course_cs_y3_s1_net", "subjects": ["cs_y3_s1_net"]},
- {"pack": "Computer-Science_data-structures-and-algorithms", "set": "Course_cs_y2_s2_dsa", "subjects": ["cs_y2_s2_dsa"]},
- {"pack": "Computer-Science_design-and-analysis-of-algorithms", "set": "Course_cs_y3_s2_algo", "subjects": ["cs_y3_s2_algo"]},
- {"pack": "Computer-Science_fundamentals-of-database-systems", "set": "Course_cs_y2_s1_db", "subjects": ["cs_y2_s1_db"]},
- {"pack": "Computer-Science_introduction-to-artificial-intelligence", "set": "Course_cs_y3_s2_ai", "subjects": ["cs_y3_s2_ai"]},
- {"pack": "Computer-Science_network-and-system-administration", "set": "Course_cs_y4_s1_admin", "subjects": ["cs_y4_s1_admin"]},
- {"pack": "Computer-Science_object-oriented-programming", "set": "Course_cs_y2_s2_oop", "subjects": ["cs_y2_s2_oop"]},
- {"pack": "Computer-Science_operating-systems", "set": "Course_cs_y3_s1_os", "subjects": ["cs_y3_s1_os"]},
- {"pack": "Computer-Science_software-engineering", "set": "Course_cs_y3_s2_se", "subjects": ["cs_y3_s2_se"]},
- {"pack": "Computer-Science_web-programming", "set": "Course_cs_y3_s1_web", "subjects": ["cs_y3_s1_web"]},
- {"pack": "Software-Engineering_artificial-intelligence", "set": "Course_se_y3_s2_ai", "subjects": ["se_y3_s2_ai"]},
- {"pack": "Software-Engineering_big-data-modeling", "set": "Course_se_y4_s2_bigdata", "subjects": ["se_y4_s2_bigdata"]},
- {"pack": "Software-Engineering_computer-programming", "set": "Course_se_y2_s1_prog", "subjects": ["se_y2_s1_prog"]},
- {"pack": "Software-Engineering_fundamentals-of-data-structures-and-analysis", "set": "Course_se_y2_s2_dsa", "subjects": ["se_y2_s2_dsa"]},
- {"pack": "Software-Engineering_fundamentals-of-database", "set": "Course_se_y2_s1_db", "subjects": ["se_y2_s1_db"]},
- {"pack": "Software-Engineering_fundamentals-of-networking", "set": "Course_se_y3_s1_net", "subjects": ["se_y3_s1_net"]},
- {"pack": "Software-Engineering_fundamentals-of-software-engineering", "set": "Course_se_y2_s2_intro", "subjects": ["se_y2_s2_intro"]},
- {"pack": "Software-Engineering_mobile-application-development", "set": "Course_se_y3_s2_mobile", "subjects": ["se_y3_s2_mobile"]},
- {"pack": "Software-Engineering_object-oriented-programming", "set": "Course_se_y2_s2_oop", "subjects": ["se_y2_s2_oop"]},
- {"pack": "Software-Engineering_operating-systems-and-system-programming", "set": "Course_se_y3_s1_os", "subjects": ["se_y3_s1_os"]},
- {"pack": "Software-Engineering_requirements-engineering-architecture-and-design", "set": "Course_se_y3_s2_req", "subjects": ["se_y3_s2_req"]},
- {"pack": "Software-Engineering_software-and-information-security", "set": "Course_se_y4_s1_sec", "subjects": ["se_y4_s1_sec"]},
- {"pack": "Software-Engineering_software-project-management", "set": "Course_se_y4_s1_pm", "subjects": ["se_y4_s1_pm"]},
- {"pack": "Software-Engineering_software-testing-verification-and-quality-assurance", "set": "Course_se_y4_s1_test", "subjects": ["se_y4_s1_test"]},
- {"pack": "Software-Engineering_web-design-and-programming", "set": "Course_se_y3_s1_web", "subjects": ["se_y3_s1_web"]},
- {"pack": "Economics_development-economics-i", "set": "Course_econ_y3_s1_dev1", "subjects": ["econ_y3_s1_dev1"]},
- {"pack": "Economics_development-economics-ii", "set": "Course_econ_y3_s2_dev2", "subjects": ["econ_y3_s2_dev2"]},
- {"pack": "Economics_development-planning-and-project-analysis-ii", "set": "Course_econ_y4_s1_planning", "subjects": ["econ_y4_s1_planning"]},
- {"pack": "Economics_econometrics-i", "set": "Course_econ_y3_s1_metrics1", "subjects": ["econ_y3_s1_metrics1"]},
- {"pack": "Economics_econometrics-ii", "set": "Course_econ_y3_s2_metrics2", "subjects": ["econ_y3_s2_metrics2"]},
- {"pack": "Economics_international-economics-i", "set": "Course_econ_y3_s1_intl1", "subjects": ["econ_y3_s1_intl1"]},
- {"pack": "Economics_international-economics-ii", "set": "Course_econ_y3_s2_intl2", "subjects": ["econ_y3_s2_intl2"]},
- {"pack": "Economics_macroeconomics-i", "set": "Course_econ_y2_s1_macro1", "subjects": ["econ_y2_s1_macro1"]},
- {"pack": "Economics_macroeconomics-ii", "set": "Course_econ_y2_s2_macro2", "subjects": ["econ_y2_s2_macro2"]},
- {"pack": "Economics_mathematical-economics", "set": "Course_econ_y3_s1_math_econ", "subjects": ["econ_y3_s1_math_econ"]},
- {"pack": "Economics_microeconomics-i", "set": "Course_econ_y2_s1_micro1", "subjects": ["econ_y2_s1_micro1"]},
- {"pack": "Economics_microeconomics-ii", "set": "Course_econ_y2_s2_micro2", "subjects": ["econ_y2_s2_micro2"]},
- {"pack": "Economics_monetary-economics", "set": "Course_econ_y4_s1_monetary", "subjects": ["econ_y4_s1_monetary"]},
- {"pack": "Management_business-research-methods", "set": "Course_mgmt_y3_s2_brm", "subjects": ["mgmt_y3_s2_brm"]},
- {"pack": "Management_entrepreneurship", "set": "Course_mgmt_y4_s2_innov_entrep", "subjects": ["mgmt_y4_s2_innov_entrep"]},
- {"pack": "Management_financial-management", "set": "Course_mgmt_y4_s1_fin_mgmt", "subjects": ["mgmt_y4_s1_fin_mgmt"]},
- {"pack": "Management_human-resource-management", "set": "Course_mgmt_y3_s1_hrm", "subjects": ["mgmt_y3_s1_hrm"]},
- {"pack": "Management_international-marketing", "set": "Course_mgmt_y3_s1_intl_mkt", "subjects": ["mgmt_y3_s1_intl_mkt"]},
- {"pack": "Management_introduction-to-management", "set": "Course_mgmt_y2_s1_intro", "subjects": ["mgmt_y2_s1_intro"]},
- {"pack": "Management_leadership-and-change-management", "set": "Course_mgmt_y3_s2_lead_change", "subjects": ["mgmt_y3_s2_lead_change"]},
- {"pack": "Management_management-information-systems", "set": "Course_mgmt_y3_s1_mis", "subjects": ["mgmt_y3_s1_mis"]},
- {"pack": "Management_operations-management", "set": "Course_mgmt_y4_s2_om", "subjects": ["mgmt_y4_s2_om"]},
- {"pack": "Management_operations-research", "set": "Course_mgmt_y4_s1_or", "subjects": ["mgmt_y4_s1_or"]},
- {"pack": "Management_organizational-behaviour", "set": "Course_mgmt_y2_s2_ob", "subjects": ["mgmt_y2_s2_ob"]},
- {"pack": "Management_principles-of-marketing", "set": "Course_mgmt_y2_s2_mkt", "subjects": ["mgmt_y2_s2_mkt"]},
- {"pack": "Management_project-management", "set": "Course_mgmt_y4_s2_pm", "subjects": ["mgmt_y4_s2_pm"]},
- {"pack": "Management_statistics-for-management-i", "set": "Course_mgmt_y2_s1_stats1", "subjects": ["mgmt_y2_s1_stats1"]},
- {"pack": "Management_statistics-for-management-ii", "set": "Course_mgmt_y2_s2_stats2", "subjects": ["mgmt_y2_s2_stats2"]},
- {"pack": "Management_strategic-management", "set": "Course_mgmt_y4_s2_sm", "subjects": ["mgmt_y4_s2_sm"]},
- {"pack": "Electrical-Engineering_applied-analog-electronics", "set": "Course_ee_y3_s1_analog", "subjects": ["ee_y3_s1_analog"]},
- {"pack": "Electrical-Engineering_circuits-and-network-analysis", "set": "Course_ee_y2_s1_circuits", "subjects": ["ee_y2_s1_circuits"]},
- {"pack": "Electrical-Engineering_communication-systems", "set": "Course_ee_y4_s1_comm", "subjects": ["ee_y4_s1_comm"]},
- {"pack": "Electrical-Engineering_digital-logic-and-computing", "set": "Course_ee_y2_s2_digital", "subjects": ["ee_y2_s2_digital"]},
- {"pack": "Electrical-Engineering_electrical-machines", "set": "Course_ee_y3_s2_machines", "subjects": ["ee_y3_s2_machines"]},
- {"pack": "Electrical-Engineering_electromagnetics", "set": "Course_ee_y2_s2_emag", "subjects": ["ee_y2_s2_emag"]},
- {"pack": "Electrical-Engineering_embedded-measurement-and-instrumentation", "set": "Course_ee_y3_s2_measure", "subjects": ["ee_y3_s2_measure"]},
- {"pack": "Electrical-Engineering_power-electronics-drives-and-installation", "set": "Course_ee_y4_s1_drives", "subjects": ["ee_y4_s1_drives"]},
- {"pack": "Electrical-Engineering_power-systems-and-protection", "set": "Course_ee_y4_s2_power", "subjects": ["ee_y4_s2_power"]},
- {"pack": "Electrical-Engineering_signals-systems-and-control", "set": "Course_ee_y3_s1_signals", "subjects": ["ee_y3_s1_signals"]},
- {"pack": "Mechanical-Engineering_control-mechatronics-and-instrumentation", "set": "Course_me_y4_s1_control", "subjects": ["me_y4_s1_control"]},
- {"pack": "Mechanical-Engineering_energy-conversion-turbomachinery-and-ic-engines", "set": "Course_me_y4_s1_energy", "subjects": ["me_y4_s1_energy"]},
- {"pack": "Mechanical-Engineering_engineering-materials-and-strength-of-materials", "set": "Course_me_y2_s1_materials", "subjects": ["me_y2_s1_materials"]},
- {"pack": "Mechanical-Engineering_engineering-thermodynamics", "set": "Course_me_y2_s2_thermo", "subjects": ["me_y2_s2_thermo"]},
- {"pack": "Mechanical-Engineering_fluid-mechanics-and-fluid-power", "set": "Course_me_y3_s1_fluid", "subjects": ["me_y3_s1_fluid"]},
- {"pack": "Mechanical-Engineering_heat-transfer-refrigeration-and-air-conditioning", "set": "Course_me_y3_s2_heat", "subjects": ["me_y3_s2_heat"]},
- {"pack": "Mechanical-Engineering_industrial-management-maintenance-quality-and-economy", "set": "Course_me_y4_s2_industrial", "subjects": ["me_y4_s2_industrial"]},
- {"pack": "Mechanical-Engineering_manufacturing-engineering", "set": "Course_me_y2_s2_manuf", "subjects": ["me_y2_s2_manuf"]},
- {"pack": "Mechanical-Engineering_mechanisms-machine-elements-and-design", "set": "Course_me_y3_s1_design", "subjects": ["me_y3_s1_design"]},
- {"pack": "Mechanical-Engineering_statics-dynamics-and-vibrations", "set": "Course_me_y2_s1_statics", "subjects": ["me_y2_s1_statics"]},
- {"pack": "grade11_agriculture", "set": "Grade11Agriculture", "subjects": ["euee_nat_agriculture"]},
- {"pack": "grade11_biology", "set": "Grade11Biology", "subjects": ["biology"], "keep_notes": true},
- {"pack": "grade11_chemistry", "set": "Grade11Chemistry", "subjects": ["chemistry"], "keep_notes": true},
- {"pack": "grade11_economics", "set": "Grade11Economics", "subjects": ["euee_soc_economics"], "keep_notes": true},
- {"pack": "grade11_english", "set": "Grade11English", "subjects": ["euee_nat_english", "euee_soc_english"], "keep_notes": true},
- {"pack": "grade11_geography", "set": "Grade11Geography", "subjects": ["euee_soc_geography"], "keep_notes": true},
- {"pack": "grade11_history", "set": "Grade11History", "subjects": ["euee_soc_history"], "keep_notes": true},
- {"pack": "grade11_information-technology", "set": "Grade11IT", "subjects": ["euee_nat_it", "euee_soc_it"]},
- {"pack": "grade11_mathematics", "set": "Grade11Math", "subjects": ["euee_nat_maths", "euee_soc_maths"], "keep_notes": true},
- {"pack": "grade11_physics", "set": "Grade11Physics", "subjects": ["euee_nat_physics"], "keep_notes": true},
- {"pack": "grade12_agriculture", "set": "Grade12Agriculture", "subjects": ["euee_nat_agriculture"]},
- {"pack": "grade12_aptitude", "set": "Grade12Aptitude", "subjects": ["euee_nat_aptitude", "euee_soc_aptitude"]},
- {"pack": "grade12_biology", "set": "Grade12Biology", "subjects": ["biology"], "keep_notes": true},
- {"pack": "grade12_chemistry", "set": "Grade12Chemistry", "subjects": ["chemistry"], "keep_notes": true},
- {"pack": "grade12_economics", "set": "Grade12Economics", "subjects": ["euee_soc_economics"], "keep_notes": true},
- {"pack": "grade12_english", "set": "Grade12English", "subjects": ["euee_nat_english", "euee_soc_english"], "keep_notes": true},
- {"pack": "grade12_geography", "set": "Grade12Geography", "subjects": ["euee_soc_geography"], "keep_notes": true},
- {"pack": "grade12_history", "set": "Grade12History", "subjects": ["euee_soc_history"], "keep_notes": true},
- {"pack": "grade12_information-technology", "set": "Grade12IT", "subjects": ["euee_nat_it", "euee_soc_it"]},
- {"pack": "grade12_mathematics", "set": "Grade12Math", "subjects": ["euee_nat_maths", "euee_soc_maths"], "keep_notes": true},
- {"pack": "grade12_physics", "set": "Grade12Physics", "subjects": ["euee_nat_physics"], "keep_notes": true},
- {"pack": "remedial_biology", "set": "RemedialBiology", "subjects": ["remedial_nat_biology"]},
- {"pack": "remedial_chemistry", "set": "RemedialChemistry", "subjects": ["remedial_nat_chemistry"]},
- {"pack": "remedial_english", "set": "RemedialEnglish", "subjects": ["remedial_nat_english", "remedial_soc_english"]},
- {"pack": "remedial_geography", "set": "RemedialGeography", "subjects": ["remedial_soc_geography"]},
- {"pack": "remedial_history", "set": "RemedialHistory", "subjects": ["remedial_soc_history"]},
- {"pack": "remedial_mathematics", "set": "RemedialMath", "subjects": ["remedial_nat_maths", "remedial_soc_maths"]},
- {"pack": "remedial_physics", "set": "RemedialPhysics", "subjects": ["remedial_nat_physics"]},
- {"pack": "grade10_amharic", "set": "Grade10Amharic", "subjects": ["euee_nat_amharic", "euee_soc_amharic"]},
- {"pack": "grade10_biology", "set": "Grade10Biology", "subjects": ["biology"]},
- {"pack": "grade10_chemistry", "set": "Grade10Chemistry", "subjects": ["chemistry"]},
- {"pack": "grade10_citizenship", "set": "Grade10Citizenship", "subjects": ["euee_nat_citizenship", "euee_soc_citizenship"]},
- {"pack": "grade10_english", "set": "Grade10English", "subjects": ["euee_nat_english", "euee_soc_english"]},
- {"pack": "grade10_geography", "set": "Grade10Geography", "subjects": ["euee_soc_geography"]},
- {"pack": "grade10_history", "set": "Grade10History", "subjects": ["euee_soc_history"]},
- {"pack": "grade10_mathematics", "set": "Grade10Math", "subjects": ["euee_nat_maths", "euee_soc_maths"]},
- {"pack": "grade10_physics", "set": "Grade10Physics", "subjects": ["euee_nat_physics"]},
- {"pack": "grade9_biology", "set": "Grade9Biology", "subjects": ["biology"]},
- {"pack": "grade9_chemistry", "set": "Grade9Chemistry", "subjects": ["chemistry"]},
- {"pack": "grade9_citizenship", "set": "Grade9Citizenship", "subjects": ["euee_nat_citizenship", "euee_soc_citizenship"]},
- {"pack": "grade9_economics", "set": "Grade9Economics", "subjects": ["euee_soc_economics"]},
- {"pack": "grade9_english", "set": "Grade9English", "subjects": ["euee_nat_english", "euee_soc_english"]},
- {"pack": "grade9_geography", "set": "Grade9Geography", "subjects": ["euee_soc_geography"]},
- {"pack": "grade9_history", "set": "Grade9History", "subjects": ["euee_soc_history"]},
- {"pack": "grade9_hpe", "set": "Grade9HPE", "subjects": ["euee_nat_hpe", "euee_soc_hpe"]},
- {"pack": "grade9_it", "set": "Grade9IT", "subjects": ["euee_nat_it", "euee_soc_it"]},
- {"pack": "grade9_mathematics", "set": "Grade9Math", "subjects": ["euee_nat_maths", "euee_soc_maths"]},
- {"pack": "Information-Sciences_automation-of-library-and-information-systems", "set": "Course_is_y3_s2_auto", "subjects": ["is_y3_s2_auto"]},
- {"pack": "Information-Sciences_data-communication-and-networking", "set": "Course_is_y2_s2_net", "subjects": ["is_y2_s2_net"]},
- {"pack": "Information-Sciences_fundamental-of-programming-i", "set": "Course_is_y2_s1_prog1", "subjects": ["is_y2_s1_prog1"]},
- {"pack": "Information-Sciences_fundamental-of-programming-ii", "set": "Course_is_y2_s2_prog2", "subjects": ["is_y2_s2_prog2"]},
- {"pack": "Information-Sciences_fundamentals-of-database", "set": "Course_is_y2_s2_db", "subjects": ["is_y2_s2_db"]},
- {"pack": "Information-Sciences_information-storage-and-retrieval-system", "set": "Course_is_y3_s1_isr", "subjects": ["is_y3_s1_isr"]},
- {"pack": "Information-Sciences_internet-programming", "set": "Course_is_y3_s1_web", "subjects": ["is_y3_s1_web"]},
- {"pack": "Information-Sciences_introduction-to-information-science", "set": "Course_is_y2_s1_intro", "subjects": ["is_y2_s1_intro"]},
- {"pack": "Information-Sciences_knowledge-organization-and-management", "set": "Course_is_y2_s1_kom", "subjects": ["is_y2_s1_kom"]},
- {"pack": "Information-Sciences_multimedia-system", "set": "Course_is_y3_s2_media", "subjects": ["is_y3_s2_media"]},
- {"pack": "Information-Sciences_scholarly-communication", "set": "Course_is_y4_s1_scholar", "subjects": ["is_y4_s1_scholar"]},
- {"pack": "Information-Sciences_visual-basic-programming", "set": "Course_is_y3_s1_vb", "subjects": ["is_y3_s1_vb"]},
- {"pack": "LSCM_customs-clearing-and-freight-forwarding-management", "set": "Course_lscm_y4_s1_custom_freight", "subjects": ["lscm_y4_s1_custom_freight"]},
- {"pack": "LSCM_e-commerce-and-supply-chain-information-systems", "set": "Course_lscm_y3_s2_ecom_scis", "subjects": ["lscm_y3_s2_ecom_scis"]},
- {"pack": "LSCM_essentials-of-supply-chain-management", "set": "Course_lscm_y2_s1_scm", "subjects": ["lscm_y2_s1_scm"]},
- {"pack": "LSCM_foreign-procurement", "set": "Course_lscm_y3_s2_foreign_proc", "subjects": ["lscm_y3_s2_foreign_proc"]},
- {"pack": "LSCM_fundamentals-of-logistics-management", "set": "Course_lscm_y2_s1_log_mgmt", "subjects": ["lscm_y2_s1_log_mgmt"]},
- {"pack": "LSCM_government-procurement", "set": "Course_lscm_y3_s1_gov_proc", "subjects": ["lscm_y3_s1_gov_proc"]},
- {"pack": "LSCM_introduction-to-management", "set": "Course_lscm_y2_s1_intro_mgmt", "subjects": ["lscm_y2_s1_intro_mgmt"]},
- {"pack": "LSCM_inventory-management", "set": "Course_lscm_y3_s1_inv_mgmt", "subjects": ["lscm_y3_s1_inv_mgmt"]},
- {"pack": "LSCM_negotiation-and-contract-management", "set": "Course_lscm_y2_s2_neg_contract", "subjects": ["lscm_y2_s2_neg_contract"]},
- {"pack": "LSCM_operations-management", "set": "Course_lscm_y4_s2_om", "subjects": ["lscm_y4_s2_om"]},
- {"pack": "LSCM_organizational-behaviour", "set": "Course_lscm_y2_s2_ob", "subjects": ["lscm_y2_s2_ob"]},
- {"pack": "LSCM_research-methods-in-logistics-and-supply-chain-management", "set": "Course_lscm_y3_s2_res_methods", "subjects": ["lscm_y3_s2_res_methods"]},
- {"pack": "LSCM_strategic-supply-chain-management", "set": "Course_lscm_y4_s2_strat_scm", "subjects": ["lscm_y4_s2_strat_scm"]},
- {"pack": "LSCM_sustainable-supply-chain-management", "set": "Course_lscm_y4_s1_sust_scm", "subjects": ["lscm_y4_s1_sust_scm"]},
- {"pack": "LSCM_transportation-management", "set": "Course_lscm_y3_s1_trans_mgmt", "subjects": ["lscm_y3_s1_trans_mgmt"]},
- {"pack": "Law_constitutional-law", "set": "Course_law_y2_s1_constitution", "subjects": ["law_y2_s1_constitution"]},
- {"pack": "Law_criminal-law", "set": "Course_law_y2_s1_criminal", "subjects": ["law_y2_s1_criminal"]},
- {"pack": "Law_employment-law", "set": "Course_law_y4_s1_employ", "subjects": ["law_y4_s1_employ"]},
- {"pack": "Law_family-law", "set": "Course_law_y2_s2_family", "subjects": ["law_y2_s2_family"]},
- {"pack": "Law_general-property-law", "set": "Course_law_y3_s1_property", "subjects": ["law_y3_s1_property"]},
- {"pack": "Law_human-rights-law", "set": "Course_law_y3_s2_rights", "subjects": ["law_y3_s2_rights"]},
- {"pack": "Law_jurisprudence", "set": "Course_law_y4_s2_juris", "subjects": ["law_y4_s2_juris"]},
- {"pack": "Law_law-of-civil-procedure", "set": "Course_law_y3_s2_civproc", "subjects": ["law_y3_s2_civproc"]},
- {"pack": "Law_law-of-contracts", "set": "Course_law_y2_s1_contracts", "subjects": ["law_y2_s1_contracts"]},
- {"pack": "Law_law-of-criminal-procedure", "set": "Course_law_y3_s1_crimproc", "subjects": ["law_y3_s1_crimproc"]},
- {"pack": "Law_law-of-evidence", "set": "Course_law_y3_s2_evidence", "subjects": ["law_y3_s2_evidence"]},
- {"pack": "Law_law-of-extra-contractual-liabilities", "set": "Course_law_y2_s2_tort", "subjects": ["law_y2_s2_tort"]},
- {"pack": "Law_law-of-successions", "set": "Course_law_y2_s2_succession", "subjects": ["law_y2_s2_succession"]},
- {"pack": "Law_law-of-traders-and-business-organization", "set": "Course_law_y3_s1_traders", "subjects": ["law_y3_s1_traders"]},
- {"pack": "Law_legal-ethics", "set": "Course_law_y4_s2_ethics", "subjects": ["law_y4_s2_ethics"]},
- {"pack": "Law_public-international-law", "set": "Course_law_y4_s1_intlaw", "subjects": ["law_y4_s1_intlaw"]},
- {"pack": "Law_tax-law", "set": "Course_law_y4_s1_tax", "subjects": ["law_y4_s1_tax"]},
- {"pack": "PSIR_ethiopian-foreign-policy-and-diplomacy", "set": "Course_psir_y3_s2_ethforeign", "subjects": ["psir_y3_s2_ethforeign"]},
- {"pack": "PSIR_foreign-policy-and-diplomacy", "set": "Course_psir_y3_s1_foreign", "subjects": ["psir_y3_s1_foreign"]},
- {"pack": "PSIR_international-law-for-political-science-students", "set": "Course_psir_y3_s2_law", "subjects": ["psir_y3_s2_law"]},
- {"pack": "PSIR_international-organizations", "set": "Course_psir_y3_s1_intorg", "subjects": ["psir_y3_s1_intorg"]},
- {"pack": "PSIR_introduction-to-comparative-politics", "set": "Course_psir_y2_s2_compare", "subjects": ["psir_y2_s2_compare"]},
- {"pack": "PSIR_introduction-to-international-relations", "set": "Course_psir_y2_s1_ir", "subjects": ["psir_y2_s1_ir"]},
- {"pack": "PSIR_introduction-to-politics-and-government", "set": "Course_psir_y2_s1_politics", "subjects": ["psir_y2_s1_politics"]},
- {"pack": "PSIR_introduction-to-politics-of-development", "set": "Course_psir_y2_s2_devpol", "subjects": ["psir_y2_s2_devpol"]},
- {"pack": "PSIR_media-politics-and-political-communication", "set": "Course_psir_y4_s1_media", "subjects": ["psir_y4_s1_media"]},
- {"pack": "PSIR_modern-political-thought", "set": "Course_psir_y2_s2_thought", "subjects": ["psir_y2_s2_thought"]},
- {"pack": "PSIR_politics-and-government-in-ethiopia", "set": "Course_psir_y3_s1_ethgov", "subjects": ["psir_y3_s1_ethgov"]},
- {"pack": "PSIR_politics-and-interstate-relations-in-the-horn-of-africa", "set": "Course_psir_y4_s1_horn", "subjects": ["psir_y4_s1_horn"]},
- {"pack": "PSIR_social-movements-and-revolutions", "set": "Course_psir_y4_s2_movements", "subjects": ["psir_y4_s2_movements"]},
- {"pack": "PSIR_theories-and-practices-of-local-government", "set": "Course_psir_y3_s2_local", "subjects": ["psir_y3_s2_local"]},
- {"pack": "PSIR_theories-of-state-and-society", "set": "Course_psir_y2_s1_state", "subjects": ["psir_y2_s1_state"]},
- {"pack": "Marketing-Management_agricultural-and-commodity-marketing", "set": "Course_mkt_y4_s2_agri_mkt", "subjects": ["mkt_y4_s2_agri_mkt"]},
- {"pack": "Marketing-Management_business-marketing", "set": "Course_mkt_y4_s1_b2b", "subjects": ["mkt_y4_s1_b2b"]},
- {"pack": "Marketing-Management_consumer-behaviour", "set": "Course_mkt_y2_s1_cb", "subjects": ["mkt_y2_s1_cb"]},
- {"pack": "Marketing-Management_e-marketing", "set": "Course_mkt_y3_s1_emarketing", "subjects": ["mkt_y3_s1_emarketing"]},
- {"pack": "Marketing-Management_integrated-marketing-communication", "set": "Course_mkt_y2_s2_imc", "subjects": ["mkt_y2_s2_imc"]},
- {"pack": "Marketing-Management_international-marketing", "set": "Course_mkt_y4_s1_intl_mkt", "subjects": ["mkt_y4_s1_intl_mkt"]},
- {"pack": "Marketing-Management_marketing-channel-and-logistics-management", "set": "Course_mkt_y4_s1_channels", "subjects": ["mkt_y4_s1_channels"]},
- {"pack": "Marketing-Management_marketing-research", "set": "Course_mkt_y3_s2_research", "subjects": ["mkt_y3_s2_research"]},
- {"pack": "Marketing-Management_principles-of-marketing", "set": "Course_mkt_y2_s1_mkt", "subjects": ["mkt_y2_s1_mkt"]},
- {"pack": "Marketing-Management_product-and-brand-management", "set": "Course_mkt_y4_s1_brand", "subjects": ["mkt_y4_s1_brand"]},
- {"pack": "Marketing-Management_sales-management", "set": "Course_mkt_y2_s2_sales", "subjects": ["mkt_y2_s2_sales"]},
- {"pack": "Marketing-Management_services-marketing", "set": "Course_mkt_y3_s1_services", "subjects": ["mkt_y3_s1_services"]},
- {"pack": "Marketing-Management_strategic-marketing-management", "set": "Course_mkt_y4_s2_strat_mkt", "subjects": ["mkt_y4_s2_strat_mkt"]},
- {"pack": "PADM_ethics-in-public-administration", "set": "Course_padm_y2_s2_ethics", "subjects": ["padm_y2_s2_ethics"]},
- {"pack": "PADM_governance-and-management-of-ngos", "set": "Course_padm_y4_s2_ngo", "subjects": ["padm_y4_s2_ngo"]},
- {"pack": "PADM_governance-and-management-of-public-enterprises", "set": "Course_padm_y3_s2_enterprise", "subjects": ["padm_y3_s2_enterprise"]},
- {"pack": "PADM_human-resource-management", "set": "Course_padm_y2_s2_hrm", "subjects": ["padm_y2_s2_hrm"]},
- {"pack": "PADM_introduction-to-development-management", "set": "Course_padm_y2_s2_dev", "subjects": ["padm_y2_s2_dev"]},
- {"pack": "PADM_introduction-to-public-administration", "set": "Course_padm_y2_s1_intro", "subjects": ["padm_y2_s1_intro"]},
- {"pack": "PADM_organization-theory-and-behavior", "set": "Course_padm_y2_s1_orgbeh", "subjects": ["padm_y2_s1_orgbeh"]},
- {"pack": "PADM_project-planning-and-management", "set": "Course_padm_y3_s2_project", "subjects": ["padm_y3_s2_project"]},
- {"pack": "PADM_public-financial-administration-and-budgeting", "set": "Course_padm_y3_s1_finance", "subjects": ["padm_y3_s1_finance"]},
- {"pack": "PADM_public-policy-analysis-and-implementation", "set": "Course_padm_y3_s1_policy", "subjects": ["padm_y3_s1_policy"]},
- {"pack": "PADM_public-service-delivery-and-e-governance", "set": "Course_padm_y4_s1_service", "subjects": ["padm_y4_s1_service"]},
- {"pack": "PADM_strategic-planning-and-management", "set": "Course_padm_y4_s1_strategy", "subjects": ["padm_y4_s1_strategy"]},
- {"pack": "PADM_theories-and-politics-of-development", "set": "Course_padm_y3_s1_devtheory", "subjects": ["padm_y3_s1_devtheory"]},
- {"pack": "PADM_urban-governance-and-administration", "set": "Course_padm_y3_s2_urban", "subjects": ["padm_y3_s2_urban"]},
- {"pack": "Psychology_academic-skills", "set": "Course_psy_y2_s1_academic", "subjects": ["psy_y2_s1_academic"]},
- {"pack": "Psychology_essence-of-psychology", "set": "Course_psy_y2_s1_essence", "subjects": ["psy_y2_s1_essence"]},
- {"pack": "Psychology_intra-personal-and-interpersonal-skills", "set": "Course_psy_y3_s1_personal", "subjects": ["psy_y3_s1_personal"]},
- {"pack": "Psychology_introduction-to-life-skills", "set": "Course_psy_y2_s2_life", "subjects": ["psy_y2_s2_life"]},
- {"pack": "Psychology_learning-and-theories-of-learning", "set": "Course_psy_y2_s2_learning", "subjects": ["psy_y2_s2_learning"]},
- {"pack": "Psychology_memory-and-forgetting", "set": "Course_psy_y2_s2_memory", "subjects": ["psy_y2_s2_memory"]},
- {"pack": "Psychology_motivation-and-emotions", "set": "Course_psy_y3_s1_motivation", "subjects": ["psy_y3_s1_motivation"]},
- {"pack": "Psychology_personality", "set": "Course_psy_y3_s1_personality", "subjects": ["psy_y3_s1_personality"]},
- {"pack": "Psychology_psychological-disorders-and-treatment", "set": "Course_psy_y3_s2_disorders", "subjects": ["psy_y3_s2_disorders"]},
- {"pack": "Psychology_sensation-and-perception", "set": "Course_psy_y2_s1_perception", "subjects": ["psy_y2_s1_perception"]},
- {"pack": "Psychology_social-skills", "set": "Course_psy_y3_s2_social", "subjects": ["psy_y3_s2_social"]},
- {"pack": "freshman_anthropology", "set": "FreshmanNaturalAnthropology", "subjects": ["freshman_nat_anthropology"], "keep_notes": true},
- {"pack": "freshman_anthropology", "set": "FreshmanSocialAnthropology", "subjects": ["freshman_soc_anthropology"], "keep_notes": true},
- {"pack": "freshman_communicative-english-i", "set": "FreshmanNaturalEnglish1", "subjects": ["freshman_nat_english_1"], "keep_notes": true},
- {"pack": "freshman_communicative-english-i", "set": "FreshmanSocialEnglish1", "subjects": ["freshman_soc_english_1"], "keep_notes": true},
- {"pack": "freshman_entrepreneurship", "set": "FreshmanNaturalEntrepreneurship", "subjects": ["freshman_nat_entrepreneurship"], "keep_notes": true},
- {"pack": "freshman_entrepreneurship", "set": "FreshmanSocialEntrepreneurship", "subjects": ["freshman_soc_entrepreneurship"], "keep_notes": true},
- {"pack": "freshman_general-biology", "set": "FreshmanNaturalBiology", "subjects": ["freshman_nat_biology"], "keep_notes": true},
- {"pack": "freshman_general-chemistry", "set": "FreshmanNaturalChemistry", "subjects": ["freshman_nat_chemistry"], "keep_notes": true},
- {"pack": "freshman_general-physics", "set": "FreshmanNaturalPhysics", "subjects": ["freshman_nat_physics"], "keep_notes": true},
- {"pack": "freshman_geography-ethiopia-and-the-horn", "set": "FreshmanNaturalGeography", "subjects": ["freshman_nat_geography"], "keep_notes": true},
- {"pack": "freshman_geography-ethiopia-and-the-horn", "set": "FreshmanSocialGeography", "subjects": ["freshman_soc_geography"], "keep_notes": true},
- {"pack": "freshman_history-ethiopia-and-the-horn", "set": "FreshmanNaturalHistory", "subjects": ["freshman_nat_history"], "keep_notes": true},
- {"pack": "freshman_history-ethiopia-and-the-horn", "set": "FreshmanSocialHistory", "subjects": ["freshman_soc_history"], "keep_notes": true},
- {"pack": "freshman_inclusiveness", "set": "FreshmanSocialInclusiveness", "subjects": ["freshman_soc_inclusiveness"], "keep_notes": true},
- {"pack": "freshman_introduction-to-economics", "set": "FreshmanSocialEconomics", "subjects": ["freshman_soc_economics"], "keep_notes": true},
- {"pack": "freshman_introduction-to-emerging-technologies", "set": "FreshmanNaturalEmergingTech", "subjects": ["freshman_nat_emerging_tech"], "keep_notes": true},
- {"pack": "freshman_introduction-to-emerging-technologies", "set": "FreshmanSocialEmergingTech", "subjects": ["freshman_soc_emerging_tech"], "keep_notes": true},
- {"pack": "freshman_logic-and-critical-thinking", "set": "FreshmanNaturalCriticalThinking", "subjects": ["freshman_nat_critical_thinking"], "keep_notes": true},
- {"pack": "freshman_logic-and-critical-thinking", "set": "FreshmanSocialCriticalThinking", "subjects": ["freshman_soc_critical_thinking"], "keep_notes": true},
- {"pack": "freshman_mathematics-for-natural-sciences", "set": "FreshmanNaturalMathematics", "subjects": ["freshman_nat_maths"], "keep_notes": true},
- {"pack": "freshman_mathematics-for-social-sciences", "set": "FreshmanSocialMathematics", "subjects": ["freshman_soc_maths"], "keep_notes": true},
- {"pack": "freshman_moral-and-civics-education", "set": "FreshmanNaturalCivics", "subjects": ["freshman_nat_civics"], "keep_notes": true},
- {"pack": "freshman_moral-and-civics-education", "set": "FreshmanSocialCivics", "subjects": ["freshman_soc_civics"], "keep_notes": true},
- {"pack": "freshman_physical-fitness", "set": "FreshmanNaturalPhysicalFitness", "subjects": ["freshman_nat_physical_fitness"], "keep_notes": true},
- {"pack": "freshman_physical-fitness", "set": "FreshmanSocialPhysicalFitness", "subjects": ["freshman_soc_physical_fitness"], "keep_notes": true}
+ {
+  "pack": "Accounting-and-Finance_accounting-for-public-sector-and-civil-society",
+  "set": "Course_acc_y3_s1_pub_sector",
+  "subjects": [
+   "acc_y3_s1_pub_sector"
+  ]
+ },
+ {
+  "pack": "Accounting-and-Finance_advanced-financial-accounting-i",
+  "set": "Course_acc_y4_s1_adv_acc1",
+  "subjects": [
+   "acc_y4_s1_adv_acc1"
+  ]
+ },
+ {
+  "pack": "Accounting-and-Finance_advanced-financial-accounting-ii",
+  "set": "Course_acc_y4_s2_adv_acc2",
+  "subjects": [
+   "acc_y4_s2_adv_acc2"
+  ]
+ },
+ {
+  "pack": "Accounting-and-Finance_auditing-principles-and-practices-i",
+  "set": "Course_acc_y4_s1_audit1",
+  "subjects": [
+   "acc_y4_s1_audit1"
+  ]
+ },
+ {
+  "pack": "Accounting-and-Finance_auditing-principles-and-practices-ii",
+  "set": "Course_acc_y4_s2_audit2",
+  "subjects": [
+   "acc_y4_s2_audit2"
+  ]
+ },
+ {
+  "pack": "Accounting-and-Finance_cost-and-management-accounting-i",
+  "set": "Course_acc_y3_s1_cma1",
+  "subjects": [
+   "acc_y3_s1_cma1"
+  ]
+ },
+ {
+  "pack": "Accounting-and-Finance_cost-and-management-accounting-ii",
+  "set": "Course_acc_y3_s2_cost_acc2",
+  "subjects": [
+   "acc_y3_s2_cost_acc2"
+  ]
+ },
+ {
+  "pack": "Accounting-and-Finance_financial-management-i",
+  "set": "Course_acc_y3_s1_fin_mgmt1",
+  "subjects": [
+   "acc_y3_s1_fin_mgmt1"
+  ]
+ },
+ {
+  "pack": "Accounting-and-Finance_financial-management-ii",
+  "set": "Course_acc_y3_s2_fin_mgmt2",
+  "subjects": [
+   "acc_y3_s2_fin_mgmt2"
+  ]
+ },
+ {
+  "pack": "Accounting-and-Finance_financial-markets-and-institutions",
+  "set": "Course_acc_y3_s1_fin_inst",
+  "subjects": [
+   "acc_y3_s1_fin_inst"
+  ]
+ },
+ {
+  "pack": "Accounting-and-Finance_fundamentals-of-accounting-i",
+  "set": "Course_acc_y2_s1_acc1",
+  "subjects": [
+   "acc_y2_s1_acc1"
+  ]
+ },
+ {
+  "pack": "Accounting-and-Finance_fundamentals-of-accounting-ii",
+  "set": "Course_acc_y2_s2_acc2",
+  "subjects": [
+   "acc_y2_s2_acc2"
+  ]
+ },
+ {
+  "pack": "Accounting-and-Finance_intermediate-financial-accounting-i",
+  "set": "Course_acc_y3_s1_inter_acc1",
+  "subjects": [
+   "acc_y3_s1_inter_acc1"
+  ]
+ },
+ {
+  "pack": "Accounting-and-Finance_intermediate-financial-accounting-ii",
+  "set": "Course_acc_y3_s2_inter_acc2",
+  "subjects": [
+   "acc_y3_s2_inter_acc2"
+  ]
+ },
+ {
+  "pack": "Accounting-and-Finance_public-finance-and-taxation",
+  "set": "Course_acc_y4_s1_tax",
+  "subjects": [
+   "acc_y4_s1_tax"
+  ]
+ },
+ {
+  "pack": "BAIS_business-intelligence-and-decision-support-system",
+  "set": "Course_bais_y4_s1_bi_dss",
+  "subjects": [
+   "bais_y4_s1_bi_dss"
+  ]
+ },
+ {
+  "pack": "BAIS_business-statistics",
+  "set": "Course_bais_y2_s1_stats",
+  "subjects": [
+   "bais_y2_s1_stats"
+  ]
+ },
+ {
+  "pack": "BAIS_cost-and-managerial-accounting",
+  "set": "Course_bais_y4_s1_cma",
+  "subjects": [
+   "bais_y4_s1_cma"
+  ]
+ },
+ {
+  "pack": "BAIS_database-systems-and-database-design-and-programming-using-sql",
+  "set": "Course_bais_y3_s1_db1",
+  "subjects": [
+   "bais_y3_s1_db1"
+  ]
+ },
+ {
+  "pack": "BAIS_e-commerce",
+  "set": "Course_bais_y3_s2_ecom",
+  "subjects": [
+   "bais_y3_s2_ecom"
+  ]
+ },
+ {
+  "pack": "BAIS_financial-management",
+  "set": "Course_bais_y4_s2_fin",
+  "subjects": [
+   "bais_y4_s2_fin"
+  ]
+ },
+ {
+  "pack": "BAIS_human-resource-management",
+  "set": "Course_bais_y2_s2_hrm",
+  "subjects": [
+   "bais_y2_s2_hrm"
+  ]
+ },
+ {
+  "pack": "BAIS_information-systems-management",
+  "set": "Course_bais_y4_s2_ism",
+  "subjects": [
+   "bais_y4_s2_ism"
+  ]
+ },
+ {
+  "pack": "BAIS_operations-management",
+  "set": "Course_bais_y4_s1_om",
+  "subjects": [
+   "bais_y4_s1_om"
+  ]
+ },
+ {
+  "pack": "BAIS_operations-research",
+  "set": "Course_bais_y3_s1_or",
+  "subjects": [
+   "bais_y3_s1_or"
+  ]
+ },
+ {
+  "pack": "BAIS_organizational-behavior",
+  "set": "Course_bais_y2_s2_ob",
+  "subjects": [
+   "bais_y2_s2_ob"
+  ]
+ },
+ {
+  "pack": "BAIS_principles-of-marketing",
+  "set": "Course_bais_y2_s2_mkt",
+  "subjects": [
+   "bais_y2_s2_mkt"
+  ]
+ },
+ {
+  "pack": "BAIS_project-management",
+  "set": "Course_bais_y4_s2_pm",
+  "subjects": [
+   "bais_y4_s2_pm"
+  ]
+ },
+ {
+  "pack": "BAIS_risk-management-and-insurance",
+  "set": "Course_bais_y3_s1_risk",
+  "subjects": [
+   "bais_y3_s1_risk"
+  ]
+ },
+ {
+  "pack": "BAIS_sad-i-fundamentals-of-system-analysis-and-design",
+  "set": "Course_bais_y3_s1_sad",
+  "subjects": [
+   "bais_y3_s1_sad"
+  ]
+ },
+ {
+  "pack": "BAIS_strategic-management",
+  "set": "Course_bais_y4_s2_sm",
+  "subjects": [
+   "bais_y4_s2_sm"
+  ]
+ },
+ {
+  "pack": "BAIS_web-page-development",
+  "set": "Course_bais_y3_s2_web",
+  "subjects": [
+   "bais_y3_s2_web"
+  ]
+ },
+ {
+  "pack": "Computer-Science_advanced-database-systems",
+  "set": "Course_cs_y3_s1_adb",
+  "subjects": [
+   "cs_y3_s1_adb"
+  ]
+ },
+ {
+  "pack": "Computer-Science_automata-and-complexity-theory",
+  "set": "Course_cs_y3_s2_automata",
+  "subjects": [
+   "cs_y3_s2_automata"
+  ]
+ },
+ {
+  "pack": "Computer-Science_compiler-design",
+  "set": "Course_cs_y4_s1_compiler",
+  "subjects": [
+   "cs_y4_s1_compiler"
+  ]
+ },
+ {
+  "pack": "Computer-Science_computer-organization-and-architecture",
+  "set": "Course_cs_y2_s2_coa",
+  "subjects": [
+   "cs_y2_s2_coa"
+  ]
+ },
+ {
+  "pack": "Computer-Science_computer-programming",
+  "set": "Course_cs_y2_s1_prog",
+  "subjects": [
+   "cs_y2_s1_prog"
+  ]
+ },
+ {
+  "pack": "Computer-Science_computer-security",
+  "set": "Course_cs_y4_s1_sec",
+  "subjects": [
+   "cs_y4_s1_sec"
+  ]
+ },
+ {
+  "pack": "Computer-Science_data-communication-and-computer-networking",
+  "set": "Course_cs_y3_s1_net",
+  "subjects": [
+   "cs_y3_s1_net"
+  ]
+ },
+ {
+  "pack": "Computer-Science_data-structures-and-algorithms",
+  "set": "Course_cs_y2_s2_dsa",
+  "subjects": [
+   "cs_y2_s2_dsa"
+  ]
+ },
+ {
+  "pack": "Computer-Science_design-and-analysis-of-algorithms",
+  "set": "Course_cs_y3_s2_algo",
+  "subjects": [
+   "cs_y3_s2_algo"
+  ]
+ },
+ {
+  "pack": "Computer-Science_fundamentals-of-database-systems",
+  "set": "Course_cs_y2_s1_db",
+  "subjects": [
+   "cs_y2_s1_db"
+  ]
+ },
+ {
+  "pack": "Computer-Science_introduction-to-artificial-intelligence",
+  "set": "Course_cs_y3_s2_ai",
+  "subjects": [
+   "cs_y3_s2_ai"
+  ]
+ },
+ {
+  "pack": "Computer-Science_network-and-system-administration",
+  "set": "Course_cs_y4_s1_admin",
+  "subjects": [
+   "cs_y4_s1_admin"
+  ]
+ },
+ {
+  "pack": "Computer-Science_object-oriented-programming",
+  "set": "Course_cs_y2_s2_oop",
+  "subjects": [
+   "cs_y2_s2_oop"
+  ]
+ },
+ {
+  "pack": "Computer-Science_operating-systems",
+  "set": "Course_cs_y3_s1_os",
+  "subjects": [
+   "cs_y3_s1_os"
+  ]
+ },
+ {
+  "pack": "Computer-Science_software-engineering",
+  "set": "Course_cs_y3_s2_se",
+  "subjects": [
+   "cs_y3_s2_se"
+  ]
+ },
+ {
+  "pack": "Computer-Science_web-programming",
+  "set": "Course_cs_y3_s1_web",
+  "subjects": [
+   "cs_y3_s1_web"
+  ]
+ },
+ {
+  "pack": "Software-Engineering_artificial-intelligence",
+  "set": "Course_se_y3_s2_ai",
+  "subjects": [
+   "se_y3_s2_ai"
+  ]
+ },
+ {
+  "pack": "Software-Engineering_big-data-modeling",
+  "set": "Course_se_y4_s2_bigdata",
+  "subjects": [
+   "se_y4_s2_bigdata"
+  ]
+ },
+ {
+  "pack": "Software-Engineering_computer-programming",
+  "set": "Course_se_y2_s1_prog",
+  "subjects": [
+   "se_y2_s1_prog"
+  ]
+ },
+ {
+  "pack": "Software-Engineering_fundamentals-of-data-structures-and-analysis",
+  "set": "Course_se_y2_s2_dsa",
+  "subjects": [
+   "se_y2_s2_dsa"
+  ]
+ },
+ {
+  "pack": "Software-Engineering_fundamentals-of-database",
+  "set": "Course_se_y2_s1_db",
+  "subjects": [
+   "se_y2_s1_db"
+  ]
+ },
+ {
+  "pack": "Software-Engineering_fundamentals-of-networking",
+  "set": "Course_se_y3_s1_net",
+  "subjects": [
+   "se_y3_s1_net"
+  ]
+ },
+ {
+  "pack": "Software-Engineering_fundamentals-of-software-engineering",
+  "set": "Course_se_y2_s2_intro",
+  "subjects": [
+   "se_y2_s2_intro"
+  ]
+ },
+ {
+  "pack": "Software-Engineering_mobile-application-development",
+  "set": "Course_se_y3_s2_mobile",
+  "subjects": [
+   "se_y3_s2_mobile"
+  ]
+ },
+ {
+  "pack": "Software-Engineering_object-oriented-programming",
+  "set": "Course_se_y2_s2_oop",
+  "subjects": [
+   "se_y2_s2_oop"
+  ]
+ },
+ {
+  "pack": "Software-Engineering_operating-systems-and-system-programming",
+  "set": "Course_se_y3_s1_os",
+  "subjects": [
+   "se_y3_s1_os"
+  ]
+ },
+ {
+  "pack": "Software-Engineering_requirements-engineering-architecture-and-design",
+  "set": "Course_se_y3_s2_req",
+  "subjects": [
+   "se_y3_s2_req"
+  ]
+ },
+ {
+  "pack": "Software-Engineering_software-and-information-security",
+  "set": "Course_se_y4_s1_sec",
+  "subjects": [
+   "se_y4_s1_sec"
+  ]
+ },
+ {
+  "pack": "Software-Engineering_software-project-management",
+  "set": "Course_se_y4_s1_pm",
+  "subjects": [
+   "se_y4_s1_pm"
+  ]
+ },
+ {
+  "pack": "Software-Engineering_software-testing-verification-and-quality-assurance",
+  "set": "Course_se_y4_s1_test",
+  "subjects": [
+   "se_y4_s1_test"
+  ]
+ },
+ {
+  "pack": "Software-Engineering_web-design-and-programming",
+  "set": "Course_se_y3_s1_web",
+  "subjects": [
+   "se_y3_s1_web"
+  ]
+ },
+ {
+  "pack": "Economics_development-economics-i",
+  "set": "Course_econ_y3_s1_dev1",
+  "subjects": [
+   "econ_y3_s1_dev1"
+  ]
+ },
+ {
+  "pack": "Economics_development-economics-ii",
+  "set": "Course_econ_y3_s2_dev2",
+  "subjects": [
+   "econ_y3_s2_dev2"
+  ]
+ },
+ {
+  "pack": "Economics_development-planning-and-project-analysis-ii",
+  "set": "Course_econ_y4_s1_planning",
+  "subjects": [
+   "econ_y4_s1_planning"
+  ]
+ },
+ {
+  "pack": "Economics_econometrics-i",
+  "set": "Course_econ_y3_s1_metrics1",
+  "subjects": [
+   "econ_y3_s1_metrics1"
+  ]
+ },
+ {
+  "pack": "Economics_econometrics-ii",
+  "set": "Course_econ_y3_s2_metrics2",
+  "subjects": [
+   "econ_y3_s2_metrics2"
+  ]
+ },
+ {
+  "pack": "Economics_international-economics-i",
+  "set": "Course_econ_y3_s1_intl1",
+  "subjects": [
+   "econ_y3_s1_intl1"
+  ]
+ },
+ {
+  "pack": "Economics_international-economics-ii",
+  "set": "Course_econ_y3_s2_intl2",
+  "subjects": [
+   "econ_y3_s2_intl2"
+  ]
+ },
+ {
+  "pack": "Economics_macroeconomics-i",
+  "set": "Course_econ_y2_s1_macro1",
+  "subjects": [
+   "econ_y2_s1_macro1"
+  ]
+ },
+ {
+  "pack": "Economics_macroeconomics-ii",
+  "set": "Course_econ_y2_s2_macro2",
+  "subjects": [
+   "econ_y2_s2_macro2"
+  ]
+ },
+ {
+  "pack": "Economics_mathematical-economics",
+  "set": "Course_econ_y3_s1_math_econ",
+  "subjects": [
+   "econ_y3_s1_math_econ"
+  ]
+ },
+ {
+  "pack": "Economics_microeconomics-i",
+  "set": "Course_econ_y2_s1_micro1",
+  "subjects": [
+   "econ_y2_s1_micro1"
+  ]
+ },
+ {
+  "pack": "Economics_microeconomics-ii",
+  "set": "Course_econ_y2_s2_micro2",
+  "subjects": [
+   "econ_y2_s2_micro2"
+  ]
+ },
+ {
+  "pack": "Economics_monetary-economics",
+  "set": "Course_econ_y4_s1_monetary",
+  "subjects": [
+   "econ_y4_s1_monetary"
+  ]
+ },
+ {
+  "pack": "Management_business-research-methods",
+  "set": "Course_mgmt_y3_s2_brm",
+  "subjects": [
+   "mgmt_y3_s2_brm"
+  ]
+ },
+ {
+  "pack": "Management_entrepreneurship",
+  "set": "Course_mgmt_y4_s2_innov_entrep",
+  "subjects": [
+   "mgmt_y4_s2_innov_entrep"
+  ]
+ },
+ {
+  "pack": "Management_financial-management",
+  "set": "Course_mgmt_y4_s1_fin_mgmt",
+  "subjects": [
+   "mgmt_y4_s1_fin_mgmt"
+  ]
+ },
+ {
+  "pack": "Management_human-resource-management",
+  "set": "Course_mgmt_y3_s1_hrm",
+  "subjects": [
+   "mgmt_y3_s1_hrm"
+  ]
+ },
+ {
+  "pack": "Management_international-marketing",
+  "set": "Course_mgmt_y3_s1_intl_mkt",
+  "subjects": [
+   "mgmt_y3_s1_intl_mkt"
+  ]
+ },
+ {
+  "pack": "Management_introduction-to-management",
+  "set": "Course_mgmt_y2_s1_intro",
+  "subjects": [
+   "mgmt_y2_s1_intro"
+  ]
+ },
+ {
+  "pack": "Management_leadership-and-change-management",
+  "set": "Course_mgmt_y3_s2_lead_change",
+  "subjects": [
+   "mgmt_y3_s2_lead_change"
+  ]
+ },
+ {
+  "pack": "Management_management-information-systems",
+  "set": "Course_mgmt_y3_s1_mis",
+  "subjects": [
+   "mgmt_y3_s1_mis"
+  ]
+ },
+ {
+  "pack": "Management_operations-management",
+  "set": "Course_mgmt_y4_s2_om",
+  "subjects": [
+   "mgmt_y4_s2_om"
+  ]
+ },
+ {
+  "pack": "Management_operations-research",
+  "set": "Course_mgmt_y4_s1_or",
+  "subjects": [
+   "mgmt_y4_s1_or"
+  ]
+ },
+ {
+  "pack": "Management_organizational-behaviour",
+  "set": "Course_mgmt_y2_s2_ob",
+  "subjects": [
+   "mgmt_y2_s2_ob"
+  ]
+ },
+ {
+  "pack": "Management_principles-of-marketing",
+  "set": "Course_mgmt_y2_s2_mkt",
+  "subjects": [
+   "mgmt_y2_s2_mkt"
+  ]
+ },
+ {
+  "pack": "Management_project-management",
+  "set": "Course_mgmt_y4_s2_pm",
+  "subjects": [
+   "mgmt_y4_s2_pm"
+  ]
+ },
+ {
+  "pack": "Management_statistics-for-management-i",
+  "set": "Course_mgmt_y2_s1_stats1",
+  "subjects": [
+   "mgmt_y2_s1_stats1"
+  ]
+ },
+ {
+  "pack": "Management_statistics-for-management-ii",
+  "set": "Course_mgmt_y2_s2_stats2",
+  "subjects": [
+   "mgmt_y2_s2_stats2"
+  ]
+ },
+ {
+  "pack": "Management_strategic-management",
+  "set": "Course_mgmt_y4_s2_sm",
+  "subjects": [
+   "mgmt_y4_s2_sm"
+  ]
+ },
+ {
+  "pack": "Electrical-Engineering_applied-analog-electronics",
+  "set": "Course_ee_y3_s1_analog",
+  "subjects": [
+   "ee_y3_s1_analog"
+  ]
+ },
+ {
+  "pack": "Electrical-Engineering_circuits-and-network-analysis",
+  "set": "Course_ee_y2_s1_circuits",
+  "subjects": [
+   "ee_y2_s1_circuits"
+  ]
+ },
+ {
+  "pack": "Electrical-Engineering_communication-systems",
+  "set": "Course_ee_y4_s1_comm",
+  "subjects": [
+   "ee_y4_s1_comm"
+  ]
+ },
+ {
+  "pack": "Electrical-Engineering_digital-logic-and-computing",
+  "set": "Course_ee_y2_s2_digital",
+  "subjects": [
+   "ee_y2_s2_digital"
+  ]
+ },
+ {
+  "pack": "Electrical-Engineering_electrical-machines",
+  "set": "Course_ee_y3_s2_machines",
+  "subjects": [
+   "ee_y3_s2_machines"
+  ]
+ },
+ {
+  "pack": "Electrical-Engineering_electromagnetics",
+  "set": "Course_ee_y2_s2_emag",
+  "subjects": [
+   "ee_y2_s2_emag"
+  ]
+ },
+ {
+  "pack": "Electrical-Engineering_embedded-measurement-and-instrumentation",
+  "set": "Course_ee_y3_s2_measure",
+  "subjects": [
+   "ee_y3_s2_measure"
+  ]
+ },
+ {
+  "pack": "Electrical-Engineering_power-electronics-drives-and-installation",
+  "set": "Course_ee_y4_s1_drives",
+  "subjects": [
+   "ee_y4_s1_drives"
+  ]
+ },
+ {
+  "pack": "Electrical-Engineering_power-systems-and-protection",
+  "set": "Course_ee_y4_s2_power",
+  "subjects": [
+   "ee_y4_s2_power"
+  ]
+ },
+ {
+  "pack": "Electrical-Engineering_signals-systems-and-control",
+  "set": "Course_ee_y3_s1_signals",
+  "subjects": [
+   "ee_y3_s1_signals"
+  ]
+ },
+ {
+  "pack": "Mechanical-Engineering_control-mechatronics-and-instrumentation",
+  "set": "Course_me_y4_s1_control",
+  "subjects": [
+   "me_y4_s1_control"
+  ]
+ },
+ {
+  "pack": "Mechanical-Engineering_energy-conversion-turbomachinery-and-ic-engines",
+  "set": "Course_me_y4_s1_energy",
+  "subjects": [
+   "me_y4_s1_energy"
+  ]
+ },
+ {
+  "pack": "Mechanical-Engineering_engineering-materials-and-strength-of-materials",
+  "set": "Course_me_y2_s1_materials",
+  "subjects": [
+   "me_y2_s1_materials"
+  ]
+ },
+ {
+  "pack": "Mechanical-Engineering_engineering-thermodynamics",
+  "set": "Course_me_y2_s2_thermo",
+  "subjects": [
+   "me_y2_s2_thermo"
+  ]
+ },
+ {
+  "pack": "Mechanical-Engineering_fluid-mechanics-and-fluid-power",
+  "set": "Course_me_y3_s1_fluid",
+  "subjects": [
+   "me_y3_s1_fluid"
+  ]
+ },
+ {
+  "pack": "Mechanical-Engineering_heat-transfer-refrigeration-and-air-conditioning",
+  "set": "Course_me_y3_s2_heat",
+  "subjects": [
+   "me_y3_s2_heat"
+  ]
+ },
+ {
+  "pack": "Mechanical-Engineering_industrial-management-maintenance-quality-and-economy",
+  "set": "Course_me_y4_s2_industrial",
+  "subjects": [
+   "me_y4_s2_industrial"
+  ]
+ },
+ {
+  "pack": "Mechanical-Engineering_manufacturing-engineering",
+  "set": "Course_me_y2_s2_manuf",
+  "subjects": [
+   "me_y2_s2_manuf"
+  ]
+ },
+ {
+  "pack": "Mechanical-Engineering_mechanisms-machine-elements-and-design",
+  "set": "Course_me_y3_s1_design",
+  "subjects": [
+   "me_y3_s1_design"
+  ]
+ },
+ {
+  "pack": "Mechanical-Engineering_statics-dynamics-and-vibrations",
+  "set": "Course_me_y2_s1_statics",
+  "subjects": [
+   "me_y2_s1_statics"
+  ]
+ },
+ {
+  "pack": "grade11_agriculture",
+  "set": "Grade11Agriculture",
+  "subjects": [
+   "euee_nat_agriculture"
+  ]
+ },
+ {
+  "pack": "grade11_biology",
+  "set": "Grade11Biology",
+  "subjects": [
+   "biology"
+  ],
+  "keep_notes": true
+ },
+ {
+  "pack": "grade11_chemistry",
+  "set": "Grade11Chemistry",
+  "subjects": [
+   "chemistry"
+  ],
+  "keep_notes": true
+ },
+ {
+  "pack": "grade11_economics",
+  "set": "Grade11Economics",
+  "subjects": [
+   "euee_soc_economics"
+  ],
+  "keep_notes": true
+ },
+ {
+  "pack": "grade11_english",
+  "set": "Grade11English",
+  "subjects": [
+   "euee_nat_english",
+   "euee_soc_english"
+  ],
+  "keep_notes": true
+ },
+ {
+  "pack": "grade11_geography",
+  "set": "Grade11Geography",
+  "subjects": [
+   "euee_soc_geography"
+  ],
+  "keep_notes": true
+ },
+ {
+  "pack": "grade11_history",
+  "set": "Grade11History",
+  "subjects": [
+   "euee_soc_history"
+  ],
+  "keep_notes": true
+ },
+ {
+  "pack": "grade11_information-technology",
+  "set": "Grade11IT",
+  "subjects": [
+   "euee_nat_it",
+   "euee_soc_it"
+  ]
+ },
+ {
+  "pack": "grade11_mathematics",
+  "set": "Grade11Math",
+  "subjects": [
+   "euee_nat_maths",
+   "euee_soc_maths"
+  ],
+  "keep_notes": true
+ },
+ {
+  "pack": "grade11_physics",
+  "set": "Grade11Physics",
+  "subjects": [
+   "euee_nat_physics"
+  ],
+  "keep_notes": true
+ },
+ {
+  "pack": "grade12_agriculture",
+  "set": "Grade12Agriculture",
+  "subjects": [
+   "euee_nat_agriculture"
+  ]
+ },
+ {
+  "pack": "grade12_aptitude",
+  "set": "Grade12Aptitude",
+  "subjects": [
+   "euee_nat_aptitude",
+   "euee_soc_aptitude"
+  ]
+ },
+ {
+  "pack": "grade12_biology",
+  "set": "Grade12Biology",
+  "subjects": [
+   "biology"
+  ],
+  "keep_notes": true
+ },
+ {
+  "pack": "grade12_chemistry",
+  "set": "Grade12Chemistry",
+  "subjects": [
+   "chemistry"
+  ],
+  "keep_notes": true
+ },
+ {
+  "pack": "grade12_economics",
+  "set": "Grade12Economics",
+  "subjects": [
+   "euee_soc_economics"
+  ],
+  "keep_notes": true
+ },
+ {
+  "pack": "grade12_english",
+  "set": "Grade12English",
+  "subjects": [
+   "euee_nat_english",
+   "euee_soc_english"
+  ],
+  "keep_notes": true
+ },
+ {
+  "pack": "grade12_geography",
+  "set": "Grade12Geography",
+  "subjects": [
+   "euee_soc_geography"
+  ],
+  "keep_notes": true
+ },
+ {
+  "pack": "grade12_history",
+  "set": "Grade12History",
+  "subjects": [
+   "euee_soc_history"
+  ],
+  "keep_notes": true
+ },
+ {
+  "pack": "grade12_information-technology",
+  "set": "Grade12IT",
+  "subjects": [
+   "euee_nat_it",
+   "euee_soc_it"
+  ]
+ },
+ {
+  "pack": "grade12_mathematics",
+  "set": "Grade12Math",
+  "subjects": [
+   "euee_nat_maths",
+   "euee_soc_maths"
+  ],
+  "keep_notes": true
+ },
+ {
+  "pack": "grade12_physics",
+  "set": "Grade12Physics",
+  "subjects": [
+   "euee_nat_physics"
+  ],
+  "keep_notes": true
+ },
+ {
+  "pack": "remedial_biology",
+  "set": "RemedialBiology",
+  "subjects": [
+   "remedial_nat_biology"
+  ]
+ },
+ {
+  "pack": "remedial_chemistry",
+  "set": "RemedialChemistry",
+  "subjects": [
+   "remedial_nat_chemistry"
+  ]
+ },
+ {
+  "pack": "remedial_english",
+  "set": "RemedialEnglish",
+  "subjects": [
+   "remedial_nat_english",
+   "remedial_soc_english"
+  ]
+ },
+ {
+  "pack": "remedial_geography",
+  "set": "RemedialGeography",
+  "subjects": [
+   "remedial_soc_geography"
+  ]
+ },
+ {
+  "pack": "remedial_history",
+  "set": "RemedialHistory",
+  "subjects": [
+   "remedial_soc_history"
+  ]
+ },
+ {
+  "pack": "remedial_mathematics",
+  "set": "RemedialMath",
+  "subjects": [
+   "remedial_nat_maths",
+   "remedial_soc_maths"
+  ]
+ },
+ {
+  "pack": "remedial_physics",
+  "set": "RemedialPhysics",
+  "subjects": [
+   "remedial_nat_physics"
+  ]
+ },
+ {
+  "pack": "grade10_amharic",
+  "set": "Grade10Amharic",
+  "subjects": [
+   "euee_nat_amharic",
+   "euee_soc_amharic"
+  ]
+ },
+ {
+  "pack": "grade10_biology",
+  "set": "Grade10Biology",
+  "subjects": [
+   "biology"
+  ]
+ },
+ {
+  "pack": "grade10_chemistry",
+  "set": "Grade10Chemistry",
+  "subjects": [
+   "chemistry"
+  ]
+ },
+ {
+  "pack": "grade10_citizenship",
+  "set": "Grade10Citizenship",
+  "subjects": [
+   "euee_nat_citizenship",
+   "euee_soc_citizenship"
+  ]
+ },
+ {
+  "pack": "grade10_english",
+  "set": "Grade10English",
+  "subjects": [
+   "euee_nat_english",
+   "euee_soc_english"
+  ]
+ },
+ {
+  "pack": "grade10_geography",
+  "set": "Grade10Geography",
+  "subjects": [
+   "euee_soc_geography"
+  ]
+ },
+ {
+  "pack": "grade10_history",
+  "set": "Grade10History",
+  "subjects": [
+   "euee_soc_history"
+  ]
+ },
+ {
+  "pack": "grade10_mathematics",
+  "set": "Grade10Math",
+  "subjects": [
+   "euee_nat_maths",
+   "euee_soc_maths"
+  ]
+ },
+ {
+  "pack": "grade10_physics",
+  "set": "Grade10Physics",
+  "subjects": [
+   "euee_nat_physics"
+  ]
+ },
+ {
+  "pack": "grade9_biology",
+  "set": "Grade9Biology",
+  "subjects": [
+   "biology"
+  ]
+ },
+ {
+  "pack": "grade9_chemistry",
+  "set": "Grade9Chemistry",
+  "subjects": [
+   "chemistry"
+  ]
+ },
+ {
+  "pack": "grade9_citizenship",
+  "set": "Grade9Citizenship",
+  "subjects": [
+   "euee_nat_citizenship",
+   "euee_soc_citizenship"
+  ]
+ },
+ {
+  "pack": "grade9_economics",
+  "set": "Grade9Economics",
+  "subjects": [
+   "euee_soc_economics"
+  ]
+ },
+ {
+  "pack": "grade9_english",
+  "set": "Grade9English",
+  "subjects": [
+   "euee_nat_english",
+   "euee_soc_english"
+  ]
+ },
+ {
+  "pack": "grade9_geography",
+  "set": "Grade9Geography",
+  "subjects": [
+   "euee_soc_geography"
+  ]
+ },
+ {
+  "pack": "grade9_history",
+  "set": "Grade9History",
+  "subjects": [
+   "euee_soc_history"
+  ]
+ },
+ {
+  "pack": "grade9_hpe",
+  "set": "Grade9HPE",
+  "subjects": [
+   "euee_nat_hpe",
+   "euee_soc_hpe"
+  ]
+ },
+ {
+  "pack": "grade9_it",
+  "set": "Grade9IT",
+  "subjects": [
+   "euee_nat_it",
+   "euee_soc_it"
+  ]
+ },
+ {
+  "pack": "grade9_mathematics",
+  "set": "Grade9Math",
+  "subjects": [
+   "euee_nat_maths",
+   "euee_soc_maths"
+  ]
+ },
+ {
+  "pack": "Information-Sciences_automation-of-library-and-information-systems",
+  "set": "Course_is_y3_s2_auto",
+  "subjects": [
+   "is_y3_s2_auto"
+  ]
+ },
+ {
+  "pack": "Information-Sciences_data-communication-and-networking",
+  "set": "Course_is_y2_s2_net",
+  "subjects": [
+   "is_y2_s2_net"
+  ]
+ },
+ {
+  "pack": "Information-Sciences_fundamental-of-programming-i",
+  "set": "Course_is_y2_s1_prog1",
+  "subjects": [
+   "is_y2_s1_prog1"
+  ]
+ },
+ {
+  "pack": "Information-Sciences_fundamental-of-programming-ii",
+  "set": "Course_is_y2_s2_prog2",
+  "subjects": [
+   "is_y2_s2_prog2"
+  ]
+ },
+ {
+  "pack": "Information-Sciences_fundamentals-of-database",
+  "set": "Course_is_y2_s2_db",
+  "subjects": [
+   "is_y2_s2_db"
+  ]
+ },
+ {
+  "pack": "Information-Sciences_information-storage-and-retrieval-system",
+  "set": "Course_is_y3_s1_isr",
+  "subjects": [
+   "is_y3_s1_isr"
+  ]
+ },
+ {
+  "pack": "Information-Sciences_internet-programming",
+  "set": "Course_is_y3_s1_web",
+  "subjects": [
+   "is_y3_s1_web"
+  ]
+ },
+ {
+  "pack": "Information-Sciences_introduction-to-information-science",
+  "set": "Course_is_y2_s1_intro",
+  "subjects": [
+   "is_y2_s1_intro"
+  ]
+ },
+ {
+  "pack": "Information-Sciences_knowledge-organization-and-management",
+  "set": "Course_is_y2_s1_kom",
+  "subjects": [
+   "is_y2_s1_kom"
+  ]
+ },
+ {
+  "pack": "Information-Sciences_multimedia-system",
+  "set": "Course_is_y3_s2_media",
+  "subjects": [
+   "is_y3_s2_media"
+  ]
+ },
+ {
+  "pack": "Information-Sciences_scholarly-communication",
+  "set": "Course_is_y4_s1_scholar",
+  "subjects": [
+   "is_y4_s1_scholar"
+  ]
+ },
+ {
+  "pack": "Information-Sciences_visual-basic-programming",
+  "set": "Course_is_y3_s1_vb",
+  "subjects": [
+   "is_y3_s1_vb"
+  ]
+ },
+ {
+  "pack": "LSCM_customs-clearing-and-freight-forwarding-management",
+  "set": "Course_lscm_y4_s1_custom_freight",
+  "subjects": [
+   "lscm_y4_s1_custom_freight"
+  ]
+ },
+ {
+  "pack": "LSCM_e-commerce-and-supply-chain-information-systems",
+  "set": "Course_lscm_y3_s2_ecom_scis",
+  "subjects": [
+   "lscm_y3_s2_ecom_scis"
+  ]
+ },
+ {
+  "pack": "LSCM_essentials-of-supply-chain-management",
+  "set": "Course_lscm_y2_s1_scm",
+  "subjects": [
+   "lscm_y2_s1_scm"
+  ]
+ },
+ {
+  "pack": "LSCM_foreign-procurement",
+  "set": "Course_lscm_y3_s2_foreign_proc",
+  "subjects": [
+   "lscm_y3_s2_foreign_proc"
+  ]
+ },
+ {
+  "pack": "LSCM_fundamentals-of-logistics-management",
+  "set": "Course_lscm_y2_s1_log_mgmt",
+  "subjects": [
+   "lscm_y2_s1_log_mgmt"
+  ]
+ },
+ {
+  "pack": "LSCM_government-procurement",
+  "set": "Course_lscm_y3_s1_gov_proc",
+  "subjects": [
+   "lscm_y3_s1_gov_proc"
+  ]
+ },
+ {
+  "pack": "LSCM_introduction-to-management",
+  "set": "Course_lscm_y2_s1_intro_mgmt",
+  "subjects": [
+   "lscm_y2_s1_intro_mgmt"
+  ]
+ },
+ {
+  "pack": "LSCM_inventory-management",
+  "set": "Course_lscm_y3_s1_inv_mgmt",
+  "subjects": [
+   "lscm_y3_s1_inv_mgmt"
+  ]
+ },
+ {
+  "pack": "LSCM_negotiation-and-contract-management",
+  "set": "Course_lscm_y2_s2_neg_contract",
+  "subjects": [
+   "lscm_y2_s2_neg_contract"
+  ]
+ },
+ {
+  "pack": "LSCM_operations-management",
+  "set": "Course_lscm_y4_s2_om",
+  "subjects": [
+   "lscm_y4_s2_om"
+  ]
+ },
+ {
+  "pack": "LSCM_organizational-behaviour",
+  "set": "Course_lscm_y2_s2_ob",
+  "subjects": [
+   "lscm_y2_s2_ob"
+  ]
+ },
+ {
+  "pack": "LSCM_research-methods-in-logistics-and-supply-chain-management",
+  "set": "Course_lscm_y3_s2_res_methods",
+  "subjects": [
+   "lscm_y3_s2_res_methods"
+  ]
+ },
+ {
+  "pack": "LSCM_strategic-supply-chain-management",
+  "set": "Course_lscm_y4_s2_strat_scm",
+  "subjects": [
+   "lscm_y4_s2_strat_scm"
+  ]
+ },
+ {
+  "pack": "LSCM_sustainable-supply-chain-management",
+  "set": "Course_lscm_y4_s1_sust_scm",
+  "subjects": [
+   "lscm_y4_s1_sust_scm"
+  ]
+ },
+ {
+  "pack": "LSCM_transportation-management",
+  "set": "Course_lscm_y3_s1_trans_mgmt",
+  "subjects": [
+   "lscm_y3_s1_trans_mgmt"
+  ]
+ },
+ {
+  "pack": "Law_constitutional-law",
+  "set": "Course_law_y2_s1_constitution",
+  "subjects": [
+   "law_y2_s1_constitution"
+  ]
+ },
+ {
+  "pack": "Law_criminal-law",
+  "set": "Course_law_y2_s1_criminal",
+  "subjects": [
+   "law_y2_s1_criminal"
+  ]
+ },
+ {
+  "pack": "Law_employment-law",
+  "set": "Course_law_y4_s1_employ",
+  "subjects": [
+   "law_y4_s1_employ"
+  ]
+ },
+ {
+  "pack": "Law_family-law",
+  "set": "Course_law_y2_s2_family",
+  "subjects": [
+   "law_y2_s2_family"
+  ]
+ },
+ {
+  "pack": "Law_general-property-law",
+  "set": "Course_law_y3_s1_property",
+  "subjects": [
+   "law_y3_s1_property"
+  ]
+ },
+ {
+  "pack": "Law_human-rights-law",
+  "set": "Course_law_y3_s2_rights",
+  "subjects": [
+   "law_y3_s2_rights"
+  ]
+ },
+ {
+  "pack": "Law_jurisprudence",
+  "set": "Course_law_y4_s2_juris",
+  "subjects": [
+   "law_y4_s2_juris"
+  ]
+ },
+ {
+  "pack": "Law_law-of-civil-procedure",
+  "set": "Course_law_y3_s2_civproc",
+  "subjects": [
+   "law_y3_s2_civproc"
+  ]
+ },
+ {
+  "pack": "Law_law-of-contracts",
+  "set": "Course_law_y2_s1_contracts",
+  "subjects": [
+   "law_y2_s1_contracts"
+  ]
+ },
+ {
+  "pack": "Law_law-of-criminal-procedure",
+  "set": "Course_law_y3_s1_crimproc",
+  "subjects": [
+   "law_y3_s1_crimproc"
+  ]
+ },
+ {
+  "pack": "Law_law-of-evidence",
+  "set": "Course_law_y3_s2_evidence",
+  "subjects": [
+   "law_y3_s2_evidence"
+  ]
+ },
+ {
+  "pack": "Law_law-of-extra-contractual-liabilities",
+  "set": "Course_law_y2_s2_tort",
+  "subjects": [
+   "law_y2_s2_tort"
+  ]
+ },
+ {
+  "pack": "Law_law-of-successions",
+  "set": "Course_law_y2_s2_succession",
+  "subjects": [
+   "law_y2_s2_succession"
+  ]
+ },
+ {
+  "pack": "Law_law-of-traders-and-business-organization",
+  "set": "Course_law_y3_s1_traders",
+  "subjects": [
+   "law_y3_s1_traders"
+  ]
+ },
+ {
+  "pack": "Law_legal-ethics",
+  "set": "Course_law_y4_s2_ethics",
+  "subjects": [
+   "law_y4_s2_ethics"
+  ]
+ },
+ {
+  "pack": "Law_public-international-law",
+  "set": "Course_law_y4_s1_intlaw",
+  "subjects": [
+   "law_y4_s1_intlaw"
+  ]
+ },
+ {
+  "pack": "Law_tax-law",
+  "set": "Course_law_y4_s1_tax",
+  "subjects": [
+   "law_y4_s1_tax"
+  ]
+ },
+ {
+  "pack": "PSIR_ethiopian-foreign-policy-and-diplomacy",
+  "set": "Course_psir_y3_s2_ethforeign",
+  "subjects": [
+   "psir_y3_s2_ethforeign"
+  ]
+ },
+ {
+  "pack": "PSIR_foreign-policy-and-diplomacy",
+  "set": "Course_psir_y3_s1_foreign",
+  "subjects": [
+   "psir_y3_s1_foreign"
+  ]
+ },
+ {
+  "pack": "PSIR_international-law-for-political-science-students",
+  "set": "Course_psir_y3_s2_law",
+  "subjects": [
+   "psir_y3_s2_law"
+  ]
+ },
+ {
+  "pack": "PSIR_international-organizations",
+  "set": "Course_psir_y3_s1_intorg",
+  "subjects": [
+   "psir_y3_s1_intorg"
+  ]
+ },
+ {
+  "pack": "PSIR_introduction-to-comparative-politics",
+  "set": "Course_psir_y2_s2_compare",
+  "subjects": [
+   "psir_y2_s2_compare"
+  ]
+ },
+ {
+  "pack": "PSIR_introduction-to-international-relations",
+  "set": "Course_psir_y2_s1_ir",
+  "subjects": [
+   "psir_y2_s1_ir"
+  ]
+ },
+ {
+  "pack": "PSIR_introduction-to-politics-and-government",
+  "set": "Course_psir_y2_s1_politics",
+  "subjects": [
+   "psir_y2_s1_politics"
+  ]
+ },
+ {
+  "pack": "PSIR_introduction-to-politics-of-development",
+  "set": "Course_psir_y2_s2_devpol",
+  "subjects": [
+   "psir_y2_s2_devpol"
+  ]
+ },
+ {
+  "pack": "PSIR_media-politics-and-political-communication",
+  "set": "Course_psir_y4_s1_media",
+  "subjects": [
+   "psir_y4_s1_media"
+  ]
+ },
+ {
+  "pack": "PSIR_modern-political-thought",
+  "set": "Course_psir_y2_s2_thought",
+  "subjects": [
+   "psir_y2_s2_thought"
+  ]
+ },
+ {
+  "pack": "PSIR_politics-and-government-in-ethiopia",
+  "set": "Course_psir_y3_s1_ethgov",
+  "subjects": [
+   "psir_y3_s1_ethgov"
+  ]
+ },
+ {
+  "pack": "PSIR_politics-and-interstate-relations-in-the-horn-of-africa",
+  "set": "Course_psir_y4_s1_horn",
+  "subjects": [
+   "psir_y4_s1_horn"
+  ]
+ },
+ {
+  "pack": "PSIR_social-movements-and-revolutions",
+  "set": "Course_psir_y4_s2_movements",
+  "subjects": [
+   "psir_y4_s2_movements"
+  ]
+ },
+ {
+  "pack": "PSIR_theories-and-practices-of-local-government",
+  "set": "Course_psir_y3_s2_local",
+  "subjects": [
+   "psir_y3_s2_local"
+  ]
+ },
+ {
+  "pack": "PSIR_theories-of-state-and-society",
+  "set": "Course_psir_y2_s1_state",
+  "subjects": [
+   "psir_y2_s1_state"
+  ]
+ },
+ {
+  "pack": "Marketing-Management_agricultural-and-commodity-marketing",
+  "set": "Course_mkt_y4_s2_agri_mkt",
+  "subjects": [
+   "mkt_y4_s2_agri_mkt"
+  ]
+ },
+ {
+  "pack": "Marketing-Management_business-marketing",
+  "set": "Course_mkt_y4_s1_b2b",
+  "subjects": [
+   "mkt_y4_s1_b2b"
+  ]
+ },
+ {
+  "pack": "Marketing-Management_consumer-behaviour",
+  "set": "Course_mkt_y2_s1_cb",
+  "subjects": [
+   "mkt_y2_s1_cb"
+  ]
+ },
+ {
+  "pack": "Marketing-Management_e-marketing",
+  "set": "Course_mkt_y3_s1_emarketing",
+  "subjects": [
+   "mkt_y3_s1_emarketing"
+  ]
+ },
+ {
+  "pack": "Marketing-Management_integrated-marketing-communication",
+  "set": "Course_mkt_y2_s2_imc",
+  "subjects": [
+   "mkt_y2_s2_imc"
+  ]
+ },
+ {
+  "pack": "Marketing-Management_international-marketing",
+  "set": "Course_mkt_y4_s1_intl_mkt",
+  "subjects": [
+   "mkt_y4_s1_intl_mkt"
+  ]
+ },
+ {
+  "pack": "Marketing-Management_marketing-channel-and-logistics-management",
+  "set": "Course_mkt_y4_s1_channels",
+  "subjects": [
+   "mkt_y4_s1_channels"
+  ]
+ },
+ {
+  "pack": "Marketing-Management_marketing-research",
+  "set": "Course_mkt_y3_s2_research",
+  "subjects": [
+   "mkt_y3_s2_research"
+  ]
+ },
+ {
+  "pack": "Marketing-Management_principles-of-marketing",
+  "set": "Course_mkt_y2_s1_mkt",
+  "subjects": [
+   "mkt_y2_s1_mkt"
+  ]
+ },
+ {
+  "pack": "Marketing-Management_product-and-brand-management",
+  "set": "Course_mkt_y4_s1_brand",
+  "subjects": [
+   "mkt_y4_s1_brand"
+  ]
+ },
+ {
+  "pack": "Marketing-Management_sales-management",
+  "set": "Course_mkt_y2_s2_sales",
+  "subjects": [
+   "mkt_y2_s2_sales"
+  ]
+ },
+ {
+  "pack": "Marketing-Management_services-marketing",
+  "set": "Course_mkt_y3_s1_services",
+  "subjects": [
+   "mkt_y3_s1_services"
+  ]
+ },
+ {
+  "pack": "Marketing-Management_strategic-marketing-management",
+  "set": "Course_mkt_y4_s2_strat_mkt",
+  "subjects": [
+   "mkt_y4_s2_strat_mkt"
+  ]
+ },
+ {
+  "pack": "PADM_ethics-in-public-administration",
+  "set": "Course_padm_y2_s2_ethics",
+  "subjects": [
+   "padm_y2_s2_ethics"
+  ]
+ },
+ {
+  "pack": "PADM_governance-and-management-of-ngos",
+  "set": "Course_padm_y4_s2_ngo",
+  "subjects": [
+   "padm_y4_s2_ngo"
+  ]
+ },
+ {
+  "pack": "PADM_governance-and-management-of-public-enterprises",
+  "set": "Course_padm_y3_s2_enterprise",
+  "subjects": [
+   "padm_y3_s2_enterprise"
+  ]
+ },
+ {
+  "pack": "PADM_human-resource-management",
+  "set": "Course_padm_y2_s2_hrm",
+  "subjects": [
+   "padm_y2_s2_hrm"
+  ]
+ },
+ {
+  "pack": "PADM_introduction-to-development-management",
+  "set": "Course_padm_y2_s2_dev",
+  "subjects": [
+   "padm_y2_s2_dev"
+  ]
+ },
+ {
+  "pack": "PADM_introduction-to-public-administration",
+  "set": "Course_padm_y2_s1_intro",
+  "subjects": [
+   "padm_y2_s1_intro"
+  ]
+ },
+ {
+  "pack": "PADM_organization-theory-and-behavior",
+  "set": "Course_padm_y2_s1_orgbeh",
+  "subjects": [
+   "padm_y2_s1_orgbeh"
+  ]
+ },
+ {
+  "pack": "PADM_project-planning-and-management",
+  "set": "Course_padm_y3_s2_project",
+  "subjects": [
+   "padm_y3_s2_project"
+  ]
+ },
+ {
+  "pack": "PADM_public-financial-administration-and-budgeting",
+  "set": "Course_padm_y3_s1_finance",
+  "subjects": [
+   "padm_y3_s1_finance"
+  ]
+ },
+ {
+  "pack": "PADM_public-policy-analysis-and-implementation",
+  "set": "Course_padm_y3_s1_policy",
+  "subjects": [
+   "padm_y3_s1_policy"
+  ]
+ },
+ {
+  "pack": "PADM_public-service-delivery-and-e-governance",
+  "set": "Course_padm_y4_s1_service",
+  "subjects": [
+   "padm_y4_s1_service"
+  ]
+ },
+ {
+  "pack": "PADM_strategic-planning-and-management",
+  "set": "Course_padm_y4_s1_strategy",
+  "subjects": [
+   "padm_y4_s1_strategy"
+  ]
+ },
+ {
+  "pack": "PADM_theories-and-politics-of-development",
+  "set": "Course_padm_y3_s1_devtheory",
+  "subjects": [
+   "padm_y3_s1_devtheory"
+  ]
+ },
+ {
+  "pack": "PADM_urban-governance-and-administration",
+  "set": "Course_padm_y3_s2_urban",
+  "subjects": [
+   "padm_y3_s2_urban"
+  ]
+ },
+ {
+  "pack": "Psychology_academic-skills",
+  "set": "Course_psy_y2_s1_academic",
+  "subjects": [
+   "psy_y2_s1_academic"
+  ]
+ },
+ {
+  "pack": "Psychology_essence-of-psychology",
+  "set": "Course_psy_y2_s1_essence",
+  "subjects": [
+   "psy_y2_s1_essence"
+  ]
+ },
+ {
+  "pack": "Psychology_intra-personal-and-interpersonal-skills",
+  "set": "Course_psy_y3_s1_personal",
+  "subjects": [
+   "psy_y3_s1_personal"
+  ]
+ },
+ {
+  "pack": "Psychology_introduction-to-life-skills",
+  "set": "Course_psy_y2_s2_life",
+  "subjects": [
+   "psy_y2_s2_life"
+  ]
+ },
+ {
+  "pack": "Psychology_learning-and-theories-of-learning",
+  "set": "Course_psy_y2_s2_learning",
+  "subjects": [
+   "psy_y2_s2_learning"
+  ]
+ },
+ {
+  "pack": "Psychology_memory-and-forgetting",
+  "set": "Course_psy_y2_s2_memory",
+  "subjects": [
+   "psy_y2_s2_memory"
+  ]
+ },
+ {
+  "pack": "Psychology_motivation-and-emotions",
+  "set": "Course_psy_y3_s1_motivation",
+  "subjects": [
+   "psy_y3_s1_motivation"
+  ]
+ },
+ {
+  "pack": "Psychology_personality",
+  "set": "Course_psy_y3_s1_personality",
+  "subjects": [
+   "psy_y3_s1_personality"
+  ]
+ },
+ {
+  "pack": "Psychology_psychological-disorders-and-treatment",
+  "set": "Course_psy_y3_s2_disorders",
+  "subjects": [
+   "psy_y3_s2_disorders"
+  ]
+ },
+ {
+  "pack": "Psychology_sensation-and-perception",
+  "set": "Course_psy_y2_s1_perception",
+  "subjects": [
+   "psy_y2_s1_perception"
+  ]
+ },
+ {
+  "pack": "Psychology_social-skills",
+  "set": "Course_psy_y3_s2_social",
+  "subjects": [
+   "psy_y3_s2_social"
+  ]
+ },
+ {
+  "pack": "freshman_anthropology",
+  "set": "FreshmanNaturalAnthropology",
+  "subjects": [
+   "freshman_nat_anthropology"
+  ],
+  "keep_notes": true
+ },
+ {
+  "pack": "freshman_anthropology",
+  "set": "FreshmanSocialAnthropology",
+  "subjects": [
+   "freshman_soc_anthropology"
+  ],
+  "keep_notes": true
+ },
+ {
+  "pack": "freshman_communicative-english-i",
+  "set": "FreshmanNaturalEnglish1",
+  "subjects": [
+   "freshman_nat_english_1"
+  ],
+  "keep_notes": true
+ },
+ {
+  "pack": "freshman_communicative-english-i",
+  "set": "FreshmanSocialEnglish1",
+  "subjects": [
+   "freshman_soc_english_1"
+  ],
+  "keep_notes": true
+ },
+ {
+  "pack": "freshman_entrepreneurship",
+  "set": "FreshmanNaturalEntrepreneurship",
+  "subjects": [
+   "freshman_nat_entrepreneurship"
+  ],
+  "keep_notes": true
+ },
+ {
+  "pack": "freshman_entrepreneurship",
+  "set": "FreshmanSocialEntrepreneurship",
+  "subjects": [
+   "freshman_soc_entrepreneurship"
+  ],
+  "keep_notes": true
+ },
+ {
+  "pack": "freshman_general-biology",
+  "set": "FreshmanNaturalBiology",
+  "subjects": [
+   "freshman_nat_biology"
+  ],
+  "keep_notes": true
+ },
+ {
+  "pack": "freshman_general-chemistry",
+  "set": "FreshmanNaturalChemistry",
+  "subjects": [
+   "freshman_nat_chemistry"
+  ],
+  "keep_notes": true
+ },
+ {
+  "pack": "freshman_general-physics",
+  "set": "FreshmanNaturalPhysics",
+  "subjects": [
+   "freshman_nat_physics"
+  ],
+  "keep_notes": true
+ },
+ {
+  "pack": "freshman_geography-ethiopia-and-the-horn",
+  "set": "FreshmanNaturalGeography",
+  "subjects": [
+   "freshman_nat_geography"
+  ],
+  "keep_notes": true
+ },
+ {
+  "pack": "freshman_geography-ethiopia-and-the-horn",
+  "set": "FreshmanSocialGeography",
+  "subjects": [
+   "freshman_soc_geography"
+  ],
+  "keep_notes": true
+ },
+ {
+  "pack": "freshman_history-ethiopia-and-the-horn",
+  "set": "FreshmanNaturalHistory",
+  "subjects": [
+   "freshman_nat_history"
+  ],
+  "keep_notes": true
+ },
+ {
+  "pack": "freshman_history-ethiopia-and-the-horn",
+  "set": "FreshmanSocialHistory",
+  "subjects": [
+   "freshman_soc_history"
+  ],
+  "keep_notes": true
+ },
+ {
+  "pack": "freshman_inclusiveness",
+  "set": "FreshmanSocialInclusiveness",
+  "subjects": [
+   "freshman_soc_inclusiveness"
+  ],
+  "keep_notes": true
+ },
+ {
+  "pack": "freshman_introduction-to-economics",
+  "set": "FreshmanSocialEconomics",
+  "subjects": [
+   "freshman_soc_economics"
+  ],
+  "keep_notes": true
+ },
+ {
+  "pack": "freshman_introduction-to-emerging-technologies",
+  "set": "FreshmanNaturalEmergingTech",
+  "subjects": [
+   "freshman_nat_emerging_tech"
+  ],
+  "keep_notes": true
+ },
+ {
+  "pack": "freshman_introduction-to-emerging-technologies",
+  "set": "FreshmanSocialEmergingTech",
+  "subjects": [
+   "freshman_soc_emerging_tech"
+  ],
+  "keep_notes": true
+ },
+ {
+  "pack": "freshman_logic-and-critical-thinking",
+  "set": "FreshmanNaturalCriticalThinking",
+  "subjects": [
+   "freshman_nat_critical_thinking"
+  ],
+  "keep_notes": true
+ },
+ {
+  "pack": "freshman_logic-and-critical-thinking",
+  "set": "FreshmanSocialCriticalThinking",
+  "subjects": [
+   "freshman_soc_critical_thinking"
+  ],
+  "keep_notes": true
+ },
+ {
+  "pack": "freshman_mathematics-for-natural-sciences",
+  "set": "FreshmanNaturalMathematics",
+  "subjects": [
+   "freshman_nat_maths"
+  ],
+  "keep_notes": true
+ },
+ {
+  "pack": "freshman_mathematics-for-social-sciences",
+  "set": "FreshmanSocialMathematics",
+  "subjects": [
+   "freshman_soc_maths"
+  ],
+  "keep_notes": true
+ },
+ {
+  "pack": "freshman_moral-and-civics-education",
+  "set": "FreshmanNaturalCivics",
+  "subjects": [
+   "freshman_nat_civics"
+  ],
+  "keep_notes": true
+ },
+ {
+  "pack": "freshman_moral-and-civics-education",
+  "set": "FreshmanSocialCivics",
+  "subjects": [
+   "freshman_soc_civics"
+  ],
+  "keep_notes": true
+ },
+ {
+  "pack": "freshman_physical-fitness",
+  "set": "FreshmanNaturalPhysicalFitness",
+  "subjects": [
+   "freshman_nat_physical_fitness"
+  ],
+  "keep_notes": true
+ },
+ {
+  "pack": "freshman_physical-fitness",
+  "set": "FreshmanSocialPhysicalFitness",
+  "subjects": [
+   "freshman_soc_physical_fitness"
+  ],
+  "keep_notes": true
+ },
+ {
+  "pack": "acc_y2_s1_math",
+  "set": "Course_acc_y2_s1_math",
+  "subjects": [
+   "acc_y2_s1_math"
+  ]
+ },
+ {
+  "pack": "acc_y3_s2_modeling",
+  "set": "Course_acc_y3_s2_modeling",
+  "subjects": [
+   "acc_y3_s2_modeling"
+  ]
+ },
+ {
+  "pack": "acc_y4_s1_ais",
+  "set": "Course_acc_y4_s1_ais",
+  "subjects": [
+   "acc_y4_s1_ais"
+  ]
+ },
+ {
+  "pack": "acc_y4_s1_intern",
+  "set": "Course_acc_y4_s1_intern",
+  "subjects": [
+   "acc_y4_s1_intern"
+  ]
+ },
+ {
+  "pack": "acc_y4_s1_invest",
+  "set": "Course_acc_y4_s1_invest",
+  "subjects": [
+   "acc_y4_s1_invest"
+  ]
+ },
+ {
+  "pack": "acc_y4_s1_res1",
+  "set": "Course_acc_y4_s1_res1",
+  "subjects": [
+   "acc_y4_s1_res1"
+  ]
+ },
+ {
+  "pack": "acc_y4_s2_comm",
+  "set": "Course_acc_y4_s2_comm",
+  "subjects": [
+   "acc_y4_s2_comm"
+  ]
+ },
+ {
+  "pack": "acc_y4_s2_proj_eval",
+  "set": "Course_acc_y4_s2_proj_eval",
+  "subjects": [
+   "acc_y4_s2_proj_eval"
+  ]
+ },
+ {
+  "pack": "acc_y4_s2_res2",
+  "set": "Course_acc_y4_s2_res2",
+  "subjects": [
+   "acc_y4_s2_res2"
+  ]
+ },
+ {
+  "pack": "acc_y4_s2_software",
+  "set": "Course_acc_y4_s2_software",
+  "subjects": [
+   "acc_y4_s2_software"
+  ]
+ },
+ {
+  "pack": "bais_y2_s2_comm",
+  "set": "Course_bais_y2_s2_comm",
+  "subjects": [
+   "bais_y2_s2_comm"
+  ]
+ },
+ {
+  "pack": "bais_y2_s2_net2",
+  "set": "Course_bais_y2_s2_net2",
+  "subjects": [
+   "bais_y2_s2_net2"
+  ]
+ },
+ {
+  "pack": "bais_y3_s1_mat_mgmt",
+  "set": "Course_bais_y3_s1_mat_mgmt",
+  "subjects": [
+   "bais_y3_s1_mat_mgmt"
+  ]
+ },
+ {
+  "pack": "bais_y3_s2_cyber_law",
+  "set": "Course_bais_y3_s2_cyber_law",
+  "subjects": [
+   "bais_y3_s2_cyber_law"
+  ]
+ },
+ {
+  "pack": "bais_y3_s2_oosad",
+  "set": "Course_bais_y3_s2_oosad",
+  "subjects": [
+   "bais_y3_s2_oosad"
+  ]
+ },
+ {
+  "pack": "bais_y4_s1_win_prog",
+  "set": "Course_bais_y4_s1_win_prog",
+  "subjects": [
+   "bais_y4_s1_win_prog"
+  ]
+ },
+ {
+  "pack": "bais_y4_s2_proj",
+  "set": "Course_bais_y4_s2_proj",
+  "subjects": [
+   "bais_y4_s2_proj"
+  ]
+ },
+ {
+  "pack": "cs_y4_s2_capstone",
+  "set": "Course_cs_y4_s2_capstone",
+  "subjects": [
+   "cs_y4_s2_capstone"
+  ]
+ },
+ {
+  "pack": "cs_y4_s2_distributed",
+  "set": "Course_cs_y4_s2_distributed",
+  "subjects": [
+   "cs_y4_s2_distributed"
+  ]
+ },
+ {
+  "pack": "econ_y2_s1_calc",
+  "set": "Course_econ_y2_s1_calc",
+  "subjects": [
+   "econ_y2_s1_calc"
+  ]
+ },
+ {
+  "pack": "econ_y2_s1_comp",
+  "set": "Course_econ_y2_s1_comp",
+  "subjects": [
+   "econ_y2_s1_comp"
+  ]
+ },
+ {
+  "pack": "econ_y2_s2_linalg",
+  "set": "Course_econ_y2_s2_linalg",
+  "subjects": [
+   "econ_y2_s2_linalg"
+  ]
+ },
+ {
+  "pack": "econ_y2_s2_writing",
+  "set": "Course_econ_y2_s2_writing",
+  "subjects": [
+   "econ_y2_s2_writing"
+  ]
+ },
+ {
+  "pack": "econ_y3_s1_fin_econ",
+  "set": "Course_econ_y3_s1_fin_econ",
+  "subjects": [
+   "econ_y3_s1_fin_econ"
+  ]
+ },
+ {
+  "pack": "econ_y3_s1_labor",
+  "set": "Course_econ_y3_s1_labor",
+  "subjects": [
+   "econ_y3_s1_labor"
+  ]
+ },
+ {
+  "pack": "econ_y3_s2_env_econ",
+  "set": "Course_econ_y3_s2_env_econ",
+  "subjects": [
+   "econ_y3_s2_env_econ"
+  ]
+ },
+ {
+  "pack": "econ_y3_s2_ind_econ",
+  "set": "Course_econ_y3_s2_ind_econ",
+  "subjects": [
+   "econ_y3_s2_ind_econ"
+  ]
+ },
+ {
+  "pack": "econ_y4_s1_agri",
+  "set": "Course_econ_y4_s1_agri",
+  "subjects": [
+   "econ_y4_s1_agri"
+  ]
+ },
+ {
+  "pack": "econ_y4_s1_behav",
+  "set": "Course_econ_y4_s1_behav",
+  "subjects": [
+   "econ_y4_s1_behav"
+  ]
+ },
+ {
+  "pack": "econ_y4_s1_stata",
+  "set": "Course_econ_y4_s1_stata",
+  "subjects": [
+   "econ_y4_s1_stata"
+  ]
+ },
+ {
+  "pack": "econ_y4_s1_thesis1",
+  "set": "Course_econ_y4_s1_thesis1",
+  "subjects": [
+   "econ_y4_s1_thesis1"
+  ]
+ },
+ {
+  "pack": "econ_y4_s1_thought1",
+  "set": "Course_econ_y4_s1_thought1",
+  "subjects": [
+   "econ_y4_s1_thought1"
+  ]
+ },
+ {
+  "pack": "econ_y4_s2_proj",
+  "set": "Course_econ_y4_s2_proj",
+  "subjects": [
+   "econ_y4_s2_proj"
+  ]
+ },
+ {
+  "pack": "econ_y4_s2_rural",
+  "set": "Course_econ_y4_s2_rural",
+  "subjects": [
+   "econ_y4_s2_rural"
+  ]
+ },
+ {
+  "pack": "econ_y4_s2_thesis2",
+  "set": "Course_econ_y4_s2_thesis2",
+  "subjects": [
+   "econ_y4_s2_thesis2"
+  ]
+ },
+ {
+  "pack": "econ_y4_s2_thought2",
+  "set": "Course_econ_y4_s2_thought2",
+  "subjects": [
+   "econ_y4_s2_thought2"
+  ]
+ },
+ {
+  "pack": "econ_y4_s2_urban",
+  "set": "Course_econ_y4_s2_urban",
+  "subjects": [
+   "econ_y4_s2_urban"
+  ]
+ },
+ {
+  "pack": "lscm_y2_s1_comp_app",
+  "set": "Course_lscm_y2_s1_comp_app",
+  "subjects": [
+   "lscm_y2_s1_comp_app"
+  ]
+ },
+ {
+  "pack": "lscm_y2_s2_comm",
+  "set": "Course_lscm_y2_s2_comm",
+  "subjects": [
+   "lscm_y2_s2_comm"
+  ]
+ },
+ {
+  "pack": "lscm_y2_s2_proc_mgmt",
+  "set": "Course_lscm_y2_s2_proc_mgmt",
+  "subjects": [
+   "lscm_y2_s2_proc_mgmt"
+  ]
+ },
+ {
+  "pack": "lscm_y3_s1_math",
+  "set": "Course_lscm_y3_s1_math",
+  "subjects": [
+   "lscm_y3_s1_math"
+  ]
+ },
+ {
+  "pack": "lscm_y3_s1_wh_mgmt",
+  "set": "Course_lscm_y3_s1_wh_mgmt",
+  "subjects": [
+   "lscm_y3_s1_wh_mgmt"
+  ]
+ },
+ {
+  "pack": "lscm_y3_s2_risk",
+  "set": "Course_lscm_y3_s2_risk",
+  "subjects": [
+   "lscm_y3_s2_risk"
+  ]
+ },
+ {
+  "pack": "lscm_y3_s2_strat_sourcing",
+  "set": "Course_lscm_y3_s2_strat_sourcing",
+  "subjects": [
+   "lscm_y3_s2_strat_sourcing"
+  ]
+ },
+ {
+  "pack": "lscm_y4_s1_attachment",
+  "set": "Course_lscm_y4_s1_attachment",
+  "subjects": [
+   "lscm_y4_s1_attachment"
+  ]
+ },
+ {
+  "pack": "lscm_y4_s1_port_terminal",
+  "set": "Course_lscm_y4_s1_port_terminal",
+  "subjects": [
+   "lscm_y4_s1_port_terminal"
+  ]
+ },
+ {
+  "pack": "lscm_y4_s2_dist_log",
+  "set": "Course_lscm_y4_s2_dist_log",
+  "subjects": [
+   "lscm_y4_s2_dist_log"
+  ]
+ },
+ {
+  "pack": "lscm_y4_s2_global_scm",
+  "set": "Course_lscm_y4_s2_global_scm",
+  "subjects": [
+   "lscm_y4_s2_global_scm"
+  ]
+ },
+ {
+  "pack": "lscm_y4_s2_humanitarian",
+  "set": "Course_lscm_y4_s2_humanitarian",
+  "subjects": [
+   "lscm_y4_s2_humanitarian"
+  ]
+ },
+ {
+  "pack": "lscm_y4_s2_research",
+  "set": "Course_lscm_y4_s2_research",
+  "subjects": [
+   "lscm_y4_s2_research"
+  ]
+ },
+ {
+  "pack": "mgmt_y2_s1_admin_comm",
+  "set": "Course_mgmt_y2_s1_admin_comm",
+  "subjects": [
+   "mgmt_y2_s1_admin_comm"
+  ]
+ },
+ {
+  "pack": "mgmt_y2_s1_app",
+  "set": "Course_mgmt_y2_s1_app",
+  "subjects": [
+   "mgmt_y2_s1_app"
+  ]
+ },
+ {
+  "pack": "mgmt_y2_s1_writing",
+  "set": "Course_mgmt_y2_s1_writing",
+  "subjects": [
+   "mgmt_y2_s1_writing"
+  ]
+ },
+ {
+  "pack": "mgmt_y2_s2_math",
+  "set": "Course_mgmt_y2_s2_math",
+  "subjects": [
+   "mgmt_y2_s2_math"
+  ]
+ },
+ {
+  "pack": "mgmt_y3_s1_mat_mgmt",
+  "set": "Course_mgmt_y3_s1_mat_mgmt",
+  "subjects": [
+   "mgmt_y3_s1_mat_mgmt"
+  ]
+ },
+ {
+  "pack": "mgmt_y3_s2_mgr_econ",
+  "set": "Course_mgmt_y3_s2_mgr_econ",
+  "subjects": [
+   "mgmt_y3_s2_mgr_econ"
+  ]
+ },
+ {
+  "pack": "mgmt_y4_s1_csr",
+  "set": "Course_mgmt_y4_s1_csr",
+  "subjects": [
+   "mgmt_y4_s1_csr"
+  ]
+ },
+ {
+  "pack": "mgmt_y4_s1_intern",
+  "set": "Course_mgmt_y4_s1_intern",
+  "subjects": [
+   "mgmt_y4_s1_intern"
+  ]
+ },
+ {
+  "pack": "mgmt_y4_s1_res1",
+  "set": "Course_mgmt_y4_s1_res1",
+  "subjects": [
+   "mgmt_y4_s1_res1"
+  ]
+ },
+ {
+  "pack": "mgmt_y4_s2_res2",
+  "set": "Course_mgmt_y4_s2_res2",
+  "subjects": [
+   "mgmt_y4_s2_res2"
+  ]
+ },
+ {
+  "pack": "mkt_y2_s1_ict",
+  "set": "Course_mkt_y2_s1_ict",
+  "subjects": [
+   "mkt_y2_s1_ict"
+  ]
+ },
+ {
+  "pack": "mkt_y2_s2_comm",
+  "set": "Course_mkt_y2_s2_comm",
+  "subjects": [
+   "mkt_y2_s2_comm"
+  ]
+ },
+ {
+  "pack": "mkt_y2_s2_retail",
+  "set": "Course_mkt_y2_s2_retail",
+  "subjects": [
+   "mkt_y2_s2_retail"
+  ]
+ },
+ {
+  "pack": "mkt_y3_s1_math",
+  "set": "Course_mkt_y3_s1_math",
+  "subjects": [
+   "mkt_y3_s1_math"
+  ]
+ },
+ {
+  "pack": "mkt_y3_s1_mgr_mkt",
+  "set": "Course_mkt_y3_s1_mgr_mkt",
+  "subjects": [
+   "mkt_y3_s1_mgr_mkt"
+  ]
+ },
+ {
+  "pack": "mkt_y3_s1_social_mkt",
+  "set": "Course_mkt_y3_s1_social_mkt",
+  "subjects": [
+   "mkt_y3_s1_social_mkt"
+  ]
+ },
+ {
+  "pack": "mkt_y3_s2_event",
+  "set": "Course_mkt_y3_s2_event",
+  "subjects": [
+   "mkt_y3_s2_event"
+  ]
+ },
+ {
+  "pack": "mkt_y3_s2_mis",
+  "set": "Course_mkt_y3_s2_mis",
+  "subjects": [
+   "mkt_y3_s2_mis"
+  ]
+ },
+ {
+  "pack": "mkt_y3_s2_tourism",
+  "set": "Course_mkt_y3_s2_tourism",
+  "subjects": [
+   "mkt_y3_s2_tourism"
+  ]
+ },
+ {
+  "pack": "mkt_y4_s1_apprentice",
+  "set": "Course_mkt_y4_s1_apprentice",
+  "subjects": [
+   "mkt_y4_s1_apprentice"
+  ]
+ },
+ {
+  "pack": "mkt_y4_s2_essay2",
+  "set": "Course_mkt_y4_s2_essay2",
+  "subjects": [
+   "mkt_y4_s2_essay2"
+  ]
+ },
+ {
+  "pack": "mkt_y4_s2_import_export",
+  "set": "Course_mkt_y4_s2_import_export",
+  "subjects": [
+   "mkt_y4_s2_import_export"
+  ]
+ },
+ {
+  "pack": "mkt_y4_s2_negotiation",
+  "set": "Course_mkt_y4_s2_negotiation",
+  "subjects": [
+   "mkt_y4_s2_negotiation"
+  ]
+ },
+ {
+  "pack": "se_y4_s2_capstone",
+  "set": "Course_se_y4_s2_capstone",
+  "subjects": [
+   "se_y4_s2_capstone"
+  ]
+ },
+ {
+  "pack": "anaesthesia_coc",
+  "set": "CocAnaesthesia",
+  "subjects": [
+   "coc_medicine"
+  ]
+ },
+ {
+  "pack": "dental_coc",
+  "set": "CocDental",
+  "subjects": [
+   "coc_dentistry"
+  ]
+ },
+ {
+  "pack": "law_coc",
+  "set": "CocLaw",
+  "subjects": [
+   "coc_law"
+  ]
+ },
+ {
+  "pack": "medicine_coc",
+  "set": "CocMedicine",
+  "subjects": [
+   "coc_medicine"
+  ]
+ },
+ {
+  "pack": "pharmacy_coc",
+  "set": "CocPharmacy",
+  "subjects": [
+   "coc_pharmacy"
+  ]
+ },
+ {
+  "pack": "placement_guide",
+  "set": "CocPlacement",
+  "subjects": [
+   "coc_law",
+   "coc_medicine",
+   "coc_dentistry",
+   "coc_pharmacy"
+  ]
+ }
 ]

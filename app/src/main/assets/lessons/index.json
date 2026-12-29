@@ -8,6 +8,9 @@
  "acc_y2_s1_macro": [
   "Course_econ_y2_s1_macro1"
  ],
+ "acc_y2_s1_math": [
+  "Course_acc_y2_s1_math"
+ ],
  "acc_y2_s1_mgmt": [
   "Course_mgmt_y2_s1_intro"
  ],
@@ -65,14 +68,29 @@
  "acc_y3_s2_inter_acc2": [
   "Course_acc_y3_s2_inter_acc2"
  ],
+ "acc_y3_s2_modeling": [
+  "Course_acc_y3_s2_modeling"
+ ],
  "acc_y3_s2_om": [
   "Course_mgmt_y4_s2_om"
  ],
  "acc_y4_s1_adv_acc1": [
   "Course_acc_y4_s1_adv_acc1"
  ],
+ "acc_y4_s1_ais": [
+  "Course_acc_y4_s1_ais"
+ ],
  "acc_y4_s1_audit1": [
   "Course_acc_y4_s1_audit1"
+ ],
+ "acc_y4_s1_intern": [
+  "Course_acc_y4_s1_intern"
+ ],
+ "acc_y4_s1_invest": [
+  "Course_acc_y4_s1_invest"
+ ],
+ "acc_y4_s1_res1": [
+  "Course_acc_y4_s1_res1"
  ],
  "acc_y4_s1_tax": [
   "Course_acc_y4_s1_tax"
@@ -83,8 +101,20 @@
  "acc_y4_s2_audit2": [
   "Course_acc_y4_s2_audit2"
  ],
+ "acc_y4_s2_comm": [
+  "Course_acc_y4_s2_comm"
+ ],
+ "acc_y4_s2_proj_eval": [
+  "Course_acc_y4_s2_proj_eval"
+ ],
+ "acc_y4_s2_res2": [
+  "Course_acc_y4_s2_res2"
+ ],
  "acc_y4_s2_sm": [
   "Course_mgmt_y4_s2_sm"
+ ],
+ "acc_y4_s2_software": [
+  "Course_acc_y4_s2_software"
  ],
  "bais_y2_s1_acc1": [
   "Course_acc_y2_s1_acc1"
@@ -107,11 +137,17 @@
  "bais_y2_s2_acc2": [
   "Course_acc_y2_s2_acc2"
  ],
+ "bais_y2_s2_comm": [
+  "Course_bais_y2_s2_comm"
+ ],
  "bais_y2_s2_hrm": [
   "Course_bais_y2_s2_hrm"
  ],
  "bais_y2_s2_mkt": [
   "Course_bais_y2_s2_mkt"
+ ],
+ "bais_y2_s2_net2": [
+  "Course_bais_y2_s2_net2"
  ],
  "bais_y2_s2_ob": [
   "Course_bais_y2_s2_ob"
@@ -121,6 +157,9 @@
  ],
  "bais_y3_s1_db1": [
   "Course_bais_y3_s1_db1"
+ ],
+ "bais_y3_s1_mat_mgmt": [
+  "Course_bais_y3_s1_mat_mgmt"
  ],
  "bais_y3_s1_or": [
   "Course_bais_y3_s1_or"
@@ -137,11 +176,17 @@
  "bais_y3_s2_brm": [
   "Course_mgmt_y3_s2_brm"
  ],
+ "bais_y3_s2_cyber_law": [
+  "Course_bais_y3_s2_cyber_law"
+ ],
  "bais_y3_s2_db2": [
   "Course_cs_y3_s1_adb"
  ],
  "bais_y3_s2_ecom": [
   "Course_bais_y3_s2_ecom"
+ ],
+ "bais_y3_s2_oosad": [
+  "Course_bais_y3_s2_oosad"
  ],
  "bais_y3_s2_web": [
   "Course_bais_y3_s2_web"
@@ -161,6 +206,9 @@
  "bais_y4_s1_sec": [
   "Course_cs_y4_s1_sec"
  ],
+ "bais_y4_s1_win_prog": [
+  "Course_bais_y4_s1_win_prog"
+ ],
  "bais_y4_s2_adv_entrep": [
   "Course_mgmt_y4_s2_innov_entrep"
  ],
@@ -179,6 +227,9 @@
  "bais_y4_s2_pm": [
   "Course_bais_y4_s2_pm"
  ],
+ "bais_y4_s2_proj": [
+  "Course_bais_y4_s2_proj"
+ ],
  "bais_y4_s2_sm": [
   "Course_bais_y4_s2_sm"
  ],
@@ -195,6 +246,23 @@
   "Grade11Chemistry",
   "Grade12Chemistry",
   "Grade9Chemistry"
+ ],
+ "coc_dentistry": [
+  "CocDental",
+  "CocPlacement"
+ ],
+ "coc_law": [
+  "CocLaw",
+  "CocPlacement"
+ ],
+ "coc_medicine": [
+  "CocAnaesthesia",
+  "CocMedicine",
+  "CocPlacement"
+ ],
+ "coc_pharmacy": [
+  "CocPharmacy",
+  "CocPlacement"
  ],
  "cs_y2_s1_db": [
   "Course_cs_y2_s1_db"
@@ -244,6 +312,12 @@
  "cs_y4_s1_sec": [
   "Course_cs_y4_s1_sec"
  ],
+ "cs_y4_s2_capstone": [
+  "Course_cs_y4_s2_capstone"
+ ],
+ "cs_y4_s2_distributed": [
+  "Course_cs_y4_s2_distributed"
+ ],
  "dept_accounting": [
   "DeptAccountingFinance"
  ],
@@ -292,6 +366,12 @@
  "econ_y2_s1_acc1": [
   "Course_acc_y2_s1_acc1"
  ],
+ "econ_y2_s1_calc": [
+  "Course_econ_y2_s1_calc"
+ ],
+ "econ_y2_s1_comp": [
+  "Course_econ_y2_s1_comp"
+ ],
  "econ_y2_s1_macro1": [
   "Course_econ_y2_s1_macro1"
  ],
@@ -304,6 +384,9 @@
  "econ_y2_s2_acc2": [
   "Course_acc_y2_s2_acc2"
  ],
+ "econ_y2_s2_linalg": [
+  "Course_econ_y2_s2_linalg"
+ ],
  "econ_y2_s2_macro2": [
   "Course_econ_y2_s2_macro2"
  ],
@@ -313,14 +396,23 @@
  "econ_y2_s2_stats_econ": [
   "Course_mgmt_y2_s2_stats2"
  ],
+ "econ_y2_s2_writing": [
+  "Course_econ_y2_s2_writing"
+ ],
  "econ_y3_s1_dev1": [
   "Course_econ_y3_s1_dev1"
+ ],
+ "econ_y3_s1_fin_econ": [
+  "Course_econ_y3_s1_fin_econ"
  ],
  "econ_y3_s1_intl1": [
   "Course_econ_y3_s1_intl1"
  ],
  "econ_y3_s1_intro_mgmt": [
   "Course_mgmt_y2_s1_intro"
+ ],
+ "econ_y3_s1_labor": [
+  "Course_econ_y3_s1_labor"
  ],
  "econ_y3_s1_math_econ": [
   "Course_econ_y3_s1_math_econ"
@@ -331,6 +423,12 @@
  "econ_y3_s2_dev2": [
   "Course_econ_y3_s2_dev2"
  ],
+ "econ_y3_s2_env_econ": [
+  "Course_econ_y3_s2_env_econ"
+ ],
+ "econ_y3_s2_ind_econ": [
+  "Course_econ_y3_s2_ind_econ"
+ ],
  "econ_y3_s2_intl2": [
   "Course_econ_y3_s2_intl2"
  ],
@@ -340,14 +438,44 @@
  "econ_y3_s2_res_methods": [
   "Course_mgmt_y3_s2_brm"
  ],
+ "econ_y4_s1_agri": [
+  "Course_econ_y4_s1_agri"
+ ],
+ "econ_y4_s1_behav": [
+  "Course_econ_y4_s1_behav"
+ ],
  "econ_y4_s1_monetary": [
   "Course_econ_y4_s1_monetary"
  ],
  "econ_y4_s1_planning": [
   "Course_econ_y4_s1_planning"
  ],
+ "econ_y4_s1_stata": [
+  "Course_econ_y4_s1_stata"
+ ],
+ "econ_y4_s1_thesis1": [
+  "Course_econ_y4_s1_thesis1"
+ ],
+ "econ_y4_s1_thought1": [
+  "Course_econ_y4_s1_thought1"
+ ],
+ "econ_y4_s2_proj": [
+  "Course_econ_y4_s2_proj"
+ ],
  "econ_y4_s2_pub_fin": [
   "Course_acc_y4_s1_tax"
+ ],
+ "econ_y4_s2_rural": [
+  "Course_econ_y4_s2_rural"
+ ],
+ "econ_y4_s2_thesis2": [
+  "Course_econ_y4_s2_thesis2"
+ ],
+ "econ_y4_s2_thought2": [
+  "Course_econ_y4_s2_thought2"
+ ],
+ "econ_y4_s2_urban": [
+  "Course_econ_y4_s2_urban"
  ],
  "ee_y2_s1_circuits": [
   "Course_ee_y2_s1_circuits"
@@ -708,6 +836,9 @@
  "lscm_y2_s1_acc1": [
   "Course_acc_y2_s1_acc1"
  ],
+ "lscm_y2_s1_comp_app": [
+  "Course_lscm_y2_s1_comp_app"
+ ],
  "lscm_y2_s1_intro_mgmt": [
   "Course_lscm_y2_s1_intro_mgmt"
  ],
@@ -726,6 +857,9 @@
  "lscm_y2_s2_acc2": [
   "Course_acc_y2_s2_acc2"
  ],
+ "lscm_y2_s2_comm": [
+  "Course_lscm_y2_s2_comm"
+ ],
  "lscm_y2_s2_mgr_stats": [
   "Course_mgmt_y2_s2_stats2"
  ],
@@ -737,6 +871,9 @@
  ],
  "lscm_y2_s2_ob": [
   "Course_lscm_y2_s2_ob"
+ ],
+ "lscm_y2_s2_proc_mgmt": [
+  "Course_lscm_y2_s2_proc_mgmt"
  ],
  "lscm_y3_s1_cma1": [
   "Course_acc_y3_s1_cma1"
@@ -750,8 +887,14 @@
  "lscm_y3_s1_law": [
   "Course_law_y3_s1_traders"
  ],
+ "lscm_y3_s1_math": [
+  "Course_lscm_y3_s1_math"
+ ],
  "lscm_y3_s1_trans_mgmt": [
   "Course_lscm_y3_s1_trans_mgmt"
+ ],
+ "lscm_y3_s1_wh_mgmt": [
+  "Course_lscm_y3_s1_wh_mgmt"
  ],
  "lscm_y3_s2_ecom_scis": [
   "Course_lscm_y3_s2_ecom_scis"
@@ -768,6 +911,15 @@
  "lscm_y3_s2_res_methods": [
   "Course_lscm_y3_s2_res_methods"
  ],
+ "lscm_y3_s2_risk": [
+  "Course_lscm_y3_s2_risk"
+ ],
+ "lscm_y3_s2_strat_sourcing": [
+  "Course_lscm_y3_s2_strat_sourcing"
+ ],
+ "lscm_y4_s1_attachment": [
+  "Course_lscm_y4_s1_attachment"
+ ],
  "lscm_y4_s1_custom_freight": [
   "Course_lscm_y4_s1_custom_freight"
  ],
@@ -780,11 +932,26 @@
  "lscm_y4_s1_pm": [
   "Course_mgmt_y4_s2_pm"
  ],
+ "lscm_y4_s1_port_terminal": [
+  "Course_lscm_y4_s1_port_terminal"
+ ],
  "lscm_y4_s1_sust_scm": [
   "Course_lscm_y4_s1_sust_scm"
  ],
+ "lscm_y4_s2_dist_log": [
+  "Course_lscm_y4_s2_dist_log"
+ ],
+ "lscm_y4_s2_global_scm": [
+  "Course_lscm_y4_s2_global_scm"
+ ],
+ "lscm_y4_s2_humanitarian": [
+  "Course_lscm_y4_s2_humanitarian"
+ ],
  "lscm_y4_s2_om": [
   "Course_lscm_y4_s2_om"
+ ],
+ "lscm_y4_s2_research": [
+  "Course_lscm_y4_s2_research"
  ],
  "lscm_y4_s2_strat_scm": [
   "Course_lscm_y4_s2_strat_scm"
@@ -819,6 +986,12 @@
  "me_y4_s2_industrial": [
   "Course_me_y4_s2_industrial"
  ],
+ "mgmt_y2_s1_admin_comm": [
+  "Course_mgmt_y2_s1_admin_comm"
+ ],
+ "mgmt_y2_s1_app": [
+  "Course_mgmt_y2_s1_app"
+ ],
  "mgmt_y2_s1_intro": [
   "Course_mgmt_y2_s1_intro"
  ],
@@ -831,11 +1004,17 @@
  "mgmt_y2_s1_stats1": [
   "Course_mgmt_y2_s1_stats1"
  ],
+ "mgmt_y2_s1_writing": [
+  "Course_mgmt_y2_s1_writing"
+ ],
  "mgmt_y2_s2_acc1": [
   "Course_acc_y2_s1_acc1"
  ],
  "mgmt_y2_s2_macro": [
   "Course_econ_y2_s1_macro1"
+ ],
+ "mgmt_y2_s2_math": [
+  "Course_mgmt_y2_s2_math"
  ],
  "mgmt_y2_s2_mkt": [
   "Course_mgmt_y2_s2_mkt"
@@ -858,6 +1037,9 @@
  "mgmt_y3_s1_intl_mkt": [
   "Course_mgmt_y3_s1_intl_mkt"
  ],
+ "mgmt_y3_s1_mat_mgmt": [
+  "Course_mgmt_y3_s1_mat_mgmt"
+ ],
  "mgmt_y3_s1_mis": [
   "Course_mgmt_y3_s1_mis"
  ],
@@ -873,17 +1055,29 @@
  "mgmt_y3_s2_lead_change": [
   "Course_mgmt_y3_s2_lead_change"
  ],
+ "mgmt_y3_s2_mgr_econ": [
+  "Course_mgmt_y3_s2_mgr_econ"
+ ],
  "mgmt_y3_s2_sad": [
   "Course_bais_y3_s1_sad"
  ],
  "mgmt_y4_s1_cma2": [
   "Course_acc_y3_s2_cost_acc2"
  ],
+ "mgmt_y4_s1_csr": [
+  "Course_mgmt_y4_s1_csr"
+ ],
  "mgmt_y4_s1_fin_mgmt": [
   "Course_mgmt_y4_s1_fin_mgmt"
  ],
+ "mgmt_y4_s1_intern": [
+  "Course_mgmt_y4_s1_intern"
+ ],
  "mgmt_y4_s1_or": [
   "Course_mgmt_y4_s1_or"
+ ],
+ "mgmt_y4_s1_res1": [
+  "Course_mgmt_y4_s1_res1"
  ],
  "mgmt_y4_s1_risk": [
   "Course_bais_y3_s1_risk"
@@ -900,11 +1094,17 @@
  "mgmt_y4_s2_pm": [
   "Course_mgmt_y4_s2_pm"
  ],
+ "mgmt_y4_s2_res2": [
+  "Course_mgmt_y4_s2_res2"
+ ],
  "mgmt_y4_s2_sm": [
   "Course_mgmt_y4_s2_sm"
  ],
  "mkt_y2_s1_cb": [
   "Course_mkt_y2_s1_cb"
+ ],
+ "mkt_y2_s1_ict": [
+  "Course_mkt_y2_s1_ict"
  ],
  "mkt_y2_s1_law": [
   "Course_law_y3_s1_traders"
@@ -918,11 +1118,17 @@
  "mkt_y2_s1_mkt": [
   "Course_mkt_y2_s1_mkt"
  ],
+ "mkt_y2_s2_comm": [
+  "Course_mkt_y2_s2_comm"
+ ],
  "mkt_y2_s2_imc": [
   "Course_mkt_y2_s2_imc"
  ],
  "mkt_y2_s2_ob": [
   "Course_mgmt_y2_s2_ob"
+ ],
+ "mkt_y2_s2_retail": [
+  "Course_mkt_y2_s2_retail"
  ],
  "mkt_y2_s2_risk": [
   "Course_bais_y3_s1_risk"
@@ -936,17 +1142,38 @@
  "mkt_y3_s1_emarketing": [
   "Course_mkt_y3_s1_emarketing"
  ],
+ "mkt_y3_s1_math": [
+  "Course_mkt_y3_s1_math"
+ ],
+ "mkt_y3_s1_mgr_mkt": [
+  "Course_mkt_y3_s1_mgr_mkt"
+ ],
  "mkt_y3_s1_services": [
   "Course_mkt_y3_s1_services"
  ],
+ "mkt_y3_s1_social_mkt": [
+  "Course_mkt_y3_s1_social_mkt"
+ ],
  "mkt_y3_s2_acc2": [
   "Course_acc_y2_s2_acc2"
+ ],
+ "mkt_y3_s2_event": [
+  "Course_mkt_y3_s2_event"
+ ],
+ "mkt_y3_s2_mis": [
+  "Course_mkt_y3_s2_mis"
  ],
  "mkt_y3_s2_pm": [
   "Course_mgmt_y4_s2_pm"
  ],
  "mkt_y3_s2_research": [
   "Course_mkt_y3_s2_research"
+ ],
+ "mkt_y3_s2_tourism": [
+  "Course_mkt_y3_s2_tourism"
+ ],
+ "mkt_y4_s1_apprentice": [
+  "Course_mkt_y4_s1_apprentice"
  ],
  "mkt_y4_s1_b2b": [
   "Course_mkt_y4_s1_b2b"
@@ -968,6 +1195,15 @@
  ],
  "mkt_y4_s2_agri_mkt": [
   "Course_mkt_y4_s2_agri_mkt"
+ ],
+ "mkt_y4_s2_essay2": [
+  "Course_mkt_y4_s2_essay2"
+ ],
+ "mkt_y4_s2_import_export": [
+  "Course_mkt_y4_s2_import_export"
+ ],
+ "mkt_y4_s2_negotiation": [
+  "Course_mkt_y4_s2_negotiation"
  ],
  "mkt_y4_s2_om": [
   "Course_mgmt_y4_s2_om"
@@ -1166,6 +1402,9 @@
  ],
  "se_y4_s2_bigdata": [
   "Course_se_y4_s2_bigdata"
+ ],
+ "se_y4_s2_capstone": [
+  "Course_se_y4_s2_capstone"
  ],
  "uat_quantitative": [
   "AauUatQuantitative"
