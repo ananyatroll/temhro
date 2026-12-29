@@ -564,9 +564,6 @@ fun departmentCurriculum(department: String): List<Pair<String, List<Pair<Pair<S
                     s("psy_y3_s2_disorders", "Psychological Disorders and Treatment", "psychology"),
                     s("psy_y3_s2_social", "Social Skills", "groups")
                 )
-            ),
-            "Year 4" to listOf(
-
             )
         )
 

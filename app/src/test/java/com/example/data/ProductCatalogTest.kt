@@ -122,7 +122,22 @@ class ProductCatalogTest {
         assertEquals("exit_exam", ProductCatalog.packageAfter("university"))
         assertEquals("freshman", ProductCatalog.packageAfter("remedial"))
         assertEquals("pkg_remedial_title", com.example.ui.screens.packageTitleKey("remedial_natural"))
+        assertEquals("pkg_coc_title", com.example.ui.screens.packageTitleKey("coc_medicine"))
         assertNull(ProductCatalog.packageAfter("exit_exam"))
+    }
+
+    @Test
+    fun testNoEmptyYearsOrSemesters() {
+        // No department has a year 5, Psychology has no year 4, Information Sciences year 4 has only semester 1
+        for (key in ProductCatalog.departmentNames.keys) assertNull(ProductCatalog.get("university_${key}_y5_sem1"))
+        assertEquals(listOf(2, 3), ProductCatalog.yearsWithCourses("Psychology"))
+        assertEquals(listOf(2, 3, 4), ProductCatalog.yearsWithCourses("Information Sciences"))
+        assertEquals(listOf(1), ProductCatalog.semestersWithCourses("Information Sciences", 4))
+        assertNull(ProductCatalog.get("university_psychology_y4_sem1"))
+        assertNull(ProductCatalog.get("university_psychology_y4_full_year"))
+        assertNotNull(ProductCatalog.get("university_information_sciences_y4_sem1"))
+        assertNull(ProductCatalog.get("university_information_sciences_y4_sem2"))
+        assertNull(ProductCatalog.get("university_information_sciences_y4_full_year"))
     }
 
     @Test

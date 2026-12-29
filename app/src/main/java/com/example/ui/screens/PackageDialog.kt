@@ -153,7 +153,7 @@ private class OrderChoice(private val packageId: String, savedDepartment: String
     )
     var department by mutableStateOf(ProductCatalog.departmentNames[wanted?.department] ?: savedDepartment.takeIf { it in ProductCatalog.departmentNames.values }.orEmpty())
     /** 0 until the student chose. */
-    var year by mutableStateOf(wanted?.academicYear ?: if (savedYear.any(Char::isDigit)) ProductCatalog.yearNumberFor(savedYear).coerceIn(2, 5) else 0)
+    var year by mutableStateOf(wanted?.academicYear ?: if (savedYear.any(Char::isDigit)) ProductCatalog.yearNumberFor(savedYear).coerceIn(2, 4) else 0)
     var semester by mutableStateOf(when (wanted?.field) { "sem1" -> 1; "sem2" -> 2; else -> if (year == 0) 0 else savedSemester })
 
     /** Everything chosen, to keep it when the phone is turned. */
@@ -165,18 +165,18 @@ private class OrderChoice(private val packageId: String, savedDepartment: String
             picked = saved[2].split(",").filter { it.isNotEmpty() }
             track = saved[3]
             department = saved[4]
-            year = saved[5].toInt()
+            year = saved[5].toInt().coerceAtMost(4)
             semester = saved[6].toInt()
             showsCourses = saved[7].toBoolean()
         }
 
     private val departmentKey get() = ProductCatalog.departmentKeyFor(department)
-    val allCourses: List<Product> get() = if (department.isEmpty()) emptyList() else (2..5).flatMap { ProductCatalog.courseProducts(departmentKey, it) }
+    val allCourses: List<Product> get() = if (department.isEmpty()) emptyList() else (2..4).flatMap { ProductCatalog.courseProducts(departmentKey, it) }
     val courses: List<Product> get() = allCourses.filter { it.academicYear == year && it.field == "sem$semester" }
 
     /** Everything that has to be known before the package can be opened. */
     val isAnswered: Boolean get() = when (family) {
-        "university" -> department.isNotEmpty() && year > 0 && semester > 0
+        "university" -> department.isNotEmpty() && semester in ProductCatalog.semestersWithCourses(department, year)
         "exit_exam" -> department.isNotEmpty()
         else -> true
     }
@@ -335,7 +335,7 @@ private fun OrderOptions(choice: OrderChoice, t: (String) -> String) {
         DepartmentPicker(choice, t)
         if (choice.canPickDepartment) Text(t("department_final"), style = MaterialTheme.typography.bodyMedium, color = mutedText)
     }
-    if (choice.family == "university") YearAndSemester(choice.year, choice.semester, t) { year, semester -> choice.year = year; choice.semester = semester }
+    if (choice.family == "university") YearAndSemester(choice.department, choice.year, choice.semester, t) { year, semester -> choice.year = year; choice.semester = semester }
     if (choice.family == "freshman") {
         Choices(t("choose_plan")) {
             ChoiceRow(t("plan_sem1"), "${ProductCatalog.PRICE_SEMESTER_ETB} ETB", choice.plan == "sem1", "order_sem1") { choice.plan = "sem1" }
@@ -350,21 +350,25 @@ private fun OrderOptions(choice: OrderChoice, t: (String) -> String) {
 
 /** First the year. The semesters of that year come out under it and are asked again for every other year. */
 @Composable
-fun YearAndSemester(year: Int, semester: Int, t: (String) -> String, onChange: (year: Int, semester: Int) -> Unit) {
+fun YearAndSemester(department: String, year: Int, semester: Int, t: (String) -> String, onChange: (year: Int, semester: Int) -> Unit) {
+    // Only years and semesters with courses: no year 5, no Psychology year 4, no Information Sciences year 4 semester 2.
+    // Before a department is chosen, the years every department shares are shown.
+    val years = ProductCatalog.yearsWithCourses(department).ifEmpty { (2..4).toList() }
+    val semesters = ProductCatalog.semestersWithCourses(department, year).ifEmpty { if (department.isEmpty() && year > 0) listOf(1, 2) else emptyList() }
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         SmallTitle(t("choose_year"))
         TakingTurns { Row(Modifier.fillMaxWidth().selectableGroup(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            (2..5).forEach { number ->
+            years.forEach { number ->
                 ChoiceButton(year == number, "order_year_$number", { if (year != number) onChange(number, 0) }, Modifier.weight(1f)) {
                     Box(Modifier.heightIn(min = 48.dp), contentAlignment = Alignment.Center) { Text("$number", fontWeight = FontWeight.Bold) }
                 }
             }
         } }
-        Reveal(year > 0) {
+        Reveal(semesters.isNotEmpty()) {
             Column(Modifier.padding(top = 8.dp)) {
                 Choices(t("choose_semester").replace("{year}", t("year_n").replace("{n}", "$year"))) {
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        (1..2).forEach { number -> ChoiceRow(t("plan_sem$number"), null, semester == number, "order_semester_$number", Modifier.weight(1f)) { onChange(year, number) } }
+                        semesters.forEach { number -> ChoiceRow(t("plan_sem$number"), null, semester == number, "order_semester_$number", Modifier.weight(1f)) { onChange(year, number) } }
                     }
                 }
             }

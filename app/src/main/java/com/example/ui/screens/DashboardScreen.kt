@@ -140,7 +140,7 @@ fun DashboardScreen(viewModel: StudyViewModel) {
 
     val groups: List<CourseGroup> = when {
         isDepartment -> {
-            val ownYear = ProductCatalog.yearNumberFor(year).coerceIn(2, 5)
+            val ownYear = ProductCatalog.yearNumberFor(year).coerceIn(2, 4)
             val hasAll = progress.paymentStatus == "approved" && viewModel.isPackagePurchased(progress.purchasedPackageId.ifEmpty { "department" }, "department")
             val mine = if (hasAll) emptyList() else viewModel.boughtCourses(progress)
             val mineIds = mine.map { it.id }
@@ -383,6 +383,7 @@ fun packageTitleKey(packageId: String): String = when (ProductCatalog.familyOf(p
     "university" -> "pkg_dept_title"
     "exit_exam" -> "pkg_exit_title"
     "remedial" -> "pkg_remedial_title"
+    "coc" -> "pkg_coc_title"
     else -> "pkg_euee_title"
 }
 

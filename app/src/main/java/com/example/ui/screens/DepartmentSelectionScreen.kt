@@ -86,14 +86,14 @@ fun DepartmentSelectionScreen(viewModel: StudyViewModel) {
 @Composable
 fun SemesterDialog(department: String, viewModel: StudyViewModel, t: (String) -> String, isFirst: Boolean = false, onDismiss: () -> Unit) {
     val saved = viewModel.academicYear.value
-    var year by rememberSaveable { mutableIntStateOf(if (saved.any(Char::isDigit)) ProductCatalog.yearNumberFor(saved).coerceIn(2, 5) else 0) }
+    var year by rememberSaveable { mutableIntStateOf(if (saved.any(Char::isDigit)) ProductCatalog.yearNumberFor(saved).coerceIn(2, 4) else 0) }
     var semester by rememberSaveable { mutableIntStateOf(if (year == 0) 0 else viewModel.academicSemester.value) }
     PopupCard(onDismiss, actions = {
-        PrimaryButton(t("btn_continue"), null, "semester_save", Modifier.fillMaxWidth(), enabled = year > 0 && semester > 0, isMain = true) { viewModel.saveDepartmentSetup(department, "Year $year", semester); onDismiss() }
+        PrimaryButton(t("btn_continue"), null, "semester_save", Modifier.fillMaxWidth(), enabled = semester in ProductCatalog.semestersWithCourses(department, year), isMain = true) { viewModel.saveDepartmentSetup(department, "Year $year", semester); onDismiss() }
         QuietButton(t("btn_back"), "semester_back", Modifier.fillMaxWidth(), onClick = closing(onDismiss))
     }) {
         Text(department, style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold), modifier = Modifier.semantics { heading() })
         if (isFirst) Text(t("department_final"), style = MaterialTheme.typography.bodyMedium, color = mutedText)
-        YearAndSemester(year, semester, t) { newYear, newSemester -> year = newYear; semester = newSemester }
+        YearAndSemester(department, year, semester, t) { newYear, newSemester -> year = newYear; semester = newSemester }
     }
 }

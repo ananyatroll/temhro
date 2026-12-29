@@ -130,8 +130,31 @@ object ProductCatalog {
         )
     }
 
+    /** The years of a department that have courses. Psychology ends after year 3, so it has no year 4. */
+    fun yearsWithCourses(department: String): List<Int> =
+        departmentCurriculum(department).mapNotNull { (yearName, semesters) ->
+            yearNumberFor(yearName).takeIf { semesters.any { it.second.isNotEmpty() } }
+        }
+
+    /** The semesters of a year that have courses. Information Sciences year 4 has only semester 1. */
+    fun semestersWithCourses(department: String, year: Int): List<Int> =
+        departmentCurriculum(department).firstOrNull { yearNumberFor(it.first) == year }?.second
+            ?.mapIndexedNotNull { index, (_, courses) -> (index + 1).takeIf { courses.isNotEmpty() } }.orEmpty()
+
+    // No product for a semester without courses, and a full year only when both semesters have courses
     private val allUniversityProducts: List<Product> =
-        departmentNames.keys.flatMap { dept -> (2..4).flatMap { y -> universityProducts(dept, y) } }
+        departmentNames.flatMap { (key, name) ->
+            yearsWithCourses(name).flatMap { y ->
+                val semesters = semestersWithCourses(name, y)
+                universityProducts(key, y).filter { product ->
+                    when (product.plan) {
+                        "sem1" -> 1 in semesters
+                        "sem2" -> 2 in semesters
+                        else -> semesters == listOf(1, 2)
+                    }
+                }
+            }
+        }
 
     // Single courses: university_<department>_course_<course id>. The bot reads the same ids from its courses.json.
     private const val COURSE_MARK = "_course_"
