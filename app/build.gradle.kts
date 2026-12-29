@@ -21,8 +21,8 @@ android {
     applicationId = "com.aistudio.tinat.studyapp"
     minSdk = 24
     targetSdk = 36
-    versionCode = 37
-    versionName = "4.6"
+    versionCode = 38
+    versionName = "4.7"
 
     testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
   }
