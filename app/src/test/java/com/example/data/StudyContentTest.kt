@@ -115,7 +115,7 @@ class StudyContentTest {
         repository.seedDatabaseIfEmpty()
         val counts = listOf(dao.getSubjectsCount(), dao.getNotesCount(), dao.getQuestionsCount(), dao.getFlashcardsCount())
         println("BASE subjects/notes/questions/flashcards = $counts")
-        assertEquals(97, counts[0])
+        assertEquals(137, counts[0])
 
         dao.insertSubjects(listOf(dao.getSubjects().first().first().copy(name = "Changed")))
         repository.seedDatabaseIfEmpty()

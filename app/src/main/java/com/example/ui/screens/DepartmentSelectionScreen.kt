@@ -26,11 +26,15 @@ import com.example.ui.theme.mutedText
 private val faculties = listOf(
     "faculty_business" to listOf(
         "Accounting and Finance", "Economics", "Management", "Marketing Management", "Logistics and Supply Chain Management (LSCM)",
-        "Business Administration and Information Systems (BAIS)", "Public Administration and Development Management (PADM)"
+        "Business Administration and Information Systems (BAIS)", "Public Administration and Development Management (PADM)",
+        "Hotel Management (Hospitality)", "Tourism Management"
     ),
     "faculty_computing" to listOf("Computer Science", "Software Engineering", "Information Sciences"),
-    "faculty_engineering" to listOf("Electrical Engineering", "Mechanical Engineering"),
-    "faculty_social" to listOf("Psychology", "Political Science and International Relations (PSIR)", "Law")
+    "faculty_engineering" to listOf("Electrical Engineering", "Mechanical Engineering", "Agriculture and Plant Science", "Civil Engineering"),
+    "faculty_social" to listOf("Psychology", "Political Science and International Relations (PSIR)", "Law",
+        "Development Studies", "Education (Educational Planning and Management)", "English Language and Literature", "History and Heritage Management", "Journalism and Communication", "Philosophy", "Social Work", "Sociology"),
+    "faculty_natural" to listOf("Biology", "Chemistry", "Geography and Environmental Studies", "Mathematics", "Statistics"),
+    "faculty_health" to listOf("Nursing (BSc Comprehensive Nursing)", "Pharmacy (BPharm)", "Public Health")
 )
 
 /** Finds "Computer Science" for "computer  science", "comp sci" and "COMPUTERSCIENCE" too. */
@@ -86,7 +90,7 @@ fun DepartmentSelectionScreen(viewModel: StudyViewModel) {
 @Composable
 fun SemesterDialog(department: String, viewModel: StudyViewModel, t: (String) -> String, isFirst: Boolean = false, onDismiss: () -> Unit) {
     val saved = viewModel.academicYear.value
-    var year by rememberSaveable { mutableIntStateOf(if (saved.any(Char::isDigit)) ProductCatalog.yearNumberFor(saved).coerceIn(2, 4) else 0) }
+    var year by rememberSaveable { mutableIntStateOf(if (saved.any(Char::isDigit)) ProductCatalog.yearNumberFor(saved).coerceIn(1, 5) else 0) }
     var semester by rememberSaveable { mutableIntStateOf(if (year == 0) 0 else viewModel.academicSemester.value) }
     PopupCard(onDismiss, actions = {
         PrimaryButton(t("btn_continue"), null, "semester_save", Modifier.fillMaxWidth(), enabled = semester in ProductCatalog.semestersWithCourses(department, year), isMain = true) { viewModel.saveDepartmentSetup(department, "Year $year", semester); onDismiss() }

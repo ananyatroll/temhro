@@ -72,7 +72,8 @@ class ProductCatalogTest {
             "Information Sciences" to "information_sciences",
             "Electrical Engineering" to "electrical_engineering",
             "Mechanical Engineering" to "mechanical_engineering", "Psychology" to "psychology",
-            "Political Science and International Relations (PSIR)" to "psir", "Law" to "ethiopian_law"
+            "Political Science and International Relations (PSIR)" to "psir", "Law" to "ethiopian_law",
+            "Agriculture and Plant Science" to "agriculture_plant_science", "Biology" to "biology", "Chemistry" to "chemistry", "Civil Engineering" to "civil_engineering", "Development Studies" to "development_studies", "Education (Educational Planning and Management)" to "education", "English Language and Literature" to "english_language_literature", "Geography and Environmental Studies" to "geography_environmental", "History and Heritage Management" to "history_heritage", "Hotel Management (Hospitality)" to "hotel_management", "Journalism and Communication" to "journalism_communication", "Mathematics" to "mathematics", "Nursing (BSc Comprehensive Nursing)" to "nursing", "Pharmacy (BPharm)" to "pharmacy", "Philosophy" to "philosophy", "Public Health" to "public_health", "Social Work" to "social_work", "Sociology" to "sociology", "Statistics" to "statistics", "Tourism Management" to "tourism_management"
         )
         departments.forEach { (name, key) ->
             assertEquals(key, ProductCatalog.departmentKeyFor(name))
@@ -87,7 +88,7 @@ class ProductCatalogTest {
     @Test
     fun testSeveralCoursesAreOneOrder() {
         for (key in ProductCatalog.departmentNames.keys) {
-            val courses = (2..5).flatMap { ProductCatalog.courseProducts(key, it) }.map { it.course!! }
+            val courses = (1..5).flatMap { ProductCatalog.courseProducts(key, it) }.map { it.course!! }
             assertEquals("two courses of $key have the same sign", courses.size, courses.map(ProductCatalog::courseSign).toSet().size)
             val chosen = courses.takeLast(ProductCatalog.MAX_COURSES)
             val order = ProductCatalog.coursesProduct(key, chosen)!!
@@ -128,8 +129,12 @@ class ProductCatalogTest {
 
     @Test
     fun testNoEmptyYearsOrSemesters() {
-        // No department has a year 5, Psychology has no year 4, Information Sciences year 4 has only semester 1
-        for (key in ProductCatalog.departmentNames.keys) assertNull(ProductCatalog.get("university_${key}_y5_sem1"))
+        // Only the five-year programmes (Civil Engineering, Pharmacy) have a year 5.
+        // Psychology has no year 4, Information Sciences year 4 has only semester 1
+        for (key in ProductCatalog.departmentNames.keys - setOf("civil_engineering", "pharmacy"))
+            assertNull(ProductCatalog.get("university_${key}_y5_sem1"))
+        assertEquals(listOf(1, 2, 3, 4, 5), ProductCatalog.yearsWithCourses("Civil Engineering"))
+        assertEquals(listOf(1, 2, 3, 4, 5), ProductCatalog.yearsWithCourses("Pharmacy (BPharm)"))
         assertEquals(listOf(2, 3), ProductCatalog.yearsWithCourses("Psychology"))
         assertEquals(listOf(2, 3, 4), ProductCatalog.yearsWithCourses("Information Sciences"))
         assertEquals(listOf(1), ProductCatalog.semestersWithCourses("Information Sciences", 4))

@@ -133,6 +133,126 @@ object ExitCourses {
             unit("Unit 4: Software Project Management and Quality Assurance", "Software Project Management", "Software Testing, Verification and Quality Assurance"),
             unit("Unit 5: Operating Systems and Computer Organization", "Operating System and System Programming"),
             unit("Unit 6: Miscellaneous: AI and Big Data", "Artificial Intelligence", "Big Data Modeling")
+        ),
+        "exit_agri" to listOf(
+            unit("Unit 1: Plant Breeding", "Plant Breeding", "Seed Science and Technology", "Introduction to Plant Biotechnology", "Plant Physiology"),
+            unit("Unit 2: Soil Fertility and Plant Nutrition", "Soil Fertility and Plant Nutrition", "Field Crops Production and Management", "Principles and Practices of Irrigation", "Agricultural Entomology"),
+            unit("Unit 3: Weeds and Their Management", "Weeds and Their Management", "Plant Pathology", "Fruit Crops Production and Processing"),
+            unit("Unit 4: Vegetable Crops Production and Management", "Vegetable Crops Production and Management", "Research Methods in Plant Sciences", "Principles, Design and Analysis of Agricultural Experiments")
+        ),
+        "exit_bio" to listOf(
+            unit("Unit 1: Cell Biology", "Cell Biology", "Genetics", "Seed Plants", "Plant Anatomy and Physiology"),
+            unit("Unit 2: Vertebrate Zoology", "Vertebrate Zoology", "Mammalian Anatomy & Physiology", "Applied Entomology", "Fisheries and Aquaculture"),
+            unit("Unit 3: General Microbiology", "General Microbiology", "Mycology", "Parasitology", "Principles of Ecology"),
+            unit("Unit 4: Conservation and Management of Natural Resources", "Conservation and Management of Natural Resources", "Biological Laboratory & Field Techniques (Biological Laboratory and Field Techniques)", "Research Methods and Report Writing in Science")
+        ),
+        "exit_chem" to listOf(
+            unit("Unit 1: Analytical Chemistry", "Analytical Chemistry", "Instrumental Analysis I", "Instrumental Analysis II", "Practical Instrumental Analysis I", "Practical Instrumental Analysis II", "Real Sample Analysis"),
+            unit("Unit 2: Inorganic Chemistry I", "Inorganic Chemistry I", "Inorganic Chemistry II", "Practical Inorganic Chemistry I", "Practical Inorganic Chemistry II", "Organic Chemistry I"),
+            unit("Unit 3: Organic Chemistry II", "Organic Chemistry II", "Practical Organic Chemistry I", "Practical Organic Chemistry II", "Chemical Thermodynamics", "Kinetics and Electrochemistry"),
+            unit("Unit 4: Practical Physical Chemistry I", "Practical Physical Chemistry I", "Practical Physical Chemistry II", "Industrial Chemistry I", "Industrial Chemistry II", "Environmental Chemistry and Toxicology")
+        ),
+        "exit_civil" to listOf(
+            unit("Unit 1: Construction Materials", "Construction Materials", "Building Construction", "Contract, Specification and Quantity Surveying", "Construction Management", "Reinforced Concrete Structures I"),
+            unit("Unit 2: Reinforced Concrete Structures II", "Reinforced Concrete Structures II", "Steel & Timber Structures", "Fundamentals of Bridge Design", "Structural Design"),
+            unit("Unit 3: Soil Mechanics I", "Soil Mechanics I", "Soil Mechanics II", "Foundation Engineering I", "Foundation Engineering II"),
+            unit("Unit 4: Transport Engineering", "Transport Engineering", "Highway Engineering I", "Highway Engineering II", "Hydraulic Structures I")
+        ),
+        "exit_devs" to listOf(
+            unit("Unit 1: Development Theories and Practices", "Development Theories and Practices", "Rural Development", "Gender and Development", "Environment and Sustainable Development"),
+            unit("Unit 2: Project Planning and Management", "Project Planning and Management", "Monitoring and Evaluation", "Poverty, Inequality and Social Welfare", "Governance, Democracy and Development"),
+            unit("Unit 3: Food Security and Livelihoods", "Food Security and Livelihoods", "Development Planning in Ethiopia", "Public Policy and Development", "Population and Development"),
+            unit("Unit 4: Urban Development and Housing", "Urban Development and Housing", "Aid and International Development Cooperation", "Social Protection and Welfare Policy")
+        ),
+        "exit_educ" to listOf(
+            unit("Unit 1: Macro Planning in Education (EdPM3072)", "Macro Planning in Education (EdPM3072)", "School Mapping and Micro Planning in Education (EdPM3074)", "Management of Educational Project and Program Evaluation (EdPM3075)", "Economics of Education (EdPM3071)"),
+            unit("Unit 2: Education Policy Formulation, Implementation and Evaluation (EdPM4081)", "Education Policy Formulation, Implementation and Evaluation (EdPM4081)", "Human Resources Management in Education (EdPM4101)", "Finance and Property Management in Education (EdPM4103)", "Educational Organization and Management I (EdPM2022)"),
+            unit("Unit 3: Introduction to Educational Management (EdPM2021, listed in blueprint table as Educational Organization and Management II content)", "Introduction to Educational Management (EdPM2021, listed in blueprint table as Educational Organization and Management II content)", "Introduction to Educational Leadership / Models and Theories of Leadership (EdPM3051)", "Management of Change and Innovation (EdPM3052)", "Instructional Leadership (EdPM4083 in blueprint; Edpm4092 in BDU curriculum)"),
+            unit("Unit 4: Educational Supervision and Inspection (EdPM4091)", "Educational Supervision and Inspection (EdPM4091)", "Introduction to Educational Research (EdPM2031)", "Introduction to Statistical Methods in Education (EdPM2033 in blueprint; Edpm2032 in BDU curriculum)")
+        ),
+        "exit_engl" to listOf(
+            unit("Unit 1: Listening Skills (EnLa2021)", "Listening Skills (EnLa2021)", "Spoken English II (EnLa2023)", "Advanced Speech (EnLa3024)", "Reading Skills (EnLa2042)"),
+            unit("Unit 2: Sophomore English (EnLa2043)", "Sophomore English (EnLa2043)", "Advanced Writing II (EnLa3046)", "English Grammar in Use (EnLa2041)", "Introduction to Language and Linguistics (EnLa2031)"),
+            unit("Unit 3: Translation and Interpretation (EnLa4054)", "Translation and Interpretation (EnLa4054)", "Discourse Analysis (EnLa4052)", "Fundamentals of Literature (EnLa2061)", "Literary Theory and Criticism (EnLa3081)"),
+            unit("Unit 4: Editing and Proofreading (EnLa4047)", "Editing and Proofreading (EnLa4047)", "Public Relations (EnLa4093)", "Fundamentals of Research and Report Writing (EnLa3111)")
+        ),
+        "exit_geog" to listOf(
+            unit("Unit 1: Climatology (Basic and Applied) - Introduction to Climate + Applied Climatology", "Climatology (Basic and Applied) - Introduction to Climate + Applied Climatology", "Geomorphology", "Terrain Analysis, Land Use Planning and Administration", "Geography of Natural Resources Analysis and Management"),
+            unit("Unit 2: Geography of Transport and Development", "Geography of Transport and Development", "Environmental Policy, Ethics and Governance", "Geography of Population and Settlement", "Cultural and Social Geography"),
+            unit("Unit 3: Urban and Regional Planning", "Urban and Regional Planning", "Livelihood and Economic Geography (Livelihood and Food Security + Economic Geography)", "Quantitative Techniques and Spatial Analysis", "Cartography and Map Reading"),
+            unit("Unit 4: Applied GIS and Surveying", "Applied GIS and Surveying", "Research Methods in Geography and Environmental Studies", "Project Design and Impact Assessment (Project Design and Management + Environmental Impact Assessment)")
+        ),
+        "exit_hist" to listOf(
+            unit("Unit 1: Philosophy of History and Historiography (HiHm 2551)", "Philosophy of History and Historiography (HiHm 2551)", "Ethiopia and the Horn, 1270-1527 (HiHm 2112)", "Ethiopia and the Horn, 1527-1896 (HiHm 3111)"),
+            unit("Unit 2: Ethiopia and the Horn, 1896-1941 (HiHm 3112)", "Ethiopia and the Horn, 1896-1941 (HiHm 3112)", "Ethiopia and the Horn, 1941-1974 (HiHm 4111)", "Ethiopia and the Horn, 1974-1995 (HiHm 4112)"),
+            unit("Unit 3: History of Hydro Politics in the Nile Basin to 1959 (HiHm 3881)", "History of Hydro Politics in the Nile Basin to 1959 (HiHm 3881)", "Africa, 1500-1884 (HiHm 2222)", "Africa, 1884-1960"),
+            unit("Unit 4: The Modern World, 1848-1945 (HiHm 3332)", "The Modern World, 1848-1945 (HiHm 3332)", "Cultural Heritage Management (HiHm 3771)", "Tourism Resources and Tourism Management in Ethiopia (HiHm 4772)")
+        ),
+        "exit_hotel" to listOf(
+            unit("Unit 1: Introduction to Travel and Tourism", "Introduction to Travel and Tourism", "Introduction to Hotel Operation", "Front Office Management", "Housekeeping Management"),
+            unit("Unit 2: Tourism Resources of Ethiopia", "Tourism Resources of Ethiopia", "Sustainable Tourism Management", "Tourism Destination Development and Management", "Tourism Development Policy and Planning"),
+            unit("Unit 3: Food and Beverage Service", "Food and Beverage Service", "Principles and Practice of Tour Guiding", "Travel Agency and Tour Operation Management", "Food and Beverage Control"),
+            unit("Unit 4: Event Management for Tourism and Hotel", "Event Management for Tourism and Hotel", "Marketing for Tourism and Hospitality", "Customer Behavior and Care")
+        ),
+        "exit_journ" to listOf(
+            unit("Unit 1: Communication Theories (JoCo3023)", "Communication Theories (JoCo3023)", "Communication and Conflict Management (JoCo4026)", "Media Translation (JoCo2032)", "Introduction to Public Relations (JoCo2041)"),
+            unit("Unit 2: Media Law and Ethics (JoCo3051)", "Media Law and Ethics (JoCo3051)", "Media Management (JoCo4052)", "News Writing and Reporting for Print (JoCo2061)", "Photo Journalism (JoCo3062)"),
+            unit("Unit 3: Online Journalism and Social Media (JoCo3064)", "Online Journalism and Social Media (JoCo3064)", "Investigative Journalism (JoCo3065)", "Feature Writing (JoCo3066)"),
+            unit("Unit 4: Newspaper Production (JoCo4067)", "Newspaper Production (JoCo4067)", "Broadcast News Writing and Reporting (JoCo2081)", "Broadcast News Production (JoCo4082)")
+        ),
+        "exit_math" to listOf(
+            unit("Unit 1: Fundamental Concepts of Algebra", "Fundamental Concepts of Algebra", "Calculus I", "Calculus II", "Linear Algebra I"),
+            unit("Unit 2: Calculus of Functions of Several Variables", "Calculus of Functions of Several Variables", "Calculus of Functions of Complex Variables", "Advanced Calculus of One Variable", "Modern Algebra I"),
+            unit("Unit 3: Number Theory", "Number Theory", "Numerical Analysis I", "Linear Optimization"),
+            unit("Unit 4: Ordinary Differential Equations", "Ordinary Differential Equations", "Partial Differential Equations", "Mathematical Modeling")
+        ),
+        "exit_nurs" to listOf(
+            unit("Unit 1: Foundation of Nursing I", "Foundation of Nursing I", "Foundation of Nursing II", "Medical-Surgical Nursing I", "Medical-Surgical Nursing II"),
+            unit("Unit 2: Pediatric and Child Health Nursing", "Pediatric and Child Health Nursing", "Maternity and Reproductive Health Nursing", "Mental Health Nursing"),
+            unit("Unit 3: Nursing Professional Ethics", "Nursing Professional Ethics", "Nursing Education and Curriculum Development", "Nursing Research Methods"),
+            unit("Unit 4: Measurement of Health and Disease", "Measurement of Health and Disease", "Nursing Leadership and Management", "Health Promotion and Disease Prevention")
+        ),
+        "exit_pharm" to listOf(
+            unit("Unit 1: Integrated Pharmacotherapeutics I-IV", "Integrated Pharmacotherapeutics I-IV", "Internal Medicine Clerkship", "Pediatrics Clerkship", "Ambulatory Clerkship"),
+            unit("Unit 2: Pharmacology I and II", "Pharmacology I and II", "Pharmaceutical Analysis I and II", "Integrated Physical Pharmacy and Pharmaceutics I and II", "Pharmacognosy"),
+            unit("Unit 3: Industrial Pharmacy", "Industrial Pharmacy", "Drug Supply Management", "Medical Supplies, Equipment and Reagents", "Pharmacy Law and Ethics"),
+            unit("Unit 4: Drug Informatics", "Drug Informatics", "Pharmacy Practice", "Communication Skills for Pharmacists")
+        ),
+        "exit_phil" to listOf(
+            unit("Unit 1: Introduction to Philosophy", "Introduction to Philosophy", "Logic and Critical Thinking", "Ancient Greek Philosophy", "Moral Philosophy: Ethics I", "Epistemology I: Knowledge and Belief", "African Philosophy", "Ethiopian Philosophy", "Philosophy of Religion"),
+            unit("Unit 2: Medieval Philosophy", "Medieval Philosophy", "Modern Philosophy: Descartes to Kant", "Political Philosophy", "Metaphysics", "Philosophy of Mind", "Aesthetics and Philosophy of Art", "Philosophy of Science", "Symbolic Logic"),
+            unit("Unit 3: Existentialism and Philosophy of Existence", "Existentialism and Philosophy of Existence", "Phenomenology", "Analytic Philosophy", "Continental Philosophy", "Philosophy of Language", "Social Philosophy", "Philosophy of Education", "Comparative and Eastern Philosophy"),
+            unit("Unit 4: Contemporary Ethics and Bioethics", "Contemporary Ethics and Bioethics", "Philosophy of Law", "Environmental Ethics", "Feminist Philosophy", "Postcolonial and Decolonial Philosophy", "Philosophy of Development and Global Ethics", "Research Methods and Philosophical Writing", "Senior Thesis in Philosophy")
+        ),
+        "exit_pubh" to listOf(
+            unit("Unit 1: Internal Medicine", "Internal Medicine", "Surgery", "Pediatrics", "Obstetrics and Gynaecology"),
+            unit("Unit 2: Health Service Management", "Health Service Management", "Health Economics", "Human Nutrition", "Environmental Health and Ecology"),
+            unit("Unit 3: Introduction to Public Health", "Introduction to Public Health", "Reproductive Health", "Biostatistics"),
+            unit("Unit 4: Epidemiology", "Epidemiology", "Research Methods", "Health Education")
+        ),
+        "exit_socw" to listOf(
+            unit("Unit 1: Introduction to Social Work", "Introduction to Social Work", "Methods of Social Work Practice I", "Theories of Human Behavior and the Social Environment", "Field Education I", "Statistics for Social Workers", "Diversity and Social Work", "Quantitative Research Methods", "Methods of Social Work Practice II", "Qualitative Research Methods"),
+            unit("Unit 2: Gender and Social Work", "Gender and Social Work", "Social Policy Practice", "Contemporary Social Issues and Social Work", "Communication and Writing Skills in Social Work", "Social Welfare Services", "Field Education II", "Organizational Management and Leadership", "Project Designing and Management", "Health Social Work"),
+            unit("Unit 3: Psychiatric Social Work", "Psychiatric Social Work", "Community Mobilization and Organization", "Social Change and Social Development", "Case Management", "Counselling in Social Work", "Forensic Social Work", "Community Health", "Field Education III", "Working with Children and Families"),
+            unit("Unit 4: Migration and Refugee Studies", "Migration and Refugee Studies", "Population Studies", "Rehabilitation Services and Disability", "Law in Social Work", "Criminal Justice and Correctional Administration", "School Social Work", "Field Education IV", "Gerontology", "Senior Paper")
+        ),
+        "exit_soci" to listOf(
+            unit("Unit 1: Social Institutions I: Sociology of Family, Education and Religion", "Social Institutions I: Sociology of Family, Education and Religion", "Social institutions II: Political Sociology and Sociology of Law", "Sociology of Work, Industry and Organizations", "Sociological Theories I: Classical Perspectives"),
+            unit("Unit 2: Sociological Theories II: Contemporary perspectives", "Sociological Theories II: Contemporary perspectives", "Social Research Methods I: Qualitative Research Methods", "Social Research Methods II: Quantitative Research Methods", "Social Policy and Planning"),
+            unit("Unit 3: Project Design and Management", "Project Design and Management", "Social Problems and Methods of Intervention I", "Social Identities: Class, Ethnicity and Nationalism", "Criminology and Correctional Administration"),
+            unit("Unit 4: Sociology of Modernization and Development", "Sociology of Modernization and Development", "Rural Sociology and Rural Development", "Urban Sociology")
+        ),
+        "exit_stat" to listOf(
+            unit("Unit 1: Basic Statistics", "Basic Statistics", "Statistical Methods", "Statistical Computing I", "Statistical Computing II"),
+            unit("Unit 2: Research Method and Sample Survey Practice", "Research Method and Sample Survey Practice", "Regression Analysis", "Time Series Analysis", "Design and Analysis of Experiments"),
+            unit("Unit 3: Categorical Data Analysis", "Categorical Data Analysis", "Statistical Quality Control", "Statistical Theory of Distribution"),
+            unit("Unit 4: Statistical Inference", "Statistical Inference", "Demography", "Social and Economic Statistics")
+        ),
+        "exit_tour" to listOf(
+            unit("Unit 1: Introduction to Travel and Tourism", "Introduction to Travel and Tourism", "Introduction to Hotel Management", "Natural Tourism Resources of Ethiopia", "Cultural Tourism Resources of Ethiopia"),
+            unit("Unit 2: Sustainable Tourism Management", "Sustainable Tourism Management", "Tourism Destination Development and Management", "Tourism Development Policy and Planning", "Travel Agency and Tour Operation Management"),
+            unit("Unit 3: Event Management", "Event Management", "Tourism Legislation", "Principles and Practices of Tour Guiding"),
+            unit("Unit 4: Tourism Marketing", "Tourism Marketing", "Front Office Management", "Customer Care and Services")
         )
     )
 }

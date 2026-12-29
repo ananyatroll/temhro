@@ -16,8 +16,8 @@ import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.withContext
 
 /** Raise this when the notes, questions or courses in this package are added to or corrected; the lesson files have LESSONS_VERSION. */
-private const val CONTENT_VERSION = 12
-private const val SUBJECTS = 93
+private const val CONTENT_VERSION = 13
+private const val SUBJECTS = 133
 
 class StudyRepository(
     private val dao: EducationDao,
@@ -245,6 +245,26 @@ class StudyRepository(
                 StudySubject("dept_mechanical", "Mechanical Engineering", "mechanical", "department"),
                 StudySubject("dept_electrical", "Electrical Engineering", "electrical", "department"),
                 StudySubject("dept_law", "Law", "civics", "department"),
+                StudySubject("dept_agri", "Agriculture and Plant Science", "biology", "department"),
+                StudySubject("dept_bio", "Biology", "biology", "department"),
+                StudySubject("dept_chem", "Chemistry", "chemistry", "department"),
+                StudySubject("dept_civil", "Civil Engineering", "mechanical", "department"),
+                StudySubject("dept_devs", "Development Studies", "groups", "department"),
+                StudySubject("dept_educ", "Education (Educational Planning and Management)", "groups", "department"),
+                StudySubject("dept_engl", "English Language and Literature", "english", "department"),
+                StudySubject("dept_geog", "Geography and Environmental Studies", "geography", "department"),
+                StudySubject("dept_hist", "History and Heritage Management", "history", "department"),
+                StudySubject("dept_hotel", "Hotel Management (Hospitality)", "business", "department"),
+                StudySubject("dept_journ", "Journalism and Communication", "english", "department"),
+                StudySubject("dept_math", "Mathematics", "maths", "department"),
+                StudySubject("dept_nurs", "Nursing (BSc Comprehensive Nursing)", "biology", "department"),
+                StudySubject("dept_pharm", "Pharmacy (BPharm)", "chemistry", "department"),
+                StudySubject("dept_phil", "Philosophy", "psychology", "department"),
+                StudySubject("dept_pubh", "Public Health", "biology", "department"),
+                StudySubject("dept_socw", "Social Work", "groups", "department"),
+                StudySubject("dept_soci", "Sociology", "groups", "department"),
+                StudySubject("dept_stat", "Statistics", "analytics", "department"),
+                StudySubject("dept_tour", "Tourism Management", "business", "department"),
 
                 // Exit Exam Prep Package
                 StudySubject("exit_accounting", "Accounting and Finance Exit Exam", "accounting", "exit_exam"),
@@ -261,7 +281,27 @@ class StudyRepository(
                 StudySubject("exit_software", "Software Engineering Exit Exam", "software", "exit_exam"),
                 StudySubject("exit_mechanical", "Mechanical Engineering Exit Exam", "mechanical", "exit_exam"),
                 StudySubject("exit_electrical", "Electrical Engineering Exit Exam", "electrical", "exit_exam"),
-                StudySubject("exit_law", "Law Exit Exam", "civics", "exit_exam")
+                StudySubject("exit_law", "Law Exit Exam", "civics", "exit_exam"),
+                StudySubject("exit_agri", "Agriculture and Plant Science Exit Exam", "biology", "exit_exam"),
+                StudySubject("exit_bio", "Biology Exit Exam", "biology", "exit_exam"),
+                StudySubject("exit_chem", "Chemistry Exit Exam", "chemistry", "exit_exam"),
+                StudySubject("exit_civil", "Civil Engineering Exit Exam", "mechanical", "exit_exam"),
+                StudySubject("exit_devs", "Development Studies Exit Exam", "groups", "exit_exam"),
+                StudySubject("exit_educ", "Education Exit Exam", "groups", "exit_exam"),
+                StudySubject("exit_engl", "English Language and Literature Exit Exam", "english", "exit_exam"),
+                StudySubject("exit_geog", "Geography and Environmental Studies Exit Exam", "geography", "exit_exam"),
+                StudySubject("exit_hist", "History and Heritage Management Exit Exam", "history", "exit_exam"),
+                StudySubject("exit_hotel", "Hotel Management Exit Exam", "business", "exit_exam"),
+                StudySubject("exit_journ", "Journalism and Communication Exit Exam", "english", "exit_exam"),
+                StudySubject("exit_math", "Mathematics Exit Exam", "maths", "exit_exam"),
+                StudySubject("exit_nurs", "Nursing Exit Exam", "biology", "exit_exam"),
+                StudySubject("exit_pharm", "Pharmacy Exit Exam", "chemistry", "exit_exam"),
+                StudySubject("exit_phil", "Philosophy Exit Exam", "psychology", "exit_exam"),
+                StudySubject("exit_pubh", "Public Health Exit Exam", "biology", "exit_exam"),
+                StudySubject("exit_socw", "Social Work Exit Exam", "groups", "exit_exam"),
+                StudySubject("exit_soci", "Sociology Exit Exam", "groups", "exit_exam"),
+                StudySubject("exit_stat", "Statistics Exit Exam", "analytics", "exit_exam"),
+                StudySubject("exit_tour", "Tourism Management Exit Exam", "business", "exit_exam")
             )
 
             val questionsList = listOf(

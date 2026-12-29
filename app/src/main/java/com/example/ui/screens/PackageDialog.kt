@@ -153,7 +153,7 @@ private class OrderChoice(private val packageId: String, savedDepartment: String
     )
     var department by mutableStateOf(ProductCatalog.departmentNames[wanted?.department] ?: savedDepartment.takeIf { it in ProductCatalog.departmentNames.values }.orEmpty())
     /** 0 until the student chose. */
-    var year by mutableStateOf(wanted?.academicYear ?: if (savedYear.any(Char::isDigit)) ProductCatalog.yearNumberFor(savedYear).coerceIn(2, 4) else 0)
+    var year by mutableStateOf(wanted?.academicYear ?: if (savedYear.any(Char::isDigit)) ProductCatalog.yearNumberFor(savedYear).coerceIn(1, 5) else 0)
     var semester by mutableStateOf(when (wanted?.field) { "sem1" -> 1; "sem2" -> 2; else -> if (year == 0) 0 else savedSemester })
 
     /** Everything chosen, to keep it when the phone is turned. */
@@ -165,13 +165,13 @@ private class OrderChoice(private val packageId: String, savedDepartment: String
             picked = saved[2].split(",").filter { it.isNotEmpty() }
             track = saved[3]
             department = saved[4]
-            year = saved[5].toInt().coerceAtMost(4)
+            year = saved[5].toInt().coerceIn(1, 5)
             semester = saved[6].toInt()
             showsCourses = saved[7].toBoolean()
         }
 
     private val departmentKey get() = ProductCatalog.departmentKeyFor(department)
-    val allCourses: List<Product> get() = if (department.isEmpty()) emptyList() else (2..4).flatMap { ProductCatalog.courseProducts(departmentKey, it) }
+    val allCourses: List<Product> get() = if (department.isEmpty()) emptyList() else (1..5).flatMap { ProductCatalog.courseProducts(departmentKey, it) }
     val courses: List<Product> get() = allCourses.filter { it.academicYear == year && it.field == "sem$semester" }
 
     /** Everything that has to be known before the package can be opened. */

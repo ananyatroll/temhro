@@ -112,7 +112,27 @@ object ProductCatalog {
         "mechanical_engineering" to "Mechanical Engineering",
         "psychology" to "Psychology",
         "psir" to "Political Science and International Relations (PSIR)",
-        "ethiopian_law" to "Law"
+        "ethiopian_law" to "Law",
+        "agriculture_plant_science" to "Agriculture and Plant Science",
+        "biology" to "Biology",
+        "chemistry" to "Chemistry",
+        "civil_engineering" to "Civil Engineering",
+        "development_studies" to "Development Studies",
+        "education" to "Education (Educational Planning and Management)",
+        "english_language_literature" to "English Language and Literature",
+        "geography_environmental" to "Geography and Environmental Studies",
+        "history_heritage" to "History and Heritage Management",
+        "hotel_management" to "Hotel Management (Hospitality)",
+        "journalism_communication" to "Journalism and Communication",
+        "mathematics" to "Mathematics",
+        "nursing" to "Nursing (BSc Comprehensive Nursing)",
+        "pharmacy" to "Pharmacy (BPharm)",
+        "philosophy" to "Philosophy",
+        "public_health" to "Public Health",
+        "social_work" to "Social Work",
+        "sociology" to "Sociology",
+        "statistics" to "Statistics",
+        "tourism_management" to "Tourism Management"
     )
 
     fun universityProducts(departmentKey: String, year: Int): List<Product> {
@@ -354,6 +374,27 @@ object ProductCatalog {
         departmentNames.entries.firstOrNull { it.value == displayName }?.let { return it.key }
         val lower = displayName.lowercase()
         return when {
+            lower.contains("agriculture") -> "agriculture_plant_science"
+            lower.contains("plant science") -> "agriculture_plant_science"
+            lower.contains("civil") -> "civil_engineering"
+            lower.contains("development studies") -> "development_studies"
+            lower.contains("education") -> "education"
+            lower.contains("english language") -> "english_language_literature"
+            lower.contains("geography") -> "geography_environmental"
+            lower.contains("history") -> "history_heritage"
+            lower.contains("hotel") -> "hotel_management"
+            lower.contains("journalism") -> "journalism_communication"
+            lower.contains("mathematics") -> "mathematics"
+            lower.contains("nursing") -> "nursing"
+            lower.contains("pharmacy") -> "pharmacy"
+            lower.contains("philosophy") -> "philosophy"
+            lower.contains("public health") -> "public_health"
+            lower.contains("social work") -> "social_work"
+            lower.contains("sociology") -> "sociology"
+            lower.contains("statistics") -> "statistics"
+            lower.contains("tourism") -> "tourism_management"
+            lower.contains("biology") -> "biology"
+            lower.contains("chemistry") -> "chemistry"
             lower.contains("account") -> "accounting_finance"
             lower.contains("econ") -> "economics"
             lower.contains("electr") -> "electrical_engineering"

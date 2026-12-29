@@ -658,6 +658,8 @@ object TranslationManager {
         "faculty_computing" to "Computing",
         "faculty_engineering" to "Engineering",
         "faculty_social" to "Law and social sciences",
+        "faculty_natural" to "Natural sciences",
+        "faculty_health" to "Health sciences",
         "badge_premium_locked" to "Locked",
         "btn_activate_trial" to "Start free trial",
         "btn_cancel_back" to "Not now",
