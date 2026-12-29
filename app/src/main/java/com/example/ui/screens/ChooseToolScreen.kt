@@ -40,10 +40,10 @@ fun recommendedPackageFor(classLevel: String): String? = when {
     else -> null
 }
 
-private val packageTexts = mapOf("euee" to "offer_euee", "aau_uat" to "pkg_uat_desc", "freshman" to "offer_freshman", "department" to "offer_university", "exit_exam" to "offer_exit_exam", "remedial" to "offer_remedial")
+private val packageTexts = mapOf("euee" to "offer_euee", "aau_uat" to "pkg_uat_desc", "freshman" to "offer_freshman", "coc" to "offer_coc", "department" to "offer_university", "exit_exam" to "offer_exit_exam", "remedial" to "offer_remedial")
 
 // In the order students need them
-private val packages = listOf("euee" to "euee", "aau_uat" to "uat", "remedial" to "remedial", "freshman" to "freshman", "department" to "dept", "exit_exam" to "exit")
+private val packages = listOf("euee" to "euee", "aau_uat" to "uat", "remedial" to "remedial", "freshman" to "freshman", "coc" to "coc", "department" to "dept", "exit_exam" to "exit")
 
 @Composable
 fun ChooseToolScreen(viewModel: StudyViewModel) {
@@ -71,7 +71,7 @@ fun ChooseToolScreen(viewModel: StudyViewModel) {
 
     // Where the student is now comes first, then what they paid for, then the rest in the order of the years
     val now = recommendedPackageFor(classLevel)
-    val first = now?.takeIf { id -> packages.any { it.first == id } } ?: packages.map { it.first }.let { ids -> ids.firstOrNull(::isBought) ?: if (now == "coc") "freshman" else ids.first() }
+    val first = now?.takeIf { id -> packages.any { it.first == id } } ?: packages.map { it.first }.let { ids -> ids.firstOrNull(::isBought) ?: ids.first() }
 
     WaterList(Modifier.fillMaxSize(), contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
         item {
@@ -88,10 +88,6 @@ fun ChooseToolScreen(viewModel: StudyViewModel) {
                     Icon(Icons.Default.Language, contentDescription = t("pref_lang_title"), tint = accentText, modifier = Modifier.size(26.dp))
                 }
             }
-        }
-        // The app has no COC lessons yet, so a COC student is told so instead of being sold something
-        if (now == "coc") item(key = "coc") {
-            PackageCard(t("next_coc"), t("coc_soon"), packageLook("coc").icon, badge = t("status_coming_soon"), action = null, tag = "package_coc", onOpen = null)
         }
         items(packages.sortedBy { (id, _) -> when { id == first -> 0; isBought(id) -> 1; else -> 2 } }, key = { it.first }) { (id, key) ->
             PackageCard(

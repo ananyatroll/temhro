@@ -84,20 +84,23 @@ fun SyllabusNotesTableOfContents(viewModel: StudyViewModel, onDismiss: () -> Uni
     val name by viewModel.studentName.collectAsState()
     val classLevel by viewModel.studentClassLevel.collectAsState()
     val notes by viewModel.activeNotes.collectAsState()
+    val grades by viewModel.activeNoteGrades.collectAsState()
+    val packageId = viewModel.userProgress.collectAsState().value.activePackageId
     val content by viewModel.subjectContent.collectAsState()
     val readIds by viewModel.readNotesSet.collectAsState()
     val lastNoteId = viewModel.studyPlaces.collectAsState().value[StudyPlace.keyOf(subject.id, "notes")]?.itemId ?: viewModel.lastStudiedNoteId.collectAsState().value
     fun t(key: String) = TranslationManager.get(key, lang)
 
-    // The reader counts notes across all grades, so the shared filter stays open and grades are chosen here
-    LaunchedEffect(Unit) { viewModel.selectedGradeFilter.value = "All" }
-
     val look = packageLook(subject.packageId)
     val chapters = remember(notes) { chaptersOf(notes) }
-    val grades = remember(chapters) { chapters.map { it.grade }.distinct() }
     var chosenGrade by rememberSaveable(subject.id) { mutableStateOf<String?>(null) }
-    val grade = chosenGrade ?: grades.firstOrNull { it.isNotBlank() && it in classLevel } ?: grades.firstOrNull()
-    val shown = if (grades.size > 1) chapters.filter { it.grade == grade } else chapters
+    // A grade package opens on its own grade, then the student's class, then the first grade. There is no EUEE choice here.
+    val packageGrade = packageId?.removePrefix("grade")?.toIntOrNull()?.let { "Grade $it" }
+    val grade = chosenGrade?.takeIf { it in grades } ?: grades.firstOrNull { it == packageGrade }
+        ?: grades.firstOrNull { it in classLevel } ?: grades.firstOrNull()
+    // The contents, the search and the reader all count only the chosen grade's notes
+    LaunchedEffect(subject.id, grade) { viewModel.selectedGradeFilter.value = grade ?: "All" }
+    val shown = chapters
     var openChapter by rememberSaveable(subject.id, grade) { mutableStateOf<Int?>(null) }
     var search by rememberSaveable(subject.id) { mutableStateOf("") }
     val found = remember(notes, search) { if (search.isBlank()) emptyList() else notes.filter { matchesSearch("${it.title} ${it.unit}", search) } }

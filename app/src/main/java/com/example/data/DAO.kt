@@ -88,22 +88,96 @@ interface EducationDao {
     @Query("DELETE FROM subject_notes WHERE subjectId = :subjectId")
     suspend fun clearNotes(subjectId: String)
 
+    @Query("DELETE FROM study_subjects WHERE id NOT IN (:ids)")
+    suspend fun deleteSubjectsNotIn(ids: List<String>)
+
+    @Query("SELECT DISTINCT subjectId FROM subject_notes")
+    suspend fun getNoteSubjectIds(): List<String>
+
+    @Query("SELECT DISTINCT subjectId FROM exam_questions")
+    suspend fun getQuestionSubjectIds(): List<String>
+
+    @Query("SELECT DISTINCT subjectId FROM flashcards")
+    suspend fun getFlashcardSubjectIds(): List<String>
+
+    @Query("DELETE FROM subject_notes WHERE subjectId IN (:ids)")
+    suspend fun deleteNotesOfSubjects(ids: List<String>)
+
+    @Query("DELETE FROM exam_questions WHERE subjectId IN (:ids)")
+    suspend fun deleteQuestionsOfSubjects(ids: List<String>)
+
+    @Query("DELETE FROM flashcards WHERE subjectId IN (:ids)")
+    suspend fun deleteFlashcardsOfSubjects(ids: List<String>)
+
+    @Query("DELETE FROM exam_questions WHERE subjectId = :subjectId AND id NOT IN (:ids)")
+    suspend fun deleteStaleQuestions(subjectId: String, ids: List<String>)
+
+    @Query("DELETE FROM flashcards WHERE subjectId = :subjectId AND id NOT IN (:ids)")
+    suspend fun deleteStaleFlashcards(subjectId: String, ids: List<String>)
+
+    @Query("DELETE FROM exam_questions WHERE subjectId = :subjectId")
+    suspend fun clearQuestions(subjectId: String)
+
+    @Query("DELETE FROM flashcards WHERE subjectId = :subjectId")
+    suspend fun clearFlashcards(subjectId: String)
+
+    /**
+     * The seeded subjects, questions and cards as they are now. Rows an older version left behind
+     * (a removed subject, or notes, questions and cards of a subject that is gone) are deleted, so an
+     * upgraded phone shows the same courses as a new one. [validSubjectIds] also holds the subjects
+     * of the lesson files, whose rows are not seeded here and stay.
+     */
     @Transaction
-    suspend fun replaceBaseContent(subjects: List<StudySubject>, questions: List<ExamQuestion>, flashcards: List<Flashcard>) {
+    suspend fun replaceBaseContent(subjects: List<StudySubject>, questions: List<ExamQuestion>, flashcards: List<Flashcard>, validSubjectIds: Set<String> = subjects.map { it.id }.toSet()) {
         clearFirstGradeFlashcards()
         clearFirstUatQuestions()
+        deleteSubjectsNotIn(subjects.map { it.id })
+        // Chunked: older Android SQLite allows at most 999 bound values per query
+        getNoteSubjectIds().filter { it !in validSubjectIds }.chunked(900).forEach { deleteNotesOfSubjects(it) }
+        getQuestionSubjectIds().filter { it !in validSubjectIds }.chunked(900).forEach { deleteQuestionsOfSubjects(it) }
+        getFlashcardSubjectIds().filter { it !in validSubjectIds }.chunked(900).forEach { deleteFlashcardsOfSubjects(it) }
         insertSubjects(subjects)
         insertQuestions(questions)
         insertFlashcards(keepKnown(flashcards))
     }
 
+    /** The lessons of one subject as they are now: questions and cards the lesson file no longer has are deleted. Known cards stay known. */
     @Transaction
     suspend fun replaceLessons(subjectId: String, lessons: Lessons) {
         clearNotes(subjectId)
         insertNotes(lessons.notes)
+        if (lessons.questions.isEmpty()) clearQuestions(subjectId)
+        else lessons.questions.map { it.id }.chunked(900).let { chunks ->
+            // With several chunks, a question is stale only when it is in none of them
+            if (chunks.size == 1) deleteStaleQuestions(subjectId, chunks.first())
+            else {
+                val keep = lessons.questions.map { it.id }.toSet()
+                getQuestionsBySubjectIds(subjectId).filter { it !in keep }.chunked(900).forEach { deleteQuestionsByIds(it) }
+            }
+        }
         insertQuestions(lessons.questions)
+        if (lessons.flashcards.isEmpty()) clearFlashcards(subjectId)
+        else lessons.flashcards.map { it.id }.chunked(900).let { chunks ->
+            if (chunks.size == 1) deleteStaleFlashcards(subjectId, chunks.first())
+            else {
+                val keep = lessons.flashcards.map { it.id }.toSet()
+                getFlashcardIdsBySubject(subjectId).filter { it !in keep }.chunked(900).forEach { deleteFlashcardsByIds(it) }
+            }
+        }
         insertFlashcards(keepKnown(lessons.flashcards))
     }
+
+    @Query("SELECT id FROM exam_questions WHERE subjectId = :subjectId")
+    suspend fun getQuestionsBySubjectIds(subjectId: String): List<String>
+
+    @Query("SELECT id FROM flashcards WHERE subjectId = :subjectId")
+    suspend fun getFlashcardIdsBySubject(subjectId: String): List<String>
+
+    @Query("DELETE FROM exam_questions WHERE id IN (:ids)")
+    suspend fun deleteQuestionsByIds(ids: List<String>)
+
+    @Query("DELETE FROM flashcards WHERE id IN (:ids)")
+    suspend fun deleteFlashcardsByIds(ids: List<String>)
 
     @Query("SELECT id FROM flashcards WHERE isKnown = 1")
     suspend fun getKnownFlashcardIds(): List<String>

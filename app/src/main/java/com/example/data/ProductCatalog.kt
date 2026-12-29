@@ -156,10 +156,13 @@ object ProductCatalog {
             yearNumberFor(yearName).takeIf { semesters.any { it.second.isNotEmpty() } }
         }
 
-    /** The semesters of a year that have courses. Information Sciences year 4 has only semester 1. */
+    /** The number in a semester label, "Semester 2" to 2. Some years have only semester 2, so the place in the list is not the semester. */
+    fun semesterNumber(label: String): Int = Regex("\\d+").find(label)?.value?.toIntOrNull() ?: 1
+
+    /** The semesters of a year that have courses. Information Sciences year 4 has only semester 1, Chemistry year 1 only semester 2. */
     fun semestersWithCourses(department: String, year: Int): List<Int> =
         departmentCurriculum(department).firstOrNull { yearNumberFor(it.first) == year }?.second
-            ?.mapIndexedNotNull { index, (_, courses) -> (index + 1).takeIf { courses.isNotEmpty() } }.orEmpty()
+            ?.mapNotNull { (label, courses) -> semesterNumber(label.first).takeIf { courses.isNotEmpty() } }.orEmpty()
 
     // No product for a semester without courses, and a full year only when both semesters have courses
     private val allUniversityProducts: List<Product> =
@@ -181,11 +184,11 @@ object ProductCatalog {
 
     private val coursesByProduct: Map<String, Pair<Product, StudySubject>> = departmentNames.flatMap { (key, name) ->
         departmentCurriculum(name).flatMap { (yearName, semesters) ->
-            semesters.flatMapIndexed { index, (_, courses) ->
+            semesters.flatMap { (label, courses) ->
                 courses.map { course ->
                     Product(
                         "university_$key$COURSE_MARK${course.id}", "university", department = key, academicYear = yearNumberFor(yearName),
-                        plan = "course", field = "sem${index + 1}", course = course.id, amount = PRICE_COURSE_ETB, shortLabel = course.name
+                        plan = "course", field = "sem${semesterNumber(label.first)}", course = course.id, amount = PRICE_COURSE_ETB, shortLabel = course.name
                     ) to course
                 }
             }
@@ -195,6 +198,11 @@ object ProductCatalog {
     /** The courses of one department and year that can be bought one by one, semester by semester. */
     fun courseProducts(departmentKey: String, year: Int): List<Product> =
         coursesByProduct.values.map { it.first }.filter { it.department == departmentKey && it.academicYear == year }
+
+    /** Every course of a department, all years and semesters, the student's own semester first. The selector lists them all, not one semester. */
+    fun coursesForSelector(departmentKey: String, year: Int, semester: Int): List<Product> =
+        (1..5).flatMap { courseProducts(departmentKey, it) }
+            .sortedWith(compareBy({ if (it.academicYear == year && it.field == "sem$semester") 0 else 1 }, { it.academicYear }, { it.field }, { it.shortLabel }))
 
     fun courseProduct(departmentKey: String, courseId: String): Product? = coursesByProduct["university_$departmentKey$COURSE_MARK$courseId"]?.first
 
@@ -407,8 +415,29 @@ object ProductCatalog {
             lower.contains("law") -> "ethiopian_law"
             lower.contains("lscm") || lower.contains("logistics") -> "lscm"
             lower.contains("bais") || lower.contains("business administration") -> "bais"
+            lower.contains("public health") -> "public_health"
             lower.contains("padm") || lower.contains("public") -> "padm"
             lower.contains("marketing") -> "marketing_management"
+            lower.contains("hotel") -> "hotel_management"
+            lower.contains("tourism") -> "tourism_management"
+            lower.contains("agricultur") -> "agriculture_plant_science"
+            lower.contains("biolog") -> "biology"
+            lower.contains("chemistr") -> "chemistry"
+            lower.contains("civil") -> "civil_engineering"
+            lower.contains("development") -> "development_studies"
+            lower.contains("education") -> "education"
+            lower.contains("english") -> "english_language_literature"
+            lower.contains("geograph") -> "geography_environmental"
+            lower.contains("histor") -> "history_heritage"
+            lower.contains("journal") -> "journalism_communication"
+            lower.contains("math") -> "mathematics"
+            lower.contains("nursing") -> "nursing"
+            lower.contains("pharmacy") -> "pharmacy"
+            lower.contains("philosoph") -> "philosophy"
+            lower.contains("public health") -> "public_health"
+            lower.contains("social work") -> "social_work"
+            lower.contains("sociolog") -> "sociology"
+            lower.contains("statistic") -> "statistics"
             lower.contains("manage") -> "management"
             else -> lower.replace(Regex("[^a-z0-9]+"), "_").trim('_')
         }

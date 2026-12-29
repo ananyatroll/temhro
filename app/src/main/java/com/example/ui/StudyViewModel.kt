@@ -726,6 +726,8 @@ class StudyViewModel(application: Application) : AndroidViewModel(application) {
             pkg == "uat_aastu_astu" -> list.filter { it.packageId == "uat_aastu_astu" }
             pkg == "uat_all" || pkg == "uat_bundle" -> list.filter { it.packageId == "aau_uat" || it.packageId == "uat_aastu_astu" }
             pkg.startsWith("uat") -> list.filter { it.packageId == "aau_uat" || it.packageId == "uat_aastu_astu" }
+            // A COC student who has not chosen a field yet sees every field, never an empty page
+            pkg == "coc" -> list.filter { it.packageId.startsWith("coc_") }
             pkg == "department" || pkg.startsWith("dept") -> ofDepartment("department", department)
             pkg == "exit_exam" || pkg.startsWith("exit") -> ofDepartment("exit_exam", exitExamOf(department))
             pkg == "grade12" || pkg == "grade11" || pkg == "grade10" || pkg == "grade9" -> {
@@ -772,11 +774,15 @@ class StudyViewModel(application: Application) : AndroidViewModel(application) {
         .flowOn(Dispatchers.Default)
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
 
+    /** The grade choices of the open subject's notes, before the chosen grade narrows [activeNotes] to that grade only. */
+    val activeNoteGrades: StateFlow<List<String>> = rawNotes
+        .map(::gradeLevelsOf)
+        .flowOn(Dispatchers.Default)
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
+
     /** What the contents page and the reader show, so a place in the one is the same place in the other. */
-    private fun notesInReadingOrder(notes: List<SubjectNote>, grade: String): List<SubjectNote> {
-        val hasGrades = notes.any { it.gradeLevel.startsWith("Grade") }
-        return sortNotesByUnit(if (!hasGrades || grade == "All") notes else notes.filter { it.gradeLevel == grade || it.gradeLevel == "General" })
-    }
+    private fun notesInReadingOrder(notes: List<SubjectNote>, grade: String): List<SubjectNote> =
+        sortNotesByUnit(notesForGrade(notes, grade))
 
     val activeNoteIndex = MutableStateFlow(0)
 
@@ -821,7 +827,7 @@ class StudyViewModel(application: Application) : AndroidViewModel(application) {
 
     private fun rawQuestions() = ofOpenSubject(repository::getQuestionsBySubject)
 
-    private val gradeQuestions = combine(rawQuestions(), studyGrade, ::questionsOfGrade)
+    private val gradeQuestions = combine(rawQuestions(), studyGrade) { questions, grade -> questionsOfGrade(questions, gradeToPractise(questions, grade)) }
         .flowOn(Dispatchers.Default).shareIn(viewModelScope, SharingStarted.WhileSubscribed(5000), replay = 1)
 
     /** The questions of this sitting. They stay as they are until the student leaves. */
@@ -841,7 +847,7 @@ class StudyViewModel(application: Application) : AndroidViewModel(application) {
         return withContext(Dispatchers.Default) {
             // There is one exit exam, and it is always about all courses of the department
             val isExitExam = isExam && subject.packageId == "exit_exam"
-            val fitting = if (isExitExam) all else questionsOfUnit(questionsOfGrade(all, studyGrade.value), questionUnit.value)
+            val fitting = if (isExitExam) all else questionsOfUnit(questionsOfGrade(all, gradeToPractise(all, studyGrade.value)), questionUnit.value)
             val seen = seenIn(subject.id)
             // All had their turn. The very last one waits, so it is not the first of the new round
             val left = if (fitting.all { it.id in seen }) seen - fitting.mapTo(HashSet()) { it.id } + fitting.filter { it.id == lastSeenQuestion }.map { it.id } else seen
@@ -1503,8 +1509,10 @@ class StudyViewModel(application: Application) : AndroidViewModel(application) {
             }
             // Department courses are paid one by one, so none of them is in the free trial
             "department" -> true
+            // The trial opens the exit exam of the student's own department
             "exit_exam" -> {
-                !(id == "exit_cs" || id == "exit_management")
+                !(subject.name == exitExamOf(academicDepartment.value) ||
+                    (academicDepartment.value.isBlank() && (id == "exit_cs" || id == "exit_management")))
             }
             // All COC packages have NO free trial (100% locked)
             else -> true
@@ -1572,9 +1580,8 @@ class StudyViewModel(application: Application) : AndroidViewModel(application) {
             showFreeTrialPaywall.value = true
             return
         }
-        if (sub.packageId.startsWith("freshman") || sub.id.startsWith("freshman_") || !sub.packageId.startsWith("euee")) {
-            selectedGradeFilter.value = "All"
-        }
+        // The contents page chooses the grade; a filter from another subject must not narrow this one first
+        selectedGradeFilter.value = "All"
         activeSubject.value = sub
         showStudyOptionsModal.value = false
         showNotesTableOfContents.value = true

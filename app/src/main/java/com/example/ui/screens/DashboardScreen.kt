@@ -151,9 +151,10 @@ fun DashboardScreen(viewModel: StudyViewModel) {
             ) +
             remember(department) { departmentCurriculum(department) }.flatMap { (yearName, semesters) ->
                 val number = yearName.filter(Char::isDigit).toInt()
-                semesters.mapIndexed { index, (_, courses) ->
+                semesters.map { (label, courses) ->
+                    val semester = ProductCatalog.semesterNumber(label.first)
                     number to CourseGroup(
-                        id = "y${number}_s${index + 1}", title = t(if (index == 0) "plan_sem1" else "plan_sem2"), courses = courses.filter { it.id !in mineIds }, semester = index + 1,
+                        id = "y${number}_s$semester", title = t("plan_sem$semester"), courses = courses.filter { it.id !in mineIds }, semester = semester,
                         isNow = false, isLocked = !hasAll,
                         year = t("year_n").replace("{n}", "$number")
                     )
@@ -603,7 +604,7 @@ private fun NextStepCard(finishedStep: String, viewModel: StudyViewModel) {
 }
 
 /** The way from grade 12 to the exit exam. A remedial year is only for who did not reach the passing mark. */
-private val road = listOf("euee", "aau_uat", "remedial", "freshman", "department", "exit_exam")
+private val road = listOf("euee", "aau_uat", "remedial", "freshman", "coc", "department", "exit_exam")
 
 @Composable
 private fun RoadCard(family: String, viewModel: StudyViewModel) {

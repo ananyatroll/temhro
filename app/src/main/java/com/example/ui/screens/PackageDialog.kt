@@ -171,8 +171,8 @@ private class OrderChoice(private val packageId: String, savedDepartment: String
         }
 
     private val departmentKey get() = ProductCatalog.departmentKeyFor(department)
-    val allCourses: List<Product> get() = if (department.isEmpty()) emptyList() else (1..5).flatMap { ProductCatalog.courseProducts(departmentKey, it) }
-    val courses: List<Product> get() = allCourses.filter { it.academicYear == year && it.field == "sem$semester" }
+    /** Every course of the department, all years and semesters, the chosen semester first. */
+    val allCourses: List<Product> get() = if (department.isEmpty()) emptyList() else ProductCatalog.coursesForSelector(departmentKey, year, semester)
 
     /** Everything that has to be known before the package can be opened. */
     val isAnswered: Boolean get() = when (family) {
@@ -376,7 +376,7 @@ fun YearAndSemester(department: String, year: Int, semester: Int, t: (String) ->
     }
 }
 
-/** The last step before the payment page: up to seven courses, paid one by one. Searching looks through every semester of the department. */
+/** The last step before the payment page: up to seven courses, paid one by one. Every course of the department is listed, the chosen semester first. */
 @Composable
 private fun CoursesDialog(choice: OrderChoice, viewModel: StudyViewModel, t: (String) -> String, onBack: () -> Unit, onBuy: (Product) -> Unit) {
     val progress by viewModel.userProgress.collectAsState()
@@ -387,7 +387,7 @@ private fun CoursesDialog(choice: OrderChoice, viewModel: StudyViewModel, t: (St
     // An older purchase of the whole department has every course already
     val hasAll = progress.paymentStatus == "approved" && viewModel.isPackagePurchased(progress.purchasedPackageId, "department")
     val owned = viewModel.boughtCourses(progress).map { it.id }
-    val shown = if (search.isBlank()) choice.courses else choice.allCourses.filter { matchesSearch(it.shortLabel, search) }
+    val shown = if (search.isBlank()) choice.allCourses else choice.allCourses.filter { matchesSearch(it.shortLabel, search) }
     val product = choice.product
     val count = choice.picked.size
     val isFull = count >= ProductCatalog.MAX_COURSES
@@ -409,7 +409,7 @@ private fun CoursesDialog(choice: OrderChoice, viewModel: StudyViewModel, t: (St
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 Text(t("choose_courses"), style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold), modifier = Modifier.semantics { heading() })
                 Text(
-                    "${choice.department.substringBefore(" (")}, " + t("year_n").replace("{n}", "${choice.year}") + ", " + t("plan_sem${choice.semester}"),
+                    choice.department.substringBefore(" ("),
                     style = MaterialTheme.typography.bodyMedium, color = mutedText
                 )
             }
@@ -435,7 +435,7 @@ private fun CoursesDialog(choice: OrderChoice, viewModel: StudyViewModel, t: (St
                     CourseCheck(
                         course.shortLabel, "${course.amount} ETB",
                         note = listOfNotNull(
-                            if (search.isNotBlank() || course in elsewhere) place(course) else null,
+                            if (course.academicYear != choice.year || course.field != "sem${choice.semester}") place(course) else null,
                             if (isOwned) t("package_yours") else if (!isReady) t("course_soon") else null
                         ).joinToString(". ").ifEmpty { null },
                         isPicked, enabled = !isOwned && (isPicked || (isReady && !isFull)), tag = "pick_$id"

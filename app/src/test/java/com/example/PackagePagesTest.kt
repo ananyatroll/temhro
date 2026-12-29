@@ -556,8 +556,9 @@ class PackagePagesTest {
     rule.onNodeWithTag("order_choose_courses").performClick()
     rule.waitForIdle()
     val now = ProductCatalog.courseProducts("bais", 2)
-    // Only the semester of the student is listed
-    rule.onNodeWithTag("pick_bais_y2_s2_hrm").assertDoesNotExist()
+    // Every course of the department is listed, not only the semester of the student
+    rule.onNodeWithTag("pick_bais_y2_s2_hrm").assertExists()
+    rule.onNodeWithTag("pick_bais_y4_s2_proj").assertExists()
     now.filter { it.field == "sem1" }.forEach { tap("pick_${it.course}") }
     assertEquals(6, now.count { it.field == "sem1" })
     rule.onNodeWithTag("course_search").performTextInput("marketing")

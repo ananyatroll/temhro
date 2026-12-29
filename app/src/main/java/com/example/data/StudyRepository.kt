@@ -16,7 +16,7 @@ import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.withContext
 
 /** Raise this when the notes, questions or courses in this package are added to or corrected; the lesson files have LESSONS_VERSION. */
-private const val CONTENT_VERSION = 13
+private const val CONTENT_VERSION = 14
 private const val SUBJECTS = 133
 
 class StudyRepository(
@@ -321,21 +321,6 @@ class StudyRepository(
                     "Ribosomes decode messenger RNA transcripts into chains of amino acids, successfully folding them into functional structural proteins."
                 ),
 
-                // Civics
-                ExamQuestion(
-                    "civ_q_1", "civics",
-                    "Which form of government structure constitutionally shares sovereign governing powers between a national entity and regional states?",
-                    "Unitary state", "Federal system", "Absolutist monarchy", "Anarchy",
-                    "B",
-                    "Federalism explicitly guarantees dual levels of government authority and regional states within a unified national constitution."
-                ),
-                ExamQuestion(
-                    "civ_q_2", "civics",
-                    "Obeying constitutional laws and paying direct socioeconomic taxes are considered what type of citizenship traits?",
-                    "Optional social hobbies", "Fundamental civic duties", "Professional privileges", "Leisure selections",
-                    "B",
-                    "Citizenship requires fulfilling fundamental legal and financial duties like tax compliance to build municipal resources and welfare."
-                ),
 
                 // Chemistry
                 ExamQuestion(
@@ -353,21 +338,6 @@ class StudyRepository(
                     "A neutral aqueous environment indicates equivalent concentrations of H⁺ and OH⁻ ions, scoring exactly 7 on the logarithmic scale."
                 ),
 
-                // Anthropology
-                ExamQuestion(
-                    "anth_q_1", "anthropology",
-                    "Which field is NOT classified as one of the four traditional disciplines comprising academic anthropology?",
-                    "Linguistic Anthropology", "Biological Anthropology", "Cultural Anthropology", "Astrological Science",
-                    "D",
-                    "Astrology is a pseudoscience of stars. Human anthropology focuses strictly on linguistics, cultural systems, biology, and archaeology."
-                ),
-                ExamQuestion(
-                    "anth_q_2", "anthropology",
-                    "The legendary fossilized hominid remains named Lucy (Dinkinesh), found in the Afar Rift, are taxonomically classified as which ancient species?",
-                    "Homo erectus", "Australopithecus afarensis", "Homo neanderthalensis", "Homo habilis",
-                    "B",
-                    "Australopithecus afarensis is the bipedal hominid ancestor dating back 3.2 million years, with Lucy being its quintessential specimen."
-                )
             ) + UatQuestionsLoader.loadUatQuestions(context) + getFreshmanQuestions() + getSemester2Questions() + getUatQuestions() + getEueeQuestions() + getDepartmentQuestions()
 
             val flashcardsList = listOf(
@@ -376,23 +346,15 @@ class StudyRepository(
                 Flashcard("bio_fc_2", "biology", "Chlorophyll", "Green pigment inside plant chloroplasts that captures photons during photosynthesis.", false, false),
                 Flashcard("bio_fc_3", "biology", "Eukaryote", "Cell structure with a distinct membrane-bound nucleus and specialized organelles.", false, false),
 
-                // Civics
-                Flashcard("civ_fc_1", "civics", "Federalism", "System of government where power is shared between a national center and regional states.", false, false),
-                Flashcard("civ_fc_2", "civics", "Civic Duty", "Binding responsibilities of a citizen including obeying laws and active tax compliance.", false, false),
-                Flashcard("civ_fc_3", "civics", "Sovereignty", "The supreme power or legal authority of a nation to govern itself independently.", false, false),
 
                 // Chemistry
                 Flashcard("chem_fc_1", "chemistry", "Covalent Bond", "Strong atomic attraction caused by mutual sharing of valence electron orbits.", false, false),
                 Flashcard("chem_fc_2", "chemistry", "Acid", "Compound yielding a high concentration of H⁺ ions with clean acidic pH levels below 7.", false, false),
                 Flashcard("chem_fc_3", "chemistry", "Stoichiometry", "The calculation of quantitative weights and volumes of chemical reactants and products.", false, false),
 
-                // Anthropology
-                Flashcard("anth_fc_1", "anthropology", "Lucy (Dinkinesh)", "Famous bipedal Australopithecus afarensis skeleton discovered in Afar in 1974.", false, false),
-                Flashcard("anth_fc_2", "anthropology", "Four-Field Approach", "Traditional fields: Archaeology, Cultural, Biological, and Linguistic Anthropology.", false, false),
-                Flashcard("anth_fc_3", "anthropology", "Bipedalism", "The evolutionary anatomical capacity to stand and walk upright on two legs.", false, false)
             ) + getEueeFlashcards() + getFreshmanFlashcards() + getDepartmentFlashcards()
 
-            dao.replaceBaseContent(subjectsList, questionsList, flashcardsList)
+            dao.replaceBaseContent(subjectsList, questionsList, flashcardsList, subjectsList.map { it.id }.toSet() + subjectsWithLessonFiles)
             prefs.edit().putInt("content_version", CONTENT_VERSION).apply()
             Log.d(TAG, "Put ${subjectsList.size} subjects, ${questionsList.size} questions and ${flashcardsList.size} cards in the database")
         }
@@ -657,17 +619,7 @@ class StudyRepository(
 
     private fun getEueeFlashcards(): List<Flashcard> {
         return listOf(
-            // BIOLOGY FLASHCARDS (Grades 9-12)
-            Flashcard("e_fc_bio_g9", "euee_nat_biology", "Mitochondria Function", "The powerhouse of the cell; produces ATP through aerobic cellular respiration.", false, false, "Grade 9"),
-            Flashcard("e_fc_bio_g10", "euee_nat_biology", "Hemoglobin", "Iron-containing protein in red blood cells that transports oxygen from lungs to tissues.", false, false, "Grade 10"),
-            Flashcard("e_fc_bio_g11", "euee_nat_biology", "Activation Energy", "The minimum initial energy required to start a chemical or biological reaction.", false, false, "Grade 11"),
-            Flashcard("e_fc_bio_g12", "euee_nat_biology", "Transcription vs Translation", "Transcription makes mRNA from DNA template in nucleus; Translation builds protein from mRNA on ribosome in cytoplasm.", false, false, "Grade 12"),
 
-            // CHEMISTRY FLASHCARDS (Grades 9-12)
-            Flashcard("e_fc_chem_g9", "euee_nat_chemistry", "Electronegativity Trend", "Increases across a period (left to right) and decreases down a group in the Periodic Table.", false, false, "Grade 9"),
-            Flashcard("e_fc_chem_g10", "euee_nat_chemistry", "Avogadro's Constant", "6.022 x 10²³ particles per mole of substance.", false, false, "Grade 10"),
-            Flashcard("e_fc_chem_g11", "euee_nat_chemistry", "Le Chatelier's Principle", "System at equilibrium shifts to counteract any applied external stress (temperature, pressure, concentration).", false, false, "Grade 11"),
-            Flashcard("e_fc_chem_g12", "euee_nat_chemistry", "Functional Group: Ester", "Contains -COO- linkage; responsible for pleasant fruity smells and flavorings.", false, false, "Grade 12"),
 
             // PHYSICS FLASHCARDS (Grades 9-12)
             Flashcard("e_fc_phy_g9", "euee_nat_physics", "Vector Quantity", "Physical quantity that possesses both magnitude and direction (e.g., Velocity, Acceleration, Force).", false, false, "Grade 9"),
@@ -725,10 +677,6 @@ class StudyRepository(
 
     private fun getDepartmentQuestions(): List<ExamQuestion> {
         return listOf(
-            ExamQuestion("dept_q1", "dept_data_structures", "What is the average time complexity of searching for an element in a balanced Binary Search Tree (BST)?", "O(1)", "O(log n)", "O(n)", "O(n log n)", "B", "In a balanced BST, each comparison halves the search space, resulting in logarithmic search time."),
-            ExamQuestion("dept_q2", "dept_software_engineering", "Which software lifecycle model emphasizes incremental, iterative development utilizing sprint planning sessions?", "Waterfall Model", "Agile-Scrum Framework", "V-Model", "Spiral Model", "B", "The Agile-Scrum framework centers development within fixed-duration sprints with continuous incremental feedback cycles."),
-            ExamQuestion("dept_q3", "dept_dbms", "Which normal form requires first normal form (1NF) and that all non-prime attributes are fully functionally dependent on the primary key?", "Second Normal Form (2NF)", "Third Normal Form (3NF)", "Boyce-Codd Normal Form (BCNF)", "Fourth Normal Form (4NF)", "A", "2NF addresses partial dependencies, requiring that non-key attributes depend on the entire primary key, not a subset thereof."),
-            ExamQuestion("dept_q4", "dept_anatomy", "Which valve prevents the backflow of oxygenated blood from the left ventricle into the left atrium during systole?", "Tricuspid Valve", "Pulmonary Valve", "Mitral (Bicuspid) Valve", "Aortic Valve", "C", "The mitral or bicuspid valve separates the left chambers and closes during ventricular systole to prevent atrial regurgitation."),
             ExamQuestion("dept_q5", "dept_accounting", "According to the fundamental accounting equation, Assets are always equal to what sum?", "Liabilities + Owner's Equity", "Revenues - Expenses", "Cash + Retained Earnings", "Capital - Drawings", "A", "Assets = Liabilities + Equity is the foundational balance sheet formula underlying double-entry bookkeeping systems.")
         )
     }
@@ -736,9 +684,6 @@ class StudyRepository(
 
     private fun getDepartmentFlashcards(): List<Flashcard> {
         return listOf(
-            Flashcard("dept_fc1", "dept_data_structures", "Big O Notation", "A mathematical notation describing the limiting behavior of a function when the argument tends towards infinity.", false, false),
-            Flashcard("dept_fc2", "dept_software_engineering", "Agile Product Backlog", "A prioritized inventory of functional user requirements, user stories, and enhancements managed by the Product Owner.", false, false),
-            Flashcard("dept_fc3", "dept_dbms", "ACID Traits", "Atomicity, Consistency, Isolation, and Durability - properties that guarantee database transactions are processed reliably.", false, false)
         )
     }
 

@@ -4,8 +4,22 @@ import org.json.JSONArray
 import org.json.JSONObject
 import kotlin.random.Random
 
-/** Most subjects have no grades: then every question fits. */
-fun questionsOfGrade(questions: List<ExamQuestion>, grade: String): List<ExamQuestion> = questions.filter { it.grade == grade }.ifEmpty { questions }
+/**
+ * Only the questions of [grade]. Most subjects are not split into grades: then every question fits.
+ * A split subject asked for a grade it does not have gives none, never the other grades mixed in.
+ */
+fun questionsOfGrade(questions: List<ExamQuestion>, grade: String): List<ExamQuestion> = when {
+    grade.isBlank() || grade == "All" -> questions
+    questions.any { it.grade == grade } -> questions.filter { it.grade == grade }
+    questions.distinctBy { it.grade }.size <= 1 -> questions
+    else -> emptyList()
+}
+
+/** The grade to practise: a grade chosen in another subject that this one does not have means all of this subject. */
+fun gradeToPractise(questions: List<ExamQuestion>, grade: String): String {
+    val grades = questions.mapTo(HashSet()) { it.grade }
+    return if (grade in grades || grades.size <= 1) grade else "All"
+}
 
 fun questionsOfUnit(questions: List<ExamQuestion>, unit: String): List<ExamQuestion> =
     if (unit == "All") questions else unitKey(unit).let { key -> questions.filter { unitKey(it.unit) == key } }
