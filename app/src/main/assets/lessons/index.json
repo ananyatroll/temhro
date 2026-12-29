@@ -507,20 +507,9 @@
  "ee_y4_s2_power": [
   "Course_ee_y4_s2_power"
  ],
- "euee_nat_agriculture": [
-  "Grade11Agriculture",
-  "Grade12Agriculture"
- ],
- "euee_nat_amharic": [
-  "Grade10Amharic"
- ],
  "euee_nat_aptitude": [
   "EueeNaturalAptitude",
   "Grade12Aptitude"
- ],
- "euee_nat_citizenship": [
-  "Grade10Citizenship",
-  "Grade9Citizenship"
  ],
  "euee_nat_english": [
   "EueeNaturalEnglish",
@@ -528,14 +517,6 @@
   "Grade11English",
   "Grade12English",
   "Grade9English"
- ],
- "euee_nat_hpe": [
-  "Grade9HPE"
- ],
- "euee_nat_it": [
-  "Grade11IT",
-  "Grade12IT",
-  "Grade9IT"
  ],
  "euee_nat_maths": [
   "EueeNaturalMathematics",
@@ -551,16 +532,9 @@
   "Grade12Physics",
   "Grade9Physics"
  ],
- "euee_soc_amharic": [
-  "Grade10Amharic"
- ],
  "euee_soc_aptitude": [
   "EueeSocialAptitude",
   "Grade12Aptitude"
- ],
- "euee_soc_citizenship": [
-  "Grade10Citizenship",
-  "Grade9Citizenship"
  ],
  "euee_soc_economics": [
   "EueeSocialEconomics",
@@ -589,14 +563,6 @@
   "Grade11History",
   "Grade12History",
   "Grade9History"
- ],
- "euee_soc_hpe": [
-  "Grade9HPE"
- ],
- "euee_soc_it": [
-  "Grade11IT",
-  "Grade12IT",
-  "Grade9IT"
  ],
  "euee_soc_maths": [
   "EueeSocialMathematics",

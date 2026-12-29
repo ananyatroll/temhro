@@ -16,8 +16,8 @@ import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.withContext
 
 /** Raise this when the notes, questions or courses in this package are added to or corrected; the lesson files have LESSONS_VERSION. */
-private const val CONTENT_VERSION = 8
-private const val SUBJECTS = 97
+private const val CONTENT_VERSION = 9
+private const val SUBJECTS = 88
 
 class StudyRepository(
     private val dao: EducationDao,
@@ -152,11 +152,6 @@ class StudyRepository(
                 StudySubject("euee_nat_physics", "Physics", "physics", "euee_natural"),
                 StudySubject("biology", "Biology", "biology", "euee_natural"),
                 StudySubject("chemistry", "Chemistry", "chemistry", "euee_natural"),
-                StudySubject("euee_nat_agriculture", "Agriculture", "agriculture", "euee_natural"),
-                StudySubject("euee_nat_it", "Information Technology", "computer", "euee_natural"),
-                StudySubject("euee_nat_citizenship", "Citizenship Education", "civics", "euee_natural"),
-                StudySubject("euee_nat_hpe", "Health and Physical Education", "fitness", "euee_natural"),
-                StudySubject("euee_nat_amharic", "Amharic", "amharic", "euee_natural"),
 
                 // EUEE Social Science Stream Subjects
                 StudySubject("euee_soc_history", "History", "history", "euee_social"),
@@ -165,10 +160,6 @@ class StudyRepository(
                 StudySubject("euee_soc_english", "English", "english", "euee_social"),
                 StudySubject("euee_soc_economics", "Economics", "economics", "euee_social"),
                 StudySubject("euee_soc_aptitude", "Aptitude (SAT)", "aptitude", "euee_social"),
-                StudySubject("euee_soc_it", "Information Technology", "computer", "euee_social"),
-                StudySubject("euee_soc_citizenship", "Citizenship Education", "civics", "euee_social"),
-                StudySubject("euee_soc_hpe", "Health and Physical Education", "fitness", "euee_social"),
-                StudySubject("euee_soc_amharic", "Amharic", "amharic", "euee_social"),
 
                 // Remedial
                 StudySubject("remedial_nat_maths", "Mathematics", "maths", "remedial_natural"),
