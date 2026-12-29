@@ -22,3 +22,10 @@ Then Actions > Build Temhiro > Run workflow > release.
 Verify artifact versionName/versionCode and signer matches 4.6:
 apksigner verify --print-certs temhiro.apk
 Only then replace website public/temhiro.apk and regenerate public/version.json.
+
+## One-time workflow install
+The Muse GitHub App cannot create .github/workflows files (403, no workflows
+permission). Repo owner: GitHub > temhro > Actions > New workflow > set up a
+workflow yourself, name it build.yml, paste the prepared build.yml content
+(delivered with this report), commit to main. That first push triggers the
+debug build automatically. After that, everything above works from Actions.
