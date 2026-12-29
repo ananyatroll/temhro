@@ -16,8 +16,8 @@ import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.withContext
 
 /** Raise this when the notes, questions or courses in this package are added to or corrected; the lesson files have LESSONS_VERSION. */
-private const val CONTENT_VERSION = 10
-private const val SUBJECTS = 88
+private const val CONTENT_VERSION = 11
+private const val SUBJECTS = 93
 
 class StudyRepository(
     private val dao: EducationDao,
@@ -221,6 +221,13 @@ class StudyRepository(
                 StudySubject("uat_tech_maths", "STEM Mathematics & Advanced Reasoning", "maths", "uat_aastu_astu"),
                 StudySubject("uat_tech_physics", "Applied Engineering Physics & Mechanics", "physics", "uat_aastu_astu"),
                 StudySubject("uat_tech_verbal", "Technical English & Logical Aptitude", "english", "uat_aastu_astu"),
+
+                // COC department preference exam
+                StudySubject("coc_medicine", "Medicine COC", "biology", "coc_medicine"),
+                StudySubject("coc_dentistry", "Dental Medicine COC", "biology", "coc_dentistry"),
+                StudySubject("coc_pharmacy", "Pharmacy COC", "chemistry", "coc_pharmacy"),
+                StudySubject("coc_anaesthesia", "Anaesthesia COC", "biology", "coc_anaesthesia"),
+                StudySubject("coc_law", "Law COC", "civics", "coc_law"),
 
                 // University Department Package
                 StudySubject("dept_accounting", "Accounting and Finance", "accounting", "department"),

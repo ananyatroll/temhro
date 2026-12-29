@@ -92,8 +92,8 @@ object ProductCatalog {
     // University products: university_<department>_y<year>_<plan>
     // Departments mirror the existing department model used in DashboardScreen.
     // ---------------------------------------------------------------------
-    /** Off until the app has COC lessons. The bot has its own COC_ON_SALE setting; change both. */
-    const val COC_ON_SALE = false
+    /** COC lessons are in the app. The bot has its own COC_ON_SALE setting; change both. */
+    const val COC_ON_SALE = true
     const val PRICE_COC_ETB = 300
 
     /** Product key to the name students see (and the app saves). */
@@ -131,7 +131,7 @@ object ProductCatalog {
     }
 
     private val allUniversityProducts: List<Product> =
-        departmentNames.keys.flatMap { dept -> (2..5).flatMap { y -> universityProducts(dept, y) } }
+        departmentNames.keys.flatMap { dept -> (2..4).flatMap { y -> universityProducts(dept, y) } }
 
     // Single courses: university_<department>_course_<course id>. The bot reads the same ids from its courses.json.
     private const val COURSE_MARK = "_course_"
@@ -194,15 +194,13 @@ object ProductCatalog {
     fun departmentOfCourses(productId: String): String? = (coursesByProduct[productId]?.first ?: courseSet(productId))?.department?.let(departmentNames::get)
 
     // ---------------------------------------------------------------------
-    // COC products — price is 300 ETB across all 15 fields
+    // COC products — price is 300 ETB across all fields with lessons
     // ---------------------------------------------------------------------
     val cocProducts = listOf(
         Product("coc_medicine", "coc", plan = "field", field = "medicine", amount = PRICE_COC_ETB, shortLabel = "Medicine COC"),
         Product("coc_dentistry", "coc", plan = "field", field = "dentistry", amount = PRICE_COC_ETB, shortLabel = "Dental Medicine COC"),
         Product("coc_pharmacy", "coc", plan = "field", field = "pharmacy", amount = PRICE_COC_ETB, shortLabel = "Pharmacy COC"),
-        Product("coc_engineering", "coc", plan = "field", field = "engineering", amount = PRICE_COC_ETB, shortLabel = "Engineering COC"),
-        Product("coc_architecture", "coc", plan = "field", field = "architecture", amount = PRICE_COC_ETB, shortLabel = "Architecture COC"),
-        Product("coc_cs_is", "coc", plan = "field", field = "cs_is", amount = PRICE_COC_ETB, shortLabel = "Computer Science & Info IT/Science COC"),
+        Product("coc_anaesthesia", "coc", plan = "field", field = "anaesthesia", amount = PRICE_COC_ETB, shortLabel = "Anaesthesia COC"),
         Product("coc_law", "coc", plan = "field", field = "law", amount = PRICE_COC_ETB, shortLabel = "Law COC")
     )
     // UAT Products — AAU UAT, Joint AASTU / ASTU UAT & All UAT Bundle (400 ETB)

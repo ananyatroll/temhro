@@ -5,7 +5,7 @@ import android.util.JsonReader
 import org.json.JSONObject
 
 /** Raise this after running tools/make_lessons.py, import_courses.py, repair_lessons.py and place_lessons.py, so phones take over the changed lessons. */
-const val LESSONS_VERSION = 11
+const val LESSONS_VERSION = 12
 
 class Lessons(val notes: List<SubjectNote>, val questions: List<ExamQuestion>, val flashcards: List<Flashcard>)
 
@@ -33,7 +33,7 @@ object LessonFiles {
             val isCopy = packageOfBoth != null && subjectId.startsWith("${packageOfBoth}soc_") && setsBySubject(context).any { (id, sets) -> id.startsWith("${packageOfBoth}nat_") && set in sets }
             // The same course in another department. Every row needs its own id, or one course would take it from the other
             val isShared = isShared(subjectId, set)
-            val prefix = if (isShared) "${subjectId}__" else if (isCopy) "soc_" else ""
+            val prefix = if (isShared || subjectId.startsWith("coc_")) "${subjectId}__" else if (isCopy) "soc_" else ""
             JsonReader(SecureAssets.open(context, "lessons/$set.json").bufferedReader()).use { reader ->
                 var level = ""
                 var cardLevel = ""

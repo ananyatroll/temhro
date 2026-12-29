@@ -3,7 +3,7 @@
   "Course_acc_y2_s1_acc1"
  ],
  "acc_y2_s1_is": [
-  "Course_mgmt_y3_s1_mis"
+  "Course_intro_is"
  ],
  "acc_y2_s1_macro": [
   "Course_econ_y2_s1_macro1"
@@ -21,13 +21,13 @@
   "Course_acc_y2_s2_acc2"
  ],
  "acc_y2_s2_law": [
-  "Course_law_y3_s1_traders"
+  "Course_business_law"
  ],
  "acc_y2_s2_mkt": [
   "Course_mgmt_y2_s2_mkt"
  ],
  "acc_y2_s2_or": [
-  "Course_mgmt_y4_s1_or"
+  "Course_bais_y3_s1_or"
  ],
  "acc_y2_s2_risk": [
   "Course_bais_y3_s1_risk"
@@ -120,7 +120,7 @@
   "Course_acc_y2_s1_acc1"
  ],
  "bais_y2_s1_is": [
-  "Course_mgmt_y3_s1_mis"
+  "Course_intro_is"
  ],
  "bais_y2_s1_mgmt": [
   "Course_mgmt_y2_s1_intro"
@@ -180,7 +180,7 @@
   "Course_bais_y3_s2_cyber_law"
  ],
  "bais_y3_s2_db2": [
-  "Course_cs_y3_s1_adb"
+  "Course_bais_y3_s2_db2"
  ],
  "bais_y3_s2_ecom": [
   "Course_bais_y3_s2_ecom"
@@ -247,6 +247,10 @@
   "Grade12Chemistry",
   "Grade9Chemistry"
  ],
+ "coc_anaesthesia": [
+  "CocAnaesthesia",
+  "CocPlacement"
+ ],
  "coc_dentistry": [
   "CocDental",
   "CocPlacement"
@@ -256,7 +260,6 @@
   "CocPlacement"
  ],
  "coc_medicine": [
-  "CocAnaesthesia",
   "CocMedicine",
   "CocPlacement"
  ],
@@ -851,7 +854,7 @@
   "Course_lscm_y3_s1_inv_mgmt"
  ],
  "lscm_y3_s1_law": [
-  "Course_law_y3_s1_traders"
+  "Course_business_law"
  ],
  "lscm_y3_s1_math": [
   "Course_lscm_y3_s1_math"
@@ -1016,7 +1019,7 @@
   "Course_acc_y3_s1_cma1"
  ],
  "mgmt_y3_s2_law": [
-  "Course_law_y3_s1_traders"
+  "Course_business_law"
  ],
  "mgmt_y3_s2_lead_change": [
   "Course_mgmt_y3_s2_lead_change"
@@ -1073,7 +1076,7 @@
   "Course_mkt_y2_s1_ict"
  ],
  "mkt_y2_s1_law": [
-  "Course_law_y3_s1_traders"
+  "Course_business_law"
  ],
  "mkt_y2_s1_mgmt": [
   "Course_mgmt_y2_s1_intro"

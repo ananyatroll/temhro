@@ -37,8 +37,7 @@ class ProductCatalogTest {
 
     @Test
     fun testCocProductsCost300() {
-        for (id in listOf("coc_medicine", "coc_dentistry", "coc_pharmacy", "coc_engineering",
-            "coc_architecture", "coc_cs_is", "coc_law")) {
+        for (id in listOf("coc_medicine", "coc_dentistry", "coc_pharmacy", "coc_anaesthesia", "coc_law")) {
             assertEquals(id, 300, ProductCatalog.get(id)?.amount)
         }
     }
