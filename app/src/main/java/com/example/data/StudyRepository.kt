@@ -16,7 +16,7 @@ import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.withContext
 
 /** Raise this when the notes, questions or courses in this package are added to or corrected; the lesson files have LESSONS_VERSION. */
-private const val CONTENT_VERSION = 11
+private const val CONTENT_VERSION = 12
 private const val SUBJECTS = 93
 
 class StudyRepository(
